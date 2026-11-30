@@ -52,12 +52,19 @@ details.more summary{cursor:pointer;color:var(--mut);padding:8px 4px}
 .morebox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}
 .flt{font:500 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
 .flt[aria-pressed=false]{color:var(--mut);text-decoration:line-through}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.map{position:relative;height:min(78vh,820px);min-height:460px;overflow:hidden;touch-action:none}
+.stage{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.map{position:relative;height:calc(100dvh - var(--ctrlh, 80px));min-height:460px;overflow:hidden;touch-action:none}
 .map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .hint{position:absolute;left:16px;bottom:10px;margin:0;font-size:14px;color:var(--mut);pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 6px;border-radius:6px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px;opacity:0}
-aside{border-left:1px solid var(--line);padding:18px 20px 24px;overflow:auto;height:min(78vh,820px);min-height:460px}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,88vw);z-index:3;transform:translateX(100%);transition:transform .25s ease}
+.stage.open .drawer{transform:none}
+aside{height:100%;overflow:auto;padding:18px 20px 24px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(0,0,0,.10)}
+.ptog{position:absolute;top:50%;left:-36px;width:36px;height:64px;margin-top:-32px;display:grid;place-items:center;padding:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;cursor:pointer;box-shadow:-4px 0 14px rgba(0,0,0,.08)}
+.ptog:hover{color:var(--acc)}
+.ptog svg{width:18px;height:18px;transition:transform .25s ease}
+.stage.open .ptog svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.drawer,.ptog svg{transition:none}}
 aside h2{font:800 26px/1.1 "Archivo",sans-serif;font-stretch:112%;margin:0 0 4px;overflow-wrap:anywhere}
 aside h3{font:700 15px "Archivo",sans-serif;color:var(--mut);margin:20px 0 6px}
 .meta{color:var(--mut);font-size:15px;margin:0 0 4px}
@@ -88,14 +95,12 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
-.mapbtns{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}
-.mapbtn{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.mapbtn:hover{border-color:var(--ink)}
-.stage.wide{grid-template-columns:minmax(0,1fr)}
-.stage.wide aside{display:none}
-.stage.wide .map{height:calc(100dvh - var(--ctrlh, 80px));min-height:460px}
-@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);height:auto;min-height:0}.map{height:64vh;min-height:380px}}
-@media(max-width:600px){.map{height:auto;aspect-ratio:1/1;min-height:340px}.stage.wide .map{aspect-ratio:auto}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
+@media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
+  aside{border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12)}
+  .ptog{top:-36px;left:50%;width:64px;height:36px;margin:0 0 0 -32px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+  .ptog svg{transform:rotate(90deg)}.stage.open .ptog svg{transform:rotate(-90deg)}
+  .hint{display:none}}
+@media(max-width:600px){.map{min-height:420px}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
 </style>
 </head>
 <body>
@@ -141,8 +146,8 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   </div>
 </div>
 <main class="stage">
-  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><div class="mapbtns"><button type="button" class="mapbtn" id="wide" aria-pressed="false" aria-controls="panel">Bigger map</button></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom.</p></div>
-  <aside id="panel" aria-live="polite"></aside>
+  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p></div>
+  <div class="drawer" id="drawer"><button type="button" class="ptog" id="ptog" aria-expanded="false" aria-controls="panel" aria-label="Show panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><aside id="panel" aria-live="polite"></aside></div>
 </main>
 <footer class="band foot">
   <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from Valve. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
@@ -187,25 +192,32 @@ function boot(d) {
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
   for (const n of N) n.deg = adj[n.i].length;
   $("#names").innerHTML = N.map(n => `<option value="${esc(n.nick)}">`).join("");
-  let startWide = false; try { startWide = localStorage.getItem("wcsm-wide") === "1"; } catch (e) {}
-  if (startWide) { stage.classList.add("wide"); wideBtn.setAttribute("aria-pressed", true); wideBtn.textContent = "Show panel"; document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px"); }
+  ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel();
   document.fonts?.load('16px "Noto Color Emoji"', "🇸🇪🇧🇷").then(draw).catch(() => {});
   document.fonts?.load('600 13px "Archivo"').then(draw).catch(() => {});
 }
-const stage = $(".stage"), wideBtn = $("#wide");
-function setWide(on, scroll) {
-  stage.classList.toggle("wide", on);
-  wideBtn.setAttribute("aria-pressed", on);
-  wideBtn.textContent = on ? "Show panel" : "Bigger map";
-  document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px");
-  try { localStorage.setItem("wcsm-wide", on ? "1" : "0"); } catch (e) {}
-  if (!D) return;
-  size(); if (sel) select(sel, true); else fit(vN, 0);
-  if (on && scroll) $(".controls").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+// The map fills the window; the panel slides over it from the right (from below on phones).
+const stage = $(".stage"), drawer = $("#drawer"), ptog = $("#ptog");
+const ctrlH = () => document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px");
+window.addEventListener("resize", ctrlH);
+const isOpen = () => stage.classList.contains("open");
+const sheet = () => matchMedia("(max-width:700px)").matches;
+// the part of the map the panel doesn't cover
+const viewBox = () => { const W = map.clientWidth, H = map.clientHeight; if (!isOpen()) return [W, H]; return sheet() ? [W, H - drawer.offsetHeight] : [W - drawer.offsetWidth, H]; };
+function setOpen(on) {
+  stage.classList.toggle("open", on);
+  ptog.setAttribute("aria-expanded", on); ptog.setAttribute("aria-label", on ? "Hide panel" : "Show panel");
 }
-wideBtn.addEventListener("click", () => setWide(!stage.classList.contains("wide"), true));
+// keep a picked player in sight when the panel opens over them
+function keepInView(n) {
+  const [W, H] = viewBox(), [x, y] = P(n), m = 48;
+  if (x > m && x < W - m && y > m && y < H - m) return;
+  const dx = x < m || x > W - m ? W / 2 - x : 0, dy = y < m || y > H - m ? H / 2 - y : 0;
+  d3.select(cv).transition().duration(450).call(zoom.translateBy, dx / t.k, dy / t.k);
+}
+ptog.addEventListener("click", () => setOpen(!isOpen()));
 function size() { const r = map.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 const ro = new ResizeObserver(() => { if (!D) return; size(); draw(); }); ro.observe(map);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readCol(); draw(); });
@@ -225,7 +237,7 @@ function apply(refit) {
 }
 function fit(list, ms) {
   if (!list.length) { draw(); return; }
-  const W = map.clientWidth, H = map.clientHeight;
+  const [W, H] = viewBox();
   const x0 = d3.min(list, n => n.x - n.r), x1 = d3.max(list, n => n.x + n.r), y0 = d3.min(list, n => n.y - n.r) - 40, y1 = d3.max(list, n => n.y + n.r);
   const k = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60), 3);
   if (!ctr.size && list.length > 400) k0 = k;
@@ -341,20 +353,20 @@ cv.addEventListener("pointermove", ev => {
 });
 cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; hovE = null; });
 cv.addEventListener("click", ev => {
-  const n = hit(ev); if (n) return select(n);
+  const n = hit(ev); if (n) { select(n); setOpen(true); keepInView(n); return; }
   // open the pair the tooltip shows when the pointer is where it was hovering (clicks round to whole pixels)
   const [cx, cy] = d3.pointer(ev, cv);
   const e = hovE && Math.hypot(cx - hovXY[0], cy - hovXY[1]) < 3 ? hovE : hitE(ev);
   if (e) {
     if (sel !== e.a && sel !== e.b) { const [mx, my] = d3.pointer(ev, cv), [ax, ay] = P(e.a), [bx, by] = P(e.b); sel = Math.hypot(ax - mx, ay - my) <= Math.hypot(bx - mx, by - my) ? e.a : e.b; }
-    selE = e; tip.style.opacity = 0; renderPanel(); draw(); return;
+    selE = e; tip.style.opacity = 0; renderPanel(); draw(); setOpen(true); keepInView(sel); return;
   }
   if (sel) { sel = null; selE = null; renderPanel(); draw(); }
 });
 
 function select(n, zoomTo) {
   sel = n; selE = null; renderPanel(); draw();
-  if (zoomTo) { const k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(map.clientWidth / 2 - k * n.x, map.clientHeight / 2 - k * n.y).scale(k)); }
+  if (zoomTo) { setOpen(true); const [W, H] = viewBox(), k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - k * n.x, H / 2 - k * n.y).scale(k)); }
 }
 const natTxt = n => n.cc === "xx" ? "Nationality not found" : `${esc(NAME[n.cc])}${n.cc2.length ? n.cc2.map(c => ` · <span class="fl">${flag(c)}</span> ${esc(NAME[c] || c.toUpperCase())}`).join("") : ""}${n.est ? " (estimated from teammates)" : n.natsrc === "lookup" ? ' <span class="small">(stats sites; not on Liquipedia)</span>' : ""}`;
 const teamList = e => [...new Set(e.teams.map(x => x[0]))].join(", ");
