@@ -1,0 +1,238 @@
+[
+  {
+    "alternateid": "",
+    "birthdate": "1994-10-07",
+    "deathdate": "0000-01-01",
+    "earnings": 4165,
+    "earningsbyyear": {
+      "2014": 455,
+      "2015": 170,
+      "2016": 452,
+      "2017": 1793,
+      "2019": 1203,
+      "2024": 92
+    },
+    "extradata": {
+      "banned": "",
+      "role": "coach",
+      "roles": {
+        "1": "coach"
+      }
+    },
+    "id": "Zitte",
+    "links": {
+      "esea": "https://play.esea.net/users/597269",
+      "esl": "https://web.archive.org/web/play.eslgaming.com/counterstrike/csgo/player/5313940",
+      "facebook": "https://facebook.com/rasmusjohanssongu",
+      "faceitdb": "https://faceitdb.com/profile/faceit/5c21f070-b153-4373-8aa3-66e77a240ddd",
+      "steam64ID": "https://steamcommunity.com/profiles/76561198012893740",
+      "twitch": "https://www.twitch.tv/ZitteCS",
+      "twitter": "https://twitter.com/ZitteCS"
+    },
+    "localizedname": "",
+    "name": "Rasmus Johansson Gustafsson",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "100592_staff_Zitte",
+    "pageid": 100592,
+    "pagename": "Zitte",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "staff",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "",
+    "birthdate": "1999-03-07",
+    "deathdate": "0000-01-01",
+    "earnings": 66939,
+    "earningsbyyear": {
+      "2016": 43,
+      "2017": 105,
+      "2018": 1092,
+      "2019": 1905,
+      "2020": 4370,
+      "2021": 20590,
+      "2022": 8096,
+      "2023": 15976,
+      "2024": 6350,
+      "2025": 6611,
+      "2026": 1802
+    },
+    "extradata": {
+      "banned": "",
+      "role": "igl",
+      "role2": "rifler",
+      "roles": {
+        "1": "igl",
+        "2": "rifler"
+      }
+    },
+    "id": "Jackinho",
+    "links": {
+      "esea": "https://play.esea.net/users/972214",
+      "faceitdb": "https://faceitdb.com/profile/faceit/8f3b1ba9-a32e-4378-9399-fd4bc5af8247",
+      "instagram": "https://www.instagram.com/jackinho177",
+      "steam64ID": "https://steamcommunity.com/profiles/76561198072089680",
+      "twitch": "https://www.twitch.tv/jackinho19",
+      "twitter": "https://twitter.com/JackinhoCS",
+      "youtube": "https://www.youtube.com/@jackinhocs"
+    },
+    "localizedname": "",
+    "name": "Jack Ström Mattsson",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "101213_player_Jackinho",
+    "pageid": 101213,
+    "pagename": "Jackinho",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "player",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "noeldinho",
+    "birthdate": "1997-01-20",
+    "deathdate": "0000-01-01",
+    "earnings": 16582,
+    "earningsbyyear": {
+      "2016": 299,
+      "2017": 430,
+      "2018": 6002,
+      "2019": 3358,
+      "2020": 2294,
+      "2021": 2721,
+      "2023": 1477
+    },
+    "extradata": {
+      "banned": "",
+      "role": "igl",
+      "role2": "rifle",
+      "roles": {
+        "1": "igl",
+        "2": "rifle"
+      }
+    },
+    "id": "melonhead",
+    "links": {
+      "esea": "https://play.esea.net/users/976357",
+      "faceitdb": "https://faceitdb.com/profile/faceit/35c247b1-ffe1-46aa-be3c-8e11bbf81fa6",
+      "instagram": "https://www.instagram.com/noelraki",
+      "steam64ID": "https://steamcommunity.com/profiles/76561198134080072",
+      "twitch": "https://www.twitch.tv/melonheadxp",
+      "twitter": "https://twitter.com/melonheadxp"
+    },
+    "localizedname": "",
+    "name": "Noel Raki",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "114185_player_melonhead",
+    "pageid": 114185,
+    "pagename": "Melonhead",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "player",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "",
+    "birthdate": "1994-01-27",
+    "deathdate": "0000-01-01",
+    "earnings": 18442,
+    "earningsbyyear": {
+      "2016": 1806,
+      "2017": 4695,
+      "2018": 7790,
+      "2019": 3750,
+      "2020": 400
+    },
+    "extradata": {
+      "banned": "",
+      "role": "coach",
+      "roles": {
+        "1": "coach"
+      }
+    },
+    "id": "djL",
+    "links": {
+      "esea": "https://play.esea.net/users/631332",
+      "faceitdb": "https://faceitdb.com/profile/faceit/89c55e5b-ef21-4f2e-8442-02e5b947c9c6",
+      "instagram": "https://www.instagram.com/danielnarancic",
+      "steam64ID": "https://steamcommunity.com/profiles/76561197981103659",
+      "twitch": "https://www.twitch.tv/officialdjl",
+      "twitter": "https://twitter.com/djLCSGO"
+    },
+    "localizedname": "",
+    "name": "Daniel Narancic",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "116507_staff_djL",
+    "pageid": 116507,
+    "pagename": "DjL",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "Iberian_Soul",
+    "teamtemplate": "iberian soul",
+    "type": "staff",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "LAXLINA",
+    "birthdate": "1997-02-12",
+    "deathdate": "0000-01-01",
+    "earnings": 10566,
+    "earningsbyyear": {
+      "2015": 289,
+      "2016": 967,
+      "2017": 824,
+      "2018": 432,
+      "2019": 940,
+      "2020": 352,
+      "2021": 6663,
+      "2022": 100
+    },
+    "extradata": {
+      "banned": "",
+      "role": "coach",
+      "roles": {
+        "1": "coach"
+      }
+    },
+    "id": "Kevve",
+    "links": {
+      "esea": "https://play.esea.net/users/551523",
+      "faceitdb": "https://faceitdb.com/profile/faceit/c607ab81-80b7-4411-a4ff-359bdd54a34c",
+      "steam64ID": "https://steamcommunity.com/profiles/76561198053941551",
+      "twitter": "https://twitter.com/KevveCS"
+    },
+    "localizedname": "",
+    "name": "Kevin Bohlin",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "128613_staff_Kevve",
+    "pageid": 128613,
+    "pagename": "Kevve_(Swedish_player)",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "staff",
+    "wiki": "counterstrike"
+  }
+]

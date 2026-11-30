@@ -1,0 +1,196 @@
+[
+  {
+    "alternateid": "oddtexture, 0dd, odd--",
+    "birthdate": "2009-09-12",
+    "deathdate": "0000-01-01",
+    "earnings": 53,
+    "earningsbyyear": {
+      "2026": 53
+    },
+    "extradata": {
+      "banned": "",
+      "firstname": "Emil",
+      "lastname": "Molenda",
+      "role": "awper",
+      "roles": {
+        "1": "awper"
+      }
+    },
+    "id": "odd",
+    "links": {
+      "twitch": "https://www.twitch.tv/oddtexture",
+      "twitter": "https://twitter.com/odd_cs2",
+      "youtube": "https://www.youtube.com/@oddtexture"
+    },
+    "localizedname": "",
+    "name": "Emil Molenda",
+    "namespace": 0,
+    "nationality": "Poland",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "384175_player_odd",
+    "pageid": 384175,
+    "pagename": "0dd",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "SpawnPoint",
+    "teamtemplate": "",
+    "type": "player",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "Lunaerius",
+    "birthdate": "2009-11-05",
+    "deathdate": "0000-01-01",
+    "earnings": 53,
+    "earningsbyyear": {
+      "2026": 53
+    },
+    "extradata": {
+      "banned": "",
+      "firstname": "Lucas",
+      "lastname": "Sahlén",
+      "role": "rifler",
+      "roles": {
+        "1": "rifler"
+      }
+    },
+    "id": "Lunar",
+    "links": {
+      "twitch": "https://www.twitch.tv/lunaeriusta",
+      "twitter": "https://twitter.com/Lunaerius__"
+    },
+    "localizedname": "",
+    "name": "Lucas Sahlén",
+    "namespace": 0,
+    "nationality": "Sweden",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "384174_player_Lunar",
+    "pageid": 384174,
+    "pagename": "Lunar",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "Tumba_Gymnasium_Esport",
+    "teamtemplate": "tumba gymnasium esport",
+    "type": "player",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "Adv6nZ",
+    "birthdate": "2002-12-21",
+    "deathdate": "0000-01-01",
+    "earnings": 0,
+    "earningsbyyear": [],
+    "extradata": {
+      "banned": "",
+      "firstname": "Adrián",
+      "lastname": "Dósa",
+      "role": "entry",
+      "role2": "lurker",
+      "roles": {
+        "1": "entry",
+        "2": "lurker"
+      }
+    },
+    "id": "Adv6nZ",
+    "links": {
+      "faceit": "https://www.faceit.com/en/players/Adv6nZ",
+      "twitch": "https://www.twitch.tv/pentalof",
+      "twitter": "https://twitter.com/Pentalof"
+    },
+    "localizedname": "Dósa Adrián",
+    "name": "Dósa Adrián",
+    "namespace": 0,
+    "nationality": "Hungary",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "384166_player_Adv6nZ",
+    "pageid": 384166,
+    "pagename": "Juanadrin",
+    "region": "Europe",
+    "status": "Active",
+    "teampagename": "Free_Agent",
+    "teamtemplate": "",
+    "type": "player",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "",
+    "birthdate": "1998-01-05",
+    "deathdate": "0000-01-01",
+    "earnings": 0,
+    "earningsbyyear": [],
+    "extradata": {
+      "banned": "",
+      "role": "caster",
+      "role2": "analyst",
+      "roles": {
+        "1": "caster",
+        "2": "analyst"
+      }
+    },
+    "id": "Siberian",
+    "links": {
+      "instagram": "https://www.instagram.com/siberiancaster",
+      "telegram": "https://telegram.me/siberiancaster",
+      "twitch": "https://www.twitch.tv/siberiancaster",
+      "twitter": "https://twitter.com/siberiancaster",
+      "vk": "https://www.vk.com/siberiancaster"
+    },
+    "localizedname": "Дмитрий Котсарев",
+    "name": "Dmitriy Kotsarev",
+    "namespace": 0,
+    "nationality": "Russia",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "383788_staff_Siberian",
+    "pageid": 383788,
+    "pagename": "Siberian",
+    "region": "CIS",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "staff",
+    "wiki": "counterstrike"
+  },
+  {
+    "alternateid": "",
+    "birthdate": "1993-06-14",
+    "deathdate": "0000-01-01",
+    "earnings": 0,
+    "earningsbyyear": [],
+    "extradata": {
+      "banned": "",
+      "role": "caster",
+      "role2": "host",
+      "roles": {
+        "1": "caster",
+        "2": "host"
+      }
+    },
+    "id": "сracken",
+    "links": {
+      "instagram": "https://www.instagram.com/cybercracken",
+      "twitch": "https://www.twitch.tv/cybercracken",
+      "twitter": "https://twitter.com/cybercracken",
+      "vk": "https://www.vk.com/cybercracken",
+      "youtube": "https://www.youtube.com/cracken52"
+    },
+    "localizedname": "Дмитрий Князькин",
+    "name": "Dmitry Knyazkin",
+    "namespace": 0,
+    "nationality": "Russia",
+    "nationality2": "",
+    "nationality3": "",
+    "objectname": "383055_staff_сracken",
+    "pageid": 383055,
+    "pagename": "Cracken_(Russian_talent)",
+    "region": "CIS",
+    "status": "Active",
+    "teampagename": "",
+    "teamtemplate": "",
+    "type": "staff",
+    "wiki": "counterstrike"
+  }
+]
