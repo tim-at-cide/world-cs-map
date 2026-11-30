@@ -1,0 +1,38 @@
+# Roadmap: Liquipedia data
+
+Written 30 Nov 2026, after Liquipedia API (LiquipediaDB, v3) access was granted. Builds on [data-review.md](data-review.md).
+
+## Ground rules
+
+- **The API key never goes in a page.** Pages are public code. The key lives in the `LIQUIPEDIA_API_KEY` repository secret, and only the GitHub Action uses it. Liquipedia's terms also say not to share the key with third parties.
+- **Fetch on a schedule, never live.** The Action saves results to `data/`, and the maps read those files. This follows Liquipedia's rule to cache and re-use results for as long as possible.
+- **Stay within the plan's rate limit.** The limit is shown in the LiquipediaDB dashboard (no public number). Set `REQUEST_DELAY` and `MAX_REQUESTS` in the workflow to match it.
+- **Credit Liquipedia on every page that uses its data:** "Data from Liquipedia, CC-BY-SA 3.0" with a link.
+- **Don't copy Liquipedia images or logos.** Many are under separate licences that may not be compatible with CC-BY-SA.
+
+## Setup
+
+1. Check the rate limit in the LiquipediaDB dashboard.
+2. Create the repo (done: `tim-at-cide/world-cs-map`, public).
+3. Add the `LIQUIPEDIA_API_KEY` repository secret: Settings → Secrets and variables → Actions → New repository secret.
+4. Push the fetch script and workflow (done).
+5. Test run: Actions → Fetch Liquipedia data → Run workflow → `sample`. Saves 5 rows per table to `data/sample/` and logs the field names.
+6. Adjust the script to the real fields and set the request settings to the rate limit, then run `full`. With a low limit this takes several runs; each picks up where the last stopped.
+7. Turn on the weekly schedule in the workflow once a full pull has worked.
+
+## Tables to pull (Counter-Strike wiki)
+
+| Table | Key fields | What it fixes or adds |
+| --- | --- | --- |
+| `player` | birth date, nationality (up to three), region, status, earnings, current team | Age and earnings on the scouting card. Second nationalities for Valve's region rule (majority citizenship). Replaces the Ensigame and Hotspawn nationality lookups |
+| `squadplayer` | join, leave and inactive dates, role, position, type (player or staff), status | Pair scores going back years before Oct 2024. Benched vs inactive vs retired, fixing the weakest data. Exact time on team, roles and coaches |
+| `transfer` | player, from and to teams, roles, date | A market feed that's no longer a month late |
+
+## Build order
+
+1. **Player IDs.** Match each Valve nickname to a Liquipedia page name and use that as the player ID. Fixes renames splitting one player into two and replaces the 68 shared nicknames separated by hand. Expect a few tier-3 players to need checking by hand.
+2. **Nationality swap and real statuses.**
+3. **Pair scores from full roster history.** The biggest upgrade to the core chemistry feature.
+4. **Scouting card:** age, role, earnings.
+5. **Roles in the roster builder** (warn when there's no in-game leader or AWPer), target board by role, coaches layer.
+6. **Go live:** GitHub Pages for a public link, then post a usable version on X.
