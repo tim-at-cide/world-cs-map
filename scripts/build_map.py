@@ -314,13 +314,15 @@ def main() -> None:
     options = []
     cands_of = {}
     for key, v in valve.items():
-        cands = [c for c in by_nick.get(norm(v["nick"]), set()) if c in PEOPLE]
+        cands = sorted(c for c in by_nick.get(norm(v["nick"]), set()) if c in PEOPLE)
         cands_of[key] = cands
         for c in cands:
-            options.append((candidate_score(v, c), -v["tier"], key, c))
-    options.sort(key=lambda o: (-o[0], o[1]))
+            options.append((candidate_score(v, c), 1 if lp_cc(PEOPLE[c]) == v["cc"] else 0, team_hits(v, c), v["tier"], key, c))
+    # strongest first; ties go to the same nationality, then more shared teams, then
+    # the higher-ranked Valve player, then names, so every build gives the same result
+    options.sort(key=lambda o: (-o[0], -o[1], -o[2], -o[3], o[4], o[5]))
     used: dict[str, str] = {}
-    for sc, _, key, page in options:
+    for sc, _, _, _, key, page in options:
         if sc < 3 or match[key] or page in used or not plausible(valve[key], page):
             continue
         match[key] = page
@@ -332,14 +334,14 @@ def main() -> None:
     for key, v in valve.items():
         if match[key]:
             continue
-        for c in sorted(cands_of[key], key=lambda c: -candidate_score(v, c)):
+        for c in sorted(cands_of[key], key=lambda c: (-candidate_score(v, c), c)):
             other = used.get(c)
             if other and valve[other]["cc"] == v["cc"] and norm(valve[other]["nick"]) != norm(v["nick"]) and plausible(v, c):
                 alias[key] = other
                 break
     review = []
     for key, v in valve.items():
-        cands = sorted(cands_of[key], key=lambda c: -candidate_score(v, c))
+        cands = sorted(cands_of[key], key=lambda c: (-candidate_score(v, c), c))
         if key in alias:
             review.append([v["nick"], v["cc"], match[alias[key]], f"merged into {valve[alias[key]]['nick']} (renamed)", " | ".join(cands[:5])])
             continue
@@ -526,7 +528,7 @@ def main() -> None:
         now = any(s[3] for s in spans)
         recent = any((today - s[2]).days <= RECENT_DAYS for s in spans)
         p0 = round(54 * (1 - math.exp(-months / 13.6)), 1)
-        p1 = 8 * min(periods - 1, 3)
+        p1 = 8 * max(0, min(periods - 1, 3))
         p2 = 10 if now else 5 if recent else 0
         score = round(p0 + p1 + p2)
         ve = None
@@ -553,9 +555,9 @@ def main() -> None:
         pair = (min(ia, ib), max(ia, ib))
         if pair in lp_pairs:
             continue
-        months, periods, now = ve["months"], ve["periods"], ve["now"]
+        months, periods, now = ve["months"], max(1, ve["periods"]), ve["now"]
         p0 = round(54 * (1 - math.exp(-months / 13.6)), 1)
-        p1 = 8 * min(periods - 1, 3)
+        p1 = 8 * max(0, min(periods - 1, 3))
         p2 = 10 if now else 0
         edges.append([pair[0], pair[1], round(p0 + p1 + p2), months, ve["n"], periods, now, p0, p1, p2, ve["teams"]])
         extra += 1
@@ -601,7 +603,7 @@ def main() -> None:
     graph = {
         "updated": today.strftime("%-d %b %Y"),
         "lastdata": today.isoformat(),
-        "countries": {cc: C.names[cc] for cc in sorted({n["cc"] for n in nodes}) if cc in C.names},
+        "countries": {cc: C.names[cc] for cc in sorted({n["cc"] for n in nodes} | {c[1] for c in coaches}) if cc in C.names},
         "old_clusters": old_clusters,
         "nodes": nodes,
         "edges": edges,

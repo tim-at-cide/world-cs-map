@@ -46,7 +46,7 @@ input[type=search]{font:500 16px "Archivo",sans-serif;color:var(--ink);backgroun
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .btn{border:1px solid var(--line);color:var(--ink)}
 .btn[aria-expanded=true]{border-color:var(--ink)}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #cnt{color:var(--mut);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:600 14px "Archivo",sans-serif;color:var(--bg);background:var(--ink);border:0;border-radius:99px;padding:6px 11px;min-height:34px;cursor:pointer}
@@ -63,6 +63,7 @@ details.more summary{cursor:pointer;color:var(--mut);padding:8px 4px}
 .morebox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}
 .flt{font:500 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
 .flt[aria-pressed=false]{color:var(--mut);text-decoration:line-through}
+.flt{display:inline-flex;align-items:center;gap:7px}.flt .k{width:10px;height:10px}.flt[aria-pressed=false] .k{opacity:.35}
 .stage{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .map{position:relative;height:calc(100dvh - var(--ctrlh, 80px));min-height:460px;overflow:hidden;touch-action:none}
 .map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
@@ -121,15 +122,18 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 .phead #pcount{font-weight:600}
 .phead #pmsg{color:var(--acc);font-size:14.5px}
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
-.ptable{min-width:1040px}
+.ptable{min-width:960px}
+.ptable td.tn,.ptable td.rl{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
 .ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
 .ptable th.n button{text-align:right}
-.ptable th button[aria-sort]{color:var(--ink)}
-.ptable td{padding:6px 8px;vertical-align:middle;white-space:nowrap}
+.ptable th[aria-sort] button{color:var(--ink)}
+.ptable td.none{white-space:normal;padding:28px 12px;color:var(--mut);text-align:center}
+.ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
 .ptable td:first-child,.ptable th:first-child{width:52px;padding-left:8px}
 .ptable tbody tr:hover{background:var(--land)}
-.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .lnk{font:700 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
 .lnk:hover{color:var(--acc)}
 .add{font:700 20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -138,7 +142,10 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 .add.full{opacity:.4}
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .st.free i{background:var(--acc)}.st.benched i,.st.staff i,.st.retired i,.st.unknown i{background:none;border:1.5px solid var(--off)}
-@media(max-width:600px){.pfilters input[type=search]{width:100%}}
+@media(max-width:600px){.pfilters input[type=search]{width:100%}
+  .key{display:none}.lede{font-size:15.5px;margin-top:8px}.views{margin-top:12px}
+  .controls #q{order:1}.controls #cbtn{order:2}.controls details.more{order:3}.controls .seg{order:4}.controls #cnt{order:5}.controls .chips{order:6}
+  .ptable{min-width:760px}.ptable th:nth-child(3),.ptable td.ctry{display:none}}
 .builder{border-top:1px solid var(--line)}
 .builder[hidden]{display:none}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 44px;align-items:start}
@@ -184,7 +191,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 <header class="band top">
   <div>
     <h1>Player Pool</h1>
-    <p class="lede">Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. Player data from Liquipedia.</p>
+    <p class="lede">Every pro Counter-Strike player and free agent: who they've played with, where they're from and where they are now. Explore the map, filter the list, build your five. Data from Liquipedia.</p>
     <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">Players</button><button type="button" data-view="team" aria-pressed="false">Team builder</button></div>
   </div>
   <ul class="key" aria-label="Key">
@@ -206,15 +213,15 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
     <button type="button" data-lvl="9999" aria-pressed="true">All</button>
   </div>
   <span id="cnt">Loading…</span>
-  <details class="more"><summary>More filters</summary>
+  <details class="more"><summary>Status and score filters</summary>
     <div class="morebox">
       <label for="min">Min score <input type="range" id="min" min="0" max="80" step="5" value="0"> <b id="minv">0</b></label>
-      <button type="button" class="flt" data-st="signed" aria-pressed="true">On a team</button>
-      <button type="button" class="flt" data-st="free" aria-pressed="true">Free agent</button>
-      <button type="button" class="flt" data-st="benched" aria-pressed="true">Benched</button>
-      <button type="button" class="flt" data-st="staff" aria-pressed="true">Coach or staff</button>
-      <button type="button" class="flt" data-st="retired" aria-pressed="true">Inactive or retired</button>
-      <button type="button" class="flt" data-st="unknown" aria-pressed="true">Unclear</button>
+      <button type="button" class="flt" data-st="signed" aria-pressed="true"><i class="k on"></i>On a team</button>
+      <button type="button" class="flt" data-st="free" aria-pressed="true"><i class="k fa"></i>Free agent</button>
+      <button type="button" class="flt" data-st="benched" aria-pressed="true"><i class="k off"></i>Benched</button>
+      <button type="button" class="flt" data-st="staff" aria-pressed="true"><i class="k off"></i>Coach or staff</button>
+      <button type="button" class="flt" data-st="retired" aria-pressed="true"><i class="k off"></i>Inactive or retired</button>
+      <button type="button" class="flt" data-st="unknown" aria-pressed="true"><i class="k off"></i>Unclear</button>
     </div>
   </details>
   <div class="pop" id="pop" hidden>
@@ -280,8 +287,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const flag = cc => cc === "xx" ? "🏳️" : String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
 const ST = {signed:"On a team", free:"Free agent", benched:"Benched", staff:"Coach or staff", retired:"Inactive or retired", unknown:"Status unclear"};
 const HOLLOW = new Set(["benched", "staff", "retired", "unknown"]);
-const ROLE = {igl:"In-game leader", awp:"AWPer", awper:"AWPer", rifle:"Rifler", rifler:"Rifler", entry:"Entry", lurk:"Lurker", lurker:"Lurker", support:"Support", anchor:"Anchor", coach:"Coach", analyst:"Analyst", manager:"Manager"};
-const roleTxt = s => s ? s.split(", ").map(r => ROLE[r.toLowerCase()] || r).filter((v, i, a) => a.indexOf(v) === i).join(", ") : "";
+const ROLE = {igl:"In-game leader", awp:"AWPer", awper:"AWPer", rifle:"Rifler", rifler:"Rifler", entry:"Entry", entryfragger:"Entry", "entry fragger":"Entry", lurk:"Lurker", lurker:"Lurker", support:"Support", anchor:"Anchor", coach:"Coach", "head coach":"Coach", "assistant coach":"Assistant coach", analyst:"Analyst", "broadcast analyst":"Broadcast analyst", manager:"Manager", caster:"Caster", interviewer:"Interviewer"};
+const roleTxt = s => s ? s.split(", ").map(r => ROLE[r.toLowerCase()] || (r.charAt(0).toUpperCase() + r.slice(1))).filter((v, i, a) => v && a.indexOf(v) === i).join(", ") : "";
 const age = s => { if (!s) return ""; const b = new Date(s + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
 const lpUrl = p => "https://liquipedia.net/counterstrike/" + encodeURIComponent(p).replace(/%2F/g, "/");
 const mon = s => s ? new Date(s + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
@@ -355,7 +362,9 @@ function fit(list, ms) {
   const x0 = d3.min(list, n => n.x - n.r), x1 = d3.max(list, n => n.x + n.r), y0 = d3.min(list, n => n.y - n.r) - 40, y1 = d3.max(list, n => n.y + n.r);
   const k = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60), 3);
   if (!ctr.size && list.length > 400) k0 = k;
-  const tr = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k);
+  const slack = H - k * (y1 - y0 + 60);   // spare height when the players are wider than the box
+  const ty = slack > 80 ? 30 + Math.min(slack / 2, 50) - k * y0 : H / 2 - k * (y0 + y1) / 2;
+  const tr = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, ty).scale(k);
   (ms ? d3.select(cv).transition().duration(ms) : d3.select(cv)).call(zoom.transform, tr);
 }
 const rad = n => Math.max(1.3, n.r * Math.pow(Math.min(1, t.k), 0.72) * Math.pow(Math.max(1, t.k), 0.3));
@@ -604,6 +613,12 @@ function bootTeam(d) {
   Promise.all([document.fonts?.load('800 56px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
   if (shared) setView("team");
 }
+window.addEventListener("hashchange", () => {
+  if (!D || !location.hash.includes("p=")) return;
+  const q = new URLSearchParams(location.hash.slice(1));
+  applyTeam({n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || ""});
+  $("#tname").value = team.name; setView("team");
+});
 function addToTeam(i) {
   if (team.p.includes(i)) return "in";
   const k = team.p.indexOf(null);
@@ -729,18 +744,20 @@ function renderBuilder() {
 }
 
 // ================= Players: every player on the map as a table =================
+// sort: the value to sort on, or null when unknown (unknowns always go last);
+// first: the direction a first click sorts in (1 = A to Z / low to high)
 const COLS = [
-  {k: "add", l: "", sort: null},
-  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase()},
-  {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase()},
-  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status)},
-  {k: "now", l: "Team now", sort: n => (n.status === "signed" || n.status === "benched" ? n.now : "~").toLowerCase()},
-  {k: "role", l: "Role", sort: n => roleTxt(n.roles) || "~"},
-  {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? 99 : age(n.birth)},
-  {k: "best", l: "Best team rank", n: 1, sort: n => n.best},
-  {k: "m", l: "Ranked matches", n: 1, sort: n => -n.m},
-  {k: "deg", l: "Teammates on map", n: 1, sort: n => -n.deg},
-  {k: "earn", l: "Prize money", n: 1, sort: n => -n.earn},
+  {k: "add", l: "Team", sort: null},
+  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1},
+  {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1},
+  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1},
+  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1},
+  {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
+  {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
+  {k: "best", l: "Best rank", n: 1, sort: n => n.best < 999 ? n.best : null, first: 1, tip: "Best Valve ranking of a team they played for"},
+  {k: "m", l: "Matches", n: 1, sort: n => n.m || null, first: -1, tip: "Valve-ranked matches since Apr 2024"},
+  {k: "deg", l: "Teammates", n: 1, sort: n => n.deg || null, first: -1, tip: "Teammates on the map"},
+  {k: "earn", l: "Prize money", n: 1, sort: n => n.earn || null, first: -1},
 ];
 let psort = {k: "best", dir: 1}, pRows = [], pTimer = null, pReady = false;
 function fillFilters() {
@@ -767,24 +784,30 @@ function filtered() {
 function renderTable() {
   fillFilters();
   const col = COLS.find(c => c.k === psort.k);
-  pRows = filtered().sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x < y ? -1 : x > y ? 1 : 0) * psort.dir || a.best - b.best || a.nick.localeCompare(b.nick); });
-  $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : '<span class="small" style="padding:0 8px">Team</span>'}</th>`).join("");
+  pRows = filtered().sort((a, b) => {
+    const x = col.sort(a), y = col.sort(b);
+    if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
+    else if (x !== y) return (x < y ? -1 : 1) * psort.dir;
+    return (a.best - b.best) || a.nick.localeCompare(b.nick);
+  });
+  $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#pbody").innerHTML = pRows.map(n => {
     const inT = team.p.includes(n.i), a = age(n.birth);
     return `<tr><td><button type="button" class="add${!inT && full ? " full" : ""}" data-padd="${n.i}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(n.nick) + " from" : "Add " + esc(n.nick) + " to"} your team" title="${inT ? "In your team: click to remove" : full ? "Your five is full" : "Add to your team"}">${inT ? "✓" : "+"}</button></td>`
       + `<td class="pn"><button type="button" class="lnk" data-show="${n.i}"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</button>${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
-      + `<td>${esc(NAME[n.cc] || "–")}</td>`
+      + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span></td>`
-      + `<td>${esc(n.now || "")}</td><td>${esc(roleTxt(n.roles))}</td>`
+      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td><td class="n">${n.best < 999 ? "#" + n.best : ""}</td><td class="n">${n.m || ""}</td><td class="n">${n.deg}</td><td class="n">${n.earn ? money(n.earn) : ""}</td></tr>`;
   }).join("");
+  if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
   $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players`;
 }
 $("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
 $("#players").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
-  if (b.dataset.sort) { psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: 1}; renderTable(); }
+  if (b.dataset.sort) { psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: COLS.find(c => c.k === b.dataset.sort).first}; renderTable(); }
   else if (b.dataset.padd) {
     const i = +b.dataset.padd, n = N[i];
     if (team.p.includes(i)) { removeFromTeam(i); $("#pmsg").textContent = `${n.nick} removed from your team.`; }
@@ -792,10 +815,10 @@ $("#players").addEventListener("click", ev => {
     renderTable();
   }
   else if (b.dataset.show) { setView("map"); select(N[+b.dataset.show], true); }
-  else if (b.id === "preset") { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; renderTable(); }
+  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; renderTable(); }
   else if (b.id === "pcsv") {
     const head = ["nickname", "name", "country", "status", "team_now", "roles", "age", "best_valve_team_rank", "valve_ranked_matches", "teammates_on_map", "prize_money_usd", "liquipedia_page"];
-    const cell = v => { const t = String(v ?? ""); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", ST[n.status], n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.m, n.deg, n.earn || "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
@@ -898,7 +921,8 @@ $("#postx").addEventListener("click", async () => {
   }
   let copied = false;
   if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-    try { await navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]); copied = true; } catch (e) {}
+    // some browsers hold the copy (e.g. waiting for focus): give it a second, then download instead
+    try { copied = await Promise.race([navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]).then(() => true), new Promise(r => setTimeout(() => r(false), 1200))]); } catch (e) {}
   }
   if (!copied) await downloadCard();
   const w = window.open(intent, "_blank");

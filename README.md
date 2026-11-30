@@ -22,7 +22,7 @@ Who is on it: everyone on a Valve top-150 roster since 2024, plus active free ag
 python3 scripts/build_map.py      # needs: pip install pycountry; cd scripts/layout && npm install
 ```
 
-`build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`.
+The fetch workflow runs this automatically after each full Liquipedia run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`.
 
 ## How the Liquipedia data is fetched
 
