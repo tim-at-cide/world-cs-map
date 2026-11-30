@@ -13,7 +13,8 @@ Modes
 Settings (environment variables)
   LIQUIPEDIA_API_KEY  required
   REQUEST_DELAY       seconds between calls (default 2)
-  MAX_REQUESTS        calls per run (default 200)
+  MAX_REQUESTS        calls per run (default 200); a run also stops early, keeping its
+                      progress, if Liquipedia's rate limit is reached
   PAGE_SIZE           rows per call (default 500, API maximum 1000)
   REFRESH_DAYS        start a fresh full pull when the last one is older than this (default 6)
   LPDB_API_BASE       override the API address (used for local testing only)
@@ -54,7 +55,10 @@ PARTIAL_DIR = DATA_DIR / "_partial"
 STATE_FILE = DATA_DIR / "_state.json"
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "2"))
-MAX_REQUESTS = int(os.environ.get("MAX_REQUESTS", "200"))
+try:
+    MAX_REQUESTS = max(1, int(str(os.environ.get("MAX_REQUESTS", "200")).strip()))
+except ValueError:
+    MAX_REQUESTS = 200
 PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "500"))
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6"))
 
@@ -64,6 +68,10 @@ USER_AGENT = "WorldCSMap/0.1" + (f" (https://github.com/{repo})" if repo else ""
 
 class BudgetSpent(Exception):
     """Raised when this run has used its MAX_REQUESTS."""
+
+
+class RateLimited(Exception):
+    """Raised when Liquipedia still says "too many requests" after one wait."""
 
 
 class ApiError(Exception):
@@ -109,7 +117,19 @@ class Client:
                         print(f"  Rate-limit headers: {limits or 'none sent'}", flush=True)
             except urllib.error.HTTPError as err:
                 body = _decode(err.read(), err.headers)
-                if err.code in (429, 500, 502, 503, 504) and attempt < 4:
+                if err.code == 429:
+                    # Respect the limit: wait once (as long as asked, up to 2 minutes),
+                    # then stop the run and keep the progress rather than keep trying.
+                    if attempt == 0:
+                        try:
+                            pause = min(120, max(10, int(err.headers.get("Retry-After") or 60)))
+                        except ValueError:
+                            pause = 60
+                        print(f"  Rate limited on {table} after {self.calls} calls, waiting {pause}s once", flush=True)
+                        time.sleep(pause)
+                        continue
+                    raise RateLimited()
+                if err.code in (500, 502, 503, 504) and attempt < 4:
                     pause = 30 * (attempt + 1)
                     print(f"  HTTP {err.code} on {table}, waiting {pause}s and retrying", flush=True)
                     time.sleep(pause)
@@ -332,6 +352,9 @@ def run_full(client: Client) -> None:
             fetch_table(client, table, state)
     except BudgetSpent:
         print(f"Used this run's {client.max_requests} calls; the next run continues from here.")
+    except RateLimited:
+        print(f"Liquipedia's rate limit was reached after {client.calls} calls. Progress is saved; "
+              "start the next run a bit later, or with fewer calls.")
     finally:
         state["_last_run"] = {"at": now_iso(), "calls": client.calls}
         write_json(STATE_FILE, state)
@@ -353,6 +376,8 @@ def main() -> None:
             run_full(Client(api_key, max_requests=MAX_REQUESTS))
     except ApiError as err:
         sys.exit(str(err))
+    except RateLimited:
+        sys.exit("Liquipedia's rate limit was reached. Try again a bit later.")
 
 
 if __name__ == "__main__":
