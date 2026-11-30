@@ -84,10 +84,18 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}
 th{text-align:left;color:var(--mut);font-weight:600;padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}
 td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:13.5px;color:var(--mut)}
-.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;color:var(--mut);font-size:15px}
+.foot{color:var(--mut);font-size:15px;padding-top:14px;padding-bottom:18px}
 .foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
+.about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
+.about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
+.mapbtns{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}
+.mapbtn{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.mapbtn:hover{border-color:var(--ink)}
+.stage.wide{grid-template-columns:minmax(0,1fr)}
+.stage.wide aside{display:none}
+.stage.wide .map{height:calc(100dvh - var(--ctrlh, 80px));min-height:460px}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);height:auto;min-height:0}.map{height:64vh;min-height:380px}}
-@media(max-width:600px){.map{height:auto;aspect-ratio:1/1;min-height:340px}.top{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
+@media(max-width:600px){.map{height:auto;aspect-ratio:1/1;min-height:340px}.stage.wide .map{aspect-ratio:auto}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
 </style>
 </head>
 <body>
@@ -133,12 +141,17 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   </div>
 </div>
 <main class="stage">
-  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom.</p></div>
+  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><div class="mapbtns"><button type="button" class="mapbtn" id="wide" aria-pressed="false" aria-controls="panel">Bigger map</button></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom.</p></div>
   <aside id="panel" aria-live="polite"></aside>
 </main>
 <footer class="band foot">
-  <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score (0 to 100) grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score.</p>
-  <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from Valve. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+  <details class="about"><summary>How it works and where the data comes from</summary>
+    <div class="cols">
+    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score (0 to 100) grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score.</p>
+    <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
+    </div>
+  </details>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -174,11 +187,25 @@ function boot(d) {
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
   for (const n of N) n.deg = adj[n.i].length;
   $("#names").innerHTML = N.map(n => `<option value="${esc(n.nick)}">`).join("");
+  let startWide = false; try { startWide = localStorage.getItem("wcsm-wide") === "1"; } catch (e) {}
+  if (startWide) { stage.classList.add("wide"); wideBtn.setAttribute("aria-pressed", true); wideBtn.textContent = "Show panel"; document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px"); }
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel();
   document.fonts?.load('16px "Noto Color Emoji"', "🇸🇪🇧🇷").then(draw).catch(() => {});
   document.fonts?.load('600 13px "Archivo"').then(draw).catch(() => {});
 }
+const stage = $(".stage"), wideBtn = $("#wide");
+function setWide(on, scroll) {
+  stage.classList.toggle("wide", on);
+  wideBtn.setAttribute("aria-pressed", on);
+  wideBtn.textContent = on ? "Show panel" : "Bigger map";
+  document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px");
+  try { localStorage.setItem("wcsm-wide", on ? "1" : "0"); } catch (e) {}
+  if (!D) return;
+  size(); if (sel) select(sel, true); else fit(vN, 0);
+  if (on && scroll) $(".controls").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+}
+wideBtn.addEventListener("click", () => setWide(!stage.classList.contains("wide"), true));
 function size() { const r = map.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 const ro = new ResizeObserver(() => { if (!D) return; size(); draw(); }); ro.observe(map);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readCol(); draw(); });
