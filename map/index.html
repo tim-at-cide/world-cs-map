@@ -95,6 +95,43 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.views button{font:700 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 16px;min-height:44px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.team .controls,body.team .stage,body.team .key{display:none}
+.builder{border-top:1px solid var(--line)}
+.builder[hidden]{display:none}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 44px;align-items:start}
+.builder h3{font:700 15px "Archivo",sans-serif;color:var(--mut);margin:22px 0 6px}
+.tname{display:grid;gap:6px;font-weight:600;color:var(--mut);font-size:14px;margin-bottom:14px}
+.tname input{font:700 22px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:50px;width:100%}
+.slots{display:grid;gap:8px}
+.slot{position:relative;display:grid;grid-template-columns:5.2em minmax(0,1fr) 40px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;min-height:60px;background:var(--bg)}
+.slot.coach{border-style:dashed;margin-top:6px}
+.slot .lab{font-size:13.5px;color:var(--mut);font-weight:600}
+.slot .who b{font-size:17px}.slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot input{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;width:100%;min-height:42px}
+.x{font:700 20px "Archivo",sans-serif;color:var(--mut);background:none;border:0;width:40px;height:40px;border-radius:99px;cursor:pointer}
+.x:hover{background:var(--land);color:var(--ink)}
+.sres{position:absolute;left:8px;right:8px;top:calc(100% + 4px);z-index:6;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-height:340px;overflow:auto;padding:4px}
+.sres[hidden]{display:none}
+.sres button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:8px 6px;cursor:pointer;min-height:44px}
+.sres button:hover,.sres button.on{background:var(--land)}
+.sres small{color:var(--mut);font-size:13px}
+.sres p{margin:8px;color:var(--mut);font-size:14px}
+.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 6px}
+.tstats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tstats b{display:block;font:800 22px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstats span{font-size:13px;color:var(--mut)}
+.warn{color:var(--acc);font-size:14.5px;margin:4px 0}
+.cardwrap{position:sticky;top:16px}
+.cardwrap canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts2 button{font:600 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 15px;min-height:44px;cursor:pointer}
+.acts2 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts2 button[hidden]{display:none}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.cardwrap{position:static}}
+@media(max-width:600px){.tstats{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{grid-template-columns:4.4em minmax(0,1fr) 40px}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
   aside{border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12)}
   .ptog{top:-36px;left:50%;width:64px;height:36px;margin:0 0 0 -32px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
@@ -108,6 +145,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   <div>
     <h1>World CS map</h1>
     <p class="lede">Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. Player data from Liquipedia.</p>
+    <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="team" aria-pressed="false">Team builder</button></div>
   </div>
   <ul class="key" aria-label="Key">
     <li><i class="k on"></i>On a team</li>
@@ -149,6 +187,29 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p></div>
   <div class="drawer" id="drawer"><button type="button" class="ptog" id="ptog" aria-expanded="false" aria-controls="panel" aria-label="Show panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><aside id="panel" aria-live="polite"></aside></div>
 </main>
+<section class="band builder" id="builder" hidden aria-label="Team builder">
+  <div class="bgrid">
+    <div>
+      <label class="tname">Team name<input id="tname" maxlength="28" placeholder="My dream five" autocomplete="off"></label>
+      <div class="slots" id="slots"></div>
+      <div class="tstats" id="tstats"></div>
+      <div id="twarn"></div>
+      <h3>Who fits with your picks</h3>
+      <div id="sugg"></div>
+    </div>
+    <div class="cardwrap">
+      <canvas id="card" width="1200" height="675" role="img" aria-label="Picture of your team to share"></canvas>
+      <div class="acts2">
+        <button type="button" class="pri" id="dl">Download picture</button>
+        <button type="button" id="share" hidden>Share</button>
+        <button type="button" id="cpimg" hidden>Copy picture</button>
+        <button type="button" id="cplink">Copy link to this team</button>
+        <button type="button" id="tclear">Clear team</button>
+      </div>
+      <p class="small" id="bmsg" aria-live="polite">The picture is 1200 × 675, the size X shows in full.</p>
+    </div>
+  </div>
+</section>
 <footer class="band foot">
   <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from Valve. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
   <details class="about"><summary>How it works and where the data comes from</summary>
@@ -194,7 +255,7 @@ function boot(d) {
   $("#names").innerHTML = N.map(n => `<option value="${esc(n.nick)}">`).join("");
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
-  apply(true); renderCountries(); renderPanel();
+  apply(true); renderCountries(); renderPanel(); bootTeam(d);
   document.fonts?.load('16px "Noto Color Emoji"', "🇸🇪🇧🇷").then(draw).catch(() => {});
   document.fonts?.load('600 13px "Archivo"').then(draw).catch(() => {});
 }
@@ -392,6 +453,7 @@ function playerView(n) {
   panel.innerHTML = `<button type="button" class="back" data-back="1">← All players</button>
   <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
   <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
+  ${team.p.includes(n.i) ? `<button type="button" class="back" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" data-addteam="${n.i}">+ Add to my team</button>`}
   <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since Apr 2024</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
   ${n.earn ? `<p class="small">Prize money: $${n.earn.toLocaleString("en")}</p>` : ""}${n.page ? `<p class="small"><a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia profile ↗</a></p>` : `<p class="small">No Liquipedia page found</p>`}
   <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
@@ -410,7 +472,9 @@ function edgeView(n, e) {
 }
 panel.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
-  if (b.dataset.ptab) { ptab = b.dataset.ptab; renderPanel(); }
+  if (b.dataset.addteam) { addToTeam(+b.dataset.addteam); renderPanel(); }
+  else if (b.dataset.view) setView(b.dataset.view);
+  else if (b.dataset.ptab) { ptab = b.dataset.ptab; renderPanel(); }
   else if (b.dataset.back === "1") { sel = null; selE = null; renderPanel(); draw(); }
   else if (b.dataset.back === "2") { selE = null; renderPanel(); draw(); }
   else if (b.dataset.go) select(N[+b.dataset.go], true);
@@ -443,6 +507,258 @@ $("#min").addEventListener("input", ev => { minS = +ev.target.value; $("#minv").
 $("#q").addEventListener("change", ev => { const v = ev.target.value.trim().toLowerCase(); const n = N.find(x => x.nick.toLowerCase() === v) || N.find(x => x.nick.toLowerCase().startsWith(v)); if (!n) return;
   if (!isV(n)) { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
   select(n, true); });
+
+// ================= Team builder: five players and a coach, and a picture to share =================
+let C = [], REG = {};
+const team = {name: "", p: [null, null, null, null, null], c: null};   // p: player indexes, c: coach index
+const builder = $("#builder"), slotsEl = $("#slots"), card = $("#card"), cx = card.getContext("2d");
+const pairOf = new Map(), eKey = (i, j) => i < j ? i + "|" + j : j + "|" + i;
+const pKey = n => n.page || `${n.nick}|${n.cc}`, cKey = c => c[2] || `${c[0]}|${c[1]}`;
+const money = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "k" : "$" + v;
+const msg = t => { $("#bmsg").textContent = t; };
+
+function setView(v) {
+  document.body.classList.toggle("team", v === "team");
+  builder.hidden = v !== "team";
+  document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); } else { ctrlH(); size(); draw(); }
+}
+document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+function saveTeam() {
+  const o = {n: team.name, p: team.p.map(i => i == null ? "" : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c])};
+  try { localStorage.setItem("wcsm-team", JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+function applyTeam(o) {
+  team.name = String(o.n || "").slice(0, 28);
+  team.p = [0, 1, 2, 3, 4].map(k => { const key = (o.p || [])[k]; const i = key ? N.findIndex(n => pKey(n) === key) : -1; return i >= 0 ? i : null; });
+  const ci = o.c ? C.findIndex(c => cKey(c) === o.c) : -1; team.c = ci >= 0 ? ci : null;
+}
+const teamLink = () => { const o = saveTeam(); return location.href.split("#")[0] + "#" + new URLSearchParams({team: o.n, p: o.p.join("~"), c: o.c}).toString(); };
+function bootTeam(d) {
+  C = d.coaches || []; REG = d.regions || {};
+  for (const e of E) pairOf.set(eKey(e.a.i, e.b.i), e);
+  let o = null, shared = false;
+  if (location.hash.length > 1) { const q = new URLSearchParams(location.hash.slice(1)); if (q.has("p")) { o = {n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || ""}; shared = true; } }
+  if (!o) { try { o = JSON.parse(localStorage.getItem("wcsm-team") || "null"); } catch (e) {} }
+  if (o) applyTeam(o);
+  $("#tname").value = team.name;
+  if (navigator.canShare) { try { if (navigator.canShare({files: [new File([""], "t.png", {type: "image/png"})]})) $("#share").hidden = false; } catch (e) {} }
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) $("#cpimg").hidden = false;
+  Promise.all([document.fonts?.load('800 56px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
+  if (shared) setView("team");
+}
+function addToTeam(i) {
+  if (team.p.includes(i)) return;
+  const k = team.p.indexOf(null);
+  if (k < 0) { msg("Your five is full. Remove a player first."); return; }
+  team.p[k] = i; saveTeam(); if (!builder.hidden) renderBuilder();
+}
+
+// ---- picking
+function fitPlayers() {   // players who have played most with the picks
+  const sc = new Map();
+  for (const i of team.p) if (i != null) for (const e of adj[i]) {
+    const o = e.a.i === i ? e.b : e.a; if (team.p.includes(o.i) || o.status === "retired" || o.status === "staff") continue;
+    const v = sc.get(o.i) || {s: 0, w: []}; v.s += e.score; v.w.push(N[i].nick); sc.set(o.i, v);
+  }
+  return [...sc.entries()].sort((a, b) => b[1].s - a[1].s).map(([j, v]) => [N[j], v.s, v.w]);
+}
+const coachFit = ci => C[ci][6].reduce((s, [j, m]) => s + (team.p.includes(j) ? m : 0), 0);
+function matchPlayers(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return fitPlayers().slice(0, 6).map(x => x[0]);
+  const out = [];
+  for (const n of N) {
+    if (team.p.includes(n.i)) continue;
+    const s = n.nick.toLowerCase(), r = s === q ? 0 : s.startsWith(q) ? 1 : s.includes(q) ? 2 : n.name.toLowerCase().includes(q) ? 3 : -1;
+    if (r >= 0) out.push([r, n.best, n]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map(x => x[2]);
+}
+function matchCoaches(q) {
+  q = q.trim().toLowerCase();
+  const all = C.map((c, i) => i);
+  if (!q) return all.map(i => [i, coachFit(i)]).sort((a, b) => b[1] - a[1] || (C[b[0]][4] ? 1 : 0) - (C[a[0]][4] ? 1 : 0)).slice(0, 8).map(x => x[0]);
+  return all.map(i => { const s = C[i][0].toLowerCase(); return [i, s === q ? 0 : s.startsWith(q) ? 1 : s.includes(q) ? 2 : C[i][3].toLowerCase().includes(q) ? 3 : -1]; })
+    .filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, 8).map(x => x[0]);
+}
+function showRes(inp) {
+  const box = inp.parentElement.querySelector(".sres"), q = inp.value;
+  let html;
+  if (inp.dataset.kind === "p") {
+    html = matchPlayers(q).map(n => `<button type="button" data-pick="${n.i}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b> <small>${esc(n.now || ST[n.status])}</small></span><small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small></button>`).join("");
+    if (!html) html = `<p>${q.trim() ? "No player by that name on the map" : "Type a nickname"}</p>`;
+  } else {
+    html = matchCoaches(q).map(ci => { const c = C[ci], f = coachFit(ci); return `<button type="button" data-pick="${ci}"><span class="fl">${flag(c[1])}</span><span><b>${esc(c[0])}</b> <small>${esc(c[4] || "Last: " + c[5])}</small></span><small>${f ? Math.round(f) + " mo with your picks" : ""}</small></button>`; }).join("");
+    if (!html) html = `<p>No coach by that name</p>`;
+  }
+  box.innerHTML = html; box.hidden = false;
+}
+function pick(kind, k, idx) {
+  if (kind === "p") team.p[k] = idx; else team.c = idx;
+  renderBuilder();
+  const next = slotsEl.querySelector(".sq"); if (next) next.focus();
+}
+slotsEl.addEventListener("input", ev => { if (ev.target.classList.contains("sq")) showRes(ev.target); });
+slotsEl.addEventListener("focusin", ev => { if (ev.target.classList.contains("sq")) showRes(ev.target); });
+slotsEl.addEventListener("keydown", ev => {
+  const inp = ev.target; if (!inp.classList.contains("sq")) return;
+  const box = inp.parentElement.querySelector(".sres"), bs = [...box.querySelectorAll("button")], cur = bs.findIndex(b => b.classList.contains("on"));
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); bs.forEach(b => b.classList.remove("on")); const n = bs[(cur + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]; if (n) { n.classList.add("on"); n.scrollIntoView({block: "nearest"}); } }
+  else if (ev.key === "Enter") { ev.preventDefault(); const b = bs[cur >= 0 ? cur : 0]; if (b) pick(inp.dataset.kind, +inp.dataset.k, +b.dataset.pick); }
+  else if (ev.key === "Escape") box.hidden = true;
+});
+slotsEl.addEventListener("pointerdown", ev => { if (ev.target.closest(".sres")) ev.preventDefault(); });
+slotsEl.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.pick != null) { const inp = b.closest(".slot").querySelector(".sq"); pick(inp.dataset.kind, +inp.dataset.k, +b.dataset.pick); }
+  else if (b.dataset.rm) { const kind = b.dataset.rm[0], k = +b.dataset.rm.slice(1); if (kind === "p") team.p[k] = null; else team.c = null; renderBuilder(); }
+});
+document.addEventListener("click", ev => { if (!ev.target.closest(".slot")) slotsEl.querySelectorAll(".sres").forEach(x => x.hidden = true); });
+$("#sugg").addEventListener("click", ev => { const b = ev.target.closest("[data-add]"); if (b) addToTeam(+b.dataset.add); });
+$("#tname").addEventListener("input", ev => { team.name = ev.target.value; saveTeam(); drawCard(); });
+
+// ---- what the team adds up to
+function teamStats() {
+  const picks = team.p.filter(i => i != null).map(i => N[i]), links = [];
+  let sum = 0, pairs = 0, played = 0;
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
+    const i = team.p[a], j = team.p[b]; if (i == null || j == null) continue;
+    pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += e.score; played++; links.push([a, b, e.score]); }
+  }
+  const ccs = [...new Set(picks.map(n => n.cc))];
+  const rc = {}; for (const n of picks) { const r = REG[n.cc] || "Other"; rc[r] = (rc[r] || 0) + 1; }
+  const reg = Object.entries(rc).sort((a, b) => b[1] - a[1])[0];
+  const ages = picks.map(n => age(n.birth)).filter(a => a !== "");
+  const coach = team.c == null ? null : C[team.c];
+  return {picks, pairs, played, links, ccs, reg, chem: pairs ? Math.round(sum / pairs) : 0,
+    avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "",
+    prize: picks.reduce((s, n) => s + (n.earn || 0), 0),
+    roles: new Set(picks.flatMap(n => n.roles.toLowerCase().split(", "))),
+    coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
+}
+function slotHTML(kind, k, x) {
+  const lab = kind === "c" ? "Coach" : `Player ${k + 1}`, cls = kind === "c" ? "slot coach" : "slot";
+  if (x == null) return `<div class="${cls}"><span class="lab">${lab}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${kind === "c" ? "Find a coach" : "Find a player"}" autocomplete="off" aria-label="${lab}"><span></span><div class="sres" hidden></div></div>`;
+  const nick = kind === "c" ? x[0] : x.nick, cc = kind === "c" ? x[1] : x.cc;
+  const info = kind === "c" ? (x[4] ? "Coach of " + x[4] : "Last: " + x[5]) : [roleTxt(x.roles), x.now || ST[x.status]].filter(Boolean).join(" · ");
+  return `<div class="${cls}"><span class="lab">${lab}</span><div class="who"><b><span class="fl">${flag(cc)}</span> ${esc(nick)}</b><span>${esc(info)}</span></div><button type="button" class="x" data-rm="${kind}${k}" aria-label="Remove ${esc(nick)}">×</button></div>`;
+}
+function renderBuilder() {
+  slotsEl.innerHTML = team.p.map((i, k) => slotHTML("p", k, i == null ? null : N[i])).join("") + slotHTML("c", 0, team.c == null ? null : C[team.c]);
+  const s = teamStats();
+  $("#tstats").innerHTML = [
+    [s.pairs ? s.chem : "–", "chemistry, 0 to 100"],
+    [s.pairs ? `${s.played} of ${s.pairs}` : "–", "pairs who've played together"],
+    [s.ccs.length ? s.ccs.map(c => `<span class="fl">${flag(c)}</span>`).join("") : "–", s.ccs.length === 1 ? "nationality" : "nationalities"],
+    [s.reg ? esc(s.reg[0]) : "–", s.reg ? `region of ${s.reg[1]} of ${s.picks.length}` : "region"],
+    [s.avgAge || "–", "average age"],
+    [s.prize ? money(s.prize) : "–", "prize money, whole careers"],
+  ].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("");
+  const w = [];
+  if (s.picks.length === 5) {
+    if (!s.roles.has("igl")) w.push("No in-game leader among your five, going by Liquipedia's roles.");
+    if (!s.roles.has("awp") && !s.roles.has("awper")) w.push("No AWPer among your five, going by Liquipedia's roles.");
+  }
+  for (const n of s.picks) if (n.status === "retired" || n.status === "staff") w.push(`${n.nick} is listed as ${ST[n.status].toLowerCase()}.`);
+  $("#twarn").innerHTML = (s.coach ? `<p class="meta">${esc(s.coach[0])} has coached ${s.coached} of your players.</p>` : "") + w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
+  const f = fitPlayers().slice(0, 8);
+  $("#sugg").innerHTML = !s.picks.length ? `<p class="meta">Pick a player to see who has played most with them.</p>`
+    : s.picks.length === 5 ? `<p class="meta">Your five is full. Remove someone to see who else fits.</p>`
+    : f.map(([n, sc, wi]) => `<button type="button" class="row" data-add="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} <span class="small">${esc(n.now || ST[n.status])}</span></span><span class="s">+${sc}</span><span class="d">Played with ${esc(wi.join(", "))}</span></button>`).join("") || `<p class="meta">No one on the map has played with your picks.</p>`;
+  saveTeam(); drawCard();
+}
+
+// ---- the picture (1200 × 675, X's full-width size)
+const K = {bg: "#0f1114", card: "#191c21", line: "#2e333a", ink: "#f4f4f1", mut: "#9da3aa", acc: "#ff6a3d"};
+const FF = '"Archivo","Helvetica Neue",Arial,sans-serif', FE2 = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+function fitFont(txt, max, size, weight) { let z = size; cx.font = `${weight} ${z}px ${FF}`; while (cx.measureText(txt).width > max && z > 11) { z--; cx.font = `${weight} ${z}px ${FF}`; } return z; }
+function clip(txt, max) { if (cx.measureText(txt).width <= max) return txt; while (txt.length > 1 && cx.measureText(txt + "…").width > max) txt = txt.slice(0, -1); return txt + "…"; }
+function box(x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+function drawCard() {
+  if (!D) return;
+  const W = 1200, H = 675, s = teamStats();
+  cx.save(); cx.clearRect(0, 0, W, H);
+  cx.fillStyle = K.bg; cx.fillRect(0, 0, W, H);
+  const g = cx.createRadialGradient(1050, 60, 10, 1050, 60, 620); g.addColorStop(0, "rgba(255,106,61,0.22)"); g.addColorStop(1, "rgba(255,106,61,0)");
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // the whole map as a faint texture, the picks lit up
+  const xs = N.map(n => n.x), ys = N.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((W - 80) / (x1 - x0), (H - 80) / (y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  cx.fillStyle = "rgba(244,244,241,0.07)";
+  for (const n of N) { cx.beginPath(); cx.arc(ox + k * (n.x - x0), oy + k * (n.y - y0), Math.max(1, n.r * k * 0.9), 0, 7); cx.fill(); }
+  cx.fillStyle = "rgba(255,106,61,0.55)";
+  for (const i of team.p) if (i != null) { const n = N[i]; cx.beginPath(); cx.arc(ox + k * (n.x - x0), oy + k * (n.y - y0), 4, 0, 7); cx.fill(); }
+  // heading
+  cx.textBaseline = "alphabetic"; cx.textAlign = "left";
+  cx.fillStyle = K.mut; cx.font = `600 20px ${FF}`; cx.fillText("World CS Map · team builder", 64, 70);
+  cx.fillStyle = K.ink; fitFont(team.name || "My dream five", 700, 58, 800); cx.fillText(team.name || "My dream five", 64, 132);
+  const facts = [s.reg ? `${s.reg[0]}` : "", s.ccs.length ? `${s.ccs.length} ${s.ccs.length === 1 ? "nationality" : "nationalities"}` : "", s.avgAge ? `average age ${s.avgAge}` : "", s.prize ? `${money(s.prize)} prize money` : ""].filter(Boolean).join("  ·  ");
+  cx.fillStyle = K.mut; cx.font = `500 20px ${FF}`; cx.fillText(clip(facts, 720), 64, 170);
+  // chemistry
+  cx.textAlign = "right";
+  cx.fillStyle = K.acc; cx.font = `800 92px ${FF}`; cx.fillText(s.pairs ? String(s.chem) : "–", W - 64, 128);
+  cx.fillStyle = K.ink; cx.font = `700 21px ${FF}`; cx.fillText("chemistry", W - 64, 160);
+  cx.fillStyle = K.mut; cx.font = `500 18px ${FF}`; cx.fillText(s.pairs ? `${s.played} of ${s.pairs} pairs have played together` : "pick players to score them", W - 64, 188);
+  // five cards, with an arc for every pair who have shared a roster
+  const cw = 196, gap = 22, cy = 330, ch = 212, sx = (W - (5 * cw + 4 * gap)) / 2, mid = i => sx + i * (cw + gap) + cw / 2;
+  cx.lineCap = "round";
+  for (const [a, b, sc] of s.links.sort((p, q) => p[2] - q[2])) {
+    cx.strokeStyle = `rgba(255,106,61,${(0.35 + sc / 140).toFixed(2)})`; cx.lineWidth = 1.5 + sc / 11;
+    cx.beginPath(); cx.moveTo(mid(a), cy - 6); cx.quadraticCurveTo((mid(a) + mid(b)) / 2, cy - 30 - 44 * (b - a), mid(b), cy - 6); cx.stroke();
+  }
+  team.p.forEach((i, k2) => {
+    const x = sx + k2 * (cw + gap), n = i == null ? null : N[i];
+    box(x, cy, cw, ch, 16); cx.fillStyle = K.card; cx.fill();
+    cx.lineWidth = 1.5; cx.strokeStyle = n ? K.line : "rgba(157,163,170,0.45)"; if (!n) cx.setLineDash([7, 6]); cx.stroke(); cx.setLineDash([]);
+    cx.textAlign = "center";
+    if (!n) { cx.fillStyle = K.mut; cx.font = `600 19px ${FF}`; cx.fillText("Open slot", x + cw / 2, cy + ch / 2 + 6); return; }
+    cx.fillStyle = K.acc; cx.beginPath(); cx.arc(x + cw / 2, cy - 6, 5, 0, 7); cx.fill();
+    cx.font = `46px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(n.cc === "xx" ? "🏳️" : flag(n.cc), x + cw / 2, cy + 66);
+    fitFont(n.nick, cw - 22, 31, 800); cx.fillText(n.nick, x + cw / 2, cy + 112);
+    cx.fillStyle = K.acc; cx.font = `700 17px ${FF}`; cx.fillText(clip(roleTxt(n.roles).split(", ")[0] || "Player", cw - 20), x + cw / 2, cy + 142);
+    cx.fillStyle = K.mut; cx.font = `500 16px ${FF}`; cx.fillText(clip(n.now ? n.now.replace("Last: ", "ex-") : ST[n.status], cw - 20), x + cw / 2, cy + 168);
+    const a2 = age(n.birth); cx.fillText(clip([a2 ? a2 + " years" : "", NAME[n.cc] || ""].filter(Boolean).join(" · "), cw - 20), x + cw / 2, cy + 192);
+  });
+  // coach and credit
+  cx.textAlign = "left";
+  cx.fillStyle = K.mut; cx.font = `600 19px ${FF}`; cx.fillText("Coach", 64, 606);
+  if (s.coach) {
+    cx.font = `30px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(flag(s.coach[1]), 130, 609);
+    cx.font = `800 28px ${FF}`; cx.fillText(s.coach[0], 172, 608);
+    const w2 = cx.measureText(s.coach[0]).width;
+    cx.fillStyle = K.mut; cx.font = `500 18px ${FF}`; cx.fillText(clip(s.coached ? `· has coached ${s.coached} of these five` : "· hasn't coached these five yet", 470 - w2), 184 + w2, 607);
+  } else { cx.fillStyle = K.mut; cx.font = `500 19px ${FF}`; cx.fillText("open", 130, 606); }
+  cx.textAlign = "right"; cx.fillStyle = K.mut;
+  cx.font = `600 17px ${FF}`; cx.fillText("tim-at-cide.github.io/world-cs-map", W - 64, 604);
+  cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - 64, 628);
+  cx.restore();
+}
+
+// ---- sharing
+const fileName = () => (team.name || "my-cs-five").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+const cardBlob = () => new Promise(res => { drawCard(); card.toBlob(res, "image/png"); });
+$("#dl").addEventListener("click", async () => {
+  const b = await cardBlob(); const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg("Picture downloaded.");
+});
+$("#share").addEventListener("click", async () => {
+  try { const f = new File([await cardBlob()], fileName(), {type: "image/png"}); await navigator.share({files: [f], title: team.name || "My CS five", text: `${team.name || "My CS five"}, built on World CS Map ${teamLink()}`}); }
+  catch (e) { if (e.name !== "AbortError") msg("Sharing didn't work here. Download the picture instead."); }
+});
+$("#cpimg").addEventListener("click", async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]); msg("Picture copied. Paste it into your post."); }
+  catch (e) { msg("This browser won't copy pictures. Download it instead."); }
+});
+$("#cplink").addEventListener("click", async () => {
+  const url = teamLink(); history.replaceState(null, "", url);
+  try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this team."); }
+  catch (e) { msg("Copy this link: " + url); }
+});
+$("#tclear").addEventListener("click", () => { team.name = ""; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0]); renderBuilder(); msg("Team cleared."); });
 }
 </script>
 </body>

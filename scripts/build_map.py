@@ -561,6 +561,43 @@ def main() -> None:
         extra += 1
     print(f"Links: {len(edges) - extra:,} from Liquipedia rosters, {extra:,} from Valve lineups (players without a Liquipedia page)")
 
+    # ---- coaches for the team builder: anyone with a coaching role on a pro-pool team
+    # in the last three years, and which map players they coached (months together)
+    COACH_ROLE = re.compile(r"coach", re.I)
+    NOT_HEAD = re.compile(r"assistant|strategic|mental|performance|physical|positional", re.I)
+    cutoff = today - timedelta(days=3 * 365)
+    coaches = []
+    for page, sts in stints_by_player.items():
+        cs = [s for s in sts if COACH_ROLE.search(s["role"] or "") and not NOT_HEAD.search(s["role"] or "")
+              and s["team"] in pro_teams and s["start"] and (s["current"] or (s["end"] and s["end"] >= cutoff))]
+        if not cs:
+            continue
+        p = PEOPLE.get(page, {})
+        cc = lp_cc(p) if p else None
+        if not cc:
+            continue
+        nick = p.get("id") or max(cs, key=lambda s: s["start"])["id"] or page.split("_(")[0]
+        cur = [s for s in cs if s["current"]]
+        last = max(cs, key=lambda s: s["end"] or today)
+        worked = defaultdict(float)
+        for c in cs:
+            c_end = c["end"] or today
+            for j, ps in by_team.get(c["team"], []):
+                a, b = max(c["start"], ps["start"]), min(c_end, ps["play_end"])
+                if (b - a).days >= MIN_OVERLAP_DAYS:
+                    worked[j] += (b - a).days / 30.44
+        coaches.append([nick.replace("_", " "), cc, page if page in P or page in P_ROSTER else "", p.get("name") or "",
+                        team_name(cur[0]["team"]) if cur else "", team_name(last["team"]),
+                        sorted([[j, round(m, 1)] for j, m in worked.items()], key=lambda x: -x[1])])
+    coaches.sort(key=lambda c: (c[4] == "", c[0].lower()))
+    print(f"Coaches for the team builder: {len(coaches)} ({sum(1 for c in coaches if c[4])} with a team now)")
+
+    regions = defaultdict(lambda: defaultdict(int))
+    for p in P.values():
+        cc = lp_cc(p)
+        if cc and p.get("region"):
+            regions[cc][p["region"]] += 1
+
     graph = {
         "updated": today.strftime("%-d %b %Y"),
         "lastdata": today.isoformat(),
@@ -568,6 +605,8 @@ def main() -> None:
         "old_clusters": old_clusters,
         "nodes": nodes,
         "edges": edges,
+        "coaches": coaches,
+        "regions": {cc: max(r.items(), key=lambda kv: kv[1])[0] for cc, r in regions.items()},
         "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
                   "free_agents_added": added, "natsrc": dict(src_count),
                   "links_lp": len(edges) - extra, "links_valve": extra},

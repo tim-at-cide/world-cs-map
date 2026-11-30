@@ -91,6 +91,9 @@ const out = {
     n.nick, n.cc, n.est, n.tier, n.best, n.bteam, n.bdate, n.status, n.now, n.last, n.m,
     r1(x), r1(y), n.r, n.page, n.name, n.birth, n.roles, n.natsrc, n.cc2, n.earn]; }),
   edges: g.edges,
+  // team builder: [nick, cc, Liquipedia page, name, team now, last team, [[player index, months coached]]]
+  coaches: g.coaches || [],
+  regions: g.regions || {},
   stats: g.stats,
 };
 writeFileSync(outPath, JSON.stringify(out));
