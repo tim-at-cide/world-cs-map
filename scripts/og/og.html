@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Archivo;font-weight:500;src:url(fonts/archivo-latin-500-normal.woff2)}
+@font-face{font-family:Archivo;font-weight:600;src:url(fonts/archivo-latin-600-normal.woff2)}
+@font-face{font-family:Archivo;font-weight:800;src:url(fonts/archivo-latin-800-normal.woff2)}
+html,body{margin:0;background:#0f1114}canvas{display:block}
+</style></head><body><canvas id="c" width="1200" height="630"></canvas><script>
+(async () => {
+  await Promise.all(['500 20px Archivo','600 20px Archivo','800 80px Archivo'].map(f => document.fonts.load(f)));
+  const d = await (await fetch('data.json')).json();
+  const c = document.getElementById('c'), x = c.getContext('2d'), W = 1200, H = 630;
+  x.fillStyle = '#0f1114'; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(1000, 120, 10, 1000, 120, 640); g.addColorStop(0, 'rgba(255,106,61,0.24)'); g.addColorStop(1, 'rgba(255,106,61,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const N = d.nodes, xs = N.map(n => n[11]), ys = N.map(n => n[12]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // the map on the right two thirds
+  const L = 430, k = Math.min((W - L - 30) / (x1 - x0), (H - 60) / (y1 - y0)), ox = L + ((W - L - 30) - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  const P = n => [ox + k * (n[11] - x0), oy + k * (n[12] - y0)];
+  x.lineWidth = 0.6;
+  for (const e of d.edges) { if (e[2] < 45) continue; const [ax, ay] = P(N[e[0]]), [bx, by] = P(N[e[1]]); x.strokeStyle = 'rgba(255,106,61,' + (0.05 + e[2] / 900).toFixed(3) + ')'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
+  for (const n of N) { const [px, py] = P(n); x.beginPath(); x.arc(px, py, Math.max(0.9, n[13] * k * 0.85), 0, 7); x.fillStyle = n[7] === 'free' ? 'rgba(255,106,61,0.85)' : n[7] === 'signed' ? 'rgba(244,244,241,0.72)' : 'rgba(244,244,241,0.22)'; x.fill(); }
+  // text on the left
+  const fade = x.createLinearGradient(0, 0, L + 120, 0); fade.addColorStop(0, 'rgba(15,17,20,0.96)'); fade.addColorStop(0.75, 'rgba(15,17,20,0.85)'); fade.addColorStop(1, 'rgba(15,17,20,0)');
+  x.fillStyle = fade; x.fillRect(0, 0, L + 120, H);
+  x.fillStyle = '#f4f4f1'; x.font = '800 78px Archivo'; x.fillText('Player', 64, 210); x.fillText('Pool', 64, 290);
+  x.fillStyle = '#ff6a3d'; x.fillRect(64, 318, 64, 6);
+  x.fillStyle = '#c9cdd2'; x.font = '500 26px Archivo';
+  ['Every pro Counter-Strike player', 'and who they have played with.', 'Build your five and share it.'].forEach((t, i) => x.fillText(t, 64, 378 + i * 38));
+  x.fillStyle = '#9da3aa'; x.font = '600 18px Archivo'; x.fillText(d.nodes.length.toLocaleString('en') + ' players  ·  ' + d.clusters.length + ' countries', 64, 540);
+  x.font = '500 15px Archivo'; x.fillText('Player data: Liquipedia, CC-BY-SA 3.0', 64, 570);
+  document.title = 'done';
+})();
+</script></body></html>

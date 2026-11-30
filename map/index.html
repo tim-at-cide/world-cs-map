@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Player Pool</title>
+<meta name="description" content="Every pro Counter-Strike player and who they have played with. Build your five, score its chemistry and share it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Player Pool">
+<meta property="og:title" content="Player Pool: every pro CS player and who they've played with">
+<meta property="og:description" content="A map of pro Counter-Strike players linked by shared rosters, and a team builder. Player data from Liquipedia.">
+<meta property="og:url" content="https://tim-at-cide.github.io/world-cs-map/map/">
+<meta property="og:image" content="https://tim-at-cide.github.io/world-cs-map/map/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Player Pool: a map of pro Counter-Strike players grouped by country">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
@@ -200,13 +211,12 @@ body.team .controls,body.team .stage,body.team .key{display:none}
     <div class="cardwrap">
       <canvas id="card" width="1200" height="675" role="img" aria-label="Picture of your team to share"></canvas>
       <div class="acts2">
-        <button type="button" class="pri" id="dl">Download picture</button>
-        <button type="button" id="share" hidden>Share</button>
-        <button type="button" id="cpimg" hidden>Copy picture</button>
+        <button type="button" class="pri" id="postx">Post on X</button>
+        <button type="button" id="dl">Download picture</button>
         <button type="button" id="cplink">Copy link to this team</button>
         <button type="button" id="tclear">Clear team</button>
       </div>
-      <p class="small" id="bmsg" aria-live="polite">The picture is 1200 × 675, the size X shows in full.</p>
+      <p class="small" id="bmsg" aria-live="polite">Post on X puts the picture, your five and a link to this team in one post.</p>
     </div>
   </div>
 </section>
@@ -544,8 +554,6 @@ function bootTeam(d) {
   if (!o) { try { o = JSON.parse(localStorage.getItem("wcsm-team") || "null"); } catch (e) {} }
   if (o) applyTeam(o);
   $("#tname").value = team.name;
-  if (navigator.canShare) { try { if (navigator.canShare({files: [new File([""], "t.png", {type: "image/png"})]})) $("#share").hidden = false; } catch (e) {} }
-  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) $("#cpimg").hidden = false;
   Promise.all([document.fonts?.load('800 56px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
   if (shared) setView("team");
 }
@@ -740,18 +748,40 @@ function drawCard() {
 // ---- sharing
 const fileName = () => (team.name || "my-cs-five").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
 const cardBlob = () => new Promise(res => { drawCard(); card.toBlob(res, "image/png"); });
-$("#dl").addEventListener("click", async () => {
-  const b = await cardBlob(); const a = document.createElement("a");
+$("#dl").addEventListener("click", async () => { await downloadCard(); msg("Picture downloaded."); });
+// Post on X. X's post link can carry the text and the link but not a picture, so the
+// picture comes along another way: on phones the share menu takes picture and text
+// together; on computers the picture is copied and X opens with the text filled in.
+const shareText = () => {
+  const s = teamStats(), names = s.picks.map(n => n.nick).join(", ");
+  return `${team.name || "My CS five"}${names ? ": " + names : ""}.${s.coach ? " Coach: " + s.coach[0] + "." : ""}${s.pairs ? " Chemistry " + s.chem + "." : ""} Build yours on Player Pool`;
+};
+const touch = () => matchMedia("(pointer: coarse)").matches;
+function msgLink(text, href, label) { const b = $("#bmsg"); b.textContent = text + " "; const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label; b.append(a); }
+async function downloadCard() {
+  const b = await cardBlob(), a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg("Picture downloaded.");
-});
-$("#share").addEventListener("click", async () => {
-  try { const f = new File([await cardBlob()], fileName(), {type: "image/png"}); await navigator.share({files: [f], title: team.name || "My CS five", text: `${team.name || "My CS five"}, built on Player Pool ${teamLink()}`}); }
-  catch (e) { if (e.name !== "AbortError") msg("Sharing didn't work here. Download the picture instead."); }
-});
-$("#cpimg").addEventListener("click", async () => {
-  try { await navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]); msg("Picture copied. Paste it into your post."); }
-  catch (e) { msg("This browser won't copy pictures. Download it instead."); }
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("#postx").addEventListener("click", async () => {
+  const url = teamLink(); history.replaceState(null, "", url);
+  const intent = "https://x.com/intent/tweet?" + new URLSearchParams({text: shareText(), url}).toString();
+  if (touch() && navigator.canShare) {
+    try {
+      const f = new File([await cardBlob()], fileName(), {type: "image/png"});
+      if (navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: `${shareText()} ${url}`}); msg("Shared."); return; }
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  let copied = false;
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    try { await navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]); copied = true; } catch (e) {}
+  }
+  if (!copied) await downloadCard();
+  const w = window.open(intent, "_blank");
+  if (w) w.opener = null;
+  const how = copied ? "Click in the post box and press Ctrl+V (⌘V on a Mac) to add the picture." : "The picture was downloaded: add it with X's photo button.";
+  if (w) msg(`X is open in a new tab with your text and link. ${how}`);
+  else msgLink(`${copied ? "Picture copied." : "Picture downloaded."} Your browser blocked the new tab:`, intent, "open X with your post");
 });
 $("#cplink").addEventListener("click", async () => {
   const url = teamLink(); history.replaceState(null, "", url);
