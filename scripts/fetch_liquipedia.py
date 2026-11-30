@@ -6,7 +6,7 @@ Data from Liquipedia (https://liquipedia.net/counterstrike/), licensed CC-BY-SA 
 Modes
   sample  A few rows from each table, saved to data/sample/, plus a check of which
           columns each table can be sorted by. Use it to check the key and the fields.
-  full    Whole tables, saved to data/liquipedia/<table>.json. Runs are resumable:
+  full    Whole tables, saved gzipped to data/liquipedia/<table>.json.gz. Resumable:
           each run makes at most MAX_REQUESTS calls and the next run picks up where
           the last one stopped, so a low rate limit just means more runs.
 
@@ -36,17 +36,15 @@ API_BASE = os.environ.get("LPDB_API_BASE", "https://api.liquipedia.net/api/v3")
 WIKI = "counterstrike"
 TABLES = ["player", "squadplayer", "transfer"]
 
-# Sort orders to try, best first. "pageid" allows keyset paging (safest); anything
-# else falls back to offset paging, where a sort that leaves no ties matters, so the
-# two-column sorts come first. Tables differ in which columns they can sort by.
+# Sort orders to try, best first. A page name plus object name identifies a row, so
+# that sort has no ties and offset paging can't skip or repeat rows. "pageid" alone
+# uses keyset paging instead. Tables differ in which columns they can sort by.
 ORDER_CANDIDATES = [
-    "pageid",
     "pagename, objectname",
     "objectname, pagename",
+    "pageid",
     "objectname",
     "pagename",
-    "id",
-    "date",
 ]
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,6 +104,9 @@ class Client:
             try:
                 with urllib.request.urlopen(req, timeout=60) as resp:
                     raw = _decode(resp.read(), resp.headers)
+                    if self.calls == 1:
+                        limits = {k: v for k, v in resp.headers.items() if "limit" in k.lower() or "retry" in k.lower()}
+                        print(f"  Rate-limit headers: {limits or 'none sent'}", flush=True)
             except urllib.error.HTTPError as err:
                 body = _decode(err.read(), err.headers)
                 if err.code in (429, 500, 502, 503, 504) and attempt < 4:
@@ -170,6 +171,23 @@ def read_json(path: Path, default):
     if not path.exists():
         return default
     with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def write_gz(path: Path, obj) -> None:
+    """Compact JSON, gzipped. Whole tables are too big for plain JSON in git."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    with gzip.GzipFile(tmp, "wb", mtime=0) as fh:
+        fh.write(data)
+    tmp.replace(path)
+
+
+def read_gz(path: Path, default):
+    if not path.exists():
+        return default
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -241,8 +259,8 @@ def fetch_table(client: Client, table: str, state: dict) -> None:
     st.setdefault("last_pageid", 0)
     st.setdefault("offset", 0)
 
-    partial_path = PARTIAL_DIR / f"{table}.json"
-    rows: dict[str, dict] = read_json(partial_path, {})
+    partial_path = PARTIAL_DIR / f"{table}.json.gz"
+    rows: dict[str, dict] = read_gz(partial_path, {})
     where = f"pageid {st['last_pageid']}" if keyset else f"offset {st['offset']}"
     print(f"{table}: resuming at {where} with {len(rows)} rows stored", flush=True)
 
@@ -272,23 +290,30 @@ def fetch_table(client: Client, table: str, state: dict) -> None:
             else:
                 print(f"  {table}: +{new} rows (total {len(rows)}), offset {st['offset']}", flush=True)
 
-            if len(batch) < PAGE_SIZE:
-                finished = sorted(rows.values(), key=lambda r: (int(r.get("pageid") or 0), str(r.get("pagename")), str(r.get("objectname"))))
-                write_json(DATA_DIR / f"{table}.json", finished, compact=True)
+            # The API may return fewer rows per call than asked for, so a short batch
+            # doesn't mean the end. The end is an empty batch (offset paging) or a
+            # call that brings nothing new (keyset paging).
+            if keyset:
+                at_end = not batch or (new == 0 and max_pageid == int(st["last_pageid"]))
+                if at_end and batch and len(batch) >= PAGE_SIZE:
+                    sys.exit(f"{table}: a single page has more than {PAGE_SIZE} rows; raise PAGE_SIZE")
+            else:
+                at_end = not batch
+            if at_end:
+                finished = sorted(rows.values(), key=lambda r: (str(r.get("pagename")), str(r.get("objectname"))))
+                write_gz(DATA_DIR / f"{table}.json.gz", finished)
                 partial_path.unlink(missing_ok=True)
                 st.update(done=True, finished_at=now_iso(), rows=len(finished))
                 print(f"{table}: done, {len(finished)} rows", flush=True)
                 return
 
             if keyset:
-                if max_pageid == int(st["last_pageid"]) and new == 0:
-                    sys.exit(f"{table}: a single page has more than {PAGE_SIZE} rows; raise PAGE_SIZE")
                 st["last_pageid"] = max_pageid
             else:
                 st["offset"] += len(batch)
     finally:
         if not st.get("done"):
-            write_json(partial_path, rows, compact=True)
+            write_gz(partial_path, rows)
 
 
 def run_full(client: Client) -> None:
