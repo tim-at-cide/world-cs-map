@@ -829,6 +829,8 @@ $("#players").addEventListener("click", ev => {
 });
 
 // ---- the picture (1200 × 675, X's full-width size)
+// short country names for the picture's player cards
+const SHORTC = {ba: "Bosnia", us: "USA", gb: "UK", mk: "N. Macedonia", ae: "UAE", cz: "Czechia", kr: "South Korea", nz: "New Zealand", za: "South Africa", do: "Dominican Rep."};
 const K = {bg: "#0f1114", card: "#191c21", line: "#2e333a", ink: "#f4f4f1", mut: "#9da3aa", acc: "#ff6a3d"};
 const FF = '"Archivo","Helvetica Neue",Arial,sans-serif', FE2 = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 function fitFont(txt, max, size, weight) { let z = size; cx.font = `${weight} ${z}px ${FF}`; while (cx.measureText(txt).width > max && z > 11) { z--; cx.font = `${weight} ${z}px ${FF}`; } return z; }
@@ -877,7 +879,7 @@ function drawCard() {
     fitFont(n.nick, cw - 22, 31, 800); cx.fillText(n.nick, x + cw / 2, cy + 112);
     cx.fillStyle = K.acc; cx.font = `700 17px ${FF}`; cx.fillText(clip(roleTxt(n.roles).split(", ")[0] || "Player", cw - 20), x + cw / 2, cy + 142);
     cx.fillStyle = K.mut; cx.font = `500 16px ${FF}`; cx.fillText(clip(n.now ? n.now.replace("Last: ", "ex-") : ST[n.status], cw - 20), x + cw / 2, cy + 168);
-    const a2 = age(n.birth); cx.fillText(clip([a2 ? a2 + " years" : "", NAME[n.cc] || ""].filter(Boolean).join(" · "), cw - 20), x + cw / 2, cy + 192);
+    const a2 = age(n.birth); cx.fillText(clip([a2 ? a2 + " years" : "", SHORTC[n.cc] || NAME[n.cc] || ""].filter(Boolean).join(" · "), cw - 20), x + cw / 2, cy + 192);
   });
   // coach and credit
   cx.textAlign = "left";
