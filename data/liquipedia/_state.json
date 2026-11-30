@@ -1,7 +1,7 @@
 {
   "_last_run": {
-    "at": "2026-11-30T17:58:27+00:00",
-    "calls": 2
+    "at": "2026-11-30T18:59:15+00:00",
+    "calls": 19
   },
   "player": {
     "done": true,
@@ -22,9 +22,12 @@
     "started_at": "2026-11-30T17:43:25+00:00"
   },
   "transfer": {
+    "done": true,
+    "finished_at": "2026-11-30T18:59:15+00:00",
     "last_pageid": 0,
-    "offset": 57000,
+    "offset": 74079,
     "order": "pagename, objectname",
+    "rows": 74079,
     "started_at": "2026-11-30T17:44:48+00:00"
   }
 }
