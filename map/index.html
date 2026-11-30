@@ -115,8 +115,12 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 .plist[hidden]{display:none}
 .pfilters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .pfilters input[type=search]{width:18em}
-.pfilters select,.pfilters input[type=number]{font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 12px;min-height:44px}
-.pfilters input[type=number]{width:5.2em;border-radius:12px}
+.pfilters select,.pfilters input[type=number]{font:500 15px "Archivo",sans-serif;color:var(--ink);background-color:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px}
+.pfilters select{-webkit-appearance:none;appearance:none;padding-right:40px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
+.pfilters select:hover{border-color:var(--ink)}
+.pfilters select option{color:var(--ink);background:var(--bg)}
+.pfilters input[type=number]{width:5.6em;border-radius:99px;-moz-appearance:textfield;appearance:textfield}
+.pfilters input[type=number]::-webkit-inner-spin-button,.pfilters input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pfilters label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:15px}
 .phead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 8px}
 .phead #pcount{font-weight:600}
