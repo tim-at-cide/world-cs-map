@@ -7,7 +7,11 @@ on:
         description: "sample = quick check that the key works, full = whole tables"
         type: choice
         options: [sample, full]
-        default: sample
+        default: full
+      max_calls:
+        description: "Most API calls this run (full mode). It stops early and keeps its progress if Liquipedia's rate limit is reached."
+        type: string
+        default: "300"
   # Weekly refresh. Turned on once the first full pull has worked and the
   # request settings below match the rate limit on the Liquipedia plan.
   # schedule:
@@ -23,7 +27,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
 
@@ -34,8 +38,8 @@ jobs:
       - name: Fetch from Liquipedia
         env:
           LIQUIPEDIA_API_KEY: ${{ secrets.LIQUIPEDIA_API_KEY }}
-          REQUEST_DELAY: "5"
-          MAX_REQUESTS: "60"
+          REQUEST_DELAY: "2"
+          MAX_REQUESTS: ${{ inputs.max_calls || '300' }}
           PAGE_SIZE: "1000"
         run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode || 'full' }}"
 
