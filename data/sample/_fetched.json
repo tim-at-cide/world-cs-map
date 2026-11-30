@@ -1,0 +1,85 @@
+{
+  "calls": 8,
+  "fetched_at": "2026-11-30T17:24:44+00:00",
+  "tables": {
+    "player": {
+      "fields": [
+        "alternateid",
+        "birthdate",
+        "deathdate",
+        "earnings",
+        "earningsbyyear",
+        "extradata",
+        "id",
+        "links",
+        "localizedname",
+        "name",
+        "namespace",
+        "nationality",
+        "nationality2",
+        "nationality3",
+        "objectname",
+        "pageid",
+        "pagename",
+        "region",
+        "status",
+        "teampagename",
+        "teamtemplate",
+        "type",
+        "wiki"
+      ],
+      "order": "pageid"
+    },
+    "squadplayer": {
+      "fields": [
+        "extradata",
+        "id",
+        "inactivedate",
+        "inactivedateref",
+        "joindate",
+        "joindateref",
+        "leavedate",
+        "leavedateref",
+        "link",
+        "name",
+        "namespace",
+        "nationality",
+        "newteam",
+        "newteamtemplate",
+        "objectname",
+        "pageid",
+        "pagename",
+        "position",
+        "role",
+        "status",
+        "teamtemplate",
+        "type",
+        "wiki"
+      ],
+      "order": "pagename, objectname"
+    },
+    "transfer": {
+      "fields": [
+        "date",
+        "extradata",
+        "fromteam",
+        "fromteamtemplate",
+        "namespace",
+        "nationality",
+        "objectname",
+        "pageid",
+        "pagename",
+        "player",
+        "reference",
+        "role1",
+        "role2",
+        "staticid",
+        "toteam",
+        "toteamtemplate",
+        "wholeteam",
+        "wiki"
+      ],
+      "order": "pageid"
+    }
+  }
+}
