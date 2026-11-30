@@ -14,7 +14,7 @@ Settings (environment variables)
   LIQUIPEDIA_API_KEY  required
   REQUEST_DELAY       seconds between calls (default 2)
   MAX_REQUESTS        calls per run (default 200)
-  PAGE_SIZE           rows per call (default 500)
+  PAGE_SIZE           rows per call (default 500, API maximum 1000)
   REFRESH_DAYS        start a fresh full pull when the last one is older than this (default 6)
   LPDB_API_BASE       override the API address (used for local testing only)
 """

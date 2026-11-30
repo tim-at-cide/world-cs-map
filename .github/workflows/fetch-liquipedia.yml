@@ -34,9 +34,9 @@ jobs:
       - name: Fetch from Liquipedia
         env:
           LIQUIPEDIA_API_KEY: ${{ secrets.LIQUIPEDIA_API_KEY }}
-          REQUEST_DELAY: "2"
-          MAX_REQUESTS: "200"
-          PAGE_SIZE: "500"
+          REQUEST_DELAY: "5"
+          MAX_REQUESTS: "60"
+          PAGE_SIZE: "1000"
         run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode || 'full' }}"
 
       - name: Save data to the repo
