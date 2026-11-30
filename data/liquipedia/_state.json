@@ -1,0 +1,30 @@
+{
+  "_last_run": {
+    "at": "2026-11-30T17:47:47+00:00",
+    "calls": 109
+  },
+  "player": {
+    "done": true,
+    "finished_at": "2026-11-30T17:43:25+00:00",
+    "last_pageid": 0,
+    "offset": 5593,
+    "order": "pagename, objectname",
+    "rows": 5593,
+    "started_at": "2026-11-30T17:43:11+00:00"
+  },
+  "squadplayer": {
+    "done": true,
+    "finished_at": "2026-11-30T17:44:48+00:00",
+    "last_pageid": 0,
+    "offset": 38536,
+    "order": "pagename, objectname",
+    "rows": 38536,
+    "started_at": "2026-11-30T17:43:25+00:00"
+  },
+  "transfer": {
+    "last_pageid": 0,
+    "offset": 57000,
+    "order": "pagename, objectname",
+    "started_at": "2026-11-30T17:44:48+00:00"
+  }
+}
