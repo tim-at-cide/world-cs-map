@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>World CS Map</title>
+<title>Player Pool</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
@@ -143,7 +143,7 @@ body.team .controls,body.team .stage,body.team .key{display:none}
 <body>
 <header class="band top">
   <div>
-    <h1>World CS map</h1>
+    <h1>Player Pool</h1>
     <p class="lede">Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. Player data from Liquipedia.</p>
     <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="team" aria-pressed="false">Team builder</button></div>
   </div>
@@ -693,9 +693,9 @@ function drawCard() {
   for (const i of team.p) if (i != null) { const n = N[i]; cx.beginPath(); cx.arc(ox + k * (n.x - x0), oy + k * (n.y - y0), 4, 0, 7); cx.fill(); }
   // heading
   cx.textBaseline = "alphabetic"; cx.textAlign = "left";
-  cx.fillStyle = K.mut; cx.font = `600 20px ${FF}`; cx.fillText("World CS Map · team builder", 64, 70);
+  cx.fillStyle = K.mut; cx.font = `600 20px ${FF}`; cx.fillText("Team builder", 64, 70);
   cx.fillStyle = K.ink; fitFont(team.name || "My dream five", 700, 58, 800); cx.fillText(team.name || "My dream five", 64, 132);
-  const facts = [s.reg ? `${s.reg[0]}` : "", s.ccs.length ? `${s.ccs.length} ${s.ccs.length === 1 ? "nationality" : "nationalities"}` : "", s.avgAge ? `average age ${s.avgAge}` : "", s.prize ? `${money(s.prize)} prize money` : ""].filter(Boolean).join("  ·  ");
+  const facts = [s.reg ? `${s.reg[0]}` : "", s.ccs.length ? `${s.ccs.length} ${s.ccs.length === 1 ? "nationality" : "nationalities"}` : "", s.avgAge ? `average age ${s.avgAge}` : ""].filter(Boolean).join("  ·  ");
   cx.fillStyle = K.mut; cx.font = `500 20px ${FF}`; cx.fillText(clip(facts, 720), 64, 170);
   // chemistry
   cx.textAlign = "right";
@@ -732,7 +732,7 @@ function drawCard() {
     cx.fillStyle = K.mut; cx.font = `500 18px ${FF}`; cx.fillText(clip(s.coached ? `· has coached ${s.coached} of these five` : "· hasn't coached these five yet", 470 - w2), 184 + w2, 607);
   } else { cx.fillStyle = K.mut; cx.font = `500 19px ${FF}`; cx.fillText("open", 130, 606); }
   cx.textAlign = "right"; cx.fillStyle = K.mut;
-  cx.font = `600 17px ${FF}`; cx.fillText("tim-at-cide.github.io/world-cs-map", W - 64, 604);
+  cx.fillStyle = K.ink; cx.font = `800 24px ${FF}`; cx.fillText("Player Pool", W - 64, 606); cx.fillStyle = K.mut;
   cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - 64, 628);
   cx.restore();
 }
@@ -746,7 +746,7 @@ $("#dl").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg("Picture downloaded.");
 });
 $("#share").addEventListener("click", async () => {
-  try { const f = new File([await cardBlob()], fileName(), {type: "image/png"}); await navigator.share({files: [f], title: team.name || "My CS five", text: `${team.name || "My CS five"}, built on World CS Map ${teamLink()}`}); }
+  try { const f = new File([await cardBlob()], fileName(), {type: "image/png"}); await navigator.share({files: [f], title: team.name || "My CS five", text: `${team.name || "My CS five"}, built on Player Pool ${teamLink()}`}); }
   catch (e) { if (e.name !== "AbortError") msg("Sharing didn't work here. Download the picture instead."); }
 });
 $("#cpimg").addEventListener("click", async () => {

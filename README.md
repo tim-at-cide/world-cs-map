@@ -1,4 +1,6 @@
-# World CS Map
+# Player Pool
+
+(Repository: `world-cs-map`; the project was called World CS Map until 30 Nov 2026.)
 
 A free, non-commercial fan project: a map of professional Counter-Strike players, who they have played with, and how well they fit together. The goal is a scouting and team-building tool for general managers.
 
