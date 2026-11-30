@@ -255,7 +255,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 <section class="band builder" id="builder" hidden aria-label="Team builder">
   <div class="bgrid">
     <div>
-      <label class="tname">Team name<input id="tname" maxlength="28" placeholder="My dream five" autocomplete="off"></label>
+      <label class="tname">Team name<input id="tname" maxlength="28" placeholder="My five" autocomplete="off"></label>
       <div class="slots" id="slots"></div>
       <div class="tstats" id="tstats"></div>
       <div id="twarn"></div>
@@ -614,7 +614,7 @@ function bootTeam(d) {
   if (!o) { try { o = JSON.parse(localStorage.getItem("wcsm-team") || "null"); } catch (e) {} }
   if (o) applyTeam(o);
   $("#tname").value = team.name; saveTeam();
-  Promise.all([document.fonts?.load('800 56px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
+  Promise.all([document.fonts?.load('700 54px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
   if (shared) setView("team");
 }
 window.addEventListener("hashchange", () => {
@@ -831,73 +831,65 @@ $("#players").addEventListener("click", ev => {
 // ---- the picture (1200 × 675, X's full-width size)
 // short country names for the picture's player cards
 const SHORTC = {ba: "Bosnia", us: "USA", gb: "UK", mk: "N. Macedonia", ae: "UAE", cz: "Czechia", kr: "South Korea", nz: "New Zealand", za: "South Africa", do: "Dominican Rep."};
-const K = {bg: "#0f1114", card: "#191c21", line: "#2e333a", ink: "#f4f4f1", mut: "#9da3aa", acc: "#ff6a3d"};
+const K = {bg: "#f4f5f5", ink: "#16181b", mut: "#5b6168", soft: "#9a9fa5", acc: "#e8401a"};
 const FF = '"Archivo","Helvetica Neue",Arial,sans-serif', FE2 = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 function fitFont(txt, max, size, weight) { let z = size; cx.font = `${weight} ${z}px ${FF}`; while (cx.measureText(txt).width > max && z > 11) { z--; cx.font = `${weight} ${z}px ${FF}`; } return z; }
 function clip(txt, max) { if (cx.measureText(txt).width <= max) return txt; while (txt.length > 1 && cx.measureText(txt + "…").width > max) txt = txt.slice(0, -1); return txt + "…"; }
-function box(x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+const dur = m => { if (m < 1.5) return "1 month"; if (m < 12) return Math.round(m) + " months"; const y = Math.round(m / 6) / 2; return y + (y === 1 ? " year" : " years"); };
+// a plain lineup sheet: the five as a list, who has played together in words, an open question
 function drawCard() {
   if (!D) return;
-  const W = 1200, H = 675, s = teamStats();
+  const W = 1200, H = 675, s = teamStats(), L = 64, RY = 236, RS = 58, PX = 790;
   cx.save(); cx.clearRect(0, 0, W, H);
   cx.fillStyle = K.bg; cx.fillRect(0, 0, W, H);
-  const g = cx.createRadialGradient(1050, 60, 10, 1050, 60, 620); g.addColorStop(0, "rgba(255,106,61,0.22)"); g.addColorStop(1, "rgba(255,106,61,0)");
-  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  // the whole map as a faint texture, the picks lit up
-  const xs = N.map(n => n.x), ys = N.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const k = Math.min((W - 80) / (x1 - x0), (H - 80) / (y1 - y0)), ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
-  cx.fillStyle = "rgba(244,244,241,0.07)";
-  for (const n of N) { cx.beginPath(); cx.arc(ox + k * (n.x - x0), oy + k * (n.y - y0), Math.max(1, n.r * k * 0.9), 0, 7); cx.fill(); }
-  cx.fillStyle = "rgba(255,106,61,0.55)";
-  for (const i of team.p) if (i != null) { const n = N[i]; cx.beginPath(); cx.arc(ox + k * (n.x - x0), oy + k * (n.y - y0), 4, 0, 7); cx.fill(); }
-  // heading
   cx.textBaseline = "alphabetic"; cx.textAlign = "left";
-  cx.fillStyle = K.mut; cx.font = `600 20px ${FF}`; cx.fillText("Team builder", 64, 70);
-  cx.fillStyle = K.ink; fitFont(team.name || "My dream five", 700, 58, 800); cx.fillText(team.name || "My dream five", 64, 132);
-  const facts = [s.reg ? `${s.reg[0]}` : "", s.ccs.length ? `${s.ccs.length} ${s.ccs.length === 1 ? "nationality" : "nationalities"}` : "", s.avgAge ? `average age ${s.avgAge}` : ""].filter(Boolean).join("  ·  ");
-  cx.fillStyle = K.mut; cx.font = `500 20px ${FF}`; cx.fillText(clip(facts, 720), 64, 170);
-  // chemistry
-  cx.textAlign = "right";
-  cx.fillStyle = K.acc; cx.font = `800 92px ${FF}`; cx.fillText(s.pairs ? String(s.chem) : "–", W - 64, 128);
-  cx.fillStyle = K.ink; cx.font = `700 21px ${FF}`; cx.fillText("chemistry", W - 64, 160);
-  cx.fillStyle = K.mut; cx.font = `500 18px ${FF}`; cx.fillText(s.pairs ? `${s.played} of ${s.pairs} pairs have played together` : "pick players to score them", W - 64, 188);
-  // five cards, with an arc for every pair who have shared a roster
-  const cw = 196, gap = 22, cy = 330, ch = 212, sx = (W - (5 * cw + 4 * gap)) / 2, mid = i => sx + i * (cw + gap) + cw / 2;
-  cx.lineCap = "round";
-  for (const [a, b, sc] of s.links.sort((p, q) => p[2] - q[2])) {
-    cx.strokeStyle = `rgba(255,106,61,${(0.35 + sc / 140).toFixed(2)})`; cx.lineWidth = 1.5 + sc / 11;
-    cx.beginPath(); cx.moveTo(mid(a), cy - 6); cx.quadraticCurveTo((mid(a) + mid(b)) / 2, cy - 30 - 44 * (b - a), mid(b), cy - 6); cx.stroke();
-  }
-  team.p.forEach((i, k2) => {
-    const x = sx + k2 * (cw + gap), n = i == null ? null : N[i];
-    box(x, cy, cw, ch, 16); cx.fillStyle = K.card; cx.fill();
-    cx.lineWidth = 1.5; cx.strokeStyle = n ? K.line : "rgba(157,163,170,0.45)"; if (!n) cx.setLineDash([7, 6]); cx.stroke(); cx.setLineDash([]);
-    cx.textAlign = "center";
-    if (!n) { cx.fillStyle = K.mut; cx.font = `600 19px ${FF}`; cx.fillText("Open slot", x + cw / 2, cy + ch / 2 + 6); return; }
-    cx.fillStyle = K.acc; cx.beginPath(); cx.arc(x + cw / 2, cy - 6, 5, 0, 7); cx.fill();
-    cx.font = `46px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(n.cc === "xx" ? "🏳️" : flag(n.cc), x + cw / 2, cy + 66);
-    fitFont(n.nick, cw - 22, 31, 800); cx.fillText(n.nick, x + cw / 2, cy + 112);
-    cx.fillStyle = K.acc; cx.font = `700 17px ${FF}`; cx.fillText(clip(roleTxt(n.roles).split(", ")[0] || "Player", cw - 20), x + cw / 2, cy + 142);
-    cx.fillStyle = K.mut; cx.font = `500 16px ${FF}`; cx.fillText(clip(n.now ? n.now.replace("Last: ", "ex-") : ST[n.status], cw - 20), x + cw / 2, cy + 168);
-    const a2 = age(n.birth); cx.fillText(clip([a2 ? a2 + " years" : "", SHORTC[n.cc] || NAME[n.cc] || ""].filter(Boolean).join(" · "), cw - 20), x + cw / 2, cy + 192);
+  // name and the question
+  const name = team.name || "My five";
+  cx.fillStyle = K.ink; fitFont(name, 1000, 54, 700); cx.fillText(name, L, 104);
+  const from = s.ccs.length === 1 ? `All from ${SHORTC[s.ccs[0]] || NAME[s.ccs[0]] || "one country"}` : s.ccs.length ? `${s.picks.length} players from ${s.ccs.length} countries` : "";
+  const facts = [from, s.avgAge ? `average age ${Math.round(s.avgAge)}` : ""].filter(Boolean).join(", ");
+  cx.fillStyle = K.mut; cx.font = `500 23px ${FF}`;
+  cx.fillText(clip(s.picks.length ? `${facts}. What would you change?` : "Five open spots. Who would you pick?", W - 2 * L), L, 148);
+  // the five
+  team.p.forEach((i, r) => {
+    const n = i == null ? null : N[i], y = RY + r * RS;
+    if (!n) { cx.fillStyle = K.soft; cx.font = `500 32px ${FF}`; cx.fillText("?", L + 8, y); cx.fillText("open spot", L + 50, y); return; }
+    cx.font = `30px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(flag(n.cc), L, y);
+    fitFont(n.nick, 250, 36, 700); cx.fillText(n.nick, L + 50, y);
+    cx.fillStyle = K.mut; cx.font = `500 19px ${FF}`;
+    cx.fillText(clip(roleTxt(n.roles).split(", ")[0] || "", 150), 380, y);
+    cx.fillText(clip(n.now ? n.now.replace("Last: ", "ex-") : ST[n.status], 200), 545, y);
   });
-  // coach and credit
-  cx.textAlign = "left";
-  cx.fillStyle = K.mut; cx.font = `600 19px ${FF}`; cx.fillText("Coach", 64, 606);
+  // coach
+  const cyy = RY + 5 * RS + 16;
   if (s.coach) {
-    cx.font = `30px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(flag(s.coach[1]), 130, 609);
-    cx.font = `800 28px ${FF}`; cx.fillText(s.coach[0], 172, 608);
-    const w2 = cx.measureText(s.coach[0]).width;
-    cx.fillStyle = K.mut; cx.font = `500 18px ${FF}`; cx.fillText(clip(s.coached ? `· has coached ${s.coached} of these five` : "· hasn't coached these five yet", 470 - w2), 184 + w2, 607);
-  } else { cx.fillStyle = K.mut; cx.font = `500 19px ${FF}`; cx.fillText("open", 130, 606); }
-  cx.textAlign = "right"; cx.fillStyle = K.mut;
-  cx.fillStyle = K.ink; cx.font = `800 24px ${FF}`; cx.fillText("Player Pool", W - 64, 606); cx.fillStyle = K.mut;
-  cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - 64, 628);
+    cx.font = `30px ${FE2}`; cx.fillStyle = K.ink; cx.fillText(flag(s.coach[1]), L, cyy);
+    fitFont(s.coach[0], 250, 36, 700); cx.fillText(s.coach[0], L + 50, cyy);
+    cx.fillStyle = K.mut; cx.font = `500 19px ${FF}`; cx.fillText("Coach", 380, cyy);
+    cx.fillText(s.coached ? `has coached ${s.coached} of them` : clip(s.coach[4] || s.coach[5] || "", 200), 545, cyy);
+  } else { cx.fillStyle = K.soft; cx.font = `500 32px ${FF}`; cx.fillText("?", L + 8, cyy); cx.fillText("no coach yet", L + 50, cyy); cx.font = `500 19px ${FF}`; cx.fillText("Coach", 380, cyy); }
+  // who has played together, strongest first, set apart from the lineup by a thin rule
+  cx.fillStyle = "#dcdfe1"; cx.fillRect(PX - 34, RY - 34, 1.5, cyy - RY + 46);
+  cx.fillStyle = K.ink; cx.font = `700 20px ${FF}`;
+  cx.fillText(s.pairs < 1 ? "Played together" : s.played ? `${s.played} of ${s.pairs} ${s.pairs === 1 ? "pair has" : "pairs have"} played together` : s.pairs === 1 ? "These two haven't played together" : "None of them have played together", PX, RY - 4);
+  if (s.pairs < 1) { cx.fillStyle = K.mut; cx.font = `500 17px ${FF}`; cx.fillText("Add players to see who has", PX, RY + 23); }
+  const top = s.links.slice().sort((p, q) => q[2] - p[2]).slice(0, 5);
+  top.forEach(([a, b], k) => {
+    const e = pairOf.get(eKey(team.p[a], team.p[b])), y = RY + 40 + k * 56, ts = e.teams || [];
+    cx.fillStyle = K.ink; cx.font = `600 19px ${FF}`; cx.fillText(clip(`${N[team.p[a]].nick} and ${N[team.p[b]].nick}`, W - L - PX), PX, y);
+    const where = ts.length > 1 ? `${ts.length} teams since ${ts.map(t => t[1]).sort()[0].slice(0, 4)}` : ts.length ? ts[0][0] : "";
+    cx.fillStyle = K.mut; cx.font = `500 17px ${FF}`; cx.fillText(clip(`${dur(e.months)}${where ? " on " + where : ""}`, W - L - PX), PX, y + 23);
+  });
+  // where it's from
+  cx.font = `500 19px ${FF}`; cx.fillStyle = K.mut; const t1 = "Build your own five on ";
+  cx.fillText(t1, L, 626); const w1 = cx.measureText(t1).width;
+  cx.fillStyle = K.acc; cx.font = `700 19px ${FF}`; cx.fillText("Player Pool", L + w1, 626);
+  cx.textAlign = "right"; cx.fillStyle = K.soft; cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - L, 626);
   cx.restore();
 }
 
 // ---- sharing
-const fileName = () => (team.name || "my-cs-five").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+const fileName = () => (team.name || "my-five").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
 const cardBlob = () => new Promise(res => { drawCard(); card.toBlob(res, "image/png"); });
 $("#dl").addEventListener("click", async () => { await downloadCard(); msg("Picture downloaded."); });
 // Post on X. X's post link can carry the text and the link but not a picture, so the
@@ -905,7 +897,8 @@ $("#dl").addEventListener("click", async () => { await downloadCard(); msg("Pict
 // together; on computers the picture is copied and X opens with the text filled in.
 const shareText = () => {
   const s = teamStats(), names = s.picks.map(n => n.nick).join(", ");
-  return `${team.name || "My CS five"}${names ? ": " + names : ""}.${s.coach ? " Coach: " + s.coach[0] + "." : ""}${s.pairs ? " Chemistry " + s.chem + "." : ""} Build yours on Player Pool`;
+  if (!names) return "Build your own Counter-Strike five on Player Pool";
+  return `${team.name || "My five"}: ${names}${s.coach ? ", coach " + s.coach[0] : ""}. What would you change?`;
 };
 const touch = () => matchMedia("(pointer: coarse)").matches;
 function msgLink(text, href, label) { const b = $("#bmsg"); b.textContent = text + " "; const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label; b.append(a); }
