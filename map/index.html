@@ -126,7 +126,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 .phead #pcount{font-weight:600}
 .phead #pmsg{color:var(--acc);font-size:14.5px}
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
-.ptable{min-width:960px}
+.ptable{min-width:820px}
 .ptable td.tn,.ptable td.rl{max-width:11em;overflow:hidden;text-overflow:ellipsis}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
@@ -137,7 +137,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 .ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
 .ptable td:first-child,.ptable th:first-child{width:52px;padding-left:8px}
 .ptable tbody tr:hover{background:var(--land)}
-.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:18em;overflow:hidden;text-overflow:ellipsis}
 .lnk{font:700 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
 .lnk:hover{color:var(--acc)}
 .add{font:700 20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -149,7 +149,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
 @media(max-width:600px){.pfilters input[type=search]{width:100%}
   .key{display:none}.lede{font-size:15.5px;margin-top:8px}.views{margin-top:12px}
   .controls #q{order:1}.controls #cbtn{order:2}.controls details.more{order:3}.controls .seg{order:4}.controls #cnt{order:5}.controls .chips{order:6}
-  .ptable{min-width:760px}.ptable th:nth-child(3),.ptable td.ctry{display:none}}
+  .ptable{min-width:600px}.ptable th:nth-child(3),.ptable td.ctry{display:none}}
 .builder{border-top:1px solid var(--line)}
 .builder[hidden]{display:none}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 44px;align-items:start}
@@ -250,7 +250,7 @@ body:is([data-view=team],[data-view=list]) :is(.controls,.stage,.key){display:no
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">+ adds a player to your team builder. Click a name to see them on the map. Best team rank and ranked matches come from Valve; everything else from Liquipedia.</p>
+  <p class="small" style="margin-top:10px">+ adds a player to your team builder. Click a name to see them on the map. Player data from Liquipedia; the team level filter uses Valve's team rankings.</p>
 </section>
 <section class="band builder" id="builder" hidden aria-label="Team builder">
   <div class="bgrid">
@@ -758,12 +758,8 @@ const COLS = [
   {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
-  {k: "best", l: "Best rank", n: 1, sort: n => n.best < 999 ? n.best : null, first: 1, tip: "Best Valve ranking of a team they played for"},
-  {k: "m", l: "Matches", n: 1, sort: n => n.m || null, first: -1, tip: "Valve-ranked matches since Apr 2024"},
-  {k: "deg", l: "Teammates", n: 1, sort: n => n.deg || null, first: -1, tip: "Teammates on the map"},
-  {k: "earn", l: "Prize money", n: 1, sort: n => n.earn || null, first: -1},
 ];
-let psort = {k: "best", dir: 1}, pRows = [], pTimer = null, pReady = false;
+let psort = {k: null, dir: 1}, pRows = [], pTimer = null, pReady = false;   // k null: players from the best teams first
 function fillFilters() {
   if (pReady) return; pReady = true;
   const ccs = [...new Set(N.map(n => n.cc))].filter(c => NAME[c]).sort((a, b) => NAME[a].localeCompare(NAME[b]));
@@ -789,9 +785,11 @@ function renderTable() {
   fillFilters();
   const col = COLS.find(c => c.k === psort.k);
   pRows = filtered().sort((a, b) => {
-    const x = col.sort(a), y = col.sort(b);
-    if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
-    else if (x !== y) return (x < y ? -1 : 1) * psort.dir;
+    if (col) {
+      const x = col.sort(a), y = col.sort(b);
+      if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
+      else if (x !== y) return (x < y ? -1 : 1) * psort.dir;
+    }
     return (a.best - b.best) || a.nick.localeCompare(b.nick);
   });
   $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
@@ -803,7 +801,7 @@ function renderTable() {
       + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span></td>`
       + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
-      + `<td class="n">${a === "" ? "" : a}</td><td class="n">${n.best < 999 ? "#" + n.best : ""}</td><td class="n">${n.m || ""}</td><td class="n">${n.deg}</td><td class="n">${n.earn ? money(n.earn) : ""}</td></tr>`;
+      + `<td class="n">${a === "" ? "" : a}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
   $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players`;
@@ -821,9 +819,9 @@ $("#players").addEventListener("click", ev => {
   else if (b.dataset.show) { setView("map"); select(N[+b.dataset.show], true); }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "status", "team_now", "roles", "age", "best_valve_team_rank", "valve_ranked_matches", "teammates_on_map", "prize_money_usd", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "status", "team_now", "roles", "age", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", ST[n.status], n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.m, n.deg, n.earn || "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", ST[n.status], n.now, roleTxt(n.roles), age(n.birth), n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
     $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0.`;
