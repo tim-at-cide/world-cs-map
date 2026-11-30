@@ -43,6 +43,9 @@ FREE_AGENT_WINDOW = 365     # days since leaving a team, for active free agents
 MIN_OVERLAP_DAYS = 14       # shorter shared roster time doesn't make a link
 STINT_GAP_DAYS = 31         # breaks shorter than this don't count as a new stint
 RECENT_DAYS = 365
+STAFF_ROLE = re.compile(r"coach|analyst|manager|psycholog|owner|ceo|founder|director|trainer|physio|staff|content|streamer|caster", re.I)
+# Profile "teams" that are employers, not teams (casters, tournament organisers)
+NOT_TEAMS = {"Maincast", "StarLadder", "ESL", "ESL_Gaming", "BLAST", "BLAST.tv", "PGL", "Perfect_World", "FACEIT", "HLTV.org", "Dust2.dk", "Esports_Charts"}
 
 
 # ------------------------------------------------------------------ helpers
@@ -212,6 +215,7 @@ def main() -> None:
     print(f"Liquipedia: {len(lp_players):,} players, {len(squad):,} roster rows")
 
     P = {p["pagename"]: p for p in lp_players}
+    P_ROSTER: dict[str, dict] = {}
     stints_by_player = defaultdict(list)    # page -> stints
     for s in squad:
         link = (s.get("link") or "").replace(" ", "_")
@@ -228,16 +232,45 @@ def main() -> None:
         current = leave is None and status in ("active", "inactive", "")
         end = leave or (today if current else None)
         play_end = min(x for x in (end, inactive) if x) if (end or inactive) else None
+        if link.lower().startswith(("wikipedia:", "w:")):
+            continue
+        kind = (s.get("type") or "player").lower()
+        if kind == "player" and STAFF_ROLE.search(s.get("role") or ""):
+            kind = "staff"
         stints_by_player[link].append({
-            "team": s["pagename"], "type": (s.get("type") or "player").lower(),
+            "team": s["pagename"], "type": kind,
             "start": start, "end": end, "play_end": play_end, "status": status,
             "current": current, "benched": current and (status == "inactive" or inactive is not None),
             "role": s.get("role") or "", "id": s.get("id") or "",
         })
 
+    # Liquipedia only fills the player table for pages with the newer profile box.
+    # Older and lower-tier players exist only in roster rows, which still carry the
+    # nickname, real name and nationality, so they count as Liquipedia people too.
+    roster_info = defaultdict(lambda: {"nats": [], "names": [], "ids": []})
+    for s in squad:
+        link = (s.get("link") or "").replace(" ", "_")
+        if not link or link in P:
+            continue
+        info = roster_info[link]
+        key = parse_date(s.get("leavedate")) or date.max
+        if s.get("nationality"):
+            info["nats"].append((key, s["nationality"]))
+        if s.get("name"):
+            info["names"].append((key, s["name"]))
+        if s.get("id"):
+            info["ids"].append((key, s["id"]))
+    for link, info in roster_info.items():
+        latest = lambda xs: max(xs)[1] if xs else ""
+        P_ROSTER[link] = {"pagename": link, "id": latest(info["ids"]) or link.split("_(")[0],
+                          "name": latest(info["names"]), "nationality": latest(info["nats"]),
+                          "type": "player", "status": "", "roster_only": True}
+    PEOPLE = {**P_ROSTER, **P}
+    print(f"Liquipedia people: {len(P):,} with a player row, {len(P_ROSTER):,} only in rosters")
+
     # ---- match Valve players to Liquipedia pages
     by_nick = defaultdict(set)
-    for page, p in P.items():
+    for page, p in PEOPLE.items():
         for n in [p.get("id"), page.split("_(")[0]] + re.split(r"[,;/]", p.get("alternateid") or ""):
             if n and norm(n):
                 by_nick[norm(n)].add(page)
@@ -249,16 +282,24 @@ def main() -> None:
     def lp_cc(p):
         return C.code(p.get("nationality") or "")
 
+    def team_hits(v, page):
+        lp_teams = {norm_team(s["team"]) for s in stints_by_player.get(page, [])}
+        vt = {norm_team(t) for t in v["teams"] if t}
+        return len({t for t in vt if t and any(t == x or (len(t) > 3 and (t in x or x in t)) for x in lp_teams)})
+
+    def plausible(v, page):
+        """A match needs the same nationality or at least one shared team."""
+        p = PEOPLE.get(page)
+        return bool(p) and (lp_cc(p) == v["cc"] or team_hits(v, page) > 0)
+
     def candidate_score(v, page):
-        p = P.get(page)
+        p = PEOPLE.get(page)
         if not p:
             return -9
         sc = 0
         if lp_cc(p) == v["cc"]:
             sc += 3
-        lp_teams = {norm_team(s["team"]) for s in stints_by_player.get(page, [])}
-        vt = {norm_team(t) for t in v["teams"] if t}
-        sc += 2 * len({t for t in vt if t and any(t == x or (len(t) > 3 and (t in x or x in t)) for x in lp_teams)})
+        sc += 2 * team_hits(v, page)
         if (p.get("status") or "").lower() == "active":
             sc += 1
         if any(s["end"] and s["end"].year >= 2022 for s in stints_by_player.get(page, [])):
@@ -273,36 +314,62 @@ def main() -> None:
     options = []
     cands_of = {}
     for key, v in valve.items():
-        cands = [c for c in by_nick.get(norm(v["nick"]), set()) if c in P]
+        cands = [c for c in by_nick.get(norm(v["nick"]), set()) if c in PEOPLE]
         cands_of[key] = cands
         for c in cands:
             options.append((candidate_score(v, c), -v["tier"], key, c))
     options.sort(key=lambda o: (-o[0], o[1]))
     used: dict[str, str] = {}
     for sc, _, key, page in options:
-        if sc < 3 or match[key] or page in used:
+        if sc < 3 or match[key] or page in used or not plausible(valve[key], page):
             continue
         match[key] = page
         used[page] = key
+    # The same player listed twice by Valve under two nicknames (a rename): Liquipedia
+    # shows one person, so the second entry merges into the first. Two entries with
+    # the same nickname were told apart by hand earlier, so those stay separate.
+    alias: dict[str, str] = {}
+    for key, v in valve.items():
+        if match[key]:
+            continue
+        for c in sorted(cands_of[key], key=lambda c: -candidate_score(v, c)):
+            other = used.get(c)
+            if other and valve[other]["cc"] == v["cc"] and norm(valve[other]["nick"]) != norm(v["nick"]) and plausible(v, c):
+                alias[key] = other
+                break
     review = []
     for key, v in valve.items():
         cands = sorted(cands_of[key], key=lambda c: -candidate_score(v, c))
+        if key in alias:
+            review.append([v["nick"], v["cc"], match[alias[key]], f"merged into {valve[alias[key]]['nick']} (renamed)", " | ".join(cands[:5])])
+            continue
         if not cands:
             review.append([v["nick"], v["cc"], "", "no Liquipedia page with this nickname", ""])
         elif not match[key]:
-            why = f"page taken by {valve[used[cands[0]]]['nick']} ({valve[used[cands[0]]]['cc']})" if cands[0] in used else f"weak match (score {candidate_score(v, cands[0])})"
+            why = (f"page taken by {valve[used[cands[0]]]['nick']} ({valve[used[cands[0]]]['cc']})" if cands[0] in used
+                   else "no shared team or nationality" if not plausible(v, cands[0])
+                   else f"weak match (score {candidate_score(v, cands[0])})")
             review.append([v["nick"], v["cc"], cands[0], why, " | ".join(cands[:5])])
         elif len(cands) > 1 and candidate_score(v, cands[1]) == candidate_score(v, match[key]) and cands[1] != match[key]:
             review.append([v["nick"], v["cc"], match[key], "tie between pages; check", " | ".join(cands[:5])])
 
     matched = sum(1 for m in match.values() if m)
-    print(f"Valve pro pool: {len(valve):,} players, {matched:,} matched to Liquipedia")
+    print(f"Valve pro pool: {len(valve):,} players, {matched:,} matched to Liquipedia, {len(alias)} renamed duplicates merged")
 
     # ---- pool: Valve pro pool + active free agents
     pool: dict[str, dict] = {}      # node id -> info
     for key, v in valve.items():
+        if key in alias:
+            continue
         nid = match[key] or f"valve:{key}"
-        pool[nid] = {"valve": v, "page": match[key], "vkey": key}
+        pool[nid] = {"valve": dict(v), "page": match[key], "vkey": key}
+    for key, target in alias.items():   # fold the renamed entry's Valve numbers into one player
+        a, b = pool[match[target]]["valve"], valve[key]
+        if b["best"] < a["best"]:
+            a["best"], a["bteam"], a["bdate"] = b["best"], b["bteam"], b["bdate"]
+        a["tier"], a["r"] = max(a["tier"], b["tier"]), max(a["r"], b["r"])
+        a["m"] += b["m"]
+        a["last"] = max(a["last"] or "", b["last"] or "")
     pro_teams = {s["team"] for nid, info in pool.items() if info["page"] for s in stints_by_player.get(info["page"], [])}
 
     added = 0
@@ -327,7 +394,7 @@ def main() -> None:
     src_count = defaultdict(int)
     for nid, info in pool.items():
         v, page = info["valve"], info["page"]
-        p = P.get(page) if page else None
+        p = PEOPLE.get(page) if page else None
         sts = stints_by_player.get(page, []) if page else []
         cur_player = [s for s in sts if s["current"] and s["type"] == "player"]
         cur_staff = [s for s in sts if s["current"] and s["type"] != "player"]
@@ -349,6 +416,15 @@ def main() -> None:
                 status, now = "benched", team_name(cur_player[0]["team"])
             elif cur_staff:
                 status, now = "staff", team_name(cur_staff[0]["team"])
+            elif (p.get("teampagename") and p["teampagename"] not in NOT_TEAMS
+                  and (p.get("status") or "").lower() == "active" and (p.get("type") or "").lower() == "player"):
+                # the team's page doesn't store its roster, but the player's profile names the team
+                status, now = "signed", team_name(p["teampagename"])
+            elif p.get("roster_only"):
+                # no player row, so Liquipedia doesn't say active or retired: Valve decides
+                status = "free" if v and v["status"] == "free" else "unknown"
+                last = max((s for s in sts if s["end"] and s["type"] == "player"), key=lambda s: s["end"], default=None)
+                now = f"Last: {team_name(last['team'])}" if last else ""
             elif (p.get("status") or "").lower() == "active":
                 status, now = "free", ""
                 last = max((s for s in sts if s["end"] and s["type"] == "player"), key=lambda s: s["end"], default=None)
@@ -375,6 +451,8 @@ def main() -> None:
             others, roles, name, birth, earnings = [], [], "", None, 0
             status = {"signed": "signed", "free": "free"}.get(v["status"], "unknown")
             now = v["now"]
+        if p and v and nat_src == "lp" and cc != v["cc"]:
+            review.append([v["nick"], v["cc"], page, f"nationality differs: Liquipedia {cc}, earlier lookup {v['cc']} (Liquipedia used)", ""])
         src_count[nat_src] += 1
         index[nid] = len(nodes)
         nodes.append({
@@ -415,6 +493,8 @@ def main() -> None:
     for nid, info in pool.items():
         if info["valve"]:
             vmatch[info["vkey"]] = index[nid]
+    for key, target in alias.items():
+        vmatch[key] = vmatch[target]
 
     vkey = {v: k for k, v in vmatch.items()}
     edges = []
@@ -488,7 +568,7 @@ def main() -> None:
         "old_clusters": old_clusters,
         "nodes": nodes,
         "edges": edges,
-        "stats": {"players": len(nodes), "matched": matched, "valve_pool": len(valve),
+        "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
                   "free_agents_added": added, "natsrc": dict(src_count),
                   "links_lp": len(edges) - extra, "links_valve": extra},
     }
@@ -503,7 +583,7 @@ def main() -> None:
         w.writerow(["nick", "liquipedia_page", "country", "nationality_source", "status", "team", "roles", "birthdate", "valve_best_rank"])
         for n in sorted(nodes, key=lambda n: (n["cc"], n["nick"].lower())):
             w.writerow([n["nick"], n["page"], n["cc"], n["natsrc"], n["status"], n["now"], n["roles"], n["birth"], n["best"] if n["best"] < 999 else ""])
-    print(f"Review: {len(review)} Valve players need a look (data/build/match_review.csv)")
+    print(f"Review: {len(review)} rows in data/build/match_review.csv")
 
     subprocess.run(["node", str(ROOT / "scripts" / "layout" / "layout.mjs"), str(BUILD_DIR / "graph.json"), str(OUT)], check=True)
 
