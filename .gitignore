@@ -1,5 +1,7 @@
-__pycache__/
 *.pyc
-.env
 *.tmp
 .DS_Store
+.env
+__pycache__/
+data/build/graph.json
+node_modules/

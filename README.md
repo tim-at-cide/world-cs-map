@@ -2,19 +2,25 @@
 
 A free, non-commercial fan project: a map of professional Counter-Strike players, who they have played with, and how well they fit together. The goal is a scouting and team-building tool for general managers.
 
-## Maps
+## The map
 
-- [`map/world/`](map/world/) – the World CS Map: every player on a Valve-ranked roster, linked to the teammates they've played with (Valve lineups, Oct 2024 to Nov 2026).
-- [`map/world-since-2022/`](map/world-since-2022/) – the same map with links built from every Valve lineup back to Feb 2022.
-- [`map/sweden/`](map/sweden/) – the Swedish CS Map.
+[`map/`](map/) – Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. `map/index.html` loads `map/data.json`; open it through a web server (or GitHub Pages) rather than straight from disk.
 
-Each map is a single `index.html`. Open it through a web server (or GitHub Pages) rather than straight from disk, because the world maps load `data.json` from the same folder.
+Who is on it: everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months.
 
 ## Data sources
 
-- **Valve** – lineups, results and team ranks from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings).
-- **Nationality** – player pages on Ensigame and Hotspawn, checked against other stats sites for the harder cases.
-- **Liquipedia** – players, rosters with join and leave dates, roles, coaches and transfers, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Data in `data/liquipedia/` and `data/sample/` is shared under the same licence.
+- **Liquipedia** (main source) – players, nationalities, status, roles, birth dates, and rosters with join and leave dates, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Links between players come from shared roster time. Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Liquipedia data in `data/` and `map/data.json` is shared under the same licence.
+- **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`, taken from the earlier Valve-only maps.
+- **Stats sites** (complement) – nationality found earlier on Ensigame, Hotspawn and others, used only for players with no Liquipedia page or nationality. Their links come from Valve lineups.
+
+## Building the map
+
+```
+python3 scripts/build_map.py      # needs: pip install pycountry; cd scripts/layout && npm install
+```
+
+`build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`.
 
 ## How the Liquipedia data is fetched
 

@@ -28,6 +28,13 @@ Written 30 Nov 2026, after Liquipedia API (LiquipediaDB, v3) access was granted.
 | `squadplayer` | join, leave and inactive dates, role, position, type (player or staff), status | Pair scores going back years before Oct 2024. Benched vs inactive vs retired, fixing the weakest data. Exact time on team, roles and coaches |
 | `transfer` | player, from and to teams, roles, date | A market feed that's no longer a month late |
 
+## Decisions (30 Nov 2026)
+
+- One map only: the full world map, with Liquipedia as the source and Valve data and earlier lookups filling gaps.
+- Players: the Valve pro pool plus active free agents (Liquipedia-active, no team, left a pro-pool team in the last 12 months).
+- Links: shared Liquipedia roster time over whole careers.
+- The API returns at most 1000 rows per call.
+
 ## Build order
 
 1. **Player IDs.** Match each Valve nickname to a Liquipedia page name and use that as the player ID. Fixes renames splitting one player into two and replaces the 68 shared nicknames separated by hand. Expect a few tier-3 players to need checking by hand.

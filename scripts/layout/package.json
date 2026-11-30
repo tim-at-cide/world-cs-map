@@ -1,0 +1,10 @@
+{
+  "name": "world-cs-map-layout",
+  "private": true,
+  "type": "module",
+  "description": "Lays out countries and players for the World CS Map",
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "d3-hierarchy": "^3.1.3"
+  }
+}

@@ -4,19 +4,20 @@ Tim's fan project: an interactive map of professional Counter-Strike players and
 
 ## Status (30 Nov 2026)
 
-- Three prototype maps in `map/`, built as Claude artifacts and copied here:
-  - `map/world/` – the current World CS Map (1,735 players, Valve lineups Oct 2024 to Nov 2026). Shared publicly as a Claude artifact.
-  - `map/world-since-2022/` – newer version whose links use every Valve lineup back to Feb 2022 (1,694 players on a top-150 roster since Nov 2024). Was a private preview.
-  - `map/sweden/` – the earlier Swedish CS Map, with hand-checked statuses for Swedish players. Data is embedded in the page.
+- One map, `map/` (Tim only wants the full world map). Liquipedia is the source; Valve data and earlier nationality lookups only fill gaps. The earlier Valve-only maps (World, Feb 2022 version, Swedish) are in git history; their data lives on in `data/complement/`.
+- Players: the Valve pro pool (on a Valve top-150 roster since 2024) plus active free agents (Liquipedia-active, no team, left a pro-pool team in the last 12 months). Links: shared Liquipedia roster time over whole careers.
 - Liquipedia API (LiquipediaDB v3) access granted end of Nov 2026, for a free, non-commercial fan project with public code. Keep it that way unless agreed with Liquipedia.
-- `scripts/fetch_liquipedia.py` and `.github/workflows/fetch-liquipedia.yml` fetch Liquipedia data into `data/`. Not yet run against the real API; the next step is the `sample` run.
+- `scripts/fetch_liquipedia.py` and `.github/workflows/fetch-liquipedia.yml` fetch Liquipedia data into `data/liquipedia/` (gzipped). Runs are started by hand (Actions → Run workflow → full); each makes 60 calls and resumes where the last stopped. The plan's rate limit isn't known yet.
+- `scripts/build_map.py` + `scripts/layout/layout.mjs` build `map/data.json`. Review `data/build/match_review.csv` after each build.
 - Plans: `docs/roadmap.md` (Liquipedia steps and build order) and `docs/data-review.md` (all data sources and the 36 feature ideas).
 
-## How the maps work
+## How the map works
 
-- Each map is one `index.html` using D3 7.9 from cdnjs. The world maps load `data.json` from the same folder; the Swedish map has its data inline.
-- `data.json` has `updated`, `lastdata`, `countries`, `clusters`, `nodes` (players) and `edges` (pairs of teammates with time together and shared lineups).
-- Data today: Valve Regional Standings lineups, nationality from Ensigame and Hotspawn checked against other stats sites, status from each player's last ranked match (90-day rule), women's-circuit rosters filtered out by hand.
+- `map/index.html` uses D3 7.9 from cdnjs and loads `map/data.json`.
+- `data.json`: `countries`, `clusters` (country circles), `nodes` as arrays (0 nick, 1 cc, 2 est, 3 tier, 4 best Valve rank or 999, 5 best team, 6 date, 7 status, 8 team now, 9 last ranked match, 10 ranked matches, 11 x, 12 y, 13 r, 14 Liquipedia page, 15 name, 16 birth date, 17 roles, 18 nationality source lp/lookup/est, 19 other nationalities, 20 earnings) and `edges` (0 a, 1 b, 2 score, 3 months, 4 Valve ranked matches together, 5 stints, 6 together now, 7–9 score parts, 10 teams [name, from, to, ranked matches]).
+- Statuses: signed (on a roster), benched (on a roster, inactive), staff (coach or staff now), free (Liquipedia-active, no team), retired (Liquipedia inactive or retired), unknown.
+- Score: time together 54·(1−e^(−months/13.6)), +8 per extra stint (max 24), +10 if on the same roster now or +5 if together in the last year.
+- Women's-circuit rosters were filtered out of the Valve pool by hand earlier; free agents added from Liquipedia aren't filtered that way yet.
 
 ## Rules
 

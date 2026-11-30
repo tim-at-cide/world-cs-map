@@ -85,7 +85,7 @@ th{text-align:left;color:var(--mut);font-weight:600;padding:5px 6px 5px 0;border
 td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:13.5px;color:var(--mut)}
 .foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;color:var(--mut);font-size:15px}
-.foot p{margin:0}.foot b{color:var(--ink)}
+.foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);height:auto;min-height:0}.map{height:64vh;min-height:380px}}
 @media(max-width:600px){.map{height:auto;aspect-ratio:1/1;min-height:340px}.top{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
 </style>
@@ -94,13 +94,13 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 <header class="band top">
   <div>
     <h1>World CS map</h1>
-    <p class="lede">Counter-Strike players whose teams reached Valve's top 150 in the last two years, grouped by nationality, with a line for every pair who shared a lineup.</p>
+    <p class="lede">Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. Player data from Liquipedia.</p>
   </div>
   <ul class="key" aria-label="Key">
     <li><i class="k on"></i>On a team</li>
     <li><i class="k fa"></i>Free agent right now</li>
-    <li><i class="k off"></i>No ranked match in 3+ months</li>
-    <li><i class="k sz"></i>Bigger: higher-ranked team</li>
+    <li><i class="k off"></i>Benched, coaching or inactive</li>
+    <li><i class="k sz"></i>Bigger: higher-ranked team (Valve)</li>
   </ul>
 </header>
 <div class="band controls">
@@ -111,7 +111,8 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   <div class="seg" role="group" aria-label="Team level">
     <button type="button" data-lvl="20" aria-pressed="false">Top 20 teams</button>
     <button type="button" data-lvl="50" aria-pressed="false">Top 50</button>
-    <button type="button" data-lvl="150" aria-pressed="true">Top 150</button>
+    <button type="button" data-lvl="150" aria-pressed="false">Top 150</button>
+    <button type="button" data-lvl="9999" aria-pressed="true">All</button>
   </div>
   <span id="cnt">Loading…</span>
   <details class="more"><summary>More filters</summary>
@@ -119,7 +120,9 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
       <label for="min">Min score <input type="range" id="min" min="0" max="80" step="5" value="0"> <b id="minv">0</b></label>
       <button type="button" class="flt" data-st="signed" aria-pressed="true">On a team</button>
       <button type="button" class="flt" data-st="free" aria-pressed="true">Free agent</button>
-      <button type="button" class="flt" data-st="benched" aria-pressed="true">Inactive</button>
+      <button type="button" class="flt" data-st="benched" aria-pressed="true">Benched</button>
+      <button type="button" class="flt" data-st="staff" aria-pressed="true">Coach or staff</button>
+      <button type="button" class="flt" data-st="retired" aria-pressed="true">Inactive or retired</button>
       <button type="button" class="flt" data-st="unknown" aria-pressed="true">Unclear</button>
     </div>
   </details>
@@ -130,12 +133,12 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
   </div>
 </div>
 <main class="stage">
-  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared lineups"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom.</p></div>
+  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom.</p></div>
   <aside id="panel" aria-live="polite"></aside>
 </main>
 <footer class="band foot">
-  <p><b>How it works.</b> Each line is a pair who played official matches in the same five. The score (0 to 100) grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map. Click a line in the panel to see what makes up its score.</p>
-  <p><b>Data.</b> Lineups, matches and team ranks from Valve's Regional Standings data (Apr 2024 to Nov 2026). Nationality from Ensigame and Hotspawn player pages and team rosters, checked against esportsearnings, ggscore, escorenews, dust2.us, rdy.gg and other stats sites for the harder cases: 1,734 of 1,735 players have a source. The one left, M1racle (GATERON), is marked “estimated” and takes the nationality his teammates share. Status comes from each player's last ranked match, and Swedish players use the hand-checked statuses from the Swedish CS map. Women's-circuit rosters are left out. Updated 25 Nov 2026.</p>
+  <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score (0 to 100) grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score.</p>
+  <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -143,12 +146,18 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const flag = cc => cc === "xx" ? "🏳️" : String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
-const ST = {signed:"On a team", free:"Free agent", benched:"No ranked match in 3+ months", unknown:"Status unclear"};
+const ST = {signed:"On a team", free:"Free agent", benched:"Benched", staff:"Coach or staff", retired:"Inactive or retired", unknown:"Status unclear"};
+const HOLLOW = new Set(["benched", "staff", "retired", "unknown"]);
+const ROLE = {igl:"In-game leader", awp:"AWPer", awper:"AWPer", rifle:"Rifler", rifler:"Rifler", entry:"Entry", lurk:"Lurker", lurker:"Lurker", support:"Support", anchor:"Anchor", coach:"Coach", analyst:"Analyst", manager:"Manager"};
+const roleTxt = s => s ? s.split(", ").map(r => ROLE[r.toLowerCase()] || r).filter((v, i, a) => a.indexOf(v) === i).join(", ") : "";
+const age = s => { if (!s) return ""; const b = new Date(s + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
+const lpUrl = p => "https://liquipedia.net/counterstrike/" + encodeURIComponent(p).replace(/%2F/g, "/");
 const mon = s => s ? new Date(s + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const cv = $("#cv"), ctx = cv.getContext("2d"), map = $("#map"), tip = $("#tip"), panel = $("#panel");
 let D, N = [], E = [], CL = [], NAME = {}, adj = [], vN = [], vE = [], qt, t = d3.zoomIdentity, k0 = 1;
-let sel = null, selE = null, ptab = "countries", lvl = 150, minS = 0;
-const ctr = new Set(), sts = new Set(["signed","free","benched","unknown"]);
+let sel = null, selE = null, ptab = "countries", lvl = 9999, minS = 0;
+const ALLST = ["signed","free","benched","staff","retired","unknown"];
+const ctr = new Set(), sts = new Set(ALLST);
 let col = {};
 const probe = document.createElement("i"); probe.style.display = "none"; document.body.append(probe);
 const readCol = () => { for (const v of ["bg","land","ink","mut","acc","off","line"]) { probe.style.color = `var(--${v})`; col[v] = getComputedStyle(probe).color; } };
@@ -158,7 +167,9 @@ fetch("data.json").then(r => r.json()).then(boot).catch(() => { $("#cnt").textCo
 
 function boot(d) {
   D = d; NAME = d.countries; CL = d.clusters;
-  N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13]}));
+  N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
+    page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0}));
+  $("#upd").textContent = `Updated ${d.updated}.`;
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
   for (const n of N) n.deg = adj[n.i].length;
@@ -229,7 +240,7 @@ function draw() {
     if (x < -r || x > W + r || y < -r || y > H + r) continue;
     ctx.globalAlpha = sel && !nb.has(n) ? 0.16 : 1;
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
-    if (n.status === "benched" || n.status === "unknown") { ctx.fillStyle = col.bg; ctx.fill(); ctx.strokeStyle = col.off; ctx.lineWidth = Math.min(1.8, 0.6 + r / 4); ctx.stroke(); }
+    if (HOLLOW.has(n.status)) { ctx.fillStyle = col.bg; ctx.fill(); ctx.strokeStyle = col.off; ctx.lineWidth = Math.min(1.8, 0.6 + r / 4); ctx.stroke(); }
     else { ctx.fillStyle = n.status === "free" ? col.acc : col.ink; ctx.fill(); if (r > 2.5) { ctx.strokeStyle = col.bg; ctx.lineWidth = 1; ctx.stroke(); } }
   }
   ctx.globalAlpha = 1;
@@ -296,9 +307,9 @@ let moved = false, hovE = null, hovXY = [0, 0];
 cv.addEventListener("pointerdown", () => moved = false);
 cv.addEventListener("pointermove", ev => {
   moved = true; if (!D) return; const n = hit(ev);
-  if (n) { cv.style.cursor = "pointer"; return showTip(ev, `<b>${esc(n.nick)}</b> <span class="fl">${flag(n.cc)}</span><br>${esc(ST[n.status])}${n.now && n.status !== "benched" ? ": " + esc(n.now) : ""}`); }
+  if (n) { cv.style.cursor = "pointer"; return showTip(ev, `<b>${esc(n.nick)}</b> <span class="fl">${flag(n.cc)}</span><br>${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}`); }
   const e = hitE(ev); hovE = e; hovXY = d3.pointer(ev, cv);
-  if (e) { cv.style.cursor = "pointer"; return showTip(ev, `<span class="fl">${flag(e.a.cc)}</span> <b>${esc(e.a.nick)}</b> + <span class="fl">${flag(e.b.cc)}</span> <b>${esc(e.b.nick)}</b><br>Score ${e.score} · ${esc(e.teams.map(x => x[0]).join(", "))} · ${span(e)}`); }
+  if (e) { cv.style.cursor = "pointer"; return showTip(ev, `<span class="fl">${flag(e.a.cc)}</span> <b>${esc(e.a.nick)}</b> + <span class="fl">${flag(e.b.cc)}</span> <b>${esc(e.b.nick)}</b><br>Score ${e.score} · ${esc(teamList(e))} · ${span(e)}`); }
   cv.style.cursor = "grab"; tip.style.opacity = 0;
 });
 cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; hovE = null; });
@@ -318,7 +329,8 @@ function select(n, zoomTo) {
   sel = n; selE = null; renderPanel(); draw();
   if (zoomTo) { const k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(map.clientWidth / 2 - k * n.x, map.clientHeight / 2 - k * n.y).scale(k)); }
 }
-const natTxt = n => n.cc === "xx" ? "Nationality not found" : `${esc(NAME[n.cc])}${n.est ? " (estimated from teammates)" : ""}`;
+const natTxt = n => n.cc === "xx" ? "Nationality not found" : `${esc(NAME[n.cc])}${n.cc2.length ? n.cc2.map(c => ` · <span class="fl">${flag(c)}</span> ${esc(NAME[c] || c.toUpperCase())}`).join("") : ""}${n.est ? " (estimated from teammates)" : n.natsrc === "lookup" ? ' <span class="small">(stats sites; not on Liquipedia)</span>' : ""}`;
+const teamList = e => [...new Set(e.teams.map(x => x[0]))].join(", ");
 const span = e => { const a = e.teams.map(x => x[1]).sort()[0], b = e.teams.map(x => x[2]).sort().at(-1); return a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : `${a.slice(0, 4)}–${b.slice(0, 4)}`; };
 function renderPanel() {
   if (sel && selE) return edgeView(sel, selE);
@@ -329,31 +341,32 @@ function renderPanel() {
     const c = d3.rollups(N.filter(n => n.best <= lvl && sts.has(n.status)), v => v.length, n => n.cc).sort((a, b) => (a[0] === "xx") - (b[0] === "xx") || b[1] - a[1]); const mx = c[0]?.[1] || 1;
     body = `<p class="meta">Click a country to show only it. Pick several to compare.</p>` + c.map(([cc, v]) => `<button type="button" class="bar" data-cc="${cc}" aria-pressed="${ctr.has(cc)}"><span class="fl">${flag(cc)}</span><span>${esc(NAME[cc])}</span><i style="width:${(v / mx * 100).toFixed(1)}%"></i><span>${v}</span></button>`).join("");
   } else if (ptab === "duos") {
-    body = [...vE].sort((a, b) => b.score - a.score).slice(0, 40).map(e => `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(e.a.cc)}</span> ${esc(e.a.nick)} + <span class="fl">${flag(e.b.cc)}</span> ${esc(e.b.nick)}</span><span class="s">${e.score}</span><span class="d">${esc(e.teams.map(x => x[0]).join(", "))} · ${span(e)} · ${e.n} matches</span></button>`).join("");
+    body = [...vE].sort((a, b) => b.score - a.score).slice(0, 40).map(e => `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(e.a.cc)}</span> ${esc(e.a.nick)} + <span class="fl">${flag(e.b.cc)}</span> ${esc(e.b.nick)}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`).join("");
   } else {
     const f = vN.filter(n => n.status === "free").sort((a, b) => b.tier - a.tier);
-    body = f.length ? f.map(n => `<button type="button" class="row" data-n="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</span><span class="s"></span><span class="d">${esc(n.now)}${n.best < 999 ? ` · best team rank #${n.best}` : ""}</span></button>`).join("") : `<p class="meta">No free agents in this selection.</p>`;
+    body = f.length ? f.map(n => `<button type="button" class="row" data-n="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</span><span class="s"></span><span class="d">${esc(n.now)}${n.roles ? ` · ${esc(roleTxt(n.roles))}` : ""}${n.best < 999 ? ` · best team rank #${n.best}` : ""}</span></button>`).join("") : `<p class="meta">No free agents in this selection.</p>`;
   }
   panel.innerHTML = tabs + body;
 }
 function playerView(n) {
   const es = adj[n.i].filter(e => e.score >= minS).sort((a, b) => b.score - a.score);
   panel.innerHTML = `<button type="button" class="back" data-back="1">← All players</button>
-  <h2>${esc(n.nick)}</h2><p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
-  <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}</p>
+  <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
+  <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
   <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since Apr 2024</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
-  <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(e.teams.map(x => x[0]).join(", "))} · ${span(e)} · ${e.n} matches</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
+  ${n.earn ? `<p class="small">Prize money: $${n.earn.toLocaleString("en")}</p>` : ""}${n.page ? `<p class="small"><a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia profile ↗</a></p>` : `<p class="small">No Liquipedia page found</p>`}
+  <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
 }
 function edgeView(n, e) {
   const o = e.a === n ? e.b : e.a;
   panel.innerHTML = `<button type="button" class="back" data-back="2">← ${esc(n.nick)}</button>
   <h2>${esc(n.nick)} + ${esc(o.nick)}</h2><p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}<br><span class="fl">${flag(o.cc)}</span> ${natTxt(o)}</p>
-  <div class="figs"><div><b>${e.score}</b><span>score</span></div><div><b>${e.months}</b><span>months<br>together</span></div><div><b>${e.n}</b><span>matches<br>together</span></div></div>
+  <div class="figs"><div><b>${e.score}</b><span>score</span></div><div><b>${e.months}</b><span>months<br>together</span></div><div><b>${e.n || "–"}</b><span>ranked matches<br>together (Valve)</span></div></div>
   <h3>What makes the score</h3>
   <div class="brk"><span>Time together</span><b>+${e.p[0]}</b><small>${e.months} months across ${e.periods} ${e.periods === 1 ? "stint" : "stints"}</small>
   <span>Back together again</span><b>+${e.p[1]}</b><small>${e.periods > 1 ? "Extra points for each separate stint" : "Only one stint so far"}</small>
-  <span>Recent</span><b>+${e.p[2]}</b><small>${e.now ? "Played together in the last month of data" : e.p[2] ? "Played together in the last year" : "Not together in the last year"}</small></div>
-  <h3>Shared lineups</h3><table><thead><tr><th>Team</th><th>From</th><th>To</th><th class="n">Matches</th></tr></thead><tbody>${e.teams.map(x => `<tr><td>${esc(x[0])}</td><td>${mon(x[1])}</td><td>${mon(x[2])}</td><td class="n">${x[3]}</td></tr>`).join("")}</tbody></table>
+  <span>Recent</span><b>+${e.p[2]}</b><small>${e.now ? "On the same roster right now" : e.p[2] ? "Together in the last year" : "Not together in the last year"}</small></div>
+  <h3>Shared rosters</h3><table><thead><tr><th>Team</th><th>From</th><th>To</th><th class="n">Ranked matches</th></tr></thead><tbody>${e.teams.map(x => `<tr><td>${esc(x[0])}</td><td>${mon(x[1])}</td><td>${mon(x[2])}</td><td class="n">${x[3] || ""}</td></tr>`).join("")}</tbody></table>
   <p class="small" style="margin-top:12px"><button type="button" class="back" data-go="${o.i}">Open ${esc(o.nick)}</button></p>`;
 }
 panel.addEventListener("click", ev => {
@@ -389,7 +402,7 @@ document.querySelectorAll(".flt").forEach(b => b.addEventListener("click", () =>
   const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? sts.add(b.dataset.st) : sts.delete(b.dataset.st); apply(); renderPanel(); }));
 $("#min").addEventListener("input", ev => { minS = +ev.target.value; $("#minv").textContent = minS; apply(); renderPanel(); });
 $("#q").addEventListener("change", ev => { const v = ev.target.value.trim().toLowerCase(); const n = N.find(x => x.nick.toLowerCase() === v) || N.find(x => x.nick.toLowerCase().startsWith(v)); if (!n) return;
-  if (!isV(n)) { ctr.clear(); lvl = 150; sts.clear(); ["signed","free","benched","unknown"].forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "150")); apply(); renderCountries(); }
+  if (!isV(n)) { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
   select(n, true); });
 }
 </script>
