@@ -4,7 +4,11 @@ Fetched by `scripts/fetch_faceit.py` (the "Fetch FACEIT data" workflow) from the
 [FACEIT Data API](https://docs.faceit.com/docs/data-api/), game `cs2`.
 
 This is FACEIT's data, not Liquipedia's, so the CC-BY-SA licence of `data/liquipedia/`
-does not cover it.
+does not cover it. FACEIT's Developer Tools terms don't allow permanent copies,
+databases or redistribution of API content, so the files below are **not in this
+repo**: they live in the GitHub Actions cache between runs (`.gitignore` keeps them
+out), and only what the pages show is built into `map/data.json` and `map/radar.json`.
+The cache is dropped after 7 days without a run; the next FACEIT run then starts over.
 
 | File | What it holds |
 | --- | --- |
@@ -14,6 +18,5 @@ does not cover it.
 | `details.json.gz` | Lifetime matches, win %, K/D, headshot %, ADR, and the date of the last match |
 | `elo.json.gz` | One Elo reading per account per day it was seen (last 400 days), to show who is rising |
 | `_state.json` | What the last run did |
-| `_sample/` | Raw responses from a `sample` run, to check field names |
 
 Anyone who wants their FACEIT account left out of the talent radar can open an issue; add them to `exclude.txt` (FACEIT nickname, FACEIT player id or Liquipedia page, one per line).

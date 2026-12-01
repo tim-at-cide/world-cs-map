@@ -830,11 +830,10 @@ def main() -> None:
     linked = sum(1 for n in nodes if n["faceit"])
     with (BUILD_DIR / "faceit_review.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["nick", "country", "liquipedia_page", "faceit_link", "faceit_nick", "elo"])
+        w.writerow(["nick", "country", "liquipedia_page", "faceit_link"])     # no FACEIT data: this file is public
         for n in sorted(nodes, key=lambda n: (bool(n["faceit"]), n["cc"], n["nick"].lower())):
             if not n["faceit"] or n["faceit"][4] in ("name", "nickname"):
-                w.writerow([n["nick"], n["cc"], n["page"], n["faceit"][4] if n["faceit"] else "not linked",
-                            n["faceit"][1] if n["faceit"] else "", n["faceit"][2] if n["faceit"] else ""])
+                w.writerow([n["nick"], n["cc"], n["page"], n["faceit"][4] if n["faceit"] else "not linked"])
     print(f"FACEIT accounts linked for {linked:,} of {len(nodes):,} map players (review: data/build/faceit_review.csv)")
 
     graph = {

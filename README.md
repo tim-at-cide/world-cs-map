@@ -18,7 +18,7 @@ Each player shows when they joined their team, loans, benchings and an **estimat
 
 - **Liquipedia** (main source) – players, nationalities, status, roles, birth dates, and rosters with join and leave dates, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Links between players come from shared roster time. Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Liquipedia data in `data/` and `map/data.json` is shared under the same licence.
 - **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`, taken from the earlier Valve-only maps.
-- **FACEIT** – each player's FACEIT account, level and Elo, FACEIT's rankings per region and country, and lifetime stats, from the [FACEIT Data API](https://docs.faceit.com/docs/data-api/). Kept in `data/faceit/`; this is FACEIT's data and isn't covered by the CC-BY-SA licence.
+- **FACEIT** – each player's FACEIT account, level and Elo, FACEIT's rankings per region and country, and lifetime stats, from the [FACEIT Data API](https://docs.faceit.com/docs/data-api/). FACEIT's terms don't allow permanent or redistributed copies, so the raw data stays in the GitHub Actions cache and only what the pages show is in `map/`; it isn't covered by the CC-BY-SA licence.
 - **Stats sites** (complement) – nationality found earlier on Ensigame, Hotspawn and others, used only for players with no Liquipedia page or nationality. Their links come from Valve lineups.
 
 ## Building the map
@@ -38,7 +38,7 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 
 ## How the FACEIT data is fetched
 
-`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. `sample` saves one response of each kind to `data/faceit/_sample/`.
+`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
 
 ## Docs
 

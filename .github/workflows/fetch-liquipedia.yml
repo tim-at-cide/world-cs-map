@@ -48,6 +48,16 @@ jobs:
           PAGE_SIZE: "1000"
         run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode || 'full' }}"
 
+      # FACEIT numbers for the rebuild (kept in the Actions cache, not the repo)
+      - name: Restore FACEIT data
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/faceit/*.json.gz
+            data/faceit/_state.json
+          key: faceit-${{ github.run_id }}
+          restore-keys: faceit-
+
       # Rebuild the map from the new data once the player and roster tables are complete
       - name: Build the map
         if: inputs.mode != 'sample'

@@ -5,3 +5,9 @@
 __pycache__/
 data/build/graph.json
 node_modules/
+# FACEIT's terms don't allow permanent or redistributed copies of API data: the raw
+# fetch results stay in the GitHub Actions cache, and only what the pages show is
+# built into map/data.json and map/radar.json
+data/faceit/*.json.gz
+data/faceit/_state.json
+data/faceit/_sample/

@@ -36,12 +36,31 @@ jobs:
         with:
           node-version: "22"
 
+      # Raw FACEIT data lives in the Actions cache, never in the repo (FACEIT's terms)
+      - name: Restore FACEIT data
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/faceit/*.json.gz
+            data/faceit/_state.json
+          key: faceit-${{ github.run_id }}
+          restore-keys: faceit-
+
       - name: Fetch from FACEIT
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.25"
           MAX_REQUESTS: ${{ inputs.max_calls || '6000' }}
         run: python scripts/fetch_faceit.py --mode "${{ inputs.mode || 'full' }}"
+
+      - name: Keep FACEIT data in the Actions cache
+        if: always() && inputs.mode != 'sample'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            data/faceit/*.json.gz
+            data/faceit/_state.json
+          key: faceit-${{ github.run_id }}
 
       # Rebuild the map and the talent radar with the new FACEIT numbers
       - name: Build the map

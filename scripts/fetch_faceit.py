@@ -13,8 +13,8 @@ What it collects
   elo       one Elo reading per account per day it was seen, to show who is rising
 
 Modes
-  sample  one call of each kind, saved as-is to data/faceit/_sample/, to check the key
-          and the field names
+  sample  one call of each kind; prints the field names and what the parser reads,
+          to check the key. Saves nothing: raw FACEIT responses hold personal data
   full    a refresh: each run updates whatever is older than REFRESH_DAYS, most
           important first, and stops after MAX_REQUESTS calls (or early, keeping its
           progress, if FACEIT says "too many requests"). The next run continues.
@@ -118,8 +118,8 @@ class Client:
                     if resp.headers.get("Content-Encoding") == "gzip":
                         body = gzip.decompress(body)
                     if self.calls == 1:
-                        lim = {k: v for k, v in resp.headers.items() if "limit" in k.lower() or "retry" in k.lower()}
-                        print(f"  Rate-limit headers: {lim or 'none sent'}", flush=True)
+                        lim = {k: v for k, v in resp.headers.items() if any(w in k.lower() for w in ("limit", "retry", "cache", "expires", "age"))}
+                        print(f"  Rate-limit and cache headers: {lim or 'none sent'}", flush=True)
                     return json.loads(body or b"null")
             except urllib.error.HTTPError as err:
                 if err.code == 429:
@@ -485,29 +485,31 @@ def run_full(client: Client) -> dict:
 
 
 def run_sample(client: Client) -> None:
-    SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
     people = liquipedia_people()
     pg = next((p for p in people.values() if p["fid"] and p["steam"] and p["active"]), None)
     if not pg:
         sys.exit("No Liquipedia player with both a FACEIT and a Steam link to test with.")
     pid, sid = pg["fid"], pg["steam"][0]
     calls = {
-        "player": (f"/players/{pid}", None),
-        "player_by_steam": ("/players", {"game": GAME, "game_player_id": sid}),
-        "stats": (f"/players/{pid}/stats/{GAME}", None),
-        "history": (f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}),
-        "ranking_eu": (f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 3}),
-        "ranking_se": (f"/rankings/games/{GAME}/regions/EU", {"country": "se", "offset": 0, "limit": 3}),
-        "search": ("/search/players", {"nickname": "s1mple", "game": GAME, "offset": 0, "limit": 3}),
+        "player": (f"/players/{pid}", None, parse_player),
+        "player_by_steam": ("/players", {"game": GAME, "game_player_id": sid}, parse_player),
+        "stats": (f"/players/{pid}/stats/{GAME}", None, parse_stats),
+        "history": (f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}, parse_last),
+        "ranking_eu": (f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
+        "ranking_se": (f"/rankings/games/{GAME}/regions/EU", {"country": "se", "offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
+        "search": ("/search/players", {"nickname": "s1mple", "game": GAME, "offset": 0, "limit": 3}, lambda r: len((r or {}).get("items") or [])),
     }
-    for name, (path, params) in calls.items():
+    # field names and whether the parser finds what it needs; no values, so nothing
+    # personal ends up in the public log
+    for name, (path, params, parse) in calls.items():
         r = client.get(path, params)
-        (SAMPLE_DIR / f"{name}.json").write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         keys = sorted(r.keys()) if isinstance(r, dict) else type(r).__name__
-        print(f"  {name}: {keys}")
-    print("Parsed:", json.dumps({"player": parse_player(json.loads((SAMPLE_DIR / 'player.json').read_text())),
-                                 "stats": parse_stats(json.loads((SAMPLE_DIR / 'stats.json').read_text())),
-                                 "last": parse_last(json.loads((SAMPLE_DIR / 'history.json').read_text()))}, indent=2))
+        got = parse(r)
+        if isinstance(got, dict):
+            got = {k: v is not None and v != "" for k, v in got.items()}
+        elif isinstance(got, str):
+            got = bool(got)
+        print(f"  {name}: fields {keys}; parser finds {got}")
 
 
 def main() -> None:
