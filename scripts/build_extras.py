@@ -229,3 +229,58 @@ def age_on(birth: str, today: date):
     if b.year < 1950:
         return None
     return today.year - b.year - ((today.month, today.day) < (b.month, b.day))
+
+
+# ------------------------------------------------------------ women's circuit
+
+# Team pages that are clearly women's teams by name. Many women's teams have plain
+# names, so the set grows from rosters: a player whose playing time is at least 40% on
+# women's teams counts as a women's-circuit player, and a team (4+ players) where at
+# least 60% of the players are counts as a women's team. Repeated until nothing changes.
+WOMENS_TEAM = re.compile(r"female|women|ladies|girls|valkyr|athena|_oya$|equipa|let_her_cook|^(nip|tsm)_impact$"
+                         r"|shimmer|javelins|^(flyquest|counter_logic_gaming|team_one)_red$", re.I)
+
+
+def womens_circuit(stints_by_player: dict):
+    """(women's team pages, women's-circuit player pages), from Liquipedia rosters."""
+    days = defaultdict(Counter)
+    for page, sts in stints_by_player.items():
+        for s in sts:
+            if s["type"] == "player" and s["start"] and s["end"] and s["end"] >= s["start"]:
+                days[page][s["team"]] += max(1, (s["end"] - s["start"]).days)
+    members = defaultdict(set)
+    for page, c in days.items():
+        for t in c:
+            members[t].add(page)
+    teams = {t for t in members if WOMENS_TEAM.search(t)}
+    players: set[str] = set()
+    for _ in range(10):
+        players = {p for p, c in days.items() if sum(v for t, v in c.items() if t in teams) >= 0.4 * sum(c.values())}
+        new = {t for t, m in members.items() if len(m) >= 4 and len(m & players) / len(m) >= 0.6} - teams
+        if not new:
+            break
+        teams |= new
+    # Some organisations keep their men's and women's rosters on one page. There, a
+    # stint counts as women's when most of the players it overlapped with are.
+    by_team = defaultdict(list)
+    for page, sts in stints_by_player.items():
+        for s in sts:
+            if s["type"] == "player" and s["start"] and s["end"] and s["end"] >= s["start"]:
+                by_team[s["team"]].append((page, s["start"], s["end"]))
+    extra = set()
+    for page, c in days.items():
+        if page in players:
+            continue
+        wdays = sum(v for t, v in c.items() if t in teams)
+        for t in c:
+            if t in teams:
+                continue
+            for pg, a, b in by_team[t]:
+                if pg != page:
+                    continue
+                mates = {q for q, a2, b2 in by_team[t] if q != page and (min(b, b2) - max(a, a2)).days >= 14}
+                if len(mates) >= 3 and len(mates & players) / len(mates) >= 0.6:
+                    wdays += max(1, (b - a).days)
+        if wdays >= 0.4 * sum(c.values()):
+            extra.add(page)
+    return teams, players | extra

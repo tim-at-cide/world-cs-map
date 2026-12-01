@@ -39,7 +39,7 @@ from pathlib import Path
 import pycountry
 
 from build_extras import (RADAR_MAX_AGE, Tenure, age_on, contract_info, elo_change, load_faceit,
-                          pack_contract, profile_faceit, transfer_index)
+                          pack_contract, profile_faceit, transfer_index, womens_circuit)
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -368,14 +368,24 @@ def main() -> None:
     matched = sum(1 for m in match.values() if m)
     print(f"Valve pro pool: {len(valve):,} players, {matched:,} matched to Liquipedia, {len(alias)} renamed duplicates merged")
 
+    # ---- women's circuit: left out of the map and the radar for now (Tim, 1 Dec 2026)
+    w_teams, w_players = womens_circuit(stints_by_player)
+    (BUILD_DIR / "womens_teams.txt").write_text("\n".join(sorted(team_name(t) for t in w_teams)) + "\n", encoding="utf-8")
+
     # ---- pool: Valve pro pool + active free agents
     pool: dict[str, dict] = {}      # node id -> info
+    w_out = 0
     for key, v in valve.items():
         if key in alias:
+            continue
+        if match[key] in w_players:
+            w_out += 1
             continue
         nid = match[key] or f"valve:{key}"
         pool[nid] = {"valve": dict(v), "page": match[key], "vkey": key}
     for key, target in alias.items():   # fold the renamed entry's Valve numbers into one player
+        if match[target] not in pool:
+            continue
         a, b = pool[match[target]]["valve"], valve[key]
         if b["best"] < a["best"]:
             a["best"], a["bteam"], a["bdate"] = b["best"], b["bteam"], b["bdate"]
@@ -386,7 +396,7 @@ def main() -> None:
 
     added = 0
     for page, p in P.items():
-        if page in pool or (p.get("type") or "").lower() != "player":
+        if page in pool or page in w_players or (p.get("type") or "").lower() != "player":
             continue
         if (p.get("status") or "").lower() != "active":
             continue
@@ -399,6 +409,7 @@ def main() -> None:
         pool[page] = {"valve": None, "page": page}
         added += 1
     print(f"Active free agents added: {added:,}")
+    print(f"Women's circuit left out: {len(w_teams)} teams, {len(w_players):,} players ({w_out} were in the Valve pool); teams in data/build/womens_teams.txt")
 
     # ---- contracts: how long stints of pro-pool players have lasted since 2019
     tenure = Tenure(stints_by_player, [i["page"] for i in pool.values() if i["page"]], today)
@@ -546,7 +557,8 @@ def main() -> None:
         if info["valve"]:
             vmatch[info["vkey"]] = index[nid]
     for key, target in alias.items():
-        vmatch[key] = vmatch[target]
+        if target in vmatch:
+            vmatch[key] = vmatch[target]
 
     vkey = {v: k for k, v in vmatch.items()}
     edges = []
@@ -737,6 +749,8 @@ def main() -> None:
     def add_row(nick, cc, age, cat, ni, page, status, team, roles, pid, how):
         fnick = ((F["players"].get(pid) or {}).get("nick") or (ranked.get(pid) or ("",))[0]) if F and pid else ""
         if excluded & {x.lower() for x in (pid, fnick, page or "") if x}:
+            return
+        if page and page in w_players:
             return
         rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how])
         if pid:
