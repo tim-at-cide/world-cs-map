@@ -262,13 +262,13 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
   <p class="small" style="margin-top:10px">+ adds a player to your team builder. Click a name to see them on the map. Player data from Liquipedia; the team level filter uses Valve's team rankings. Est. end is an estimate from how long similar roster stints lasted, because real contract dates aren't public. FACEIT numbers from FACEIT.</p>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talent radar">
-  <p class="rintro"><b>Young players and the best FACEIT players outside the pro pool.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
+  <p class="rintro"><b>FACEIT level 10 players: the best outside the pro pool, young players, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
   <div class="pfilters">
     <input type="search" id="rq" placeholder="Nickname or team" autocomplete="off" aria-label="Search the radar">
     <select id="rwhere" aria-label="Where"><option value="out">Outside the pro pool</option><option value="none">Not on Liquipedia</option><option value="lp">On Liquipedia, not in the pool</option><option value="pool">In the pro pool</option><option value="all">Everyone</option></select>
     <select id="rcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="rage" aria-label="Age"><option value="">Any age</option><option value="17">17 or younger</option><option value="19">19 or younger</option><option value="21">21 or younger</option><option value="23">23 or younger</option></select>
-    <select id="rlvl" aria-label="FACEIT level"><option value="">Any FACEIT level</option><option value="10">Level 10</option><option value="3000">3,000+ Elo</option><option value="3500">3,500+ Elo</option></select>
+    <select id="rlvl" aria-label="FACEIT Elo"><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000">3,000+ Elo</option><option value="3500">3,500+ Elo</option><option value="4000">4,000+ Elo</option></select>
     <label><input type="checkbox" id="ract"> Played in the last 30 days</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
   </div>
@@ -921,7 +921,7 @@ function loadRadar() {
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23]}));
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
-    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT numbers from the FACEIT Data API, updated ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet, so for now this lists young players from Liquipedia. `)
+    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT numbers from the FACEIT Data API, updated ${esc(day(d.faceit_updated))}. Only level 10 accounts are listed. ` : `FACEIT numbers aren't in yet. `)
       + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Ages are only known for players with a Liquipedia profile. Want your account left out? <a href="https://github.com/tim-at-cide/world-cs-map/issues">Open an issue on GitHub</a>.`;
     renderRadar();
   }).catch(() => { $("#rcount").textContent = "Could not load the radar."; }).finally(() => { rLoading = false; });
@@ -934,8 +934,7 @@ function rFiltered() {
     if (["none", "lp", "pool"].includes(wh) && r.where !== wh) return false;
     if (cc && r.cc !== cc) return false;
     if (amax && (r.age == null || r.age > amax)) return false;
-    if (lv === 10 && r.lvl !== 10) return false;
-    if (lv > 10 && !(r.elo >= lv)) return false;
+    if (lv && !(r.elo >= lv)) return false;
     if (act && !(r.last && r.last >= since)) return false;
     if (q && !(r.nick.toLowerCase().includes(q) || (r.fnick || "").toLowerCase().includes(q) || (r.team || "").toLowerCase().includes(q))) return false;
     return true;

@@ -804,6 +804,8 @@ def main() -> None:
                     "lp", -1, page, st, team, lp_roles(page), pid, how)
         else:
             add_row(fnick, fcc or "xx", None, "none", -1, "", "", "", "", pid, "")
+    # only FACEIT level 10 players are worth scouting here (Tim, 1 Dec 2026)
+    rows = [r for r in rows if r[12] == 10]
     radar_cc = {}
     for r in rows:
         cc = r[1]

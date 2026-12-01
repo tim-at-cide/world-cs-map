@@ -69,6 +69,7 @@ REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
 COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
 PAGE = 100   # most rows FACEIT returns per call
+LEVEL10 = 2001   # FACEIT CS2 level 10 starts at this Elo
 
 # Liquipedia's region for a country -> the FACEIT region to ask for its ranking, used
 # until enough linked players from that country show which region they play in
@@ -429,13 +430,14 @@ def run_full(client: Client) -> dict:
         flush()
 
         # 4. Radar details, most promising first: ranked accounts outside the map by
-        # Elo, young Liquipedia players, then map players
+        # Elo, young Liquipedia players, then map players. Only level 10 accounts: the
+        # radar shows no one else
         map_pids = {resolved(k) for k, *_ in mp} - {None}
         ranked = {}
         for block in list(rankings["regions"].values()) + list(rankings["countries"].values()):
             for it in block.get("items") or []:
                 ranked[it[1]] = max(ranked.get(it[1], 0), it[4] or 0)
-        queue = [pid for pid, _ in sorted(ranked.items(), key=lambda kv: -kv[1]) if pid not in map_pids]
+        queue = [pid for pid, elo in sorted(ranked.items(), key=lambda kv: -kv[1]) if pid not in map_pids and elo >= LEVEL10]
         for page, pg in people.items():
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
             if pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"]):
@@ -450,6 +452,8 @@ def run_full(client: Client) -> dict:
                 continue
             if stale(players.get(pid, {}).get("t")):
                 fetch_player(pid)
+            if (players.get(pid, {}).get("lvl") or 0) < 10 and (ranked.get(pid) or 0) < LEVEL10:
+                continue
             st = parse_stats(client.get(f"/players/{pid}/stats/{GAME}"))
             st["last"] = parse_last(client.get(f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}))
             st["t"] = TODAY
