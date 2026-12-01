@@ -441,6 +441,8 @@ def main() -> None:
         if not pid:
             return []
         fp = (F["players"].get(pid) if F else None) or {}
+        if how == "name" and (fp.get("lvl") or 0) < 8:
+            return []      # a nickname match on a low-level account is most likely someone else
         return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how]
 
     # ---- nodes
