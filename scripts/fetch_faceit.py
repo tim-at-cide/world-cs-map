@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Fetch FACEIT data for Player Pool from the FACEIT Data API (v4, game cs2).
+
+What it collects
+  links     which FACEIT account belongs to which player. Most come straight from the
+            FACEIT link on the player's Liquipedia profile and need no call. Otherwise
+            the Steam ID on the profile is looked up, and for map players with no links
+            at all, an exact nickname match in the same country (marked as weaker).
+  players   level, Elo, region, country and Steam ID of every linked map player
+  rankings  the top of FACEIT's ranking for each region and each country: the pool
+            the talent radar looks for players outside the pro pool in
+  details   lifetime stats and the date of the last match, for radar players first
+  elo       one Elo reading per account per day it was seen, to show who is rising
+
+Modes
+  sample  one call of each kind, saved as-is to data/faceit/_sample/, to check the key
+          and the field names
+  full    a refresh: each run updates whatever is older than REFRESH_DAYS, most
+          important first, and stops after MAX_REQUESTS calls (or early, keeping its
+          progress, if FACEIT says "too many requests"). The next run continues.
+
+Settings (environment variables)
+  FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
+  REQUEST_DELAY    seconds between calls (default 0.25)
+  MAX_REQUESTS     calls per run (default 6000)
+  REFRESH_DAYS     how old data may get before it is fetched again (default 6)
+  REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
+  COUNTRY_TOP      ranking depth per country (default 100)
+  FACEIT_API_BASE  override the API address (local testing only)
+
+FACEIT data is FACEIT's, not Liquipedia's, so it lives in data/faceit/ and is not
+covered by the CC-BY-SA licence of data/liquipedia/.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
+GAME = "cs2"
+ROOT = Path(__file__).resolve().parent.parent
+LP_DIR = ROOT / "data" / "liquipedia"
+OUT_DIR = ROOT / "data" / "faceit"
+SAMPLE_DIR = OUT_DIR / "_sample"
+MAP_DATA = ROOT / "map" / "data.json"
+
+
+def _int_env(name: str, default: int) -> int:
+    try:
+        return max(1, int(str(os.environ.get(name, default)).strip()))
+    except ValueError:
+        return default
+
+
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 6000)
+REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
+REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
+COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
+PAGE = 100   # most rows FACEIT returns per call
+
+# Liquipedia's region for a country -> the FACEIT region to ask for its ranking, used
+# until enough linked players from that country show which region they play in
+LP_TO_FACEIT = {"Europe": "EU", "CIS": "EU", "Middle East": "EU", "Africa": "EU",
+                "North America": "NA", "South America": "SA", "Oceania": "OCE",
+                "East Asia": "SEA", "Southeast Asia": "SEA", "South Asia": "SEA"}
+
+repo = os.environ.get("GITHUB_REPOSITORY", "")
+USER_AGENT = "PlayerPool/0.2" + (f" (https://github.com/{repo})" if repo else "")
+TODAY = date.today().isoformat()
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+STEAM = re.compile(r"/profiles/(\d{17})")
+
+
+class BudgetSpent(Exception):
+    """This run has used its MAX_REQUESTS."""
+
+
+class RateLimited(Exception):
+    """FACEIT still says "too many requests" after one wait."""
+
+
+class Client:
+    def __init__(self, key: str, max_requests: int | None):
+        self.key, self.max_requests = key, max_requests
+        self.calls, self.last = 0, 0.0
+        self.errors = Counter()
+
+    def get(self, path: str, params: dict | None = None):
+        """GET a path; returns the JSON, or None when FACEIT has nothing (404) or
+        rejects this one request (400), so one bad item doesn't stop the run."""
+        if self.max_requests is not None and self.calls >= self.max_requests:
+            raise BudgetSpent()
+        url = f"{API_BASE}{path}" + (f"?{urllib.parse.urlencode(params)}" if params else "")
+        for attempt in range(4):
+            wait = REQUEST_DELAY - (time.monotonic() - self.last)
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.monotonic()
+            self.calls += 1
+            req = urllib.request.Request(url, headers={
+                "Authorization": f"Bearer {self.key}", "Accept": "application/json",
+                "Accept-Encoding": "gzip", "User-Agent": USER_AGENT})
+            try:
+                with urllib.request.urlopen(req, timeout=40) as resp:
+                    body = resp.read()
+                    if resp.headers.get("Content-Encoding") == "gzip":
+                        body = gzip.decompress(body)
+                    if self.calls == 1:
+                        lim = {k: v for k, v in resp.headers.items() if "limit" in k.lower() or "retry" in k.lower()}
+                        print(f"  Rate-limit headers: {lim or 'none sent'}", flush=True)
+                    return json.loads(body or b"null")
+            except urllib.error.HTTPError as err:
+                if err.code == 429:
+                    if attempt == 0:
+                        try:
+                            pause = min(120, max(5, int(err.headers.get("Retry-After") or 30)))
+                        except ValueError:
+                            pause = 30
+                        print(f"  Too many requests after {self.calls} calls, waiting {pause}s once", flush=True)
+                        time.sleep(pause)
+                        continue
+                    raise RateLimited()
+                if err.code in (401, 403):
+                    sys.exit(f"FACEIT refused the key (HTTP {err.code}). Check the FACEIT_API_KEY secret: it must be a server-side key.")
+                if err.code in (404, 400):
+                    self.errors[err.code] += 1
+                    return None
+                if err.code >= 500 and attempt < 3:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                self.errors[err.code] += 1
+                return None
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < 3:
+                    time.sleep(10 * (attempt + 1))
+                    continue
+                self.errors["network"] += 1
+                return None
+        return None
+
+
+# ------------------------------------------------------------------- files
+
+def load(name: str, default):
+    f = OUT_DIR / f"{name}.json.gz"
+    if f.exists():
+        with gzip.open(f, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    return default
+
+
+def save(name: str, obj) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = OUT_DIR / f"{name}.json.gz.tmp"
+    # mtime=0 keeps the file identical when the data is, so git sees no change
+    with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as fh:
+        fh.write(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    tmp.replace(OUT_DIR / f"{name}.json.gz")
+
+
+def stale(t: str | None) -> bool:
+    if not t:
+        return True
+    try:
+        return (date.today() - date.fromisoformat(t)).days >= REFRESH_DAYS
+    except ValueError:
+        return True
+
+
+def num(v):
+    try:
+        f = float(str(v).replace("%", "").strip())
+        return int(f) if f.is_integer() else round(f, 2)
+    except (TypeError, ValueError):
+        return None
+
+
+# ------------------------------------------------------------- parsing
+
+def parse_player(o: dict | None) -> dict | None:
+    if not o or not o.get("player_id"):
+        return None
+    g = (o.get("games") or {}).get(GAME) or {}
+    act = o.get("activated_at") or ""
+    return {"nick": o.get("nickname") or "", "cc": (o.get("country") or "").lower(),
+            "elo": num(g.get("faceit_elo")), "lvl": num(g.get("skill_level")), "region": g.get("region") or "",
+            "steam": str(o.get("steam_id_64") or g.get("game_player_id") or ""),
+            "since": act[:7], "verified": bool(o.get("verified")), "t": TODAY}
+
+
+def parse_rank(it: dict) -> list | None:
+    pid = it.get("player_id")
+    if not pid:
+        return None
+    return [num(it.get("position")), pid, it.get("nickname") or "", (it.get("country") or "").lower(),
+            num(it.get("faceit_elo")), num(it.get("game_skill_level") or it.get("skill_level"))]
+
+
+def parse_stats(o: dict | None) -> dict:
+    lt = (o or {}).get("lifetime") or {}
+    pick = lambda *ks: next((num(lt[k]) for k in ks if k in lt and num(lt[k]) is not None), None)
+    return {"m": pick("Matches", "Total Matches"), "wr": pick("Win Rate %", "Win Rate"),
+            "kd": pick("Average K/D Ratio", "K/D Ratio"), "hs": pick("Average Headshots %", "Headshots %"),
+            "adr": pick("ADR", "Average ADR")}
+
+
+def parse_last(o: dict | None) -> str:
+    items = (o or {}).get("items") or []
+    if not items:
+        return ""
+    ts = items[0].get("finished_at") or items[0].get("started_at")
+    try:
+        ts = float(ts)
+        if ts > 1e12:   # milliseconds
+            ts /= 1000
+        return datetime.fromtimestamp(ts, tz=timezone.utc).date().isoformat()
+    except (TypeError, ValueError):
+        return ""
+
+
+# --------------------------------------------------------------- inputs
+
+def liquipedia_people():
+    """Liquipedia profiles with their FACEIT id, Steam ID or FACEIT nickname links."""
+    f = LP_DIR / "player.json.gz"
+    if not f.exists():
+        sys.exit("No Liquipedia player table yet (data/liquipedia/player.json.gz). Run the Liquipedia fetch first.")
+    with gzip.open(f, "rt", encoding="utf-8") as fh:
+        rows = json.load(fh)
+    people = {}
+    for p in rows:
+        if p.get("namespace", 0) != 0:
+            continue
+        links = p.get("links") if isinstance(p.get("links"), dict) else {}
+        fid = UUID.search(links.get("faceitdb") or "")
+        steam = [m.group(1) for m in (STEAM.search(links.get(k) or "") for k in ("steam64ID", "steam64ID2")) if m]
+        fnick = (links.get("faceit") or "").rstrip("/").split("/players/")[-1] if "/players/" in (links.get("faceit") or "") else ""
+        people[p["pagename"]] = {"fid": fid.group(0) if fid else "", "steam": steam, "fnick": fnick,
+                                 "active": (p.get("status") or "").lower() == "active",
+                                 "player": (p.get("type") or "").lower() == "player",
+                                 "region": p.get("region") or "", "nat": p.get("nationality") or "",
+                                 "birth": p.get("birthdate") or ""}
+    return people
+
+
+def map_players():
+    """[(key, nick, cc, page)] for every player on the map."""
+    if not MAP_DATA.exists():
+        return []
+    d = json.loads(MAP_DATA.read_text(encoding="utf-8"))
+    return [(n[14] or f"nick:{n[0]}|{n[1]}", n[0], n[1], n[14]) for n in d["nodes"]]
+
+
+def young(birth: str, max_age: int = 23) -> bool:
+    try:
+        b = date.fromisoformat(birth[:10])
+    except ValueError:
+        return False
+    return b.year > 1900 and (date.today() - b).days / 365.25 <= max_age
+
+
+# ----------------------------------------------------------------- runs
+
+def run_full(client: Client) -> dict:
+    people = liquipedia_people()
+    mp = map_players()
+    links = load("links", {})          # key -> {"pid", "how", "t"} for links that needed a call
+    players = load("players", {})      # pid -> parsed player
+    rankings = load("rankings", {"regions": {}, "countries": {}})
+    details = load("details", {})      # pid -> stats + last match
+    elo = load("elo", {})              # pid -> [[date, elo], ...]
+    done = Counter()
+
+    def note_elo(pid, value):
+        if value is None:
+            return
+        hist = elo.setdefault(pid, [])
+        if hist and hist[-1][0] == TODAY:
+            hist[-1][1] = value
+        else:
+            hist.append([TODAY, value])
+        cutoff = date.fromordinal(date.today().toordinal() - 400).isoformat()
+        elo[pid] = [h for h in hist if h[0] >= cutoff]
+
+    def flush():
+        save("links", links); save("players", players); save("rankings", rankings)
+        save("details", details); save("elo", elo)
+
+    def keep(raw):
+        p = parse_player(raw)
+        if p:
+            players[raw["player_id"]] = p
+            note_elo(raw["player_id"], p["elo"])
+            done["players"] += 1
+        return p
+
+    def fetch_player(pid):
+        return keep(client.get(f"/players/{pid}"))
+
+    def resolved(key):
+        """FACEIT id for a map player or Liquipedia page, from links needing no call first."""
+        page = key if not key.startswith("nick:") else ""
+        if page and people.get(page, {}).get("fid"):
+            return people[page]["fid"]
+        return (links.get(key) or {}).get("pid")
+
+    stopped = ""
+    try:
+        # 1. Rankings: cheap, and they are the radar's pool of players
+        regions = [(r.split(":")[0].strip().upper(), int(r.split(":")[1])) for r in REGION_TOP.split(",") if ":" in r]
+        for region, depth in regions:
+            cur = rankings["regions"].get(region) or {}
+            if not stale(cur.get("t")):
+                continue
+            items = []
+            for off in range(0, depth, PAGE):
+                r = client.get(f"/rankings/games/{GAME}/regions/{region}", {"offset": off, "limit": PAGE})
+                rows = [x for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x]
+                items += rows
+                if len(rows) < PAGE:
+                    break
+            rankings["regions"][region] = {"t": TODAY, "items": items}
+            for it in items:
+                note_elo(it[1], it[4])
+            done["ranking pages"] += 1
+            print(f"  Ranking {region}: {len(items)} players", flush=True)
+        save("rankings", rankings); save("elo", elo)
+
+        # which FACEIT region each country plays in: linked players first, Liquipedia next
+        seen = {}
+        for k, nick, cc, page in mp:
+            pid = resolved(k)
+            if pid and players.get(pid, {}).get("region"):
+                seen.setdefault(cc, Counter())[players[pid]["region"]] += 1
+        lp_region = {}
+        countries = sorted({cc for _, _, cc, _ in mp if cc and cc != "xx"})
+        nat_region = Counter()
+        for k, nick, cc, page in mp:
+            if page in people and people[page]["region"]:
+                lp_region.setdefault(cc, Counter())[people[page]["region"]] += 1
+        for cc in countries:
+            cur = rankings["countries"].get(cc) or {}
+            if not stale(cur.get("t")):
+                continue
+            if cc in seen and sum(seen[cc].values()) >= 3:
+                tries = [seen[cc].most_common(1)[0][0]]
+            else:
+                lpr = lp_region.get(cc, Counter()).most_common(1)
+                tries = [LP_TO_FACEIT.get(lpr[0][0], "EU") if lpr else "EU"]
+            tries += [r for r in ("EU", "NA", "SA", "SEA", "OCE") if r not in tries][:1]
+            items, used = [], ""
+            for region in tries:
+                items = []
+                for off in range(0, COUNTRY_TOP, PAGE):
+                    r = client.get(f"/rankings/games/{GAME}/regions/{region}", {"country": cc, "offset": off, "limit": min(PAGE, COUNTRY_TOP - off)})
+                    rows = [x for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x]
+                    items += rows
+                    if len(rows) < min(PAGE, COUNTRY_TOP - off):
+                        break
+                if items:
+                    used = region
+                    break
+            rankings["countries"][cc] = {"t": TODAY, "region": used, "items": items}
+            for it in items:
+                note_elo(it[1], it[4])
+            done["country rankings"] += 1
+        save("rankings", rankings); save("elo", elo)
+
+        # 2. Links that need a call: Steam ID, FACEIT nickname, then name search
+        targets = {}   # key -> (nick, cc, page) for map players and active Liquipedia players
+        for k, nick, cc, page in mp:
+            targets[k] = (nick, cc, page)
+        for page, pg in people.items():
+            if pg["active"] and pg["player"] and page not in targets:
+                targets[page] = (page.split("_(")[0].replace("_", " "), "", page)
+        on_map = {k for k, *_ in mp}
+        for k, (nick, cc, page) in targets.items():
+            if resolved(k):
+                continue
+            old = links.get(k)
+            if old and not stale(old.get("t")):
+                continue   # looked up recently without a match
+            pg = people.get(page) if page else None
+            pid, how = None, ""
+            if pg:
+                for sid in pg["steam"]:
+                    r = client.get("/players", {"game": GAME, "game_player_id": sid})
+                    if r and r.get("player_id"):
+                        pid, how = r["player_id"], "steam"
+                        keep(r)
+                        break
+                if not pid and pg["fnick"]:
+                    r = client.get("/players", {"nickname": pg["fnick"]})
+                    if r and r.get("player_id"):
+                        pid, how = r["player_id"], "nickname"
+                        keep(r)
+            if not pid and k in on_map and cc and cc != "xx":
+                # weakest link: one account with exactly this nickname in the same country
+                r = client.get("/search/players", {"nickname": nick, "game": GAME, "country": cc, "offset": 0, "limit": 20})
+                exact = [it for it in (r or {}).get("items") or []
+                         if (it.get("nickname") or "").lower() == nick.lower() and (it.get("country") or "").lower() == cc]
+                if len(exact) == 1:
+                    pid, how = exact[0].get("player_id"), "name"
+            links[k] = {"pid": pid, "how": how, "t": TODAY}
+            done["link lookups"] += 1
+            if done["link lookups"] % 100 == 0:
+                flush()
+        flush()
+
+        # 3. Player details for everyone on the map (level, Elo, region)
+        for k, *_ in mp:
+            pid = resolved(k)
+            if pid and stale(players.get(pid, {}).get("t")):
+                fetch_player(pid)
+                if done["players"] % 200 == 0:
+                    flush()
+        flush()
+
+        # 4. Radar details, most promising first: ranked accounts outside the map by
+        # Elo, young Liquipedia players, then map players
+        map_pids = {resolved(k) for k, *_ in mp} - {None}
+        ranked = {}
+        for block in list(rankings["regions"].values()) + list(rankings["countries"].values()):
+            for it in block.get("items") or []:
+                ranked[it[1]] = max(ranked.get(it[1], 0), it[4] or 0)
+        queue = [pid for pid, _ in sorted(ranked.items(), key=lambda kv: -kv[1]) if pid not in map_pids]
+        for page, pg in people.items():
+            pid = pg["fid"] or (links.get(page) or {}).get("pid")
+            if pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"]):
+                queue.append(pid)
+        queue += sorted(map_pids, key=lambda pid: -(players.get(pid, {}).get("elo") or 0))
+        seen_q = set()
+        for pid in queue:
+            if pid in seen_q:
+                continue
+            seen_q.add(pid)
+            if not stale(details.get(pid, {}).get("t")):
+                continue
+            if stale(players.get(pid, {}).get("t")):
+                fetch_player(pid)
+            st = parse_stats(client.get(f"/players/{pid}/stats/{GAME}"))
+            st["last"] = parse_last(client.get(f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}))
+            st["t"] = TODAY
+            details[pid] = st
+            done["details"] += 1
+            if done["details"] % 100 == 0:
+                flush()
+                print(f"  {done['details']} radar details so far ({client.calls} calls)", flush=True)
+    except BudgetSpent:
+        stopped = f"call budget of {MAX_REQUESTS} used"
+    except RateLimited:
+        stopped = "FACEIT said too many requests twice"
+    finally:
+        flush()
+
+    linked = sum(1 for k, *_ in mp if resolved(k))
+    how = Counter()
+    for k, *_ in mp:
+        if not k.startswith("nick:") and people.get(k, {}).get("fid"):
+            how["liquipedia"] += 1
+        elif (links.get(k) or {}).get("pid"):
+            how[links[k].get("how") or "lookup"] += 1
+    left = sum(1 for k, *_ in mp if not resolved(k) and stale((links.get(k) or {}).get("t")))
+    summary = {
+        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "calls": client.calls, "stopped": stopped, "errors": dict(client.errors),
+        "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
+        "map_links_left_to_try": left, "ranked_accounts": len({it[1] for b in list(rankings["regions"].values()) + list(rankings["countries"].values()) for it in b.get("items") or []}),
+        "details": len(details),
+    }
+    (OUT_DIR / "_state.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+def run_sample(client: Client) -> None:
+    SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
+    people = liquipedia_people()
+    pg = next((p for p in people.values() if p["fid"] and p["steam"] and p["active"]), None)
+    if not pg:
+        sys.exit("No Liquipedia player with both a FACEIT and a Steam link to test with.")
+    pid, sid = pg["fid"], pg["steam"][0]
+    calls = {
+        "player": (f"/players/{pid}", None),
+        "player_by_steam": ("/players", {"game": GAME, "game_player_id": sid}),
+        "stats": (f"/players/{pid}/stats/{GAME}", None),
+        "history": (f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}),
+        "ranking_eu": (f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 3}),
+        "ranking_se": (f"/rankings/games/{GAME}/regions/EU", {"country": "se", "offset": 0, "limit": 3}),
+        "search": ("/search/players", {"nickname": "s1mple", "game": GAME, "offset": 0, "limit": 3}),
+    }
+    for name, (path, params) in calls.items():
+        r = client.get(path, params)
+        (SAMPLE_DIR / f"{name}.json").write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        keys = sorted(r.keys()) if isinstance(r, dict) else type(r).__name__
+        print(f"  {name}: {keys}")
+    print("Parsed:", json.dumps({"player": parse_player(json.loads((SAMPLE_DIR / 'player.json').read_text())),
+                                 "stats": parse_stats(json.loads((SAMPLE_DIR / 'stats.json').read_text())),
+                                 "last": parse_last(json.loads((SAMPLE_DIR / 'history.json').read_text()))}, indent=2))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--mode", choices=["sample", "full"], default="full")
+    mode = ap.parse_args().mode
+    key = os.environ.get("FACEIT_API_KEY", "").strip()
+    if not key:
+        sys.exit("FACEIT_API_KEY is not set. Add it as a repository secret (Settings > Secrets and variables > Actions).")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    client = Client(key, 20 if mode == "sample" else MAX_REQUESTS)
+    print(f"FACEIT {mode} run: up to {client.max_requests} calls, {REQUEST_DELAY}s apart", flush=True)
+    if mode == "sample":
+        run_sample(client)
+        return
+    s = run_full(client)
+    print(json.dumps(s, indent=2))
+
+
+if __name__ == "__main__":
+    main()

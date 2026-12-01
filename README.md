@@ -10,10 +10,15 @@ A free, non-commercial fan project: a map of professional Counter-Strike players
 
 Who is on it: everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months.
 
+Tabs on the same page: **Map**, **Players** (a sortable, filterable table with CSV download), **Talent radar** (young players and the best FACEIT players outside the pro pool, from `map/radar.json`) and **Team builder** (five players and a coach, chemistry, and a picture to share).
+
+Each player shows when they joined their team, loans, benchings and an **estimated end** of their current stint. Real contract dates aren't public in Counter-Strike, so the estimate comes from how long similar Liquipedia roster stints lasted.
+
 ## Data sources
 
 - **Liquipedia** (main source) – players, nationalities, status, roles, birth dates, and rosters with join and leave dates, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Links between players come from shared roster time. Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Liquipedia data in `data/` and `map/data.json` is shared under the same licence.
 - **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`, taken from the earlier Valve-only maps.
+- **FACEIT** – each player's FACEIT account, level and Elo, FACEIT's rankings per region and country, and lifetime stats, from the [FACEIT Data API](https://docs.faceit.com/docs/data-api/). Kept in `data/faceit/`; this is FACEIT's data and isn't covered by the CC-BY-SA licence.
 - **Stats sites** (complement) – nationality found earlier on Ensigame, Hotspawn and others, used only for players with no Liquipedia page or nationality. Their links come from Valve lineups.
 
 ## Building the map
@@ -22,7 +27,7 @@ Who is on it: everyone on a Valve top-150 roster since 2024, plus active free ag
 python3 scripts/build_map.py      # needs: pip install pycountry; cd scripts/layout && npm install
 ```
 
-The fetch workflow runs this automatically after each full Liquipedia run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`.
+Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates, FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) come from `scripts/build_extras.py`.
 
 ## How the Liquipedia data is fetched
 
@@ -31,6 +36,10 @@ The fetch workflow runs this automatically after each full Liquipedia run. `buil
 - `sample` mode fetches a few rows from each table to check access.
 - `full` mode fetches whole tables. Each run makes a limited number of calls and the next run continues where it stopped.
 
+## How the FACEIT data is fetched
+
+`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. `sample` saves one response of each kind to `data/faceit/_sample/`.
+
 ## Docs
 
 - [`docs/roadmap.md`](docs/roadmap.md) – plan for the Liquipedia data and the build order.
@@ -38,4 +47,4 @@ The fetch workflow runs this automatically after each full Liquipedia run. `buil
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Liquipedia data: CC-BY-SA 3.0, as above.
+Code: MIT (see `LICENSE`). Liquipedia data: CC-BY-SA 3.0, as above. FACEIT data: FACEIT's, used through their Data API.

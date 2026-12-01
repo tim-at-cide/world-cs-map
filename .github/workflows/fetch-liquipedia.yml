@@ -20,8 +20,9 @@ on:
 permissions:
   contents: write
 
+# one data update at a time (shared with the FACEIT fetch), so pushes don't collide
 concurrency:
-  group: liquipedia-fetch
+  group: data-update
   cancel-in-progress: false
 
 jobs:
@@ -70,4 +71,5 @@ jobs:
             exit 0
           fi
           git commit -m "Update Liquipedia data and map (${{ inputs.mode || 'full' }})"
+          git pull --rebase
           git push

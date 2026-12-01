@@ -1,4 +1,4 @@
-// Places countries and players for the World CS Map.
+// Places countries and players for Player Pool's map.
 // Input: data/build/graph.json from build_map.py. Output: map/data.json.
 //
 // Each country is a circle of its players, packed so current teammates sit together
@@ -86,10 +86,13 @@ const out = {
   clusters: cl.map(c => ({ cc: c.cc, x: r1(c.x), y: r1(c.y), R: r1(c.R), n: c.n })),
   // 0 nick, 1 cc, 2 est, 3 tier, 4 best, 5 bteam, 6 bdate, 7 status, 8 now, 9 last, 10 m,
   // 11 x, 12 y, 13 r, 14 Liquipedia page, 15 name, 16 birth date, 17 roles,
-  // 18 nationality source, 19 other nationalities, 20 earnings (USD)
+  // 18 nationality source, 19 other nationalities, 20 earnings (USD),
+  // 21 contract [since, kind, est. end lo, mid, hi, loan from, loan to, benched since, source],
+  // 22 FACEIT [id, nickname, Elo, level, how linked] or []
   nodes: g.nodes.map((n, i) => { const [x, y] = pos.get(i); return [
     n.nick, n.cc, n.est, n.tier, n.best, n.bteam, n.bdate, n.status, n.now, n.last, n.m,
-    r1(x), r1(y), n.r, n.page, n.name, n.birth, n.roles, n.natsrc, n.cc2, n.earn]; }),
+    r1(x), r1(y), n.r, n.page, n.name, n.birth, n.roles, n.natsrc, n.cc2, n.earn,
+    n.contract || [], n.faceit || []]; }),
   edges: g.edges,
   // team builder: [nick, cc, Liquipedia page, name, team now, last team, [[player index, months coached]]]
   coaches: g.coaches || [],

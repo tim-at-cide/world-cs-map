@@ -43,3 +43,10 @@ Written 30 Nov 2026, after Liquipedia API (LiquipediaDB, v3) access was granted.
 4. **Scouting card:** age, role, earnings.
 5. **Roles in the roster builder** (warn when there's no in-game leader or AWPer), target board by role, coaches layer.
 6. **Go live:** GitHub Pages for a public link, then post a usable version on X.
+
+## FACEIT, contracts and the talent radar (1 Dec 2026)
+
+- **FACEIT accounts.** Liquipedia profiles link a FACEIT account for 1,411 of the 1,724 map players. The rest are looked up by Steam ID, then by an exact nickname in the same country (flagged as weaker). `data/build/faceit_review.csv` lists map players without a link and the nickname matches.
+- **Talent radar.** Young players from Liquipedia plus the top of FACEIT's rankings per region (EU 2,000, NA/SA 600, SEA 400, OCE 200) and per country (100). Accounts with no Liquipedia match show as "not on Liquipedia". Elo is saved each run so the radar can show who is rising over 30 days.
+- **Contracts.** Team since, loans, benchings and announcement links from Liquipedia's rosters and transfers, plus an estimated end from how long similar stints lasted. Real end dates aren't public; a "reported end" field with a source link is the next step.
+- **Next:** run the FACEIT `sample` once to confirm field names, then `full` about weekly; decide whether women's-circuit players belong on the radar; let radar players outside the pool into the team builder.

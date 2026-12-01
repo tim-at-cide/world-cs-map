@@ -1,0 +1,70 @@
+name: Fetch FACEIT data
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "sample = quick check that the key works, full = refresh links, rankings and stats"
+        type: choice
+        options: [sample, full]
+        default: full
+      max_calls:
+        description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
+        type: string
+        default: "6000"
+
+permissions:
+  contents: write
+
+# one data update at a time (shared with the Liquipedia fetch), so pushes don't collide
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Fetch from FACEIT
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          REQUEST_DELAY: "0.25"
+          MAX_REQUESTS: ${{ inputs.max_calls || '6000' }}
+        run: python scripts/fetch_faceit.py --mode "${{ inputs.mode || 'full' }}"
+
+      # Rebuild the map and the talent radar with the new FACEIT numbers
+      - name: Build the map
+        if: inputs.mode != 'sample'
+        run: |
+          if python -c "import json,sys; s=json.load(open('data/liquipedia/_state.json')); sys.exit(0 if all(s.get(t,{}).get('done') for t in ('player','squadplayer')) else 1)"; then
+            pip install --quiet pycountry
+            (cd scripts/layout && npm ci --silent)
+            python scripts/build_map.py
+          else
+            echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
+          fi
+
+      - name: Save data and map to the repo
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data map
+          if git diff --cached --quiet; then
+            echo "No data changes"
+            exit 0
+          fi
+          git commit -m "Update FACEIT data and map (${{ inputs.mode || 'full' }})"
+          git pull --rebase
+          git push

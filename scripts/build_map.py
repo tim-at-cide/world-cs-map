@@ -14,8 +14,13 @@ Players on the map: everyone in the Valve pro pool (on a Valve-ranked roster sin
 2024), plus active free agents: Liquipedia lists them as active, they have no team,
 and they left a team in the last 12 months that a pro-pool player has played for.
 
+Each player also gets contract details (team since, loan, benched since, an estimated
+end from how long similar stints lasted) and their FACEIT account, level and Elo when
+data/faceit/ exists (scripts/fetch_faceit.py). See build_extras.py.
+
 Writes data/build/graph.json, then runs scripts/layout/layout.mjs to place countries
-and players, which writes map/data.json. Review files go to data/build/.
+and players, which writes map/data.json. Also writes map/radar.json for the talent
+radar tab. Review files go to data/build/.
 """
 from __future__ import annotations
 
@@ -27,11 +32,14 @@ import re
 import subprocess
 import sys
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pycountry
+
+from build_extras import (RADAR_MAX_AGE, Tenure, age_on, contract_info, elo_change, load_faceit,
+                          pack_contract, profile_faceit, transfer_index)
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -237,11 +245,13 @@ def main() -> None:
         kind = (s.get("type") or "player").lower()
         if kind == "player" and STAFF_ROLE.search(s.get("role") or ""):
             kind = "staff"
+        ex = s.get("extradata") if isinstance(s.get("extradata"), dict) else {}
         stints_by_player[link].append({
             "team": s["pagename"], "type": kind,
             "start": start, "end": end, "play_end": play_end, "status": status,
             "current": current, "benched": current and (status == "inactive" or inactive is not None),
             "role": s.get("role") or "", "id": s.get("id") or "",
+            "inactive": inactive, "loanedto": ex.get("loanedto") or "",
         })
 
     # Liquipedia only fills the player table for pages with the newer profile box.
@@ -390,6 +400,38 @@ def main() -> None:
         added += 1
     print(f"Active free agents added: {added:,}")
 
+    # ---- contracts: how long stints of pro-pool players have lasted since 2019
+    tenure = Tenure(stints_by_player, [i["page"] for i in pool.values() if i["page"]], today)
+    print(f"Contract estimates from {tenure.n['stints']:,} stints, {tenure.n['benchings']:,} benchings, {tenure.n['loans']:,} loans")
+    tmpl = {}     # team template -> team page, to name the team a player is loaned to
+    for s in squad:
+        if s.get("teamtemplate") and s.get("pagename"):
+            tmpl.setdefault(s["teamtemplate"].lower(), s["pagename"])
+    for s in squad:
+        if s.get("newteamtemplate") and s.get("newteam"):
+            tmpl.setdefault(s["newteamtemplate"].lower(), s["newteam"])
+    tidx = transfer_index(load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else [], norm, norm_team, parse_date)
+
+    # ---- FACEIT (data/faceit/, from scripts/fetch_faceit.py)
+    F = load_faceit(ROOT)
+    print("FACEIT data: " + (f"{len(F['players']):,} accounts, {sum(len(b.get('items') or []) for b in list(F['rankings'].get('regions', {}).values()) + list(F['rankings'].get('countries', {}).values())):,} ranking rows" if F else "none yet"))
+
+    def faceit_of(key: str, page: str | None):
+        """[FACEIT id, FACEIT nickname, Elo, level, how linked] or []"""
+        if not F and not page:
+            return []
+        pid, how = "", ""
+        if page and page in P:
+            pid = profile_faceit(P[page])[0]
+            how = "liquipedia" if pid else ""
+        if not pid and F:
+            lk = F["links"].get(key) or {}
+            pid, how = lk.get("pid") or "", lk.get("how") or ""
+        if not pid:
+            return []
+        fp = (F["players"].get(pid) if F else None) or {}
+        return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how]
+
     # ---- nodes
     nodes = []
     index = {}
@@ -453,6 +495,12 @@ def main() -> None:
             others, roles, name, birth, earnings = [], [], "", None, 0
             status = {"signed": "signed", "free": "free"}.get(v["status"], "unknown")
             now = v["now"]
+        contract = {"since": "", "kind": "", "lo": "", "mid": "", "hi": "", "from": "", "to": "", "bench": "", "src": "", "team": ""}
+        if p:
+            contract = contract_info(sts, status, tenure, tmpl, team_name, tidx,
+                                     {norm(page.split("_(")[0]), norm(nick)}, norm_team)
+            if contract["kind"] == "loan" and contract["team"] and status == "signed":
+                now = team_name(contract["team"])     # where a loaned player actually plays
         if p and v and nat_src == "lp" and cc != v["cc"]:
             review.append([v["nick"], v["cc"], page, f"nationality differs: Liquipedia {cc}, earlier lookup {v['cc']} (Liquipedia used)", ""])
         src_count[nat_src] += 1
@@ -466,6 +514,8 @@ def main() -> None:
             "page": page or "", "name": name, "birth": birth.isoformat() if birth else "",
             "roles": ", ".join(roles), "natsrc": nat_src, "cc2": ",".join(others), "earn": earnings,
             "team_key": norm_team(now.replace("Last: ", "")) if now else "",
+            "contract": pack_contract(contract, team_name),
+            "faceit": faceit_of(page or f"nick:{nick}|{cc}", page),
         })
 
     # ---- edges from shared Liquipedia roster time
@@ -600,6 +650,179 @@ def main() -> None:
         if cc and p.get("region"):
             regions[cc][p["region"]] += 1
 
+    # ---- talent radar: young Liquipedia players plus the top of FACEIT's rankings
+    def lp_now(page):
+        """(status, team text) for any Liquipedia person, as for map players."""
+        p = PEOPLE.get(page, {})
+        sts = stints_by_player.get(page, [])
+        cur = [s for s in sts if s["current"] and s["type"] == "player"]
+        act = [s for s in cur if not s["benched"]]
+        if act:
+            return "signed", team_name(act[0]["team"])
+        if cur:
+            return "benched", team_name(cur[0]["team"])
+        staff = [s for s in sts if s["current"] and s["type"] != "player"]
+        if staff:
+            return "staff", team_name(staff[0]["team"])
+        last = max((s for s in sts if s["end"] and s["type"] == "player"), key=lambda s: s["end"], default=None)
+        last_t = f"Last: {team_name(last['team'])}" if last else ""
+        st = (p.get("status") or "").lower()
+        if st == "active":
+            return "free", last_t
+        if st in ("inactive", "retired", "passed away"):
+            return "retired", last_t
+        return "unknown", last_t
+
+    def lp_roles(page):
+        ex = (P.get(page) or {}).get("extradata") or {}
+        if isinstance(ex, dict):
+            rs = ex.get("roles")
+            if isinstance(rs, dict):
+                return ", ".join(str(x) for _, x in sorted(rs.items()))
+            if ex.get("role"):
+                return ", ".join([ex["role"]] + ([ex["role2"]] if ex.get("role2") else []))
+        return ""
+
+    node_of_page = {n["page"]: i for i, n in enumerate(nodes) if n["page"]}
+    page_of_pid, page_of_steam = {}, {}
+    for page, p in P.items():
+        fid, steam = profile_faceit(p)
+        if fid:
+            page_of_pid.setdefault(fid, page)
+        for sid in steam:
+            page_of_steam.setdefault(sid, page)
+    pid_how = {}
+    if F:
+        for key, lk in F["links"].items():
+            if lk.get("pid") and not key.startswith("nick:") and key in PEOPLE:
+                page_of_pid.setdefault(lk["pid"], key)
+                pid_how[lk["pid"]] = lk.get("how") or ""
+    by_lp_nick = defaultdict(list)          # for FACEIT accounts with no link: same nickname and country
+    for page, p in PEOPLE.items():
+        for n_ in {p.get("id") or "", page.split("_(")[0]}:
+            if norm(n_):
+                by_lp_nick[(norm(n_), lp_cc(p) or "")].append(page)
+
+    region_pos, country_pos, ranked = {}, {}, {}
+    if F:
+        for region, block in (F["rankings"].get("regions") or {}).items():
+            for pos, pid, fnick, fcc, elo, lvl in block.get("items") or []:
+                region_pos.setdefault(pid, (region, pos))
+                ranked.setdefault(pid, (fnick, fcc, elo, lvl))
+        for fcc_key, block in (F["rankings"].get("countries") or {}).items():
+            for pos, pid, fnick, fcc, elo, lvl in block.get("items") or []:
+                country_pos.setdefault(pid, pos)
+                if pid not in region_pos and block.get("region"):
+                    region_pos[pid] = (block["region"], None)
+                ranked.setdefault(pid, (fnick, fcc, elo, lvl))
+
+    rows, seen_pid, seen_page = [], set(), set()
+    # players who asked to be left out: FACEIT nickname or id, or Liquipedia page, one per line
+    excl_file = ROOT / "data" / "faceit" / "exclude.txt"
+    excluded = {x.strip().lower() for x in excl_file.read_text(encoding="utf-8").splitlines()
+                if x.strip() and not x.startswith("#")} if excl_file.exists() else set()
+
+    def faceit_cols(pid):
+        if not pid or not F:
+            return ["", "", None, None, "", None, None, None, None, None, None, "", None, ""]
+        fp = F["players"].get(pid) or {}
+        rk = ranked.get(pid) or ("", "", None, None)
+        dt = F["details"].get(pid) or {}
+        reg = region_pos.get(pid) or (fp.get("region") or "", None)
+        elo = fp.get("elo") if fp.get("elo") is not None else rk[2]
+        return [pid, fp.get("nick") or rk[0], elo, fp.get("lvl") if fp.get("lvl") is not None else rk[3],
+                reg[0], reg[1], country_pos.get(pid), dt.get("m"), dt.get("kd"), dt.get("hs"), dt.get("wr"),
+                dt.get("last") or "", elo_change(F["elo"].get(pid) or [], today), fp.get("since") or ""]
+
+    def add_row(nick, cc, age, cat, ni, page, status, team, roles, pid, how):
+        fnick = ((F["players"].get(pid) or {}).get("nick") or (ranked.get(pid) or ("",))[0]) if F and pid else ""
+        if excluded & {x.lower() for x in (pid, fnick, page or "") if x}:
+            return
+        rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how])
+        if pid:
+            seen_pid.add(pid)
+        if page:
+            seen_page.add(page)
+
+    # 1. map players who are young or have FACEIT numbers
+    for i, n in enumerate(nodes):
+        age = age_on(n["birth"], today)
+        pid = n["faceit"][0] if n["faceit"] else ""
+        has_elo = bool(n["faceit"]) and n["faceit"][2] is not None
+        if (age is not None and age <= RADAR_MAX_AGE) or has_elo or (pid and pid in ranked):
+            add_row(n["nick"], n["cc"], age, "pool", i, n["page"], n["status"], n["now"], n["roles"], pid,
+                    n["faceit"][4] if n["faceit"] else "")
+    # 2. young active Liquipedia players outside the pool
+    for page, p in P.items():
+        if page in seen_page or (p.get("type") or "").lower() != "player" or (p.get("status") or "").lower() != "active":
+            continue
+        age = age_on(p.get("birthdate") or "", today)
+        if age is None or age > RADAR_MAX_AGE:
+            continue
+        st, team = lp_now(page)
+        fid = profile_faceit(p)[0]
+        pid = fid or next((k for k, v in page_of_pid.items() if v == page), "")
+        add_row(p.get("id") or page, lp_cc(p) or "xx", age, "lp", -1, page, st, team, lp_roles(page), pid,
+                "liquipedia" if fid else pid_how.get(pid, ""))
+    # 3. the top of FACEIT's rankings that isn't in yet
+    for pid, (fnick, fcc, elo, lvl) in ranked.items():
+        if pid in seen_pid:
+            continue
+        fp = (F["players"].get(pid) or {}) if F else {}
+        page = page_of_pid.get(pid) or page_of_steam.get(fp.get("steam") or "")
+        how = "liquipedia" if pid in page_of_pid and not pid_how.get(pid) else pid_how.get(pid) or ("steam" if page else "")
+        if not page:
+            cands = sorted(set(by_lp_nick.get((norm(fnick), fcc), [])))
+            if len(cands) == 1:
+                page, how = cands[0], "name"
+        if page and page in seen_page:
+            continue
+        if page and page in node_of_page:
+            i = node_of_page[page]
+            n = nodes[i]
+            add_row(n["nick"], n["cc"], age_on(n["birth"], today), "pool", i, page, n["status"], n["now"], n["roles"], pid, how)
+        elif page:
+            pp = PEOPLE.get(page, {})
+            st, team = lp_now(page)
+            add_row(pp.get("id") or page.split("_(")[0], lp_cc(pp) or fcc or "xx", age_on(pp.get("birthdate") or "", today),
+                    "lp", -1, page, st, team, lp_roles(page), pid, how)
+        else:
+            add_row(fnick, fcc or "xx", None, "none", -1, "", "", "", "", pid, "")
+    radar_cc = {}
+    for r in rows:
+        cc = r[1]
+        if cc and cc not in radar_cc:
+            name = C.names.get(cc)
+            if not name:
+                try:
+                    name = pycountry.countries.get(alpha_2=cc.upper()).name
+                except (AttributeError, LookupError, KeyError):
+                    name = cc.upper()
+            radar_cc[cc] = name
+    radar = {
+        "updated": today.strftime("%-d %b %Y"),
+        "faceit_updated": (F["state"].get("finished_at") or "")[:10] if F else "",
+        "countries": dict(sorted(radar_cc.items())),
+        # 0 nick, 1 cc, 2 age, 3 where (pool / lp / none), 4 map index or -1, 5 Liquipedia page,
+        # 6 status, 7 team now or "Last: team", 8 roles, 9 FACEIT id, 10 FACEIT nickname, 11 Elo,
+        # 12 level, 13 FACEIT region, 14 region rank, 15 country rank, 16 matches, 17 K/D,
+        # 18 headshot %, 19 win %, 20 last match, 21 Elo change over 30 days, 22 FACEIT since,
+        # 23 how the FACEIT account was linked
+        "rows": rows,
+    }
+    (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    cats = Counter(r[3] for r in rows)
+    print(f"Talent radar: {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")
+    linked = sum(1 for n in nodes if n["faceit"])
+    with (BUILD_DIR / "faceit_review.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["nick", "country", "liquipedia_page", "faceit_link", "faceit_nick", "elo"])
+        for n in sorted(nodes, key=lambda n: (bool(n["faceit"]), n["cc"], n["nick"].lower())):
+            if not n["faceit"] or n["faceit"][4] in ("name", "nickname"):
+                w.writerow([n["nick"], n["cc"], n["page"], n["faceit"][4] if n["faceit"] else "not linked",
+                            n["faceit"][1] if n["faceit"] else "", n["faceit"][2] if n["faceit"] else ""])
+    print(f"FACEIT accounts linked for {linked:,} of {len(nodes):,} map players (review: data/build/faceit_review.csv)")
+
     graph = {
         "updated": today.strftime("%-d %b %Y"),
         "lastdata": today.isoformat(),
@@ -611,7 +834,8 @@ def main() -> None:
         "regions": {cc: max(r.items(), key=lambda kv: kv[1])[0] for cc, r in regions.items()},
         "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
                   "free_agents_added": added, "natsrc": dict(src_count),
-                  "links_lp": len(edges) - extra, "links_valve": extra},
+                  "links_lp": len(edges) - extra, "links_valve": extra, "faceit_linked": linked,
+                  "tenure": tenure.n},
     }
     (BUILD_DIR / "graph.json").write_text(json.dumps(graph, ensure_ascii=False, default=str), encoding="utf-8")
 
