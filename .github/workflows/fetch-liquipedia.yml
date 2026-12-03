@@ -58,6 +58,12 @@ jobs:
           key: faceit-${{ github.run_id }}
           restore-keys: faceit-
 
+      # Valve's monthly team rankings and country regions, for team ranks and the VRS
+      # region in the team builder. If GitHub can't be reached, the saved copy is used.
+      - name: Refresh Valve's team rankings
+        if: inputs.mode != 'sample'
+        run: python scripts/fetch_valve.py || echo "Valve's rankings weren't refreshed; the saved copy in data/complement is used."
+
       # Rebuild the map from the new data once the player and roster tables are complete
       - name: Build the map
         if: inputs.mode != 'sample'

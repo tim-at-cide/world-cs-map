@@ -23,6 +23,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -92,6 +93,27 @@ class Tenure:
                         bench.append(((s["end"] - ina).days, 1))
         self.n = {"stints": len(reg), "benchings": len(bench), "loans": len(loan)}
         self.curves = {"reg": km(reg), "bench": km(bench), "loan": km(loan) if len(loan) >= 40 else km(reg)}
+        # stint lengths, to count how many similar stints lasted at least as long as this one
+        self.lengths = {"reg": sorted(d for d, _ in reg), "bench": sorted(d for d, _ in bench),
+                        "loan": sorted(d for d, _ in (loan if len(loan) >= 40 else reg))}
+
+    def chance(self, kind: str, start: date | None, days: int = 182, min_alike: int = 25):
+        """(percent, how): the share of similar stints that, having lasted as long as this
+        one, ended within the next `days`. how is "" or "long" when fewer than min_alike
+        similar stints lasted this long (too few to say; the player is a long-timer)."""
+        if not start:
+            return None, ""
+        t = max(0, (self.today - start).days)
+        lengths = self.lengths[kind]
+        alike = len(lengths) - bisect_left(lengths, t)
+        if alike < min_alike:
+            return None, "long"
+        c = self.curves[kind]
+        s0 = next((s for x, s in reversed(c) if x <= t), 1.0)
+        s1 = next((s for x, s in reversed(c) if x <= t + days), 1.0)
+        if s0 <= 0:
+            return None, "long"
+        return round(100 * (1 - s1 / s0)), ""
 
     def estimate(self, kind: str, start: date | None):
         """(lo, mid, hi) as YYYY-MM, or empty strings where the data runs out."""

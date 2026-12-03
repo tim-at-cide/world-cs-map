@@ -50,3 +50,16 @@ Written 30 Nov 2026, after Liquipedia API (LiquipediaDB, v3) access was granted.
 - **Talent radar.** Young players from Liquipedia plus the top of FACEIT's rankings per region (EU 2,000, NA/SA 600, SEA 400, OCE 200) and per country (100). Accounts with no Liquipedia match show as "not on Liquipedia". Elo is saved each run so the radar can show who is rising over 30 days.
 - **Contracts.** Team since, loans, benchings and announcement links from Liquipedia's rosters and transfers, plus an estimated end from how long similar stints lasted. Real end dates aren't public; a "reported end" field with a source link is the next step.
 - **Next:** run the FACEIT `sample` once to confirm field names, then `full` about weekly; decide whether women's-circuit players belong on the radar; let radar players outside the pool into the team builder.
+
+## Profiles, Market and shortlist (3 Dec 2026)
+
+Built after a review of the site from a scout's point of view:
+
+- **Player profile** with its own link: availability first, then role, age, current and best team rank, Valve region, career timeline and the team's Valve rank by month, FACEIT, and who to ask about the player (coaches, former teammates).
+- **Market**: free agents, benched players, reported contract ends, players likely to move, and Liquipedia's transfers of the last four months; a weekly post for X.
+- **Shortlist, notes and compare**, saved in the browser only; talent-radar players can be starred too.
+- **Team builder**: familiarity instead of chemistry (a three-year core scores about 90), Valve's VRS region rule with a warning when a pick changes it, "Available only" suggestions.
+- **Chance of moving instead of an estimated end date**; reported contract ends added by hand with the source.
+- **FACEIT**: privacy page, removal route, attribution and a no-affiliation line. Still open: FACEIT's written OK before promoting the radar or turning on the weekly run.
+
+Next: individual performance numbers for pros (GRID Open Access, or team results with and without a player from Valve's match data), a profile picture card to share, and putting the site in front of a few tier-2 GMs and coaches.
