@@ -19,7 +19,7 @@ Each player shows when they joined their team, loans, benchings and the **chance
 ## Data sources
 
 - **Liquipedia** (main source) – players, nationalities, status, roles, birth dates, and rosters with join and leave dates, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Links between players come from shared roster time. Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Liquipedia data in `data/` and `map/data.json` is shared under the same licence.
-- **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`: the earlier Valve-only maps, and `valve_standings.json.gz` (every monthly global ranking since 2024 and Valve's country-to-region table, from `scripts/fetch_valve.py`).
+- **Valve** (complement) – team ranks and ranked matches from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`: the earlier Valve-only maps, and `valve_standings.json.gz` (every monthly global ranking since 2024 and Valve's country-to-region table, from `scripts/fetch_valve.py`). Every ranked match since Feb 2024 with its lineup is in `data/valve/vrs.json.gz` (`scripts/fetch_valve_matches.py`, refreshed weekly by `.github/workflows/fetch-valve.yml`); from it each player gets their **team results**: share of ranked matches won with them in the lineup, the record against top-30 teams, and where each team ranked before and after their time there. These are team results, not personal stats.
 - **FACEIT** – each player's FACEIT account, level and Elo, FACEIT's rankings per region and country, and lifetime stats, from the [FACEIT Data API](https://docs.faceit.com/docs/data-api/). FACEIT's terms don't allow permanent or redistributed copies, so the raw data stays in the GitHub Actions cache and only what the pages show is in `map/`; it isn't covered by the CC-BY-SA licence.
 - **Stats sites** (complement) – nationality found earlier on Ensigame, Hotspawn and others, used only for players with no Liquipedia page or nationality. Their links come from Valve lineups.
 
@@ -30,7 +30,7 @@ python3 scripts/build_map.py          # needs: pip install pycountry numpy; cd s
 python3 scripts/contract_backtest.py  # scores the contract estimate against past moves, writes docs/contract-backtest.md
 ```
 
-Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates come from `scripts/contract_model.py`; FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) from `scripts/build_extras.py`. Profiles and the Market (`map/extra.json`, `map/careers.json`, `map/market.json`) come from `scripts/build_profiles.py`, using Liquipedia and Valve data only.
+Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates come from `scripts/contract_model.py`; FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) from `scripts/build_extras.py`; team results from `scripts/build_results.py`. Profiles and the Market (`map/extra.json`, `map/careers.json`, `map/market.json`) come from `scripts/build_profiles.py`, using Liquipedia and Valve data only.
 
 ## How the Liquipedia data is fetched
 
@@ -38,6 +38,10 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 
 - `sample` mode fetches a few rows from each table to check access.
 - `full` mode fetches whole tables. Each run makes a limited number of calls and the next run continues where it stopped.
+
+## How the Valve data is fetched
+
+`.github/workflows/fetch-valve.yml` clones Valve's public repository every Tuesday (or when started by hand). `scripts/fetch_valve_matches.py` reads each snapshot's global standings and roster pages, and `scripts/fetch_valve.py` refreshes the monthly rankings and regions in `data/complement/` from the same clone. The same match appears in many snapshots, so each team's side of a match is counted once (same day, same result, four of five players the same). When Valve has published something new, the workflow rebuilds the map. No key is needed.
 
 ## How the FACEIT data is fetched
 

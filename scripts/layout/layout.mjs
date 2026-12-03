@@ -89,15 +89,22 @@ const out = {
   // 18 nationality source, 19 other nationalities, 20 earnings (USD),
   // 21 contract [since, kind, 25/50/75% months, loan from, loan to, benched since, source,
   //    % leaving within 6 months, within 12, warning signs, reported end, its source],
-  // 22 FACEIT [id, nickname, Elo, level, how linked] or []
+  // 22 FACEIT [id, nickname, Elo, level, how linked] or [],
+  // 23 team results with the player in the lineup (Valve ranked matches) or []:
+  //    [matches, wins, vs top 30, wins vs top 30, same four for the last 12 months,
+  //     spells [[team, first match, last match, matches, wins, vs top 30, wins vs top 30,
+  //              team rank before (-1 = before Valve's first snapshot), after (or now), best while on the ranked roster
+  //              (0 = unranked), still there 1/0]]]
   nodes: g.nodes.map((n, i) => { const [x, y] = pos.get(i); return [
     n.nick, n.cc, n.est, n.tier, n.best, n.bteam, n.bdate, n.status, n.now, n.last, n.m,
     r1(x), r1(y), n.r, n.page, n.name, n.birth, n.roles, n.natsrc, n.cc2, n.earn,
-    n.contract || [], n.faceit || []]; }),
+    n.contract || [], n.faceit || [], n.res || []]; }),
   edges: g.edges,
   // team builder: [nick, cc, Liquipedia page, name, team now, last team, [[player index, months coached]]]
   coaches: g.coaches || [],
   regions: g.regions || {},
+  // Valve match data behind the team results: {from, to, snapshot, matches, players, ...}
+  valve: g.valve || null,
   stats: g.stats,
 };
 writeFileSync(outPath, JSON.stringify(out));

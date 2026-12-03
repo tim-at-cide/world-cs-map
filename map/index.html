@@ -99,6 +99,9 @@ aside h3{font:700 15px "Archivo",sans-serif;color:var(--mut);margin:20px 0 6px}
 .back{font:600 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:14px}
 .brk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:8px 0;font-size:15px}
 .brk b{text-align:right}.brk small{grid-column:1/-1;color:var(--mut);font-size:13.5px;margin-bottom:6px}
+.res td{vertical-align:top}.res td small{display:block;color:var(--mut);font-size:12.5px;white-space:normal}
+.res th,.res td.n{white-space:nowrap}.res td.n{padding-left:8px}.res td:last-child,.res th:last-child{padding-right:0}
+.pcard .figs{margin-top:0}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th{text-align:left;color:var(--mut);font-weight:600;padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}
 td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -129,7 +132,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .phead #pcount{font-weight:600}
 .phead #pmsg{color:var(--acc);font-size:14.5px}
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
-.ptable{min-width:820px}
+.ptable{min-width:940px}
 .ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
@@ -140,7 +143,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
 .ptable td:first-child,.ptable th:first-child{width:1%;padding-left:8px}
 .ptable tbody tr:hover{background:var(--land)}
-.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:18em;overflow:hidden;text-overflow:ellipsis}
+.ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .lnk{font:700 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
 .lnk:hover{color:var(--acc)}
 .add{font:700 20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -347,7 +350,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
+  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats). Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talent radar">
   <p class="rintro"><b>FACEIT level 10 players: the best outside the pro pool, young players, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
@@ -431,12 +434,13 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   </div>
 </section>
 <footer class="band foot">
-  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
   <details class="about"><summary>How it works and where the data comes from</summary>
     <div class="cols">
     <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, familiarity (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
-    <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
+    <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks, ranked matches and team results come from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
     <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
+    <p><b>Team results.</b> Valve lists every ranked match with the five players who played it. For each player, the site counts how the team did with them in the lineup: share of matches won, the record against teams in Valve's global top 30 at the time, and where the team ranked before and after their time there. These are team results, so they also depend on the other four players. Individual stats (rating, ADR, opening duels) aren't in any free data that covers all teams.</p>
     <p><b>FACEIT and the talent radar.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
     </div>
   </details>
@@ -541,6 +545,26 @@ function vrsRegion(ccs) {
   for (let i = 0; i < 3; i++) if (cnt[i] === mx && (best < 0 || VRSP[i] > VRSP[best])) best = i;
   return {r: best, n: cnt[best], of: known, name: VRSN[best]};
 }
+// Team results with the player in the lineup, from Valve's ranked matches.
+// res: [matches, wins, vs top 30, wins vs top 30, same four for the last 12 months, spells]
+// spell: [team, first, last, matches, wins, vs top 30, wins vs top 30, rank before (-1 = before Valve's data), after, best, still there]
+const MINM = 10;   // fewer ranked matches than this: no win rate
+const winR = (n, k = 4) => n.res.length && n.res[k] >= MINM ? n.res[k + 1] / n.res[k] : null;
+const topR = (n, k = 6) => n.res.length && n.res[k] >= 5 ? n.res[k + 1] / n.res[k] : null;
+const winPct = v => v == null ? "" : Math.round(v * 100) + "%";
+const wl = (w, m) => `${w}–${m - w}`;
+const rkTxt = v => v > 0 ? "#" + v : "unranked";
+const RESNOTE = "How the team did in Valve-ranked matches with this player in the lineup. These are team results, not personal stats.";
+const spellWhen = s => s[10] ? `${mon(s[1])} – now` : mon(s[1]) === mon(s[2]) ? mon(s[1]) : `${mon(s[1])} – ${mon(s[2])}`;
+function resultsHTML(n) {
+  const r = n.res; if (!r.length) return "";
+  const V = D.valve || {}, since = V.from ? mon(V.from) : "2024";
+  const rows = r[8].map(s => `<tr><td>${esc(s[0])}<small>${spellWhen(s)}</small></td><td class="n">${wl(s[4], s[3])}</td><td class="n">${s[5] ? wl(s[6], s[5]) : "–"}</td><td class="n">${s[7] === -1 ? "" : rkTxt(s[7]) + " → "}${rkTxt(s[8])}${s[10] ? " now" : ""}${s[9] ? `<small>best ${rkTxt(s[9])}</small>` : ""}</td></tr>`).join("");
+  const w12 = winR(n), wAll = winR(n, 0);
+  return `<div class="figs"><div><b>${w12 == null ? "–" : winPct(w12)}</b><span>won, last<br>12 months (${r[4]})</span></div><div><b>${r[6] ? wl(r[7], r[6]) : "–"}</b><span>against top 30,<br>last 12 months</span></div><div><b>${wAll == null ? "–" : winPct(wAll)}</b><span>won since<br>${since} (${r[0]})</span></div></div>
+  <table class="res"><thead><tr><th>Team</th><th class="n">W–L</th><th class="n" title="Against teams in Valve's global top 30 at the time">Top 30</th><th class="n" title="The team's global rank before the first match with them, and after the last one (or now)">Team rank</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="small" style="margin-top:8px">${RESNOTE} Top 30: the opponent's place in Valve's global standings just before the match. Team rank: before their first match → after their last, and the best while they were on the ranked roster. Win shares need ${MINM}+ matches. Valve data, ${since} to ${mon(V.to)}.</p>`;
+}
 const cv = $("#cv"), ctx = cv.getContext("2d"), map = $("#map"), tip = $("#tip"), panel = $("#panel");
 let D, N = [], E = [], CL = [], NAME = {}, adj = [], vN = [], vE = [], qt, t = d3.zoomIdentity, k0 = 1;
 let sel = null, selE = null, ptab = "countries", lvl = 9999, minS = 0;
@@ -560,7 +584,7 @@ function boot(d, x) {
   D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
     page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0,
-    ct:a[21] || [], fc:a[22] || []}));
+    ct:a[21] || [], fc:a[22] || [], res:a[23] || []}));
   for (const n of N) {
     const e = X.p[pKey(n)] || [];
     const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
@@ -782,8 +806,9 @@ function playerView(n) {
   <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
   ${availHTML(n, false)}${faceitHTML(n)}
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${starBtn(pKey(n), n.nick)}${team.p.includes(n.i) ? `<button type="button" class="back" style="margin:0" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" style="margin:0" data-addteam="${n.i}">+ Add to my team</button>`}</div>
-  <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since Apr 2024</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
+  <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since ${D.valve && D.valve.from ? mon(D.valve.from) : "Apr 2024"}</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
   ${n.earn ? `<p class="small">Prize money: $${n.earn.toLocaleString("en")}</p>` : ""}${n.page ? `<p class="small"><a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia profile ↗</a></p>` : `<p class="small">No Liquipedia page found</p>`}
+  ${n.res.length ? `<h3>Team results with them</h3>${resultsHTML(n)}` : ""}
   <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
 }
 function edgeView(n, e) {
@@ -1203,6 +1228,7 @@ function renderProfile() {
         <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS) for ${esc(NAME[n.cc] || "this country")}</span></div>
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
+      ${n.res.length ? `<section class="pcard"><h3>Team results with them <small>· Valve-ranked matches</small></h3>${resultsHTML(n)}</section>` : ""}
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
       <section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>
     </div><div>
@@ -1249,6 +1275,8 @@ const COLS = [
   {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1},
   {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1},
   {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
+  {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
+  {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
@@ -1302,7 +1330,10 @@ function renderTable() {
       + `<td class="pn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
       + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span></td>`
-      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td><td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
+      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
+      + `<td class="n"${n.res.length ? ` title="${n.res[5]} of ${n.res[4]} ranked matches won, last 12 months"` : ""}>${winPct(winR(n))}</td>`
+      + `<td class="n">${n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""}</td>`
+      + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td>`
       + `<td class="ce">${moveCell(n)}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
       + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
@@ -1323,12 +1354,12 @@ $("#players").addEventListener("click", ev => {
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
-    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve; FACEIT numbers from FACEIT; leave chances are estimates.`;
+    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances are estimates.`;
   }
 });
 
@@ -1513,6 +1544,8 @@ function renderCompare() {
     + row("FACEIT K/D, wins", it => it.r && it.r.kd != null ? `${it.r.kd} K/D, ${it.r.wr}% wins <span class="small">(${fmtN(it.r.m)} matches)</span>` : "")
     + row("Prize money", it => n_(it, n => n.earn ? money(n.earn) : ""))
     + row("Ranked matches", it => n_(it, n => n.m ? `${n.m} <span class="small">since 2024</span>` : ""))
+    + row("Team won, 12 mo", it => n_(it, n => n.res.length && n.res[4] ? `${winR(n) == null ? "" : winPct(winR(n)) + " "}<span class="small">${wl(n.res[5], n.res[4])} in ranked matches</span>` : ""))
+    + row("Vs top 30, 12 mo", it => n_(it, n => n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""))
     + row("Played with the others", it => its.filter(o => o !== it).map(o => { const e = pair(it, o); return e ? `${esc(o.nick)}: ${durTxt(e.months)} on ${esc(teamList(e))}` : ""; }).filter(Boolean).join("<br>"))
     + row("Your notes", it => esc(NOTES[it.k] || "").replace(/\n/g, "<br>"))
     + `</tbody></table></div>`;

@@ -7,6 +7,8 @@ Sources, in order of trust
      players come from shared roster time on Liquipedia, over whole careers.
   2. Valve ranking data, via the earlier maps (data/complement/valve_*.json): team rank
      and points, ranked matches. Liquipedia has no rankings, so this only adds to it.
+     Valve's match lists (data/valve/vrs.json.gz) add each player's team results: win
+     rate, results against top-30 teams and team rank changes (build_results.py).
   3. Earlier nationality lookups (same files): only for players Liquipedia has no
      nationality for, or players with no Liquipedia page.
 
@@ -43,6 +45,7 @@ from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, c
                           load_faceit, pack_contract, profile_faceit, transfer_index, womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 from build_profiles import build_profiles
+from build_results import load_vrs, team_results
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -590,6 +593,28 @@ def main() -> None:
         if target in vmatch:
             vmatch[key] = vmatch[target]
 
+    # ---- team results with each player in the lineup (Valve ranked matches)
+    vrs_summary = None
+    VRS = load_vrs(ROOT)
+    if VRS:
+        node_page = {index[nid]: info["page"] for nid, info in pool.items() if info["page"]}
+
+        def on_team(i, team, day):   # was this player on that team's Liquipedia roster that day?
+            d, tk = date.fromisoformat(day), norm_team(team)
+            return any(norm_team(s["team"]) == tk and s["start"] and s["start"] <= d + timedelta(days=14)
+                       and (s["current"] or (s["end"] and s["end"] >= d - timedelta(days=14)))
+                       for s in stints_by_player.get(node_page.get(i), []))
+        res, vrs_summary = team_results(VRS, valve, vmatch, norm_team, on_team)
+        for i, r in res.items():
+            nodes[i]["res"] = r
+            nodes[i]["m"] = r[0]                               # fresher than the earlier maps' count
+            nodes[i]["last"] = max(sp[2] for sp in r[8])
+        print(f"Team results: {len(res):,} map players with Valve ranked matches ({vrs_summary['from']} to {vrs_summary['to']}, "
+              f"snapshot {vrs_summary['snapshot']}); lineup names not on the map {vrs_summary['unmatched_nicks']:,}, "
+              f"ambiguous {vrs_summary['ambiguous_nicks']:,}")
+    else:
+        print("No data/valve/vrs.json.gz (scripts/fetch_valve_matches.py), so no team results")
+
     vkey = {v: k for k, v in vmatch.items()}
     edges = []
     for (i, j), raw in pair_spans.items():
@@ -879,6 +904,7 @@ def main() -> None:
         "edges": edges,
         "coaches": coaches,
         "regions": {cc: max(r.items(), key=lambda kv: kv[1])[0] for cc, r in regions.items()},
+        "valve": vrs_summary,
         "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
                   "free_agents_added": added, "natsrc": dict(src_count),
                   "links_lp": len(edges) - extra, "links_valve": extra, "faceit_linked": linked,

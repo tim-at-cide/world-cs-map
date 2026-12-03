@@ -1,0 +1,89 @@
+name: Fetch Valve matches
+
+# Valve's Regional Standings (public on GitHub, no key): every ranked match with its lineup
+# goes into data/valve/vrs.json.gz (team results), and the monthly rankings and regions into
+# data/complement/valve_standings.json.gz (team ranks on profiles). The map is rebuilt when
+# Valve has published something new, or whenever this is started by hand.
+on:
+  workflow_dispatch:
+  # Valve posts new standings about once a month; a weekly look costs nothing
+  schedule:
+    - cron: "23 5 * * 2"
+
+permissions:
+  contents: write
+
+# one data update at a time (shared with the Liquipedia and FACEIT fetches), so pushes don't collide
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Get Valve's Regional Standings
+        run: git clone --depth 1 https://github.com/ValveSoftware/counter-strike_regional_standings "$RUNNER_TEMP/vrs"
+
+      - name: Read the matches, standings and regions
+        run: |
+          python scripts/fetch_valve_matches.py --repo "$RUNNER_TEMP/vrs"
+          python scripts/fetch_valve.py --repo "$RUNNER_TEMP/vrs"
+
+      - name: Anything new?
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet -- data/valve || [ -n "$(git ls-files --others --exclude-standard data/valve)" ]; then
+            # (valve_standings.json.gz is rewritten on every run, so only the match file decides)
+            echo "build=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Valve hasn't published anything new."
+            echo "build=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      # FACEIT numbers for the rebuild (kept in the Actions cache, not the repo)
+      - name: Restore FACEIT data
+        if: steps.check.outputs.build == '1'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/faceit/*.json.gz
+            data/faceit/_state.json
+          key: faceit-${{ github.run_id }}
+          restore-keys: faceit-
+
+      - name: Build the map
+        if: steps.check.outputs.build == '1'
+        run: |
+          if python -c "import json,sys; s=json.load(open('data/liquipedia/_state.json')); sys.exit(0 if all(s.get(t,{}).get('done') for t in ('player','squadplayer')) else 1)"; then
+            pip install --quiet pycountry numpy
+            (cd scripts/layout && npm ci --silent)
+            python scripts/build_map.py
+          else
+            echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
+          fi
+
+      - name: Save data and map to the repo
+        if: steps.check.outputs.build == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/valve data/complement/valve_standings.json.gz data/build map
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update Valve match data and map"
+          git pull --rebase
+          git push

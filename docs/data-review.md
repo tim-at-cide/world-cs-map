@@ -58,10 +58,10 @@ Three of six can start now. The scouting card, stats and map pools need free sou
 | # | Idea | Verdict | Data we have | Missing, and free source |
 | --- | --- | --- | --- | --- |
 | 6 | Scouting card basics | Needs free data | Nationality, teams, regions played and team rank, from Oct 2024 | Role, birth date and real name: Liquipedia. Age: BALLDONTLIE free tier or Wikidata. Real name: PandaScore free plan. Prize money: Esports Earnings API. Languages: estimated (idea 15) |
-| 7 | Performance | Needs free data (rough version now) | Result of every ranked match the player played, LAN or online, and the opponent | Player stats such as rating, ADR and opening duels: GRID Open Access for selected tournaments, FACEIT Data API for FACEIT-run leagues. Full coverage needs a paid feed. Rough version now: team win rate with the player in the lineup |
+| 7 | Performance | Rough version built (3 Dec 2026); player stats still need free data | Result of every ranked match the player played, LAN or online, and the opponent | Player stats such as rating, ADR and opening duels: GRID Open Access for selected tournaments, FACEIT Data API for FACEIT-run leagues. Full coverage needs a paid feed. Rough version now: team win rate with the player in the lineup |
 | 8 | Map pool | Needs free data | Nothing. Valve's data has no maps | GRID Open Access (selected tournaments), FACEIT match stats for FACEIT-run matches |
-| 9 | Strength of opposition | Ready now | Opponent and result for every ranked match, plus each opponent's monthly rank | Team level only, for example results with the player against top-30 teams. Individual numbers need idea 7's stats |
-| 10 | Career curve | Ready now | Team rank in every monthly snapshot since Oct 2024 | Career before that: Liquipedia team history |
+| 9 | Strength of opposition | Built (3 Dec 2026) | Opponent and result for every ranked match, plus each opponent's monthly rank | Team level only, for example results with the player against top-30 teams. Individual numbers need idea 7's stats |
+| 10 | Career curve | Built as team rank before and after each spell (3 Dec 2026) | Team rank in every monthly snapshot since Oct 2024 | Career before that: Liquipedia team history |
 | 11 | Source and date on every field | Ready now | Source per nationality in our logs, Valve snapshot dates | Nothing missing; it only needs adding to the page |
 
 ## Team building and compatibility (ideas 12 to 18)
