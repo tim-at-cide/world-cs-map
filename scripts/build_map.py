@@ -42,6 +42,7 @@ import pycountry
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
                           load_faceit, pack_contract, profile_faceit, transfer_index, womens_circuit)
 from contract_model import Estimator, Roster, load_reported
+from build_profiles import build_profiles
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -439,10 +440,16 @@ def main() -> None:
     for s in squad:
         if s.get("newteamtemplate") and s.get("newteam"):
             tmpl.setdefault(s["newteamtemplate"].lower(), s["newteam"])
-    tidx = transfer_index(load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else [], norm, norm_team, parse_date)
+    transfers = load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else []
+    tidx = transfer_index(transfers, norm, norm_team, parse_date)
 
     # ---- FACEIT (data/faceit/, from scripts/fetch_faceit.py)
     F = load_faceit(ROOT)
+    # players who asked to be left out: FACEIT nickname or id, or Liquipedia page, one per line.
+    # They get no FACEIT numbers on the map and no row on the talent radar.
+    excl_file = ROOT / "data" / "faceit" / "exclude.txt"
+    excluded = {x.strip().lower() for x in excl_file.read_text(encoding="utf-8").splitlines()
+                if x.strip() and not x.startswith("#")} if excl_file.exists() else set()
     print("FACEIT data: " + (f"{len(F['players']):,} accounts, {sum(len(b.get('items') or []) for b in list(F['rankings'].get('regions', {}).values()) + list(F['rankings'].get('countries', {}).values())):,} ranking rows" if F else "none yet"))
 
     def faceit_of(key: str, page: str | None):
@@ -459,6 +466,8 @@ def main() -> None:
         if not pid:
             return []
         fp = (F["players"].get(pid) if F else None) or {}
+        if excluded & {x.lower() for x in (pid, fp.get("nick") or "", page or "") if x}:
+            return []
         if how == "name" and (fp.get("lvl") or 0) < 8:
             return []      # a nickname match on a low-level account is most likely someone else
         return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how]
@@ -543,7 +552,7 @@ def main() -> None:
             "bteam": v["bteam"] if v else "", "bdate": v["bdate"] if v else "",
             "status": status, "now": now, "last": v["last"] if v else "", "m": v["m"] if v else 0,
             "r": v["r"] if v else 2.4,
-            "page": page or "", "name": name, "birth": birth.isoformat() if birth else "",
+            "page": page or "", "vnick": v["nick"] if v else "", "name": name, "birth": birth.isoformat() if birth else "",
             "roles": ", ".join(roles), "natsrc": nat_src, "cc2": ",".join(others), "earn": earnings,
             "team_key": norm_team(now.replace("Last: ", "")) if now else "",
             "contract": pack_contract(contract, team_name),
@@ -752,10 +761,6 @@ def main() -> None:
                 ranked.setdefault(pid, (fnick, fcc, elo, lvl))
 
     rows, seen_pid, seen_page = [], set(), set()
-    # players who asked to be left out: FACEIT nickname or id, or Liquipedia page, one per line
-    excl_file = ROOT / "data" / "faceit" / "exclude.txt"
-    excluded = {x.strip().lower() for x in excl_file.read_text(encoding="utf-8").splitlines()
-                if x.strip() and not x.startswith("#")} if excl_file.exists() else set()
 
     def faceit_cols(pid):
         if not pid or not F:
@@ -860,6 +865,10 @@ def main() -> None:
             if not n["faceit"] or n["faceit"][4] in ("name", "nickname"):
                 w.writerow([n["nick"], n["cc"], n["page"], n["faceit"][4] if n["faceit"] else "not linked"])
     print(f"FACEIT accounts linked for {linked:,} of {len(nodes):,} map players (review: data/build/faceit_review.csv)")
+
+    # profiles (careers, team ranks, contract estimates for the page) and the Market: Liquipedia and Valve only
+    build_profiles(ROOT, today, nodes, stints_by_player, transfers, PEOPLE, C.code,
+                   norm, norm_team, team_name, parse_date)
 
     graph = {
         "updated": today.strftime("%-d %b %Y"),

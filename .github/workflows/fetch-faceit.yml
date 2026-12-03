@@ -12,6 +12,11 @@ on:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
         default: "6000"
+  # Weekly refresh, so the talent radar can show who is rising (Elo change over 30 days).
+  # Keep this off until FACEIT has confirmed in writing that a free fan site may show
+  # levels, Elo and stats and keep a few weeks of Elo readings (see CLAUDE.md, FACEIT).
+  # schedule:
+  #   - cron: "41 4 * * 3"
 
 permissions:
   contents: write

@@ -10,14 +10,16 @@ A free, non-commercial fan project: a map of professional Counter-Strike players
 
 Who is on it: everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months.
 
-Tabs on the same page: **Map**, **Players** (a sortable, filterable table with CSV download), **Talent radar** (young players and the best FACEIT players outside the pro pool, from `map/radar.json`) and **Team builder** (five players and a coach, chemistry, and a picture to share).
+Tabs on the same page: **Map**, **Players** (a sortable, filterable table with CSV download), **Market** (who's available: free agents, benched players, contracts ending, players likely to move; and the latest transfers, with a ready-made weekly post for X), **Talent radar** (young players and the best FACEIT players outside the pro pool, from `map/radar.json`), **Shortlist** (players you starred, with notes, side-by-side compare and CSV export; kept in your browser only) and **Team builder** (five players and a coach, familiarity, Valve region, and a picture to share).
+
+Every player has a **profile** with its own link (`map/#player=<Liquipedia page>`): availability first, then role, age, current and best team rank, a career timeline, the team's Valve rank month by month, FACEIT numbers, and who to ask about them (coaches and former teammates who worked with them longest).
 
 Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
 ## Data sources
 
 - **Liquipedia** (main source) – players, nationalities, status, roles, birth dates, and rosters with join and leave dates, from the [LiquipediaDB API](https://liquipedia.net/api-terms-of-use). Links between players come from shared roster time. Data from [Liquipedia](https://liquipedia.net/counterstrike/), licensed [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Liquipedia data in `data/` and `map/data.json` is shared under the same licence.
-- **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`, taken from the earlier Valve-only maps.
+- **Valve** (complement) – team ranks and ranked-match counts from the [Counter-Strike regional standings](https://github.com/ValveSoftware/counter-strike_regional_standings), which Liquipedia doesn't have. Kept in `data/complement/`: the earlier Valve-only maps, and `valve_standings.json.gz` (every monthly global ranking since 2024 and Valve's country-to-region table, from `scripts/fetch_valve.py`).
 - **FACEIT** – each player's FACEIT account, level and Elo, FACEIT's rankings per region and country, and lifetime stats, from the [FACEIT Data API](https://docs.faceit.com/docs/data-api/). FACEIT's terms don't allow permanent or redistributed copies, so the raw data stays in the GitHub Actions cache and only what the pages show is in `map/`; it isn't covered by the CC-BY-SA licence.
 - **Stats sites** (complement) – nationality found earlier on Ensigame, Hotspawn and others, used only for players with no Liquipedia page or nationality. Their links come from Valve lineups.
 
@@ -28,7 +30,7 @@ python3 scripts/build_map.py          # needs: pip install pycountry numpy; cd s
 python3 scripts/contract_backtest.py  # scores the contract estimate against past moves, writes docs/contract-backtest.md
 ```
 
-Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates come from `scripts/contract_model.py`; FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) from `scripts/build_extras.py`.
+Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates come from `scripts/contract_model.py`; FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) from `scripts/build_extras.py`. Profiles and the Market (`map/extra.json`, `map/careers.json`, `map/market.json`) come from `scripts/build_profiles.py`, using Liquipedia and Valve data only.
 
 ## How the Liquipedia data is fetched
 
@@ -40,6 +42,10 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 ## How the FACEIT data is fetched
 
 `scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
+
+## Privacy
+
+[`map/privacy.html`](map/privacy.html) says what the site shows about players, what it stores about visitors (nothing beyond your own browser), and how a player can ask to be left out.
 
 ## Docs
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Player Pool</title>
+<meta name="description" content="What Player Pool shows about players, where it comes from, what it stores about visitors, and how to be left out.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--land:light-dark(#f0eee8,#1a1d21)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,4vw,48px) max(5vw,18px) 64px}
+main{max-width:46em}
+a{color:inherit}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:8px 0 6px}
+h2{font-size:21px;margin:34px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:1.2em}
+.mut{color:var(--mut)}
+.box{background:var(--land);border-radius:14px;padding:16px 18px;margin:16px 0}
+.box p:last-child{margin:0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Player Pool</a></p>
+<h1>Privacy</h1>
+<p class="mut">Last updated 3 December 2026</p>
+
+<p>Player Pool is a free, non-commercial fan project about professional Counter-Strike, run by Tim Fors Elington as a private person. It has no ads, no accounts and no paid features. Questions about this page: message <a href="https://x.com/ForsElington">@ForsElington on X</a>, or open an issue on <a href="https://github.com/tim-at-cide/world-cs-map/issues">GitHub</a> (issues there are public).</p>
+
+<h2>What Player Pool shows about players</h2>
+<p>Only information about players' public professional careers, the same information their public profiles already show:</p>
+<ul>
+  <li><b>From <a href="https://liquipedia.net/counterstrike/">Liquipedia</a></b> (licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>): nickname, real name, nationality, birth date, roles, teams with join and leave dates, transfers, status and prize money.</li>
+  <li><b>From <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a></b>: team ranks, lineups in ranked matches, and the region Valve places each country in.</li>
+  <li><b>From the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a></b>: public FACEIT information for players whose account is linked on their Liquipedia profile or found by their Steam ID or nickname, and for the top of FACEIT's public rankings: FACEIT nickname, level, Elo, ranking position, lifetime matches, K/D, headshot and win percentages, and the date of the last match.</li>
+  <li><b>Worked out by Player Pool</b>: links between players who shared a roster, a familiarity score, the current team's rank, and an estimated chance that a player moves within six months. These are estimates from public roster history and are always labelled as such. They are not contract information.</li>
+  <li><b>Reported contract ends</b>: only when a news site or the team has published the date, always with a link to the source.</li>
+</ul>
+<p>Player Pool shows no photos, no contact details and nothing about players' private lives.</p>
+
+<h2>FACEIT data</h2>
+<p>Player Pool is not affiliated with, endorsed by or a partner of FACEIT. FACEIT data is fetched about once a week. The raw results are kept only in a temporary cache that is deleted after seven days without use, and they are never published or shared. Only the values the pages show are published, as part of the site's files. FACEIT stats come from FACEIT matches, not professional matches.</p>
+
+<h2 id="removal">Being left out, or getting something corrected</h2>
+<div class="box">
+<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT numbers come off Player Pool and your account leaves the talent radar, at the next data update (usually within a week). No reason needed.</p>
+<p>Send a direct message to <a href="https://x.com/ForsElington">@ForsElington on X</a> with your nickname and, if you have one, your FACEIT nickname or Liquipedia page. If you don't mind it being public, you can also <a href="https://github.com/tim-at-cide/world-cs-map/issues/new">open an issue on GitHub</a>.</p>
+<p>Career information (teams, dates, roles, nationality) comes from Liquipedia. If it's wrong there, it's best corrected on Liquipedia itself, and Player Pool picks up the fix at the next update. Tell us too if you'd like us to check sooner.</p>
+</div>
+
+<h2>What Player Pool stores about you as a visitor</h2>
+<ul>
+  <li><b>No accounts, cookies, analytics or tracking.</b></li>
+  <li><b>Your shortlist, notes and team are saved in your own browser</b> (local storage) and never sent anywhere. They stay on that device and in that browser. To remove them, clear the site data for this website in your browser.</li>
+  <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
+  <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
+  <li><b>Posting on X.</b> The "Post on X" buttons open X with text filled in. Nothing is posted unless you post it, and X's own terms apply there.</li>
+</ul>
+
+<h2>Changes</h2>
+<p>If this page changes, the date at the top changes too. The site's code, and the history of this page, are public on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+</main>
+</body>
+</html>

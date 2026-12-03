@@ -52,3 +52,16 @@ Written 30 Nov 2026, after Liquipedia API (LiquipediaDB, v3) access was granted.
 - **Contracts, improved (3 Dec 2026).** The estimated end month is replaced by the chance of leaving within 6 and 12 months (`scripts/contract_model.py`). It's learned from all stints on pro teams since 2019, using time on the team or benched, time of year, team level (prize money the year before), region, the player's earlier stints and teammates who left lately. A backtest (`scripts/contract_backtest.py`, `docs/contract-backtest.md`) pretends it's each half year from 2022 to 2025 and scores the estimate against who really left. The ranking improves from 62% to 70% and the percentages are honest. Some signs didn't help and were left out: new signings, 6+ active players, a same-role newcomer, and the team's prize money halving. Reported contract ends now live in `data/contracts/reported.csv`, shown with their source; it starts with ZywOo and apEX (Vitality, end of 2028).
 - **Next for contracts:** add reported ends as they're announced; try Valve rank history if it can be rebuilt from Valve's published standings (then "the team keeps losing" could be tested properly); look at whether HLTV-style role data would make the same-role sign work.
 - **Next:** run the FACEIT `sample` once to confirm field names, then `full` about weekly; decide whether women's-circuit players belong on the radar; let radar players outside the pool into the team builder.
+
+## Profiles, Market and shortlist (3 Dec 2026)
+
+Built after a review of the site from a scout's point of view:
+
+- **Player profile** with its own link: availability first, then role, age, current and best team rank, Valve region, career timeline and the team's Valve rank by month, FACEIT, and who to ask about the player (coaches, former teammates).
+- **Market**: free agents, benched players, reported contract ends, players likely to move, and Liquipedia's transfers of the last four months; a weekly post for X.
+- **Shortlist, notes and compare**, saved in the browser only; talent-radar players can be starred too.
+- **Team builder**: familiarity instead of chemistry (a three-year core scores about 90), Valve's VRS region rule with a warning when a pick changes it, "Available only" suggestions.
+- The pages show the **chance of leaving within 6 and 12 months** from the backtested contract model (above), with warning signs and reported contract ends; HooXi (Astralis, end of 2026) added to the reported ends.
+- **FACEIT**: privacy page, removal route, attribution and a no-affiliation line. Still open: FACEIT's written OK before promoting the radar or turning on the weekly run.
+
+Valve rank history now exists: `data/complement/valve_standings.json.gz` has every monthly Valve table since 2024, matched to players in `map/careers.json`, so "the team keeps losing" can now be tested in the contract model. Next: individual performance numbers for pros (GRID Open Access, or team results with and without a player from Valve's match data), a profile picture card to share, and putting the site in front of a few tier-2 GMs and coaches.

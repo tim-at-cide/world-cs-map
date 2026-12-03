@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Player Pool</title>
-<meta name="description" content="Every pro Counter-Strike player and who they have played with. Build your five, score its chemistry and share it.">
+<meta name="description" content="Every pro Counter-Strike player: who they have played with, who is available and who is moving. Scout, shortlist, compare and build your five.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Player Pool">
 <meta property="og:title" content="Player Pool: every pro CS player and who they've played with">
-<meta property="og:description" content="A map of pro Counter-Strike players linked by shared rosters, and a team builder. Player data from Liquipedia.">
+<meta property="og:description" content="Profiles, availability and transfers for every pro Counter-Strike player, a map of who has played with whom, and a team builder. Player data from Liquipedia.">
 <meta property="og:url" content="https://tim-at-cide.github.io/world-cs-map/map/">
 <meta property="og:image" content="https://tim-at-cide.github.io/world-cs-map/map/og.png">
 <meta property="og:image:width" content="1200">
@@ -110,7 +110,6 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .views{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .views button{font:700 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 16px;min-height:44px;cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stage,.key){display:none}
 .plist{border-top:1px solid var(--line)}
 .plist[hidden]{display:none}
 .rintro{max-width:62em;margin:0 0 14px;font-size:15.5px;color:var(--mut)}.rintro b{color:var(--ink)}
@@ -131,7 +130,7 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
 .phead #pmsg{color:var(--acc);font-size:14.5px}
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
 .ptable{min-width:820px}
-.ptable td.tn,.ptable td.rl{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
 .ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
@@ -139,7 +138,7 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
 .ptable th[aria-sort] button{color:var(--ink)}
 .ptable td.none{white-space:normal;padding:28px 12px;color:var(--mut);text-align:center}
 .ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
-.ptable td:first-child,.ptable th:first-child{width:52px;padding-left:8px}
+.ptable td:first-child,.ptable th:first-child{width:1%;padding-left:8px}
 .ptable tbody tr:hover{background:var(--land)}
 .ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:18em;overflow:hidden;text-overflow:ellipsis}
 .lnk{font:700 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
@@ -197,14 +196,103 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
   .ptog svg{transform:rotate(90deg)}.stage.open .ptog svg{transform:rotate(-90deg)}
   .hint{display:none}}
 @media(max-width:600px){.map{min-height:420px}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
+/* after the first view the header shrinks to one line: name and tabs */
+body.compact .top{padding-top:12px;padding-bottom:12px;align-items:center}
+body.compact .top>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+body.compact h1{font-size:26px;font-stretch:112%}
+body.compact .lede{display:none}
+body.compact .views{margin-top:0}
+body.compact .key{display:none}
+.mkey{display:none;position:absolute;left:12px;top:10px;z-index:2;list-style:none;margin:0;padding:5px 10px;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:10px;pointer-events:none;max-width:calc(100% - 24px)}
+.mkey li{display:flex;align-items:center;gap:6px}.mkey .k{width:10px;height:10px}.mkey .k.sz{width:14px;height:14px;box-shadow:-8px 3px 0 -4px var(--ink)}
+body.compact .mkey{display:flex}
+@media(max-width:700px){body.compact .top>div{display:block}body.compact h1{font-size:21px;margin-bottom:8px}
+  body.compact .views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(4vw,16px));padding:0 max(4vw,16px)}
+  body.compact .views::-webkit-scrollbar{display:none}body.compact .views button{flex:none;min-height:40px;padding:7px 14px}}
+body:not([data-view=map]) :is(.controls,.stage,.key){display:none}
+.star{font:20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;flex:none}
+.star:hover{border-color:var(--acc);color:var(--acc)}
+.star[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.ptable td.ad{white-space:nowrap;width:1%}.ptable td.ad button+button{margin-left:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.av{font-size:13.5px;font-weight:600;white-space:nowrap}.av.free{color:var(--acc)}.av.none{font-weight:400;color:var(--mut)}
+/* profile */
+.profile,.market,.slist{border-top:1px solid var(--line)}
+.profile[hidden],.market[hidden],.slist[hidden]{display:none}
+.pfhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 30px;align-items:flex-end;margin:6px 0 20px}
+.pfhead h2{font:800 clamp(32px,4.6vw,50px)/1.05 "Archivo",sans-serif;font-stretch:115%;margin:0;overflow-wrap:anywhere}
+.pfhead .meta{font-size:16px;margin-top:6px}
+.pfacts{display:flex;flex-wrap:wrap;gap:8px}
+.pfgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 36px;align-items:start}
+@media(max-width:900px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.pcard>h3{font:700 15px "Archivo",sans-serif;color:var(--mut);margin:0 0 10px}
+.pcard>h3 small{font-weight:500}
+.pcard p{margin:0 0 6px}.pcard a{color:inherit}
+.avail{border-color:var(--ink)}
+.avail.free,.avail.ending,.avail.likely{border-color:var(--acc)}
+.avail .big{font:700 21px/1.3 "Archivo",sans-serif;margin:0 0 6px}
+.meter{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-weight:600}
+.meter i{flex:1;max-width:240px;height:8px;border-radius:99px;background:var(--land);position:relative;overflow:hidden}
+.meter i b{position:absolute;top:0;bottom:0;left:0;background:var(--acc);border-radius:99px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
+.facts b{display:block;font:800 21px/1.2 "Archivo",sans-serif;overflow-wrap:anywhere}
+.facts span{font-size:13px;color:var(--mut)}
+@media(max-width:500px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tl .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:4px 0}
+.tl .r>div:first-child{font-size:14.5px;line-height:1.25}.tl .r small{display:block;color:var(--mut);font-size:12.5px}
+.tl .tr{position:relative;height:14px;background:var(--land);border-radius:4px}
+.tl .tr i{position:absolute;top:2px;bottom:2px;min-width:3px;border-radius:3px;background:var(--ink)}
+.tl .tr i.s{background:none;border:1.5px solid var(--mut)}
+.tl .tr i.l{background:var(--acc)}
+.tl .tr i.t{background:var(--off)}
+.tl .tr i.b{background:repeating-linear-gradient(135deg,var(--off) 0 3px,transparent 3px 6px)}
+.tl .ax{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:12px}
+.tl .ax div{position:relative;height:18px;font-size:12px;color:var(--mut)}
+.tl .ax span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:600px){.tl .r,.tl .ax{grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}.tl .ax span.alt{display:none}
+  .mkey{font-size:12px;padding:4px 8px;gap:2px 10px}.mkey li:last-child{display:none}}
+.tlkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:8px}
+.tlkey i{display:inline-block;width:16px;height:9px;border-radius:2px;background:var(--ink);margin-right:5px;vertical-align:middle}
+.tlkey i.s{background:none;border:1.5px solid var(--mut)}.tlkey i.l{background:var(--acc)}.tlkey i.t{background:var(--off)}
+.tlkey i.b{background:repeating-linear-gradient(135deg,var(--off) 0 3px,transparent 3px 6px)}
+.rk svg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.rk text{font:12px "Archivo",sans-serif;fill:var(--mut)}
+.ask .row .s{font:600 13px "Archivo",sans-serif;color:var(--mut);text-align:right}
+.ask .row{grid-template-columns:minmax(0,1fr) auto}
+textarea.note{width:100%;min-height:110px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+/* market */
+.mgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:8px 36px;align-items:start}
+@media(max-width:1250px){.mgrid{grid-template-columns:minmax(0,1fr)}.feed{max-height:70dvh}}
+#market .ptable{min-width:760px}#market .ptable td.rl{max-width:8em}#market .ptable .pn small{max-width:12em}#market .ptable td small.small{max-width:12em!important}
+.mgrid h2{font:800 22px "Archivo",sans-serif;font-stretch:110%;margin:4px 0 12px}
+.feed{border-top:1px solid var(--line);max-height:calc(100dvh - 140px);overflow:auto}
+.tx{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:2px 10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.tx time{color:var(--mut);font-size:13px;white-space:nowrap}
+.tx small{display:block;color:var(--mut);font-size:13px}
+.tx .lnk{font-size:14.5px;padding:0}
+.tx a.src{color:var(--mut);font-size:13px;text-decoration:none}.tx a.src:hover{color:var(--acc)}
+.post{width:100%;min-height:150px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--land);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin-top:8px}
+/* shortlist and compare */
+.ptable td.nt textarea{width:18em;min-height:42px;height:42px;font:14px/1.35 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 9px;resize:vertical;vertical-align:middle}
+.cmp{margin:6px 0 22px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.cmp table{min-width:640px;font-size:14.5px}
+.cmp th,.cmp td{padding:9px 12px;vertical-align:top;white-space:normal}
+.cmp tbody th{color:var(--mut);font-weight:600;width:11em}
+.cmp thead th{font:800 19px "Archivo",sans-serif;color:var(--ink)}
+.cmp thead th small{display:block;font:500 13px "Archivo",sans-serif;color:var(--mut)}
+.empty{padding:28px 4px;color:var(--mut);max-width:44em}
 </style>
 </head>
-<body>
+<body data-view="map">
 <header class="band top">
   <div>
     <h1>Player Pool</h1>
-    <p class="lede">Every pro Counter-Strike player and free agent: who they've played with, where they're from and where they are now. Explore the map, filter the list, scout young talent, build your five. Data from Liquipedia and FACEIT.</p>
-    <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">Players</button><button type="button" data-view="radar" aria-pressed="false">Talent radar</button><button type="button" data-view="team" aria-pressed="false">Team builder</button></div>
+    <p class="lede">Every pro Counter-Strike player: who's available, who's moving and who they've played with. Open any player's profile, shortlist and compare, scout young talent, build your five. Data from Liquipedia, Valve and FACEIT.</p>
+    <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false">Market</button><button type="button" data-view="radar" aria-pressed="false">Talent radar</button><button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button><button type="button" data-view="team" aria-pressed="false">Team builder</button></div>
   </div>
   <ul class="key" aria-label="Key">
     <li><i class="k on"></i>On a team</li>
@@ -243,23 +331,23 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
   </div>
 </div>
 <main class="stage">
-  <div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p></div>
+  <div class="map" id="map"><ul class="mkey" aria-label="Key"><li><i class="k on"></i>On a team</li><li><i class="k fa"></i>Free agent</li><li><i class="k off"></i>Benched, coaching or inactive</li><li><i class="k sz"></i>Bigger: higher-ranked team</li></ul><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p></div>
   <div class="drawer" id="drawer"><button type="button" class="ptog" id="ptog" aria-expanded="false" aria-controls="panel" aria-label="Show panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><aside id="panel" aria-live="polite"></aside></div>
 </main>
 <section class="band plist" id="players" hidden aria-label="All players">
   <div class="pfilters">
     <input type="search" id="pq" placeholder="Nickname, name or team" autocomplete="off" aria-label="Search players">
     <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
-    <select id="pst" aria-label="Status"><option value="">Any status</option></select>
+    <select id="pst" aria-label="Status"><option value="">Any status but unclear</option><option value="all">Any status, unclear too</option></select>
     <select id="prole" aria-label="Role"><option value="">Any role</option></select>
-    <select id="pend" aria-label="Contract"><option value="">Any contract</option><option value="6">Likely to leave within 6 months</option><option value="12">Likely to leave within 12 months</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
+    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available: free, benched, ending or likely to move</option><option value="6">Likely to leave within 6 months</option><option value="12">Likely to leave within 12 months</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
     <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
     <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
     <button type="button" class="btn" id="preset">Clear filters</button>
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">+ adds a player to your team builder. Click a name to see them on the map. Player data from Liquipedia; the team level filter uses Valve's team rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. FACEIT numbers from FACEIT.</p>
+  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talent radar">
   <p class="rintro"><b>FACEIT level 10 players: the best outside the pro pool, young players, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
@@ -277,6 +365,49 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
   <div class="more2"><button type="button" class="btn" id="rmore" hidden>Show more</button></div>
   <p class="small" id="rnote" style="margin-top:10px"></p>
 </section>
+<section class="band market" id="market" hidden aria-label="Market">
+  <p class="rintro"><b>Who's available and who's moving.</b> Free agents, benched players, contracts the news says end soon and players likely to move, next to Liquipedia's latest transfers. <span id="mupd"></span></p>
+  <div class="mgrid">
+    <div>
+      <h2>Available now</h2>
+      <div class="pfilters">
+        <input type="search" id="mq" placeholder="Nickname, name or team" autocomplete="off" aria-label="Search available players">
+        <select id="mkind" aria-label="Availability"><option value="">Any availability</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported)</option><option value="likely">Likely to leave (50%+ in 6 months)</option><option value="trial">On trial or standing in</option></select>
+        <select id="mrole" aria-label="Role"><option value="">Any role</option></select>
+        <select id="mreg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
+        <select id="mlvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
+        <label>Age <input type="number" id="mamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="mamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
+        <select id="msort" aria-label="Sort"><option value="lvl">Best team level first</option><option value="new">Newest on the market first</option><option value="young">Youngest first</option><option value="elo">Highest FACEIT Elo first</option></select>
+        <button type="button" class="btn" id="mreset">Clear filters</button>
+      </div>
+      <div class="phead"><span id="mcount"></span><button type="button" class="btn" id="mcsv">Download CSV</button><span id="mmsg" aria-live="polite"></span></div>
+      <div class="tablewrap"><table class="ptable"><thead><tr id="mhr"></tr></thead><tbody id="mbody"></tbody></table></div>
+      <p class="small" style="margin-top:10px">Region is where Valve's rankings (VRS) place a player's country. "Likely to move": a 50% or higher chance of leaving their team within six months, estimated from Liquipedia roster history. Reported contract ends come from news articles, with the link on the profile.</p>
+    </div>
+    <div>
+      <h2>Transfers</h2>
+      <div class="pfilters">
+        <select id="tdays" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="120">Last 4 months</option></select>
+        <select id="tlvl" aria-label="Teams"><option value="20">Top 20 teams</option><option value="50" selected>Top 50 teams</option><option value="150">Top 150 teams</option><option value="9999">All teams</option></select>
+        <label><input type="checkbox" id="tstaff"> Coaches and staff too</label>
+      </div>
+      <div class="phead"><span id="tcount"></span></div>
+      <div class="feed" id="feed"></div>
+      <h3 style="font:700 15px 'Archivo',sans-serif;margin:22px 0 4px">This week's post</h3>
+      <p class="small" style="margin:0">The week's moves involving top 50 teams and the best free agents, short enough for one post on X.</p>
+      <textarea class="post" id="mpost" aria-label="Text for a post on X"></textarea>
+      <div class="acts2"><button type="button" class="pri" id="mpostx">Post on X</button><button type="button" id="mcopy">Copy text</button></div>
+      <p class="small" id="mpmsg" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+<section class="band slist" id="shortlist" hidden aria-label="Shortlist">
+  <p class="rintro"><b>Your shortlist.</b> Players you starred, with your notes. It's saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it. Tick two to four players to compare them side by side.</p>
+  <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear shortlist</button><span id="smsg" aria-live="polite"></span></div>
+  <div id="cmp"></div>
+  <div class="tablewrap"><table class="ptable"><thead><tr id="shr"></tr></thead><tbody id="sbody"></tbody></table></div>
+</section>
+<section class="band profile" id="profile" hidden aria-label="Player profile"></section>
 <section class="band builder" id="builder" hidden aria-label="Team builder">
   <div class="bgrid">
     <div>
@@ -284,7 +415,7 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
       <div class="slots" id="slots"></div>
       <div class="tstats" id="tstats"></div>
       <div id="twarn"></div>
-      <h3>Who fits with your picks</h3>
+      <h3 style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:center">Who fits with your picks <label class="small" style="font-weight:500"><input type="checkbox" id="savail"> Available only</label></h3>
       <div id="sugg"></div>
     </div>
     <div class="cardwrap">
@@ -300,13 +431,13 @@ body:is([data-view=team],[data-view=list],[data-view=radar]) :is(.controls,.stag
   </div>
 </section>
 <footer class="band foot">
-  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from Valve, FACEIT numbers from <a href="https://www.faceit.com/">FACEIT</a>. <span id="upd"></span> Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
   <details class="about"><summary>How it works and where the data comes from</summary>
     <div class="cols">
-    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score (0 to 100) grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score.</p>
+    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, familiarity (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
     <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
-    <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans and announcements come from Liquipedia's rosters and transfers.</p>
-    <p><b>FACEIT and the talent radar.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT data is refreshed by hand, about weekly.</p>
+    <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
+    <p><b>FACEIT and the talent radar.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
     </div>
   </details>
 </footer>
@@ -327,12 +458,13 @@ const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(
 const fmtN = v => v == null || v === "" ? "" : Number(v).toLocaleString("en");
 // contract: [0 since, 1 kind, 2-4 months by which it's 25/50/75% likely they've left, 5 loan from,
 // 6 loan to, 7 benched since, 8 source, 9 % chance of leaving within 6 months, 10 within 12 months,
-// 11 warning signs, 12 reported contract end, 13 its source]. Data built before Dec 2026 stops at 8.
-const estEnd = n => ["signed", "loan", "benched"].includes(n.ct[1]) ? n.ct[3] || "" : "";
-const p6 = n => n.ct[9] ?? null, p12 = n => n.ct[10] ?? null;
-const repEnd = n => n.ct[12] || "";
+// 11 warning signs, 12 reported contract end, 13 its source]. Data built before Dec 2026 stops at 8;
+// then the same estimate comes from extra.json (built in the same run as careers and the Market).
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const in6 = s => { if (!s) return false; const d = new Date(); d.setMonth(d.getMonth() + 6); return s.slice(0, 7) <= d.toISOString().slice(0, 7); };
 const SIGN = {bench: "benched", left1: "a teammate left in the last 6 months", left2: "2 teammates left in the last 6 months",
   left3: "3 or more teammates left in the last 6 months", hopper: "short stints before this team"};
+const signTxt = n => (n.signs || "").split(",").filter(x => SIGN[x]).map(x => SIGN[x]);
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let busyTxt = "";     // when moves bunch up, from stats.contracts.by_month
 function busyMonths(by) {
@@ -341,31 +473,49 @@ function busyMonths(by) {
   for (let i = 0; i < 12; i++) if (hot[i] && !hot[(i + 11) % 12]) { let j = i; while (hot[(j + 1) % 12] && (j + 1) % 12 !== i) j = (j + 1) % 12; runs.push(i === j ? MON[i] : `${MON[i]}–${MON[j]}`); }
   return runs.length ? `Moves bunch up in ${runs.join(" and ")}.` : "";
 }
-const ESTNOTE = () => `Chance they leave their team, learned from Liquipedia roster history since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
+const ESTNOTE = () => `An estimate, not a contract date: the chance they leave their team, learned from every Liquipedia roster stint on a pro team since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
 const pctTxt = v => v == null ? "" : v < 1 ? "<1%" : v > 99 ? ">99%" : v + "%";
-function contractHTML(n) {
-  const c = n.ct; if (!c.length || !c[1]) return "";
-  const src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
-  let line = "";
-  if (c[1] === "free") line = `Free agent since ${mon(c[0])}.${src}`;
-  else if (c[1] === "loan") line = `On loan from ${esc(c[5])}${c[0] ? `, playing for ${esc(n.now)} since ${mon(c[0])}` : c[6] ? ` to ${esc(c[6])}` : ""}.${src}`;
-  else if (c[1] === "trial") line = `On trial or standing in at ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.${src}`;
-  else if (c[1] === "benched") line = `On ${esc(n.now)} since ${mon(c[0])}, benched${c[7] ? ` since ${mon(c[7])}` : ""}.${src}`;
-  else line = `On ${esc(n.now)} since ${mon(c[0])}.${src}`;
-  let est = "";
-  if (c[12]) est += `<br>Contract until <b>${mon(c[12])}</b>${c[13] ? ` (<a href="${esc(c[13])}" target="_blank" rel="noopener">reported ↗</a>)` : " (reported)"}.`;
-  if (["signed", "loan", "benched"].includes(c[1]) && c[9] != null) {
-    const what = c[1] === "loan" ? "Chance the loan ends" : "Chance of leaving";
-    est += `<br>${what}: <b>${pctTxt(c[9])}</b> within 6 months, <b>${pctTxt(c[10])}</b> within 12.`
-      + (c[3] ? ` Even odds they've left by ${mon(c[3])}.` : "");
-    const signs = (c[11] || "").split(",").filter(x => SIGN[x]).map(x => SIGN[x]);
-    if (signs.length) est += `<br>Signs: ${esc(signs.join("; "))}.`;
-  } else if (["signed", "loan", "benched"].includes(c[1]) && c.length < 10) {
-    // data built before Dec 2026
-    est += c[3] ? `<br>Estimated end: <b>${mon(c[3])}</b>${c[2] && c[4] ? ` (likely ${mon(c[2])} to ${mon(c[4])})` : ""}.`
-      : c[2] ? `<br>Has already stayed longer than most; no estimate past ${mon(c[2])}.` : "";
+const BACKTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md";
+// Who could be had: free agents, benched players, reported ends within 6 months, trials, 50%+ chance of moving
+function avail(n) {
+  if (n.status === "free") return {k: "free", t: "Free agent"};
+  if (n.status === "benched" || n.ct[1] === "benched") return {k: "benched", t: "Benched"};
+  if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : "Contract ends"} ${mon(n.rep)}`};
+  if (n.status === "signed" && n.ct[1] === "trial") return {k: "trial", t: "On trial or standing in"};
+  if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months`};
+  return null;
+}
+const AVK = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial"};
+function moveCell(n) {
+  const ch = n.p12 != null ? `<span title="Within 6 months">${pctTxt(n.p6)}</span> · <b title="Within 12 months">${pctTxt(n.p12)}</b>` : "";
+  const rp = n.rep && ["signed", "benched"].includes(n.status) ? ` <span class="tag" title="Contract end reported publicly">to ${esc(mon(n.rep))}</span>` : "";
+  return ch + rp || (["signed", "benched"].includes(n.status) ? `<span class="small" title="No join date on Liquipedia, so no estimate">–</span>` : "");
+}
+const moveSort = n => n.p12 ?? null;
+// where the player stands, in words: team, since when, loans and benchings, and the chance of moving
+function availHTML(n, big) {
+  const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
+  let line;
+  if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.`;
+  else if (n.status === "staff") line = `Coach or staff${n.now ? ` at ${esc(n.now)}` : ""}.`;
+  else if (n.status === "retired") line = "Inactive or retired, going by Liquipedia.";
+  else if (n.status === "unknown") line = `Status unclear${n.now ? `: ${esc(n.now)}` : ""}.`;
+  else if (c[1] === "loan") line = `On loan from ${esc(c[5])}${c[0] ? `, playing for ${esc(n.now)} since ${mon(c[0])}` : c[6] ? ` to ${esc(c[6])}` : ""}.`;
+  else if (c[1] === "trial") line = `On trial or standing in at ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
+  else if (c[1] === "benched" || n.status === "benched") line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}, benched${c[7] ? ` since ${mon(c[7])}` : ""}.`;
+  else line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
+  let more = "";
+  if (n.rep && ["signed", "benched"].includes(n.status)) {
+    more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "until"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">reported ↗</a>` : " (reported)"}</p>`;
   }
-  return `<p class="meta">${line}${est ? `${est} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span>` : ""}</p>`;
+  if (n.p6 != null && ["signed", "benched"].includes(n.status)) {
+    const what = c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`, signs = signTxt(n);
+    const odds = n.even ? ` Even odds they've left by ${mon(n.even)}.` : "";
+    more += big ? `<div class="meter"><i><b style="width:${Math.max(1, n.p6)}%"></b></i><span>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12</span></div>`
+        + (signs.length ? `<p>Signs: ${esc(signs.join("; "))}.</p>` : "") + `<p class="small">${esc(ESTNOTE())}${odds} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p>`
+      : `<p>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12.${odds}${signs.length ? ` Signs: ${esc(signs.join("; "))}.` : ""} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span></p>`;
+  }
+  return big ? `<p class="big">${line}</p>${src ? `<p class="small">${src.trim()}</p>` : ""}${more}` : `<p class="meta">${line}${src}</p>${more ? `<div class="meta">${more}</div>` : ""}`;
 }
 function faceitHTML(n) {
   const f = n.fc; if (!f.length) return "";
@@ -373,6 +523,23 @@ function faceitHTML(n) {
   const nums = [lv, elo].filter(Boolean).join(", ");
   const who = f[1] ? `<a href="${fcUrl(f[1])}" target="_blank" rel="noopener">${esc(f[1])} ↗</a>` : "";
   return `<p class="small">FACEIT: ${nums || "account linked"}${who ? ` · ${who}` : ""}${f[4] === "name" ? " (matched by nickname, so check it)" : ""}</p>`;
+}
+// Valve's region rule (VRS): a roster plays in the region most of its players' countries belong to.
+// Africa counts toward the lowest-priority region on the roster; ties go to Europe, then the Americas.
+let VRS = {};
+const VRSN = ["Europe", "Americas", "Asia"], VRSP = [3, 2, 1];
+const vrsOf = cc => VRS[cc] === undefined ? null : VRS[cc];
+const vrsName = cc => { const r = vrsOf(cc); return r == null ? "" : r < 0 ? "Africa" : VRSN[r]; };
+function vrsRegion(ccs) {
+  const cnt = [0, 0, 0]; let low = 0, known = 0;
+  for (const cc of ccs) { const r = vrsOf(cc); if (r == null) continue; known++; if (r < 0) low++; else cnt[r]++; }
+  if (!known) return null;
+  let lowest = 1;
+  if (low < known) lowest = Math.min(...cnt.map((c, i) => c > 0 ? VRSP[i] : Infinity));
+  cnt[VRSP.indexOf(lowest)] += low;
+  const mx = Math.max(...cnt); let best = -1;
+  for (let i = 0; i < 3; i++) if (cnt[i] === mx && (best < 0 || VRSP[i] > VRSP[best])) best = i;
+  return {r: best, n: cnt[best], of: known, name: VRSN[best]};
 }
 const cv = $("#cv"), ctx = cv.getContext("2d"), map = $("#map"), tip = $("#tip"), panel = $("#panel");
 let D, N = [], E = [], CL = [], NAME = {}, adj = [], vN = [], vE = [], qt, t = d3.zoomIdentity, k0 = 1;
@@ -384,14 +551,25 @@ const probe = document.createElement("i"); probe.style.display = "none"; documen
 const readCol = () => { for (const v of ["bg","land","ink","mut","acc","off","line"]) { probe.style.color = `var(--${v})`; col[v] = getComputedStyle(probe).color; } };
 const zoom = d3.zoom().scaleExtent([0.05, 40]).on("zoom", e => { t = e.transform; draw(); });
 
-fetch("data.json").then(r => r.json()).then(boot).catch(() => { $("#cnt").textContent = "Could not load the data."; });
+// data.json is the map; extra.json (team ranks, move chances, reported ends, Valve regions) can be missing
+Promise.all([fetch("data.json").then(r => r.json()), fetch("extra.json").then(r => r.ok ? r.json() : null).catch(() => null)])
+  .then(([d, x]) => boot(d, x)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; });
 
-function boot(d) {
-  D = d; NAME = d.countries; CL = d.clusters;
+let X = {p: {}, vrs: {}}, KEY = new Map();
+function boot(d, x) {
+  D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
     page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0,
     ct:a[21] || [], fc:a[22] || []}));
-  $("#upd").textContent = `Updated ${d.updated}.`;
+  for (const n of N) {
+    const e = X.p[pKey(n)] || [];
+    const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
+    n.rank = e[0] ?? null; n.vteam = e[1] || "";
+    n.p6 = (fresh ? c[9] : e[2]) ?? null; n.p12 = (fresh ? c[10] : e[3]) ?? null; n.signs = (fresh ? c[11] : e[4]) || "";
+    n.rep = (fresh ? c[12] : e[5]) || ""; n.repSrc = (fresh ? c[13] : e[6]) || ""; n.even = (fresh ? c[3] : e[7]) || "";
+    KEY.set(pKey(n), n);
+  }
+  $("#upd").textContent = `Updated ${d.updated}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
   busyTxt = busyMonths(d.stats && d.stats.contracts && d.stats.contracts.by_month);
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
@@ -399,7 +577,9 @@ function boot(d) {
   $("#names").innerHTML = N.map(n => `<option value="${esc(n.nick)}">`).join("");
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
-  apply(true); renderCountries(); renderPanel(); bootTeam(d);
+  apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
+  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) route(false);
+  try { if (localStorage.getItem("pp-seen")) compact(); localStorage.setItem("pp-seen", "1"); } catch (e) {}
   document.fonts?.load('16px "Noto Color Emoji"', "🇸🇪🇧🇷").then(draw).catch(() => {});
   document.fonts?.load('600 13px "Archivo"').then(draw).catch(() => {});
 }
@@ -598,9 +778,10 @@ function playerView(n) {
   const es = adj[n.i].filter(e => e.score >= minS).sort((a, b) => b.score - a.score);
   panel.innerHTML = `<button type="button" class="back" data-back="1">← All players</button>
   <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
+  <p><button type="button" class="btn pri" data-prof="${esc(pKey(n))}">Open full profile →</button></p>
   <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
-  ${contractHTML(n)}${faceitHTML(n)}
-  ${team.p.includes(n.i) ? `<button type="button" class="back" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" data-addteam="${n.i}">+ Add to my team</button>`}
+  ${availHTML(n, false)}${faceitHTML(n)}
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${starBtn(pKey(n), n.nick)}${team.p.includes(n.i) ? `<button type="button" class="back" style="margin:0" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" style="margin:0" data-addteam="${n.i}">+ Add to my team</button>`}</div>
   <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since Apr 2024</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
   ${n.earn ? `<p class="small">Prize money: $${n.earn.toLocaleString("en")}</p>` : ""}${n.page ? `<p class="small"><a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia profile ↗</a></p>` : `<p class="small">No Liquipedia page found</p>`}
   <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
@@ -664,16 +845,34 @@ const pKey = n => n.page || `${n.nick}|${n.cc}`, cKey = c => c[2] || `${c[0]}|${
 const money = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "k" : "$" + v;
 const msg = t => { $("#bmsg").textContent = t; };
 
-function setView(v) {
+// Views: map, list (Players), market, radar, shortlist, team, and profile (no tab of its own)
+const VIEWS = ["map", "list", "market", "radar", "shortlist", "team"];
+let lastView = "map";
+const compact = () => { document.body.classList.add("compact"); requestAnimationFrame(() => { ctrlH(); if (document.body.dataset.view === "map") { size(); draw(); } }); };
+function setView(v, url) {
+  if (v !== "profile") { lastView = v; document.title = "Player Pool"; }
   document.body.dataset.view = v;
   builder.hidden = v !== "team"; $("#players").hidden = v !== "list"; $("#radar").hidden = v !== "radar";
+  $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "shortlist"; $("#profile").hidden = v !== "profile";
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  // leaving a profile drops its address, so Back and shared links stay right
+  if (url !== false && v !== "profile" && /(^|[#&])(player|view)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
   else if (v === "list") renderTable();
   else if (v === "radar") { loadRadar(); renderRadar(); }
-  else { ctrlH(); size(); draw(); }
+  else if (v === "market") { loadMarket(); renderMarket(); }
+  else if (v === "shortlist") renderShortlist();
+  else if (v === "map") { ctrlH(); size(); draw(); }
 }
-document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => { compact(); setView(b.dataset.view); }));
+// #player=key opens a profile, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
+function route(push) {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
+  if (VIEWS.includes(q.get("view"))) { compact(); setView(q.get("view"), false); return true; }
+  return false;
+}
+window.addEventListener("popstate", () => { if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return; if (!route(false)) setView(lastView === "profile" ? "map" : lastView, false); });
 
 function saveTeam() {
   const o = {n: team.name, p: team.p.map(i => i == null ? "" : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c])};
@@ -697,11 +896,11 @@ function bootTeam(d) {
   if (o) applyTeam(o);
   $("#tname").value = team.name; saveTeam();
   Promise.all([document.fonts?.load('700 54px "Archivo"'), document.fonts?.load('46px "Noto Color Emoji"', "🇸🇪")]).then(drawCard).catch(() => {});
-  if (shared) setView("team");
+  if (shared) { compact(); setView("team", false); }
 }
 window.addEventListener("hashchange", () => {
-  if (!D || !location.hash.includes("p=")) return;
   const q = new URLSearchParams(location.hash.slice(1));
+  if (!D || !q.has("p")) return;
   applyTeam({n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || ""});
   $("#tname").value = team.name; setView("team");
 });
@@ -715,10 +914,15 @@ function addToTeam(i) {
 function removeFromTeam(i) { const k = team.p.indexOf(i); if (k >= 0) { team.p[k] = null; saveTeam(); } }
 
 // ---- picking
-function fitPlayers() {   // players who have played most with the picks
+let availOnly = true;
+try { availOnly = localStorage.getItem("pp-avail") !== "0"; } catch (e) {}
+$("#savail").checked = availOnly;
+$("#savail").addEventListener("change", ev => { availOnly = ev.target.checked; try { localStorage.setItem("pp-avail", availOnly ? "1" : "0"); } catch (e) {} renderBuilder(); });
+function fitPlayers() {   // players who have played most with the picks (only those who could be had, if asked)
   const sc = new Map();
   for (const i of team.p) if (i != null) for (const e of adj[i]) {
     const o = e.a.i === i ? e.b : e.a; if (team.p.includes(o.i) || o.status === "retired" || o.status === "staff") continue;
+    if (availOnly && !avail(o)) continue;
     const v = sc.get(o.i) || {s: 0, w: []}; v.s += e.score; v.w.push(N[i].nick); sc.set(o.i, v);
   }
   return [...sc.entries()].sort((a, b) => b[1].s - a[1].s).map(([j, v]) => [N[j], v.s, v.w]);
@@ -784,14 +988,13 @@ function teamStats() {
   let sum = 0, pairs = 0, played = 0;
   for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
     const i = team.p[a], j = team.p[b]; if (i == null || j == null) continue;
-    pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += e.score; played++; links.push([a, b, e.score]); }
+    pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += famPair(e.score); played++; links.push([a, b, e.score]); }
   }
   const ccs = [...new Set(picks.map(n => n.cc))];
-  const rc = {}; for (const n of picks) { const r = REG[n.cc] || "Other"; rc[r] = (rc[r] || 0) + 1; }
-  const reg = Object.entries(rc).sort((a, b) => b[1] - a[1])[0];
+  const reg = vrsRegion(picks.map(n => n.cc));
   const ages = picks.map(n => age(n.birth)).filter(a => a !== "");
   const coach = team.c == null ? null : C[team.c];
-  return {picks, pairs, played, links, ccs, reg, chem: pairs ? Math.round(sum / pairs) : 0,
+  return {picks, pairs, played, links, ccs, reg, fam: pairs ? Math.round(sum / pairs) : 0,
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "",
     prize: picks.reduce((s, n) => s + (n.earn || 0), 0),
     roles: new Set(picks.flatMap(n => n.roles.toLowerCase().split(", "))),
@@ -804,18 +1007,28 @@ function slotHTML(kind, k, x) {
   const info = kind === "c" ? (x[4] ? "Coach of " + x[4] : "Last: " + x[5]) : [roleTxt(x.roles), x.now || ST[x.status]].filter(Boolean).join(" · ");
   return `<div class="${cls}"><span class="lab">${lab}</span><div class="who"><b><span class="fl">${flag(cc)}</span> ${esc(nick)}</b><span>${esc(info)}</span></div><button type="button" class="x" data-rm="${kind}${k}" aria-label="Remove ${esc(nick)}">×</button></div>`;
 }
+// familiarity of a pair, 0 to 100: about three years together, and still together, makes 90
+const famPair = sc => Math.min(100, Math.round(sc * 100 / 66));
+const FAMNOTE = "How well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
+let lastVRS = null, vrsMsg = "";
 function renderBuilder() {
   slotsEl.innerHTML = team.p.map((i, k) => slotHTML("p", k, i == null ? null : N[i])).join("") + slotHTML("c", 0, team.c == null ? null : C[team.c]);
   const s = teamStats();
+  // Valve places a roster in the region most of its players are from; say so when a pick changes it
+  const vr = s.reg ? s.reg.name : null;
+  if (!s.picks.length) { lastVRS = null; vrsMsg = ""; }
+  else if (lastVRS && vr && vr !== lastVRS) vrsMsg = `This five now counts as ${vr} for Valve's rankings (VRS), not ${lastVRS}: Valve goes by where most of the players are from, which decides the invites and qualifiers it plays.`;
+  if (vr) lastVRS = vr;
   $("#tstats").innerHTML = [
-    [s.pairs ? s.chem : "–", "chemistry, 0 to 100"],
+    [s.pairs ? s.fam : "–", "familiarity, 0 to 100", FAMNOTE],
     [s.pairs ? `${s.played} of ${s.pairs}` : "–", "pairs who've played together"],
     [s.ccs.length ? s.ccs.map(c => `<span class="fl">${flag(c)}</span>`).join("") : "–", s.ccs.length === 1 ? "nationality" : "nationalities"],
-    [s.reg ? esc(s.reg[0]) : "–", s.reg ? `region of ${s.reg[1]} of ${s.picks.length}` : "region"],
+    [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
     [s.prize ? money(s.prize) : "–", "prize money, whole careers"],
-  ].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("");
+  ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${l}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
+  if (vrsMsg) w.push(vrsMsg);
   if (s.picks.length === 5) {
     if (!s.roles.has("igl")) w.push("No in-game leader among your five, going by Liquipedia's roles.");
     if (!s.roles.has("awp") && !s.roles.has("awper")) w.push("No AWPer among your five, going by Liquipedia's roles.");
@@ -823,52 +1036,246 @@ function renderBuilder() {
   for (const n of s.picks) if (n.status === "retired" || n.status === "staff") w.push(`${n.nick} is listed as ${ST[n.status].toLowerCase()}.`);
   $("#twarn").innerHTML = (s.coach ? `<p class="meta">${esc(s.coach[0])} has coached ${s.coached} of your players.</p>` : "") + w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
   const f = fitPlayers().slice(0, 8);
-  $("#sugg").innerHTML = !s.picks.length ? `<p class="meta">Pick a player to see who has played most with them.</p>`
+  const flip = n => { if (!vr || s.picks.length < 2) return ""; const r = vrsRegion([...s.picks.map(p => p.cc), n.cc]); return r && r.name !== vr ? ` · <span class="up">would make it ${esc(r.name)}</span>` : ""; };
+  $("#sugg").innerHTML = !s.picks.length ? `<p class="meta">Pick a player to see who has played most with them${availOnly ? " and could be had" : ""}.</p>`
     : s.picks.length === 5 ? `<p class="meta">Your five is full. Remove someone to see who else fits.</p>`
-    : f.map(([n, sc, wi]) => `<button type="button" class="row" data-add="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} <span class="small">${esc(n.now || ST[n.status])}</span></span><span class="s">+${sc}</span><span class="d">Played with ${esc(wi.join(", "))}</span></button>`).join("") || `<p class="meta">No one on the map has played with your picks.</p>`;
+    : f.map(([n, sc, wi]) => { const a = avail(n); return `<button type="button" class="row" data-add="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} <span class="small">${a ? `<span class="av ${a.k}">${esc(a.t)}</span>${a.k === "free" ? "" : " · " + esc(n.now)}` : esc(n.now || ST[n.status])}</span></span><span class="s">+${sc}</span><span class="d">Played with ${esc(wi.join(", "))}${flip(n)}</span></button>`; }).join("")
+      || `<p class="meta">${availOnly ? "No free agents, benched players or players likely to move have played with your picks. Untick “Available only” to see everyone." : "No one on the map has played with your picks."}</p>`;
   saveTeam(); drawCard();
 }
+
+// ================= Shortlist and notes: saved in this browser only, never sent anywhere =================
+let SL = [], NOTES = {};
+try { SL = JSON.parse(localStorage.getItem("pp-shortlist") || "[]"); NOTES = JSON.parse(localStorage.getItem("pp-notes") || "{}"); } catch (e) {}
+if (!Array.isArray(SL)) SL = [];
+if (!NOTES || typeof NOTES !== "object") NOTES = {};
+const saveSL = () => { try { localStorage.setItem("pp-shortlist", JSON.stringify(SL)); } catch (e) {} updTabs(); };
+let noteTimer = null;
+const saveNotes = () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => { try { localStorage.setItem("pp-notes", JSON.stringify(NOTES)); } catch (e) {} }, 250); };
+const slHas = k => SL.some(x => x.k === k);
+function updTabs() { const b = $(".views [data-view=shortlist]"); if (b) b.textContent = SL.length ? `Shortlist (${SL.length})` : "Shortlist"; }
+const starLabel = (on, wide) => wide ? (on ? "★ On your shortlist" : "☆ Add to shortlist") : (on ? "★" : "☆");
+const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${on ? "Remove " + esc(nick) + " from" : "Add " + esc(nick) + " to"} your shortlist" title="${on ? "On your shortlist: click to remove" : "Add to your shortlist"}">${starLabel(on, wide)}</button>`; };
+// a talent-radar player outside the map is kept with what the radar showed when starred
+const radarRow = k => k.startsWith("fc:") && R ? rAll.find(x => "fc:" + x.pid === k) || null : null;
+function snapOf(k) {
+  const r = radarRow(k); if (!r) return null;
+  return {nick: r.nick, cc: r.cc, fnick: r.fnick, elo: r.elo, lvl: r.lvl, team: r.team, status: r.status, age: r.age, where: r.where, page: r.page, roles: r.roles};
+}
+const slSnap = k => (SL.find(x => x.k === k) || {}).s || null;
+const nickOf = k => KEY.get(k)?.nick || radarRow(k)?.nick || slSnap(k)?.nick || k;
+function toggleStar(k) {
+  const i = SL.findIndex(x => x.k === k), on = i < 0;
+  if (on) SL.push({k, t: new Date().toISOString().slice(0, 10), s: snapOf(k)}); else SL.splice(i, 1);
+  saveSL();
+  const nick = esc(nickOf(k));
+  document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", on); b.textContent = starLabel(on, b.dataset.wide); b.title = on ? "On your shortlist: click to remove" : "Add to your shortlist";
+    b.setAttribute("aria-label", `${on ? "Remove " + nick + " from" : "Add " + nick + " to"} your shortlist`);
+  });
+  if (document.body.dataset.view === "shortlist") renderShortlist();
+}
+document.addEventListener("click", ev => {
+  const s = ev.target.closest("[data-star]"); if (s) { ev.preventDefault(); toggleStar(s.dataset.star); return; }
+  const p = ev.target.closest("[data-prof]"); if (p) { ev.preventDefault(); compact(); openProfile(p.dataset.prof, true); }
+});
+const profLink = (k, html) => `<button type="button" class="lnk" data-prof="${esc(k)}">${html}</button>`;
+
+// ================= Profile: one player on one page, with its own address (#player=…) =================
+let CAR = null, carP = null, profKey = null, pfAll = {career: false, mates: false};
+const loadCareers = () => carP || (carP = fetch("careers.json").then(r => r.ok ? r.json() : null).then(d => (CAR = (d && d.p) || {})).catch(() => (CAR = {})));
+function openProfile(k, push) {
+  if (profKey !== k) pfAll = {career: false, mates: false};
+  profKey = k;
+  if (push) history.pushState({pp: 1}, "", location.href.split("#")[0] + "#player=" + encodeURIComponent(k));
+  setView("profile", false); renderProfile(); window.scrollTo({top: 0});
+  const n = KEY.get(k);
+  if (!CAR) loadCareers().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
+  if (!R && (k.startsWith("fc:") || (n && n.fc.length))) loadRadar().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
+}
+const ym2i = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
+const durTxt = m => { if (m < 1.5) return "1 month"; if (m < 11.5) return Math.round(m) + " months"; const y = Math.round(m / 6) / 2; return y + (y === 1 ? " year" : " years"); };
+const nowTxt = o => o.status === "signed" ? `now ${o.now}` : o.status === "benched" ? `benched, ${o.now}` : o.status === "free" ? "free agent" : o.status === "staff" ? `staff${o.now ? ", " + o.now : ""}` : o.status === "retired" ? "inactive" : "";
+function careerHTML(n) {
+  if (!CAR) return `<p class="small">Loading the career…</p>`;
+  const c = CAR[pKey(n)];
+  if (!c || (!c.s.length && !c.r.length)) return `<p class="small">${n.page ? "No roster history on Liquipedia." : "No Liquipedia page, so no roster history."}</p>`;
+  let html = "";
+  if (c.s.length) {
+    const now = thisMonth(), m0 = Math.min(...c.s.map(s => ym2i(s[1]))), m1 = ym2i(now) + 1, span = Math.max(12, m1 - m0);
+    const pos = m => ((m - m0) / span * 100).toFixed(2);
+    const rows = pfAll.career ? c.s : c.s.slice(-10);
+    const y0 = Math.floor(m0 / 12), y1 = Math.floor((m1 - 1) / 12), step = y1 - y0 > 9 ? 2 : 1;
+    let ticks = "", t = 0; for (let y = y0 + (m0 % 12 ? 1 : 0); y <= y1; y += step) ticks += `<span${t++ % 2 ? ' class="alt"' : ""} style="left:${pos(y * 12)}%">${y}</span>`;
+    html += `<div class="tl">` + rows.slice().reverse().map(s => {
+      const a = ym2i(s[1]), b = s[2] ? ym2i(s[2]) + 1 : m1, cls = s[3] === "s" ? "s" : s[6] === "loan" ? "l" : s[6] === "temp" ? "t" : "";
+      const bench = s[5] ? ym2i(s[5]) : null;
+      const role = s[3] === "s" ? (s[4] || "Staff") : s[6] === "loan" ? "Loan" : s[6] === "temp" ? (s[4] || "Stand-in") : s[4];
+      return `<div class="r"><div>${esc(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}</small></div>`
+        + `<div class="tr" title="${esc(s[0])}: ${esc(mon(s[1]))} – ${s[2] ? esc(mon(s[2])) : "now"}"><i class="${cls}" style="left:${pos(a)}%;width:${((b - a) / span * 100).toFixed(2)}%"></i>${bench != null && bench < b ? `<i class="b" style="left:${pos(bench)}%;width:${((b - bench) / span * 100).toFixed(2)}%"></i>` : ""}</div></div>`;
+    }).join("") + `<div class="ax"><div></div><div>${ticks}</div></div></div>`
+      + `<div class="tlkey"><span><i></i>Player</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
+      + (c.s.length > 10 ? `<p style="margin-top:10px"><button type="button" class="btn" data-pfall="career">${pfAll.career ? "Show the last 10 stints" : `Show the whole career (${c.s.length} stints)`}</button></p>` : "");
+  }
+  if (c.r.length > 1) html += rankChart(c);
+  else if (c.r.length === 1) html += `<p class="small" style="margin-top:12px">In Valve's rankings once: ${esc(c.t[c.r[0][2]])} #${c.r[0][1]}, ${mon(c.r[0][0])}.</p>`;
+  return html;
+}
+// the team's place in Valve's monthly rankings while the player was in its lineup
+function rankChart(c) {
+  const narrow = matchMedia("(max-width:600px)").matches, W = narrow ? 340 : 640, H = narrow ? 180 : 170, L = 38, Rr = 10, T = 12, B = 26;
+  const ms = c.r.map(r => ym2i(r[0])), a = Math.min(...ms), b = Math.max(...ms);
+  const worst = Math.max(...c.r.map(r => r[1])), top = worst <= 10 ? 10 : worst <= 30 ? 30 : worst <= 100 ? 100 : Math.max(200, worst);
+  const x = m => L + (b === a ? 0.5 : (m - a) / (b - a)) * (W - L - Rr), y = r => T + Math.log(r) / Math.log(top) * (H - T - B);
+  const ticks = [1, 5, 10, 30, 100, 200].filter(t => t <= top);
+  let svg = ticks.map(t => `<line x1="${L}" x2="${W - Rr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">#${t}</text>`).join("");
+  const yrs = []; for (let yy = Math.ceil(a / 12); yy * 12 <= b; yy++) yrs.push(yy);
+  if (narrow && yrs.length > 3) for (let i = yrs.length - 2; i > 0; i -= 2) yrs.splice(i, 1);
+  svg += yrs.map(yy => `<text x="${x(yy * 12)}" y="${H - 6}" text-anchor="middle">${yy}</text>`).join("");
+  let path = "", prev = null;
+  for (const r of c.r) { const m = ym2i(r[0]); path += `${prev != null && m - prev <= 2 ? "L" : "M"}${x(m).toFixed(1)},${y(r[1]).toFixed(1)}`; prev = m; }
+  svg += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  const best = c.r.reduce((m, r) => r[1] < m[1] ? r : m), last = c.r[c.r.length - 1];
+  svg += c.r.map(r => `<circle cx="${x(ym2i(r[0])).toFixed(1)}" cy="${y(r[1]).toFixed(1)}" r="${r === best ? 5 : 3.5}" fill="${r === best ? "var(--acc)" : "var(--ink)"}"><title>${esc(c.t[r[2]])} #${r[1]}, ${esc(mon(r[0]))}</title></circle>`).join("");
+  return `<div class="rk"><h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 0">Team rank with him in the lineup</h3>
+    <p class="small" style="margin:2px 0 0">From Valve's monthly rankings: best ${esc(c.t[best[2]])} #${best[1]} (${mon(best[0])}), latest ${esc(c.t[last[2]])} #${last[1]} (${mon(last[0])}). Hover a dot for the team.</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Team rank by month">${svg}</svg></div>`;
+}
+function askHTML(n) {
+  const coaches = C.map((c, ci) => [ci, ((c[6] || []).find(([j]) => j === n.i) || [])[1] || 0]).filter(x => x[1] >= 1).sort((p, q) => q[1] - p[1]);
+  const mates = adj[n.i].map(e => ({o: e.a === n ? e.b : e.a, e}));
+  const last = e => e.teams.map(t => t[2]).sort().at(-1) || "";
+  const former = mates.filter(x => !x.e.now).sort((p, q) => q.e.months - p.e.months || last(q.e).localeCompare(last(p.e)));
+  const current = mates.filter(x => x.e.now).sort((p, q) => q.e.months - p.e.months);
+  const mrow = ({o, e}) => `<button type="button" class="row" data-prof="${esc(pKey(o))}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}</span><span class="s">${esc(nowTxt(o))}</span><span class="d">${durTxt(e.months)} together on ${esc(teamList(e))}${e.now ? " · teammates now" : ` · until ${esc(last(e).slice(0, 4))}`}</span></button>`;
+  const crow = ([ci, m]) => { const c = C[ci], k = c[2] && KEY.has(c[2]) ? c[2] : null, now = c[4] ? `coach, ${c[4]}` : c[5] ? `last: ${c[5]}` : "";
+    const inner = `<span><span class="fl">${flag(c[1])}</span> ${esc(c[0])}</span><span class="s">${esc(now)}</span><span class="d">Coached him for ${durTxt(m)}</span>`;
+    return k ? `<button type="button" class="row" data-prof="${esc(k)}">${inner}</button>` : c[2] ? `<a class="row" href="${lpUrl(c[2])}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>` : `<div class="row" style="cursor:default">${inner}</div>`; };
+  const nf = pfAll.mates ? former.length : 8;
+  let html = `<p class="small" style="margin:0 0 6px">The people who have worked with him longest: who a GM would call for a reference. Former teammates first, since current ones have a stake in him staying.</p>`;
+  if (coaches.length) html += `<h3 style="font:700 14px 'Archivo',sans-serif;margin:12px 0 2px">Coaches</h3>` + coaches.slice(0, 4).map(crow).join("");
+  if (former.length) html += `<h3 style="font:700 14px 'Archivo',sans-serif;margin:14px 0 2px">Former teammates</h3>` + former.slice(0, nf).map(mrow).join("")
+    + (former.length > 8 ? `<p style="margin-top:8px"><button type="button" class="btn" data-pfall="mates">${pfAll.mates ? "Show fewer" : `Show all ${former.length}`}</button></p>` : "");
+  if (current.length) html += `<h3 style="font:700 14px 'Archivo',sans-serif;margin:14px 0 2px">Teammates now</h3>` + current.slice(0, 5).map(mrow).join("");
+  if (!coaches.length && !former.length && !current.length) html += `<p class="meta">No shared rosters with players on the map.</p>`;
+  return html;
+}
+// FACEIT: level and Elo from the map; more from the talent radar once it has loaded
+function faceitCard(fc, r) {
+  if (!fc && !r) return `<p class="meta">No FACEIT account linked.</p>`;
+  const nick = (r && r.fnick) || (fc && fc[1]) || "", lvl = (r && r.lvl) ?? (fc && fc[3]), elo = (r && r.elo) ?? (fc && fc[2]);
+  const how = (r && r.how) || (fc && fc[4]);
+  const cells = [[elo != null ? fmtN(elo) : "–", `Elo${lvl ? `, level ${lvl}` : ""}`]];
+  if (r) {
+    if (r.rpos) cells.push([`#${fmtN(r.rpos)}`, `in ${esc(r.region)}`]);
+    if (r.chg != null) cells.push([`${r.chg > 0 ? "+" : ""}${r.chg}`, "Elo, last 30 days"]);
+    if (r.kd != null) cells.push([r.kd, "K/D"]);
+    if (r.hs != null) cells.push([`${r.hs}%`, "headshots"]);
+    if (r.wr != null) cells.push([`${r.wr}%`, `wins, ${fmtN(r.m)} matches`]);
+    if (r.last) cells.push([esc(day(r.last)), "last match"]);
+  }
+  return `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="small" style="margin-top:12px">${nick ? `<a href="${fcUrl(nick)}" target="_blank" rel="noopener">${esc(nick)} on FACEIT ↗</a> · ` : ""}${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
+}
+const noteBox = k => `<textarea class="note" data-note="${esc(k)}" placeholder="Your notes on this player: only saved in this browser" aria-label="Your notes">${esc(NOTES[k] || "")}</textarea>`;
+const pfFoot = `<p class="small" style="margin-top:6px">Rosters, roles, transfers and status from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; FACEIT numbers from the FACEIT Data API. Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
+function renderProfile() {
+  const k = profKey, n = KEY.get(k), el = $("#profile");
+  const backB = `<button type="button" class="back" data-pfback="1">← Back</button>`;
+  if (!n) {
+    const r = radarRow(k), sn = r || slSnap(k);
+    if (!sn) { el.innerHTML = backB + (k.startsWith("fc:") && !R ? `<p class="meta">Loading…</p>` : `<p class="meta">This player isn't in Player Pool any more.</p>`); return; }
+    return radarProfile(k, sn, r, backB);
+  }
+  const a = age(n.birth), av = avail(n), reg = vrsName(n.cc);
+  const r = R && n.fc[0] ? rAll.find(x => x.pid === n.fc[0]) : null;
+  el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
+      <p class="meta">${[n.name ? esc(n.name) : "", a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(" · ")}</p></div>
+    <div class="pfacts">${starBtn(k, n.nick, true)}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your five ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">+ Add to my five</button>`}<button type="button" class="btn" data-pfmap="${n.i}">Show on map</button><button type="button" class="btn" data-pfcopy="1">Copy link</button>${n.page ? `<a class="btn" href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
+    <p class="small" id="pfmsg" aria-live="polite"></p>
+    <div class="pfgrid"><div>
+      <section class="pcard avail ${av ? av.k : ""}"><h3>Availability${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}</section>
+      <section class="pcard"><div class="facts">
+        <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
+        <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age not on Liquipedia"}</span></div>
+        <div><b>${n.rank ? "#" + n.rank : "–"}</b><span>${n.rank ? `${esc(n.vteam)}'s rank now (Valve, ${esc(day(X.vrs_date))})` : "team rank now: no ranked team"}</span></div>
+        <div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `: ${esc(n.bteam)}, ${mon(n.bdate)}` : ""}${n.m ? ` · ${n.m} ranked matches since 2024` : ""}</span></div>
+        <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS) for ${esc(NAME[n.cc] || "this country")}</span></div>
+        <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
+      </div></section>
+      <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
+      <section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>
+    </div><div>
+      <section class="pcard ask"><h3>Who to ask about him</h3>${askHTML(n)}</section>
+      <section class="pcard"><h3>Your notes <small>· only in this browser</small></h3>${noteBox(k)}</section>
+    </div></div>` + pfFoot;
+  document.title = `${n.nick} · Player Pool`;
+}
+// a talent-radar player who isn't on the map: what the radar knows
+function radarProfile(k, sn, r, backB) {
+  const lp = sn.where === "lp", st = sn.status;
+  const line = sn.where === "none" ? "Not on Liquipedia yet.</p><p>A FACEIT account with no Liquipedia page: a new talent, a second account or a player Liquipedia hasn't covered."
+    : st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
+    : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "On Liquipedia, outside the pro pool.";
+  $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
+      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p></div>
+    <div class="pfacts">${starBtn(k, sn.nick, true)}<button type="button" class="btn" data-pfcopy="1">Copy link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${sn.fnick ? `<a class="btn" href="${fcUrl(sn.fnick)}" target="_blank" rel="noopener">FACEIT ↗</a>` : ""}</div></div>
+    <p class="small" id="pfmsg" aria-live="polite"></p>
+    <div class="pfgrid"><div>
+      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024), so there's no team history or shared-roster data here${lp ? "; see Liquipedia for the career" : ""}.</p></section>
+      <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || "–"}</b><span>role</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
+      <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you starred them.` : ""} Loading the talent radar…</p>`}</section>
+    </div><div><section class="pcard"><h3>Your notes <small>· only in this browser</small></h3>${noteBox(k)}</section></div></div>` + pfFoot;
+  document.title = `${sn.nick} · Player Pool`;
+}
+$("#profile").addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.pfback) { if (history.state && history.state.pp) history.back(); else setView(lastView === "profile" ? "map" : lastView); }
+  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map"); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
+  else if (b.dataset.pfadd) { const r = addToTeam(+b.dataset.pfadd); renderProfile(); $("#pfmsg").textContent = r === "full" ? "Your five is full. Remove someone in the team builder first." : "Added to your five."; }
+  else if (b.dataset.viewGo) setView(b.dataset.viewGo);
+  else if (b.dataset.pfall) { pfAll[b.dataset.pfall] = !pfAll[b.dataset.pfall]; renderProfile(); }
+  else if (b.dataset.pfcopy) { try { await navigator.clipboard.writeText(location.href); $("#pfmsg").textContent = "Link copied."; } catch (e) { $("#pfmsg").textContent = "Copy this link: " + location.href; } }
+});
+document.addEventListener("input", ev => { const t = ev.target; if (t.dataset && t.dataset.note != null) { const v = t.value; if (v.trim()) NOTES[t.dataset.note] = v; else delete NOTES[t.dataset.note]; saveNotes(); if (cmpOpen && cmpSel.has(t.dataset.note) && document.body.dataset.view === "shortlist") renderCompare(); } });
 
 // ================= Players: every player on the map as a table =================
 // sort: the value to sort on, or null when unknown (unknowns always go last);
 // first: the direction a first click sorts in (1 = A to Z / low to high)
 const COLS = [
-  {k: "add", l: "Team", sort: null},
+  {k: "add", l: "Add", sort: null},
   {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1},
   {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1},
   {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1},
   {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1},
+  {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
-  {k: "end", l: "Leave chance 6 · 12 mo", sort: n => p12(n) ?? (estEnd(n) ? -Date.parse(estEnd(n) + "-01") : null), first: -1,
-    tip: "Chance they leave their team within 6 months and within 12 months. Estimated from Liquipedia roster history; real contract dates aren't public. Sorts by the 12-month chance."},
+  {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
-let psort = {k: null, dir: 1}, pRows = [], pTimer = null, pReady = false;   // k null: players from the best teams first
+let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first
 function fillFilters() {
   if (pReady) return; pReady = true;
   const ccs = [...new Set(N.map(n => n.cc))].filter(c => NAME[c]).sort((a, b) => NAME[a].localeCompare(NAME[b]));
   $("#pcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(NAME[c])} (${N.filter(n => n.cc === c).length})</option>`).join(""));
   $("#pst").insertAdjacentHTML("beforeend", ALLST.map(s => `<option value="${s}">${esc(ST[s])}</option>`).join(""));
   const roles = [...new Set(N.flatMap(n => roleTxt(n.roles).split(", ")).filter(Boolean))].sort();
-  $("#prole").insertAdjacentHTML("beforeend", roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""));
+  for (const id of ["#prole", "#mrole"]) $(id).insertAdjacentHTML("beforeend", roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""));
 }
 function filtered() {
   const q = $("#pq").value.trim().toLowerCase(), cc = $("#pcc").value, st = $("#pst").value, role = $("#prole").value, lv = +$("#plvl").value;
   const amin = +$("#pamin").value || 0, amax = +$("#pamax").value || 99, pend = $("#pend").value;
-  const months = pend === "6" || pend === "12" ? +pend : 0;
-  const lim = months ? new Date(new Date().getFullYear(), new Date().getMonth() + months, 1).toISOString().slice(0, 7) : "";
   return N.filter(n => {
     if (pend === "loan" && n.ct[1] !== "loan") return false;
-    if (pend === "rep" && !repEnd(n)) return false;
+    if (pend === "avail" && !avail(n)) return false;
+    if (pend === "rep" && !n.rep) return false;
     // likely = a 50%+ chance, or a reported contract ending in that time
-    if (months) {
-      const ch = months === 6 ? p6(n) : p12(n), r = repEnd(n);
-      const hit = (r && r.slice(0, 7) <= lim) || (ch != null ? ch >= 50 : estEnd(n) && estEnd(n) <= lim);
-      if (!hit) return false;
-    }
+    if (pend === "6" || pend === "12") { const m = +pend, d = new Date(); d.setMonth(d.getMonth() + m); const lim = d.toISOString().slice(0, 7);
+      if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 : n.p12) >= 50)) return false; }
     if (cc && n.cc !== cc) return false;
-    if (st && n.status !== st) return false;
+    if (!st && n.status === "unknown") return false;      // unclear players are hidden unless asked for
+    if (st && st !== "all" && n.status !== st) return false;
     if (role && !roleTxt(n.roles).split(", ").includes(role)) return false;
     if (n.best > lv) return false;
     if (amin || amax < 99) { const a = age(n.birth); if (a === "" || a < amin || a > amax) return false; }
@@ -885,24 +1292,24 @@ function renderTable() {
       if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
       else if (x !== y) return (x < y ? -1 : 1) * psort.dir;
     }
-    return (a.best - b.best) || a.nick.localeCompare(b.nick);
+    return (a.rank ?? 999) - (b.rank ?? 999) || (a.best - b.best) || a.nick.localeCompare(b.nick);
   });
   $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#pbody").innerHTML = pRows.map(n => {
     const inT = team.p.includes(n.i), a = age(n.birth);
-    return `<tr><td><button type="button" class="add${!inT && full ? " full" : ""}" data-padd="${n.i}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(n.nick) + " from" : "Add " + esc(n.nick) + " to"} your team" title="${inT ? "In your team: click to remove" : full ? "Your five is full" : "Add to your team"}">${inT ? "✓" : "+"}</button></td>`
-      + `<td class="pn"><button type="button" class="lnk" data-show="${n.i}"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</button>${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
+    return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}<button type="button" class="add${!inT && full ? " full" : ""}" data-padd="${n.i}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(n.nick) + " from" : "Add " + esc(n.nick) + " to"} your five" title="${inT ? "In your five: click to remove" : full ? "Your five is full" : "Add to your five (team builder)"}">${inT ? "✓" : "+"}</button></td>`
+      + `<td class="pn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
       + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span></td>`
-      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
+      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td><td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td>`
-      + `<td class="ce">${p12(n) != null ? `<span title="Within 6 months">${pctTxt(p6(n))}</span> · <b title="Within 12 months">${pctTxt(p12(n))}</b>` : estEnd(n) ? mon(estEnd(n)) : ""}`
-      + `${repEnd(n) ? ` <span class="tag" title="Reported contract end">to ${esc(mon(repEnd(n)))}</span>` : ""}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
+      + `<td class="ce">${moveCell(n)}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
       + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
-  $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players`;
+  const hid = $("#pst").value ? 0 : N.filter(n => n.status === "unknown").length;
+  $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} with an unclear status hidden)` : ""}`;
 }
 $("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
 $("#players").addEventListener("click", ev => {
@@ -914,25 +1321,235 @@ $("#players").addEventListener("click", ev => {
     else { const r = addToTeam(i); $("#pmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
     renderTable();
   }
-  else if (b.dataset.show) { setView("map"); select(N[+b.dataset.show], true); }
-  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; renderTable(); }
+  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "status", "team_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", ST[n.status], n.now, roleTxt(n.roles), age(n.birth), n.ct[0] || "", p6(n) != null ? p6(n) + "%" : "", p12(n) != null ? p12(n) + "%" : "", estEnd(n), (n.ct[11] || "").split(",").filter(x => SIGN[x]).map(x => SIGN[x]).join("; "), repEnd(n), n.ct[13] || "", n.ct[1] === "loan" ? n.ct[5] : "", n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
-    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; FACEIT numbers from FACEIT; leave chances are estimates.`;
+    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve; FACEIT numbers from FACEIT; leave chances are estimates.`;
+  }
+});
+
+// ================= Market: who's available and who's moving =================
+let MK = null, mP = null, mRows = [], mTimer = null, mPostSet = false;
+const loadMarket = () => mP || (mP = fetch("market.json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; if (document.body.dataset.view === "market") renderMarket(); }));
+const STAFFR = /coach|analyst|manager|staff|director|trainer|psycholog|content|caster/i;
+// a transfer row: [date, player key, nickname, country, from, to, role at old team, role at new team, source, old team rank, new team rank]
+function moveTxt(t) {
+  const fr = t[4], to = t[5], r1 = t[6] || "", r2 = t[7] || "", staff = STAFFR.test(r1 + " " + r2);
+  if (fr && to && fr === to) {
+    if (/inactive/i.test(r2) && !/inactive/i.test(r1)) return `benched by ${to}`;
+    if (/inactive/i.test(r1) && !/inactive/i.test(r2)) return `back in ${to}'s lineup`;
+    return r2 ? `${r2.toLowerCase()} at ${to}` : `new role at ${to}`;
+  }
+  if (/loan/i.test(r2) && to) return `loaned to ${to}${fr ? " from " + fr : ""}`;
+  if (/stand-?in/i.test(r2) && to) return `stands in for ${to}`;
+  if (/trial/i.test(r2) && to) return `on trial with ${to}`;
+  if (fr && to) return `moves from ${fr} to ${to}${staff ? ` (${(r2 || r1).toLowerCase()})` : /inactive/i.test(r2) ? ", on the bench" : ""}`;
+  if (to) return `joins ${to}${staff ? ` as ${(r2 || "staff").toLowerCase()}` : /inactive/i.test(r2) ? " (on the bench)" : ""}`;
+  if (fr) return `leaves ${fr}${staff ? ` (${r1.toLowerCase()})` : /inactive/i.test(r1) ? " after time on the bench" : ""}`;
+  return "roster change";
+}
+const tRank = t => Math.min(t[9] ?? 999, t[10] ?? 999);
+function availDetail(n, a) {
+  const c = n.ct;
+  if (a.k === "free") return c[0] ? `since ${mon(c[0])}` : "";
+  if (a.k === "benched") return `${esc(n.now)}${c[7] ? `, since ${mon(c[7])}` : ""}`;
+  if (a.k === "ending") return `${esc(n.now)}, ends ${mon(n.rep)}`;
+  if (a.k === "likely") return `${esc(n.now)}, ${pctTxt(n.p6)} in 6 months`;
+  return esc(n.now);
+}
+const availSince = (n, a) => a.k === "free" ? n.ct[0] || "" : a.k === "benched" ? n.ct[7] || n.ct[0] || "" : a.k === "ending" ? n.rep : "";
+function mFiltered() {
+  const q = $("#mq").value.trim().toLowerCase(), kind = $("#mkind").value, role = $("#mrole").value, reg = $("#mreg").value, lv = +$("#mlvl").value;
+  const amin = +$("#mamin").value || 0, amax = +$("#mamax").value || 99;
+  return N.map(n => [n, avail(n)]).filter(([n, a]) => {
+    if (!a) return false;
+    if (kind && a.k !== kind) return false;
+    if (role && !roleTxt(n.roles).split(", ").includes(role)) return false;
+    if (reg !== "" && String(vrsOf(n.cc)) !== reg) return false;
+    if (n.best > lv) return false;
+    if (amin || amax < 99) { const g = age(n.birth); if (g === "" || g < amin || g > amax) return false; }
+    if (q && !(n.nick.toLowerCase().includes(q) || n.name.toLowerCase().includes(q) || (n.now || "").toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function renderMarket() {
+  fillFilters();
+  if (MK) $("#mupd").textContent = `Liquipedia data of ${MK.updated}; team ranks from Valve's rankings of ${day(MK.vrs_date || X.vrs_date)}.`;
+  const sort = $("#msort").value;
+  mRows = mFiltered().sort(([a, x], [b, y]) => {
+    if (sort === "young") { const p = age(a.birth), q = age(b.birth); if (p !== q) return p === "" ? 1 : q === "" ? -1 : p - q; }
+    else if (sort === "elo") { const p = a.fc[2] ?? -1, q = b.fc[2] ?? -1; if (p !== q) return q - p; }
+    else if (sort === "new") { const p = availSince(a, x), q = availSince(b, y); if (p !== q) return p < q ? 1 : -1; }
+    return (a.best - b.best) || (a.rank ?? 999) - (b.rank ?? 999) || a.nick.localeCompare(b.nick);
+  });
+  $("#mhr").innerHTML = ["Add", "Player", "Availability", "Role", "Age", "Region", "Best team", "FACEIT"].map((l, i) => `<th${[4, 6, 7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
+  const full = !team.p.includes(null);
+  $("#mbody").innerHTML = mRows.slice(0, 400).map(([n, a]) => {
+    const inT = team.p.includes(n.i), g = age(n.birth);
+    return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}<button type="button" class="add${!inT && full ? " full" : ""}" data-madd="${n.i}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(n.nick) + " from" : "Add " + esc(n.nick) + " to"} your five" title="${inT ? "In your five: click to remove" : full ? "Your five is full" : "Add to your five (team builder)"}">${inT ? "✓" : "+"}</button></td>`
+      + `<td class="pn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
+      + `<td><span class="av ${a.k}">${esc(AVK[a.k])}</span><small class="small" style="display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis">${availDetail(n, a)}</small></td>`
+      + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td><td class="n">${g}</td><td>${esc(vrsName(n.cc))}</td>`
+      + `<td class="n" title="${esc(n.bteam ? `${n.bteam}, ${mon(n.bdate)}` : "")}">${n.best < 999 ? "#" + n.best : ""}</td>`
+      + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
+  }).join("") || `<tr><td class="none" colspan="8">No available players match these filters. <button type="button" class="btn" data-mclear="1">Clear filters</button></td></tr>`;
+  const cnt = {}; for (const [, a] of mRows) cnt[a.k] = (cnt[a.k] || 0) + 1;
+  $("#mcount").textContent = `${mRows.length.toLocaleString("en")} available${mRows.length ? ": " + Object.entries(cnt).sort((p, q) => q[1] - p[1]).map(([k, v]) => `${v} ${({free: v === 1 ? "free agent" : "free agents", benched: "benched", ending: v === 1 ? "contract ending" : "contracts ending", likely: "likely to move", trial: "on trial"})[k]}`).join(", ") : ""}${mRows.length > 400 ? " (showing 400)" : ""}`;
+  renderFeed();
+}
+function renderFeed() {
+  if (!MK) { $("#feed").innerHTML = `<p class="meta" style="padding:12px 0">Loading transfers…</p>`; return; }
+  const days = +$("#tdays").value, lv = +$("#tlvl").value, staff = $("#tstaff").checked;
+  const end = MK.transfers.length ? MK.transfers[0][0] : new Date().toISOString().slice(0, 10);
+  const since = new Date(new Date(end + "T00:00:00") - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const rows = MK.transfers.filter(t => t[0] >= since && (staff || !STAFFR.test(t[6] + " " + t[7])) && (lv >= 9999 || tRank(t) <= lv));
+  $("#tcount").textContent = `${rows.length} ${rows.length === 1 ? "move" : "moves"} since ${day(since)}`;
+  $("#feed").innerHTML = rows.slice(0, 300).map(t => {
+    const name = `<span class="fl">${flag(t[3] || "xx")}</span> ${esc(t[2])}`;
+    const who = t[1] && KEY.has(t[1]) ? profLink(t[1], name) : `<b style="font-weight:700">${name}</b>`;
+    const rk = [t[9] && t[4] ? `${esc(t[4])} #${t[9]}` : "", t[10] && t[5] ? `${esc(t[5])} #${t[10]}` : ""].filter(Boolean).join(", ");
+    return `<div class="tx"><time datetime="${t[0]}">${esc(day(t[0]))}</time><div>${who} ${esc(moveTxt(t))}${rk ? `<small>Valve rank: ${rk}</small>` : ""}</div>${t[8] ? `<a class="src" href="${esc(t[8])}" target="_blank" rel="noopener" title="Announcement">source ↗</a>` : "<span></span>"}</div>`;
+  }).join("") || `<p class="meta" style="padding:12px 0">No moves in this period.</p>`;
+  if (!mPostSet) { $("#mpost").value = weeklyPost(); mPostSet = true; }
+}
+// X counts every link as 23 characters
+const xLen = t => [...t.replace(/https?:\/\/\S+/g, "x".repeat(23))].length;
+function weeklyPost() {
+  if (!MK) return "";
+  const url = location.href.split("#")[0] + "#view=market";
+  const end = MK.transfers.length ? MK.transfers[0][0] : "";
+  const since = end ? new Date(new Date(end + "T00:00:00") - 6 * 864e5).toISOString().slice(0, 10) : "";
+  const seen = new Set();
+  const moves = MK.transfers.filter(t => t[0] >= since && !STAFFR.test(t[6] + " " + t[7]) && tRank(t) <= 50)
+    .sort((a, b) => tRank(a) - tRank(b)).filter(t => !seen.has(t[2]) && seen.add(t[2]));
+  const fas = N.filter(n => n.status === "free" && n.best <= 30).sort((a, b) => a.best - b.best || (b.ct[0] || "").localeCompare(a.ct[0] || "")).map(n => n.nick);
+  for (let m = Math.min(6, moves.length), f = Math.min(5, fas.length); m >= 0; m--) {
+    const lines = moves.slice(0, m).map(t => `- ${t[2]} ${moveTxt(t)}`);
+    const text = [lines.length ? `This week in the CS market:\n${lines.join("\n")}` : "Quiet week in the CS market.", fas.length ? `Best free agents right now: ${fas.slice(0, f).join(", ")}` : "", `Everyone available: ${url}`].filter(Boolean).join("\n\n");
+    if (xLen(text) <= 280 || m === 0) return text;
+  }
+  return "";
+}
+$("#market").addEventListener("input", ev => {
+  if (ev.target.id === "mpost") return;
+  if (["tdays", "tlvl", "tstaff"].includes(ev.target.id)) { renderFeed(); return; }
+  if (ev.target.closest(".pfilters")) { clearTimeout(mTimer); mTimer = setTimeout(renderMarket, 120); }
+});
+$("#market").addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.madd) {
+    const i = +b.dataset.madd, n = N[i];
+    if (team.p.includes(i)) { removeFromTeam(i); $("#mmsg").textContent = `${n.nick} removed from your five.`; }
+    else { const r = addToTeam(i); $("#mmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your five (${team.p.filter(x => x != null).length}/5).`; }
+    renderMarket();
+  }
+  else if (b.id === "mreset" || b.dataset.mclear) { ["mq", "mamin", "mamax"].forEach(id => $("#" + id).value = ""); ["mkind", "mrole", "mreg"].forEach(id => $("#" + id).value = ""); $("#mlvl").value = "9999"; $("#msort").value = "lvl"; renderMarket(); }
+  else if (b.id === "mcsv") {
+    const head = ["nickname", "name", "availability", "detail", "country", "valve_region", "team_or_last_team", "roles", "age", "best_team_rank", "best_team", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "reported_contract_source", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const lines = [head.join(",")].concat(mRows.map(([n, a]) => [n.nick, n.name, AVK[a.k], availDetail(n, a).replace(/&amp;/g, "&"), NAME[n.cc] || "", vrsName(n.cc), n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.bteam, n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.rep, n.repSrc, n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
+    a.download = "player-pool-market.csv"; document.body.append(a); a.click(); a.remove();
+    $("#mmsg").textContent = `Downloaded ${mRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; leave chances are estimates.`;
+  }
+  else if (b.id === "mcopy") { try { await navigator.clipboard.writeText($("#mpost").value); $("#mpmsg").textContent = "Copied."; } catch (e) { $("#mpmsg").textContent = "Select the text and copy it."; } }
+  else if (b.id === "mpostx") {
+    const w = window.open("https://x.com/intent/tweet?" + new URLSearchParams({text: $("#mpost").value}).toString(), "_blank");
+    if (w) w.opener = null; $("#mpmsg").textContent = w ? "X is open in a new tab with the text." : "Your browser blocked the new tab. Copy the text instead.";
+  }
+});
+
+// ================= Shortlist view: starred players, notes, compare two to four =================
+const cmpSel = new Set();
+let cmpOpen = false, clearArmed = false;
+// one shape for map players and talent-radar players, for the table, compare and CSV
+function slItem(x) {
+  const n = KEY.get(x.k);
+  if (n) { const r = R && n.fc[0] ? rAll.find(y => y.pid === n.fc[0]) : null;
+    return {k: x.k, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r, t: x.t}; }
+  const r = radarRow(x.k), s = r || x.s || {nick: x.k};
+  return {k: x.k, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, t: x.t, where: s.where};
+}
+const availWord = it => { if (!it.n) return it.where === "none" ? "Not on Liquipedia" : it.status ? ST[it.status] || it.status : "Outside the pro pool"; const a = avail(it.n); return a ? AVK[a.k] : ST[it.status]; };
+function renderShortlist() {
+  for (const k of [...cmpSel]) if (!slHas(k)) cmpSel.delete(k);
+  const items = SL.map(slItem);
+  $("#scount").textContent = SL.length ? `${SL.length} ${SL.length === 1 ? "player" : "players"}${cmpSel.size ? `, ${cmpSel.size} ticked` : ""}` : "";
+  $("#scmp").disabled = cmpSel.size < 2; $("#scmp").textContent = cmpOpen && cmpSel.size >= 2 ? "Hide comparison" : `Compare${cmpSel.size >= 2 ? ` ${cmpSel.size}` : ""}`;
+  $("#scsv").disabled = !SL.length; $("#sclear").disabled = !SL.length;
+  $("#shr").innerHTML = ["Compare", "", "Player", "Availability", "Team", "Role", "Age", "FACEIT", "Notes"].map((l, i) => `<th${[6, 7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
+  $("#sbody").innerHTML = items.map(it => `<tr><td><input type="checkbox" data-cmp="${esc(it.k)}" ${cmpSel.has(it.k) ? "checked" : ""} ${!cmpSel.has(it.k) && cmpSel.size >= 4 ? "disabled" : ""} aria-label="Compare ${esc(it.nick)}"></td>`
+    + `<td class="ad">${starBtn(it.k, it.nick)}</td>`
+    + `<td class="pn">${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}${it.name ? `<small>${esc(it.name)}</small>` : !it.n ? `<small>talent radar</small>` : ""}</td>`
+    + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
+    + `<td class="tn" title="${esc(it.team)}">${esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
+    + `<td class="n">${it.elo != null ? `${fmtN(it.elo)} <span class="lvl">${it.lvl || ""}</span>` : ""}</td>`
+    + `<td class="nt">${noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
+    || `<tr><td class="none" colspan="9"><div class="empty">Your shortlist is empty. Star players with ☆ in the Players, Market or Talent radar lists, or on a profile. They're kept in this browser, with your notes.</div></td></tr>`;
+  renderCompare();
+}
+function renderCompare() {
+  const el = $("#cmp");
+  if (!cmpOpen || cmpSel.size < 2) { el.innerHTML = ""; return; }
+  const its = SL.filter(x => cmpSel.has(x.k)).map(slItem);
+  if (!R && its.some(it => it.n ? it.n.fc.length : true)) loadRadar().then(() => { if (cmpOpen) renderCompare(); });
+  const pair = (a, b) => { if (!a.n || !b.n) return null; return pairOf.get(eKey(a.n.i, b.n.i)) || null; };
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${its.map(it => `<td>${f(it) || "–"}</td>`).join("")}</tr>`;
+  const n_ = (it, f) => it.n ? f(it.n) : "";
+  el.innerHTML = `<div class="cmp"><table><thead><tr><th></th>${its.map(it => `<th>${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}<small>${esc(it.name || (it.n ? "" : "talent radar"))}</small></th>`).join("")}</tr></thead><tbody>`
+    + row("Availability", it => it.n ? (avail(it.n) ? `<span class="av ${avail(it.n).k}">${esc(avail(it.n).t)}</span>` : esc(ST[it.status])) : esc(availWord(it)))
+    + row("Team now", it => esc(it.team))
+    + row("Team rank now", it => n_(it, n => n.rank ? `#${n.rank} <span class="small">(Valve)</span>` : ""))
+    + row("Best team rank", it => n_(it, n => n.best < 999 ? `#${n.best} <span class="small">${esc(n.bteam)}, ${mon(n.bdate)}</span>` : ""))
+    + row("Leave chance 6 · 12 mo", it => n_(it, n => moveCell(n)))
+    + row("Role", it => esc(roleTxt(it.roles)))
+    + row("Age", it => it.age === "" || it.age == null ? "" : String(it.age))
+    + row("Country", it => `<span class="fl">${flag(it.cc)}</span> ${esc(NAME[it.cc] || RC(it.cc))}${vrsName(it.cc) ? ` <span class="small">· ${esc(vrsName(it.cc))} (VRS)</span>` : ""}`)
+    + row("FACEIT", it => it.elo != null ? `${fmtN(it.elo)} Elo, level ${it.lvl}` : "")
+    + row("FACEIT K/D, wins", it => it.r && it.r.kd != null ? `${it.r.kd} K/D, ${it.r.wr}% wins <span class="small">(${fmtN(it.r.m)} matches)</span>` : "")
+    + row("Prize money", it => n_(it, n => n.earn ? money(n.earn) : ""))
+    + row("Ranked matches", it => n_(it, n => n.m ? `${n.m} <span class="small">since 2024</span>` : ""))
+    + row("Played with the others", it => its.filter(o => o !== it).map(o => { const e = pair(it, o); return e ? `${esc(o.nick)}: ${durTxt(e.months)} on ${esc(teamList(e))}` : ""; }).filter(Boolean).join("<br>"))
+    + row("Your notes", it => esc(NOTES[it.k] || "").replace(/\n/g, "<br>"))
+    + `</tbody></table></div>`;
+}
+$("#shortlist").addEventListener("change", ev => {
+  const c = ev.target.dataset && ev.target.dataset.cmp; if (c == null) return;
+  if (ev.target.checked) { if (cmpSel.size < 4) cmpSel.add(c); } else cmpSel.delete(c);
+  renderShortlist();
+});
+$("#shortlist").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.id !== "sclear" && clearArmed) { clearArmed = false; $("#sclear").textContent = "Clear shortlist"; }
+  if (b.id === "scmp") { cmpOpen = !cmpOpen; renderShortlist(); }
+  else if (b.id === "sclear") {
+    if (!clearArmed) { clearArmed = true; b.textContent = "Click again to clear (notes stay)"; return; }
+    clearArmed = false; b.textContent = "Clear shortlist"; SL = []; cmpSel.clear(); saveSL(); renderShortlist(); $("#smsg").textContent = "Shortlist cleared. Your notes are kept on the profiles.";
+  }
+  else if (b.id === "scsv") {
+    const head = ["nickname", "name", "availability", "team", "team_rank_now", "best_team_rank", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "player_pool_link"];
+    const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const base = location.href.split("#")[0];
+    const lines = [head.join(",")].concat(SL.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (SL.find(x => x.k === it.k).s || {}).page || "";
+      return [it.nick, it.name, availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
+        n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", NOTES[it.k] || "", page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
+    a.download = "player-pool-shortlist.csv"; document.body.append(a); a.click(); a.remove();
+    $("#smsg").textContent = `Exported ${SL.length} players with your notes.`;
   }
 });
 
 // ================= Talent radar: young players and the best FACEIT players outside the pro pool =================
-let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = 300, rTimer = null, rLoading = false;
+let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = 300, rTimer = null, rP = null;
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
 const RC = cc => (R && R.countries[cc]) || NAME[cc] || (cc && cc !== "xx" ? cc.toUpperCase() : "");
 const day = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", d.getFullYear() === new Date().getFullYear() ? {day: "numeric", month: "short"} : {day: "numeric", month: "short", year: "numeric"}); };
 const RCOLS = [
-  {k: "add", l: "Team", sort: null},
+  {k: "add", l: "Add", sort: null},
   {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1},
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1},
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1},
@@ -944,18 +1561,20 @@ const RCOLS = [
   {k: "kd", l: "K/D", n: 1, sort: r => r.kd ?? null, first: -1, tip: "FACEIT K/D ratio over all matches", hm: 1},
   {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Last FACEIT match", hm: 1},
 ];
+// loaded once, by the radar tab or a profile that needs FACEIT details
 function loadRadar() {
-  if (R || rLoading) return; rLoading = true; $("#rcount").textContent = "Loading…";
-  fetch("radar.json").then(r => r.json()).then(d => {
+  if (rP) return rP;
+  $("#rcount").textContent = "Loading…";
+  return rP = fetch("radar.json").then(r => r.json()).then(d => {
     R = d;
     rAll = d.rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23]}));
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT numbers from the FACEIT Data API, updated ${esc(day(d.faceit_updated))}. Only level 10 accounts are listed. ` : `FACEIT numbers aren't in yet. `)
-      + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Ages are only known for players with a Liquipedia profile. Want your account left out? <a href="https://github.com/tim-at-cide/world-cs-map/issues">Open an issue on GitHub</a>.`;
+      + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Ages are only known for players with a Liquipedia profile. FACEIT stats come from FACEIT matches, not pro matches. Player Pool isn't affiliated with FACEIT. Want your account left out? <a href="privacy.html#removal">Here's how</a>.`;
     renderRadar();
-  }).catch(() => { $("#rcount").textContent = "Could not load the radar."; }).finally(() => { rLoading = false; });
+  }).catch(() => { $("#rcount").textContent = "Could not load the radar."; rP = null; });
 }
 function rFiltered() {
   const q = $("#rq").value.trim().toLowerCase(), wh = $("#rwhere").value, cc = $("#rcc").value, amax = +$("#rage").value || 0, lv = +$("#rlvl").value || 0, act = $("#ract").checked;
@@ -985,15 +1604,13 @@ function renderRadar() {
   $("#rhr").innerHTML = RCOLS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#rbody").innerHTML = rRows.slice(0, rShow).map(r => {
-    const inT = r.ni >= 0 && team.p.includes(r.ni);
-    const add = r.ni >= 0 ? `<button type="button" class="add${!inT && full ? " full" : ""}" data-radd="${r.ni}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(r.nick) + " from" : "Add " + esc(r.nick) + " to"} your team" title="${inT ? "In your team: click to remove" : full ? "Your five is full" : "Add to your team"}">${inT ? "✓" : "+"}</button>` : "";
+    const inT = r.ni >= 0 && team.p.includes(r.ni), k = r.ni >= 0 ? pKey(N[r.ni]) : r.pid ? "fc:" + r.pid : "";
+    const add = (k ? starBtn(k, r.nick) : "") + (r.ni >= 0 ? `<button type="button" class="add${!inT && full ? " full" : ""}" data-radd="${r.ni}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(r.nick) + " from" : "Add " + esc(r.nick) + " to"} your five" title="${inT ? "In your five: click to remove" : full ? "Your five is full" : "Add to your five (team builder)"}">${inT ? "✓" : "+"}</button>` : "");
     const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
-    const who = r.ni >= 0 ? `<button type="button" class="lnk" data-rshow="${r.ni}">${name}</button>`
-      : r.page ? `<a class="lnk" href="${lpUrl(r.page)}" target="_blank" rel="noopener">${name}</a>`
-      : r.fnick ? `<a class="lnk" href="${fcUrl(r.fnick)}" target="_blank" rel="noopener">${name}</a>` : `<span class="lnk">${name}</span>`;
+    const who = k ? profLink(k, name) : r.page ? `<a class="lnk" href="${lpUrl(r.page)}" target="_blank" rel="noopener">${name}</a>` : `<span class="lnk">${name}</span>`;
     const sub = [r.fnick && r.fnick.toLowerCase() !== r.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", roleTxt(r.roles), r.how === "name" ? "matched by nickname" : ""].filter(Boolean).join(" · ");
     const chg = r.chg == null ? "" : `<span class="${r.chg > 0 ? "up" : "down"}">${r.chg > 0 ? "+" : ""}${r.chg}</span>`;
-    return `<tr><td>${add}</td><td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}</td>`
+    return `<tr><td class="ad">${add}</td><td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
       + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td><td class="n">${chg}</td>`
       + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : ""}</td>`
@@ -1015,7 +1632,6 @@ $("#radar").addEventListener("click", ev => {
     else { const r = addToTeam(i); $("#rmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
     renderRadar();
   }
-  else if (b.dataset.rshow) { setView("map"); select(N[+b.dataset.rshow], true); }
   else if (b.id === "rmore") { rShow += 300; renderRadar(); }
   else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rage", "rlvl"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; rShow = 300; renderRadar(); }
   else if (b.id === "rcsv") {
