@@ -130,7 +130,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .phead #pmsg{color:var(--acc);font-size:14.5px}
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
 .ptable{min-width:820px}
-.ptable td.tn,.ptable td.rl{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
 .ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
@@ -340,14 +340,14 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
     <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="pst" aria-label="Status"><option value="">Any status but unclear</option><option value="all">Any status, unclear too</option></select>
     <select id="prole" aria-label="Role"><option value="">Any role</option></select>
-    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available: free, benched, ending or likely to move</option><option value="rep">Contract reported to end within 6 months</option><option value="likely">50%+ chance of moving in 6 months</option><option value="loan">On loan</option><option value="long">Long-term, no estimate</option></select>
+    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available: free, benched, ending or likely to move</option><option value="6">Likely to leave within 6 months</option><option value="12">Likely to leave within 12 months</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
     <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
     <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
     <button type="button" class="btn" id="preset">Clear filters</button>
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. "Moving in 6 mo" is an estimate: of similar Liquipedia roster stints that had lasted as long, the share that ended within the next six months. Real contract dates aren't public, so a date only shows when the news has reported one. Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
+  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talent radar">
   <p class="rintro"><b>FACEIT level 10 players: the best outside the pro pool, young players, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
@@ -372,7 +372,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
       <h2>Available now</h2>
       <div class="pfilters">
         <input type="search" id="mq" placeholder="Nickname, name or team" autocomplete="off" aria-label="Search available players">
-        <select id="mkind" aria-label="Availability"><option value="">Any availability</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported)</option><option value="likely">Likely to move</option><option value="trial">On trial or standing in</option></select>
+        <select id="mkind" aria-label="Availability"><option value="">Any availability</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported)</option><option value="likely">Likely to leave (50%+ in 6 months)</option><option value="trial">On trial or standing in</option></select>
         <select id="mrole" aria-label="Role"><option value="">Any role</option></select>
         <select id="mreg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
         <select id="mlvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
@@ -382,7 +382,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
       </div>
       <div class="phead"><span id="mcount"></span><button type="button" class="btn" id="mcsv">Download CSV</button><span id="mmsg" aria-live="polite"></span></div>
       <div class="tablewrap"><table class="ptable"><thead><tr id="mhr"></tr></thead><tbody id="mbody"></tbody></table></div>
-      <p class="small" style="margin-top:10px">Region is where Valve's rankings (VRS) place a player's country. "Likely to move": half or more of similar Liquipedia stints that had lasted this long ended within the next six months. Reported contract ends come from news articles, with the link on the profile.</p>
+      <p class="small" style="margin-top:10px">Region is where Valve's rankings (VRS) place a player's country. "Likely to move": a 50% or higher chance of leaving their team within six months, estimated from Liquipedia roster history. Reported contract ends come from news articles, with the link on the profile.</p>
     </div>
     <div>
       <h2>Transfers</h2>
@@ -436,7 +436,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
     <div class="cols">
     <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, familiarity (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
     <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months. Team ranks and ranked-match counts come from Valve's Regional Standings, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
-    <p><b>Availability and contracts.</b> Real contract dates aren't public in Counter-Strike. The chance of moving is an estimate: of pro-pool players' Liquipedia roster stints since 2019 that had lasted as long as this one, the share that ended within the next six months. Benchings and loans use their own history. When fewer than 25 similar stints lasted that long, the player shows as long-term with no estimate. Contract ends reported in the news are added by hand, with the link. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
+    <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
     <p><b>FACEIT and the talent radar.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
     </div>
   </details>
@@ -456,29 +456,42 @@ const lpUrl = p => "https://liquipedia.net/counterstrike/" + encodeURIComponent(
 const mon = s => s ? new Date(s.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(nick);
 const fmtN = v => v == null || v === "" ? "" : Number(v).toLocaleString("en");
-// contract: [since, kind, est. end lo, mid, hi, loan from, loan to, benched since, source]
-// extra.json adds per player: current team rank, % chance of moving within 6 months, a reported end
+// contract: [0 since, 1 kind, 2-4 months by which it's 25/50/75% likely they've left, 5 loan from,
+// 6 loan to, 7 benched since, 8 source, 9 % chance of leaving within 6 months, 10 within 12 months,
+// 11 warning signs, 12 reported contract end, 13 its source]. Data built before Dec 2026 stops at 8;
+// then the same estimate comes from extra.json (built in the same run as careers and the Market).
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const in6 = s => { if (!s) return false; const d = new Date(); d.setMonth(d.getMonth() + 6); return s.slice(0, 7) <= d.toISOString().slice(0, 7); };
-const CHANCENOTE = "An estimate, not a contract date: of pro-pool players' Liquipedia roster stints since 2019 that had lasted as long as this one, the share that ended within the next six months. Real contract dates aren't public.";
-const LONGNOTE = "Fewer than 25 similar roster stints since 2019 lasted this long, so there's no estimate.";
+const SIGN = {bench: "benched", left1: "a teammate left in the last 6 months", left2: "2 teammates left in the last 6 months",
+  left3: "3 or more teammates left in the last 6 months", hopper: "short stints before this team"};
+const signTxt = n => (n.signs || "").split(",").filter(x => SIGN[x]).map(x => SIGN[x]);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let busyTxt = "";     // when moves bunch up, from stats.contracts.by_month
+function busyMonths(by) {
+  if (!by || by.length !== 12) return "";
+  const hot = by.map(v => v >= 1.15), runs = [];
+  for (let i = 0; i < 12; i++) if (hot[i] && !hot[(i + 11) % 12]) { let j = i; while (hot[(j + 1) % 12] && (j + 1) % 12 !== i) j = (j + 1) % 12; runs.push(i === j ? MON[i] : `${MON[i]}–${MON[j]}`); }
+  return runs.length ? `Moves bunch up in ${runs.join(" and ")}.` : "";
+}
+const ESTNOTE = () => `An estimate, not a contract date: the chance they leave their team, learned from every Liquipedia roster stint on a pro team since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
+const pctTxt = v => v == null ? "" : v < 1 ? "<1%" : v > 99 ? ">99%" : v + "%";
+const BACKTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md";
 // Who could be had: free agents, benched players, reported ends within 6 months, trials, 50%+ chance of moving
 function avail(n) {
   if (n.status === "free") return {k: "free", t: "Free agent"};
   if (n.status === "benched" || n.ct[1] === "benched") return {k: "benched", t: "Benched"};
   if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : "Contract ends"} ${mon(n.rep)}`};
   if (n.status === "signed" && n.ct[1] === "trial") return {k: "trial", t: "On trial or standing in"};
-  if (n.status === "signed" && n.chance >= 50) return {k: "likely", t: `${n.chance}% chance of moving`};
+  if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months`};
   return null;
 }
 const AVK = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial"};
 function moveCell(n) {
-  if (n.rep && n.status === "signed") return `<span title="Reported in the news">ends ${esc(mon(n.rep))}</span> <span class="tag">reported</span>`;
-  if (n.chance != null) return `<span title="${esc(CHANCENOTE)}">${n.chance}%</span>`;
-  if (n.long) return `<span class="tag" title="${esc(LONGNOTE)}">long-term</span>`;
-  return "";
+  const ch = n.p12 != null ? `<span title="Within 6 months">${pctTxt(n.p6)}</span> · <b title="Within 12 months">${pctTxt(n.p12)}</b>` : "";
+  const rp = n.rep && ["signed", "benched"].includes(n.status) ? ` <span class="tag" title="Contract end reported publicly">to ${esc(mon(n.rep))}</span>` : "";
+  return ch + rp || (["signed", "benched"].includes(n.status) ? `<span class="small" title="No join date on Liquipedia, so no estimate">–</span>` : "");
 }
-const moveSort = n => n.rep && n.status === "signed" ? 101 : n.chance != null ? n.chance : n.long ? -1 : null;
+const moveSort = n => n.p12 ?? null;
 // where the player stands, in words: team, since when, loans and benchings, and the chance of moving
 function availHTML(n, big) {
   const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
@@ -492,14 +505,16 @@ function availHTML(n, big) {
   else if (c[1] === "benched" || n.status === "benched") line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}, benched${c[7] ? ` since ${mon(c[7])}` : ""}.`;
   else line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
   let more = "";
-  if (n.rep && n.status === "signed" || n.rep && n.status === "benched") {
-    more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "reportedly ends"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">source ↗</a>` : ""}${n.repOn ? ` <span class="small">(reported ${esc(day(n.repOn))})</span>` : ""}</p>`;
+  if (n.rep && ["signed", "benched"].includes(n.status)) {
+    more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "until"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">reported ↗</a>` : " (reported)"}</p>`;
   }
-  if (n.chance != null) {
-    const what = c[1] === "benched" || n.status === "benched" ? "of moving on from the bench" : c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`;
-    more += big ? `<div class="meter"><i><b style="width:${n.chance}%"></b></i><span>${n.chance}% chance ${what} in the next 6 months</span></div><p class="small">${esc(CHANCENOTE)}</p>`
-      : `<p>${n.chance}% chance ${what} in the next 6 months <span class="small" title="${esc(CHANCENOTE)}">(estimate ⓘ)</span></p>`;
-  } else if (n.long && ["signed", "benched"].includes(n.status)) more += `<p>Long-term: ${big ? esc(LONGNOTE) : `<span class="small" title="${esc(LONGNOTE)}">no estimate ⓘ</span>`}</p>`;
+  if (n.p6 != null && ["signed", "benched"].includes(n.status)) {
+    const what = c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`, signs = signTxt(n);
+    const odds = n.even ? ` Even odds they've left by ${mon(n.even)}.` : "";
+    more += big ? `<div class="meter"><i><b style="width:${Math.max(1, n.p6)}%"></b></i><span>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12</span></div>`
+        + (signs.length ? `<p>Signs: ${esc(signs.join("; "))}.</p>` : "") + `<p class="small">${esc(ESTNOTE())}${odds} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p>`
+      : `<p>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12.${odds}${signs.length ? ` Signs: ${esc(signs.join("; "))}.` : ""} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span></p>`;
+  }
   return big ? `<p class="big">${line}</p>${src ? `<p class="small">${src.trim()}</p>` : ""}${more}` : `<p class="meta">${line}${src}</p>${more ? `<div class="meta">${more}</div>` : ""}`;
 }
 function faceitHTML(n) {
@@ -548,10 +563,14 @@ function boot(d, x) {
     ct:a[21] || [], fc:a[22] || []}));
   for (const n of N) {
     const e = X.p[pKey(n)] || [];
-    n.rank = e[0] ?? null; n.vteam = e[1] || ""; n.chance = e[2] ?? null; n.long = e[3] === "long"; n.rep = e[4] || ""; n.repSrc = e[5] || ""; n.repOn = e[6] || "";
+    const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
+    n.rank = e[0] ?? null; n.vteam = e[1] || "";
+    n.p6 = (fresh ? c[9] : e[2]) ?? null; n.p12 = (fresh ? c[10] : e[3]) ?? null; n.signs = (fresh ? c[11] : e[4]) || "";
+    n.rep = (fresh ? c[12] : e[5]) || ""; n.repSrc = (fresh ? c[13] : e[6]) || ""; n.even = (fresh ? c[3] : e[7]) || "";
     KEY.set(pKey(n), n);
   }
   $("#upd").textContent = `Updated ${d.updated}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
+  busyTxt = busyMonths(d.stats && d.stats.contracts && d.stats.contracts.by_month);
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
   for (const n of N) n.deg = adj[n.i].length;
@@ -1232,7 +1251,7 @@ const COLS = [
   {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
-  {k: "move", l: "Moving in 6 mo", sort: moveSort, first: -1, tip: CHANCENOTE},
+  {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
 let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first
@@ -1250,9 +1269,10 @@ function filtered() {
   return N.filter(n => {
     if (pend === "loan" && n.ct[1] !== "loan") return false;
     if (pend === "avail" && !avail(n)) return false;
-    if (pend === "rep" && !(n.rep && n.status === "signed" && in6(n.rep))) return false;
-    if (pend === "likely" && !(n.chance >= 50)) return false;
-    if (pend === "long" && !n.long) return false;
+    if (pend === "rep" && !n.rep) return false;
+    // likely = a 50%+ chance, or a reported contract ending in that time
+    if (pend === "6" || pend === "12") { const m = +pend, d = new Date(); d.setMonth(d.getMonth() + m); const lim = d.toISOString().slice(0, 7);
+      if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 : n.p12) >= 50)) return false; }
     if (cc && n.cc !== cc) return false;
     if (!st && n.status === "unknown") return false;      // unclear players are hidden unless asked for
     if (st && st !== "all" && n.status !== st) return false;
@@ -1303,12 +1323,12 @@ $("#players").addEventListener("click", ev => {
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "move_chance_6m_pct", "reported_end", "reported_end_source", "on_loan_from", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.chance ?? (n.long ? "long-term" : ""), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
-    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve; FACEIT numbers from FACEIT; the move chance is an estimate.`;
+    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve; FACEIT numbers from FACEIT; leave chances are estimates.`;
   }
 });
 
@@ -1338,7 +1358,7 @@ function availDetail(n, a) {
   if (a.k === "free") return c[0] ? `since ${mon(c[0])}` : "";
   if (a.k === "benched") return `${esc(n.now)}${c[7] ? `, since ${mon(c[7])}` : ""}`;
   if (a.k === "ending") return `${esc(n.now)}, ends ${mon(n.rep)}`;
-  if (a.k === "likely") return `${esc(n.now)}, ${n.chance}% in 6 months`;
+  if (a.k === "likely") return `${esc(n.now)}, ${pctTxt(n.p6)} in 6 months`;
   return esc(n.now);
 }
 const availSince = (n, a) => a.k === "free" ? n.ct[0] || "" : a.k === "benched" ? n.ct[7] || n.ct[0] || "" : a.k === "ending" ? n.rep : "";
@@ -1429,12 +1449,12 @@ $("#market").addEventListener("click", async ev => {
   }
   else if (b.id === "mreset" || b.dataset.mclear) { ["mq", "mamin", "mamax"].forEach(id => $("#" + id).value = ""); ["mkind", "mrole", "mreg"].forEach(id => $("#" + id).value = ""); $("#mlvl").value = "9999"; $("#msort").value = "lvl"; renderMarket(); }
   else if (b.id === "mcsv") {
-    const head = ["nickname", "name", "availability", "detail", "country", "valve_region", "team_or_last_team", "roles", "age", "best_team_rank", "best_team", "move_chance_6m_pct", "reported_end", "reported_end_source", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "availability", "detail", "country", "valve_region", "team_or_last_team", "roles", "age", "best_team_rank", "best_team", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "reported_contract_source", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(mRows.map(([n, a]) => [n.nick, n.name, AVK[a.k], availDetail(n, a).replace(/&amp;/g, "&"), NAME[n.cc] || "", vrsName(n.cc), n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.bteam, n.chance ?? "", n.rep, n.repSrc, n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(mRows.map(([n, a]) => [n.nick, n.name, AVK[a.k], availDetail(n, a).replace(/&amp;/g, "&"), NAME[n.cc] || "", vrsName(n.cc), n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.bteam, n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.rep, n.repSrc, n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-market.csv"; document.body.append(a); a.click(); a.remove();
-    $("#mmsg").textContent = `Downloaded ${mRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; the move chance is an estimate.`;
+    $("#mmsg").textContent = `Downloaded ${mRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; leave chances are estimates.`;
   }
   else if (b.id === "mcopy") { try { await navigator.clipboard.writeText($("#mpost").value); $("#mpmsg").textContent = "Copied."; } catch (e) { $("#mpmsg").textContent = "Select the text and copy it."; } }
   else if (b.id === "mpostx") {
@@ -1485,7 +1505,7 @@ function renderCompare() {
     + row("Team now", it => esc(it.team))
     + row("Team rank now", it => n_(it, n => n.rank ? `#${n.rank} <span class="small">(Valve)</span>` : ""))
     + row("Best team rank", it => n_(it, n => n.best < 999 ? `#${n.best} <span class="small">${esc(n.bteam)}, ${mon(n.bdate)}</span>` : ""))
-    + row("Moving in 6 months", it => n_(it, n => moveCell(n)))
+    + row("Leave chance 6 · 12 mo", it => n_(it, n => moveCell(n)))
     + row("Role", it => esc(roleTxt(it.roles)))
     + row("Age", it => it.age === "" || it.age == null ? "" : String(it.age))
     + row("Country", it => `<span class="fl">${flag(it.cc)}</span> ${esc(NAME[it.cc] || RC(it.cc))}${vrsName(it.cc) ? ` <span class="small">· ${esc(vrsName(it.cc))} (VRS)</span>` : ""}`)
@@ -1511,11 +1531,11 @@ $("#shortlist").addEventListener("click", ev => {
     clearArmed = false; b.textContent = "Clear shortlist"; SL = []; cmpSel.clear(); saveSL(); renderShortlist(); $("#smsg").textContent = "Shortlist cleared. Your notes are kept on the profiles.";
   }
   else if (b.id === "scsv") {
-    const head = ["nickname", "name", "availability", "team", "team_rank_now", "best_team_rank", "move_chance_6m_pct", "reported_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "player_pool_link"];
+    const head = ["nickname", "name", "availability", "team", "team_rank_now", "best_team_rank", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "player_pool_link"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const base = location.href.split("#")[0];
     const lines = [head.join(",")].concat(SL.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (SL.find(x => x.k === it.k).s || {}).page || "";
-      return [it.nick, it.name, availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n ? n.chance ?? "" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
+      return [it.nick, it.name, availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
         n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", NOTES[it.k] || "", page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-shortlist.csv"; document.body.append(a); a.click(); a.remove();

@@ -69,7 +69,7 @@ jobs:
         if: inputs.mode != 'sample'
         run: |
           if python -c "import json,sys; s=json.load(open('data/liquipedia/_state.json')); sys.exit(0 if all(s.get(t,{}).get('done') for t in ('player','squadplayer')) else 1)"; then
-            pip install --quiet pycountry
+            pip install --quiet pycountry numpy
             (cd scripts/layout && npm ci --silent)
             python scripts/build_map.py
           else

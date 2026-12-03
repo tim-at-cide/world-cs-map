@@ -5,9 +5,11 @@ build writes these files too. Only Liquipedia and Valve data goes in (no FACEIT)
 the files can also be rebuilt locally without touching map/data.json.
 
 Writes
-  map/extra.json    loaded with the map: per player the current team's Valve rank, the
-                    chance of moving within 6 months, a reported contract end; and
-                    Valve's region for each country (VRS)
+  map/extra.json    loaded with the map: per player the current team's Valve rank and a
+                    copy of the contract estimate (contract_model.py: chance of leaving
+                    within 6 / 12 months, warning signs, reported end), so the page has
+                    it even while map/data.json is from an older build; and Valve's
+                    region for each country (VRS)
   map/careers.json  loaded with the first profile: every Liquipedia roster stint, and
                     the team's Valve rank in each monthly table the player was on
   map/market.json   loaded with the Market tab: Liquipedia transfers of the last 120 days
@@ -16,7 +18,6 @@ Players are keyed like the page does: Liquipedia page, else "nickname|country".
 """
 from __future__ import annotations
 
-import csv
 import gzip
 import json
 import re
@@ -36,7 +37,6 @@ def strict_team(s: str) -> str:
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\(.*?\)", " ", s.replace("_", " "))
     return re.sub(r"[^a-z0-9]", "", NOISE.sub(" ", s))
-REPORTED = Path("data") / "contracts" / "reported.csv"
 
 
 def load_valve(root: Path):
@@ -55,7 +55,7 @@ def key_of(n: dict) -> str:
     return n["page"] or f"{n['nick']}|{n['cc']}"
 
 
-def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player: dict, tenure, transfers: list[dict],
+def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player: dict, transfers: list[dict],
                    people: dict, country_code, norm, norm_team, team_name, parse_date, vrs_top: int = 150) -> None:
     V = load_valve(root)
     snaps = V["snapshots"] if V else {}
@@ -121,40 +121,16 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         last = series[i].get(latest[:7]) if latest else None
         return last
 
-    # ---- contract ends reported in the news (data/contracts/reported.csv, kept by hand)
-    reported = {}
-    rf = root / REPORTED
-    if rf.exists():
-        with rf.open(encoding="utf-8") as fh:
-            for r in csv.DictReader(line for line in fh if not line.startswith("#")):
-                if r.get("liquipedia_page") and r.get("ends"):
-                    reported[r["liquipedia_page"].strip()] = r
-
-    extra, n_chance, n_long, n_rank, n_rep = {}, 0, 0, 0, 0
+    # ---- per player: the current team's rank, and the contract estimate from data.json's
+    # contract field ([9] 6-month %, [10] 12-month %, [11] signs, [12] reported end, [13] source,
+    # [3] month by which it's even odds they've left)
+    extra, n_rank = {}, 0
     for i, n in enumerate(nodes):
         c = n["contract"] or []
-        kind = c[1] if len(c) > 1 else ""
-        pct, how = None, ""
-        if kind == "signed":
-            pct, how = tenure.chance("reg", parse_date(c[0]))
-        elif kind == "benched" and c[7]:
-            pct, how = tenure.chance("bench", parse_date(c[7]))
-        elif kind == "loan" and c[0]:
-            pct, how = tenure.chance("loan", parse_date(c[0]))
-        n_chance += pct is not None
-        n_long += how == "long"
         cr = current_rank(i, n)
         n_rank += cr is not None
-        rep = reported.get(n["page"]) if n["page"] and n["status"] in ("signed", "benched") else None
-        if rep:
-            cur_team = strict_team(n["now"])
-            rt = strict_team(rep.get("team") or "")
-            if not rt or not (rt == cur_team or (len(rt) >= 5 and (rt in cur_team or cur_team in rt))):
-                rep = None       # the report is about a team the player has since left
-        n_rep += rep is not None
-        row = [cr[0] if cr else None, cr[1] if cr else "", pct, how,
-               (rep["ends"].strip()[:10] if rep else ""), (rep.get("source") or "").strip() if rep else "",
-               (rep.get("reported_on") or "").strip() if rep else ""]
+        get = lambda k: c[k] if len(c) > k else None
+        row = [cr[0] if cr else None, cr[1] if cr else "", get(9), get(10), get(11) or "", get(12) or "", get(13) or "", get(3) or ""]
         if any(v not in (None, "") for v in row):
             extra[keys[i]] = row
 
@@ -165,9 +141,9 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         # Valve's region for each country: 0 Europe, 1 Americas, 2 Asia, -1 Africa (counted
         # toward the lowest-priority region on the roster)
         "vrs": dict(sorted(vrs.items())),
-        # key -> [current team's Valve rank, Valve's team name, % chance of moving within
-        # 6 months, "long" when too few stints lasted this long, reported end, its source,
-        # reported on]
+        # key -> [current team's Valve rank, Valve's team name, % chance of leaving within 6
+        # months, within 12 months, warning signs, reported contract end, its source, month by
+        # which it's even odds they've left]
         "p": extra,
     }
     (root / "map" / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -231,5 +207,4 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
               # team, role at the new team, source link, Valve rank of the old team, of the new team]
               "transfers": feed}
     (root / "map" / "market.json").write_text(json.dumps(market, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}, move chance for {n_chance:,} "
-          f"({n_long} long-timers), {n_rep} reported contract ends; Market: {len(feed):,} transfers since {cutoff}")
+    print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}; Market: {len(feed):,} transfers since {cutoff}")
