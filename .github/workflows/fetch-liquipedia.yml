@@ -30,7 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      # Check out the branch as it is now: a run that waited in the data-update queue
+      # would otherwise start from the commit that was current when it was triggered
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@v6
         with:
@@ -87,5 +91,7 @@ jobs:
             exit 0
           fi
           git commit -m "Update Liquipedia data and map (${{ inputs.mode || 'full' }})"
-          git pull --rebase
+          # If another update pushed during this run, keep this run's freshly built
+          # files where both changed the same generated file (map/*.json, data/build)
+          git pull --rebase -X theirs
           git push
