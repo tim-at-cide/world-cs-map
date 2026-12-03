@@ -12,7 +12,7 @@ Who is on it: everyone on a Valve top-150 roster since 2024, plus active free ag
 
 Tabs on the same page: **Map**, **Players** (a sortable, filterable table with CSV download), **Talent radar** (young players and the best FACEIT players outside the pro pool, from `map/radar.json`) and **Team builder** (five players and a coach, chemistry, and a picture to share).
 
-Each player shows when they joined their team, loans, benchings and an **estimated end** of their current stint. Real contract dates aren't public in Counter-Strike, so the estimate comes from how long similar Liquipedia roster stints lasted.
+Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
 ## Data sources
 
@@ -24,10 +24,11 @@ Each player shows when they joined their team, loans, benchings and an **estimat
 ## Building the map
 
 ```
-python3 scripts/build_map.py      # needs: pip install pycountry; cd scripts/layout && npm install
+python3 scripts/build_map.py          # needs: pip install pycountry numpy; cd scripts/layout && npm install
+python3 scripts/contract_backtest.py  # scores the contract estimate against past moves, writes docs/contract-backtest.md
 ```
 
-Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates, FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) come from `scripts/build_extras.py`.
+Both fetch workflows run this automatically after each full run. `build_map.py` matches each Valve player to a Liquipedia page, adds active free agents, works out links and scores, and writes `data/build/players.csv` and `data/build/match_review.csv` (Valve players that need a look). `scripts/layout/layout.mjs` then places countries and players and writes `map/data.json`. Contract estimates come from `scripts/contract_model.py`; FACEIT links and the talent radar (`map/radar.json`, plus `data/build/faceit_review.csv`) from `scripts/build_extras.py`.
 
 ## How the Liquipedia data is fetched
 

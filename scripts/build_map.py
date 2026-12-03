@@ -14,9 +14,10 @@ Players on the map: everyone in the Valve pro pool (on a Valve-ranked roster sin
 2024), plus active free agents: Liquipedia lists them as active, they have no team,
 and they left a team in the last 12 months that a pro-pool player has played for.
 
-Each player also gets contract details (team since, loan, benched since, an estimated
-end from how long similar stints lasted) and their FACEIT account, level and Elo when
-data/faceit/ exists (scripts/fetch_faceit.py). See build_extras.py.
+Each player also gets contract details (team since, loan, benched since, the chance of
+leaving within 6 and 12 months, learned from Liquipedia roster history, and any publicly
+reported contract end) and their FACEIT account, level and Elo when data/faceit/ exists
+(scripts/fetch_faceit.py). See build_extras.py and contract_model.py.
 
 Writes data/build/graph.json, then runs scripts/layout/layout.mjs to place countries
 and players, which writes map/data.json. Also writes map/radar.json for the talent
@@ -38,8 +39,9 @@ from pathlib import Path
 
 import pycountry
 
-from build_extras import (RADAR_MAX_AGE, Tenure, age_on, contract_info, elo_change, load_faceit,
-                          pack_contract, profile_faceit, transfer_index, womens_circuit)
+from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
+                          load_faceit, pack_contract, profile_faceit, transfer_index, womens_circuit)
+from contract_model import Estimator, Roster, load_reported
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -103,6 +105,52 @@ def team_name(page: str) -> str:
 
 def month(d: date | None) -> str:
     return d.strftime("%Y-%m") if d else ""
+
+
+def liquipedia_today() -> date:
+    """The day the Liquipedia player and roster tables were last pulled."""
+    state = json.loads((LP_DIR / "_state.json").read_text()) if (LP_DIR / "_state.json").exists() else {}
+    finished = [state.get(t, {}).get("finished_at") for t in ("player", "squadplayer")]
+    if not all(finished):
+        sys.exit("The Liquipedia pull isn't finished yet (player and squadplayer tables needed).")
+    return max(datetime.fromisoformat(f).date() for f in finished)
+
+
+def read_stints(squad: list[dict], P: dict, today: date) -> dict[str, list[dict]]:
+    """Liquipedia page -> roster stints (player and staff), from the squadplayer rows."""
+    stints_by_player = defaultdict(list)
+    for s in squad:
+        link = (s.get("link") or "").replace(" ", "_")
+        if not link:
+            continue
+        if link not in P:
+            # links can use a redirect or different capitalisation
+            alt = link[:1].upper() + link[1:]
+            link = alt if alt in P else link
+        start = parse_date(s.get("joindate"))
+        leave = parse_date(s.get("leavedate"))
+        inactive = parse_date(s.get("inactivedate"))
+        status = (s.get("status") or "").lower()
+        current = leave is None and status in ("active", "inactive", "")
+        end = leave or (today if current else None)
+        play_end = min(x for x in (end, inactive) if x) if (end or inactive) else None
+        if link.lower().startswith(("wikipedia:", "w:")):
+            continue
+        kind = (s.get("type") or "player").lower()
+        if kind == "player" and STAFF_ROLE.search(s.get("role") or ""):
+            kind = "staff"
+        ex = s.get("extradata") if isinstance(s.get("extradata"), dict) else {}
+        # "2023-??-??" on the page: only the year is known, stored as 1 January
+        rough = any("-??-??" in str(ex.get(k) or "") for k in ("joindatedisplay", "leavedatedisplay"))
+        stints_by_player[link].append({
+            "team": s["pagename"], "type": kind,
+            "start": start, "end": end, "play_end": play_end, "status": status,
+            "current": current, "benched": current and (status == "inactive" or inactive is not None),
+            "role": s.get("role") or "", "id": s.get("id") or "",
+            "inactive": inactive, "loanedto": ex.get("loanedto") or "",
+            "leave": leave, "nat": s.get("nationality") or "", "rough": rough,
+        })
+    return stints_by_player
 
 
 # --------------------------------------------------------------- countries
@@ -209,11 +257,7 @@ def load_complement():
 
 def main() -> None:
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    state = json.loads((LP_DIR / "_state.json").read_text()) if (LP_DIR / "_state.json").exists() else {}
-    finished = [state.get(t, {}).get("finished_at") for t in ("player", "squadplayer")]
-    if not all(finished):
-        sys.exit("The Liquipedia pull isn't finished yet (player and squadplayer tables needed).")
-    today = max(datetime.fromisoformat(f).date() for f in finished)
+    today = liquipedia_today()
 
     comp_countries, valve, valve_edges, old_clusters = load_complement()
     C = Countries(comp_countries)
@@ -224,35 +268,7 @@ def main() -> None:
 
     P = {p["pagename"]: p for p in lp_players}
     P_ROSTER: dict[str, dict] = {}
-    stints_by_player = defaultdict(list)    # page -> stints
-    for s in squad:
-        link = (s.get("link") or "").replace(" ", "_")
-        if not link:
-            continue
-        if link not in P:
-            # links can use a redirect or different capitalisation
-            alt = link[:1].upper() + link[1:]
-            link = alt if alt in P else link
-        start = parse_date(s.get("joindate"))
-        leave = parse_date(s.get("leavedate"))
-        inactive = parse_date(s.get("inactivedate"))
-        status = (s.get("status") or "").lower()
-        current = leave is None and status in ("active", "inactive", "")
-        end = leave or (today if current else None)
-        play_end = min(x for x in (end, inactive) if x) if (end or inactive) else None
-        if link.lower().startswith(("wikipedia:", "w:")):
-            continue
-        kind = (s.get("type") or "player").lower()
-        if kind == "player" and STAFF_ROLE.search(s.get("role") or ""):
-            kind = "staff"
-        ex = s.get("extradata") if isinstance(s.get("extradata"), dict) else {}
-        stints_by_player[link].append({
-            "team": s["pagename"], "type": kind,
-            "start": start, "end": end, "play_end": play_end, "status": status,
-            "current": current, "benched": current and (status == "inactive" or inactive is not None),
-            "role": s.get("role") or "", "id": s.get("id") or "",
-            "inactive": inactive, "loanedto": ex.get("loanedto") or "",
-        })
+    stints_by_player = read_stints(squad, P, today)
 
     # Liquipedia only fills the player table for pages with the newer profile box.
     # Older and lower-tier players exist only in roster rows, which still carry the
@@ -411,9 +427,11 @@ def main() -> None:
     print(f"Active free agents added: {added:,}")
     print(f"Women's circuit left out: {len(w_teams)} teams, {len(w_players):,} players ({w_out} were in the Valve pool); teams in data/build/womens_teams.txt")
 
-    # ---- contracts: how long stints of pro-pool players have lasted since 2019
-    tenure = Tenure(stints_by_player, [i["page"] for i in pool.values() if i["page"]], today)
-    print(f"Contract estimates from {tenure.n['stints']:,} stints, {tenure.n['benchings']:,} benchings, {tenure.n['loans']:,} loans")
+    # ---- contracts: learned from every stint on a pro team since 2019 (contract_model.py)
+    est = Estimator(Roster(stints_by_player, P, pro_teams - w_teams, today), today)
+    print(f"Contract estimates learned from {est.n['stints']:,} stints on pro teams, {est.n['player_months']:,} player-months, {est.n['moves']:,} moves")
+    reported = load_reported(ROOT / "data" / "contracts" / "reported.csv")
+    late_reported: list[str] = []
     tmpl = {}     # team template -> team page, to name the team a player is loaned to
     for s in squad:
         if s.get("teamtemplate") and s.get("pagename"):
@@ -508,12 +526,13 @@ def main() -> None:
             others, roles, name, birth, earnings = [], [], "", None, 0
             status = {"signed": "signed", "free": "free"}.get(v["status"], "unknown")
             now = v["now"]
-        contract = {"since": "", "kind": "", "lo": "", "mid": "", "hi": "", "from": "", "to": "", "bench": "", "src": "", "team": ""}
+        contract = dict(EMPTY_CONTRACT)
         if p:
-            contract = contract_info(sts, status, tenure, tmpl, team_name, tidx,
+            contract = contract_info(page, sts, status, est, tmpl, team_name, tidx,
                                      {norm(page.split("_(")[0]), norm(nick)}, norm_team)
             if contract["kind"] == "loan" and contract["team"] and status == "signed":
                 now = team_name(contract["team"])     # where a loaned player actually plays
+            add_reported(contract, reported.get(page, []), team_name, norm_team, today, late_reported)
         if p and v and nat_src == "lp" and cc != v["cc"]:
             review.append([v["nick"], v["cc"], page, f"nationality differs: Liquipedia {cc}, earlier lookup {v['cc']} (Liquipedia used)", ""])
         src_count[nat_src] += 1
@@ -625,6 +644,8 @@ def main() -> None:
         p2 = 10 if now else 0
         edges.append([pair[0], pair[1], round(p0 + p1 + p2), months, ve["n"], periods, now, p0, p1, p2, ve["teams"]])
         extra += 1
+    n_rep = sum(1 for n in nodes if n["contract"][12])
+    print(f"Reported contract ends shown: {n_rep}" + (f"; passed but still on the team: {'; '.join(late_reported)}" if late_reported else ""))
     print(f"Links: {len(edges) - extra:,} from Liquipedia rosters, {extra:,} from Valve lineups (players without a Liquipedia page)")
 
     # ---- coaches for the team builder: anyone with a coaching role on a pro-pool team
@@ -852,7 +873,7 @@ def main() -> None:
         "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
                   "free_agents_added": added, "natsrc": dict(src_count),
                   "links_lp": len(edges) - extra, "links_valve": extra, "faceit_linked": linked,
-                  "tenure": tenure.n},
+                  "contracts": est.n},
     }
     (BUILD_DIR / "graph.json").write_text(json.dumps(graph, ensure_ascii=False, default=str), encoding="utf-8")
 

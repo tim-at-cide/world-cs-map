@@ -1,0 +1,10 @@
+# Contract ends that a team, player or trusted outlet has announced publicly. Kept by hand.
+# One row per announcement. The map shows it instead of the estimate while the player is on that team.
+# page: the player's Liquipedia page name (as in the page's address, e.g. Aleksib or S1mple)
+# team: the team the contract is with (Liquipedia team name)
+# ends: YYYY-MM-DD, or YYYY-MM if only the month was given (e.g. "until the end of 2027" = 2027-12)
+# source: a link to the announcement
+# added: the day you added the row; note: anything worth knowing (e.g. "option for one more year")
+page,team,ends,source,added,note
+ZywOo,Team Vitality,2028-12,https://vitality.gg/en/blogs/presse/legacy-becomes-legendary-team-vitality-prolonge-zywoo-et-apex-duo-francais-de-classe-mondiale-jusqu-en-2028,2026-12-03,"Announced 19 Aug 2026: ""until 2028"", reported as the end of 2028"
+ApEX,Team Vitality,2028-12,https://vitality.gg/en/blogs/presse/legacy-becomes-legendary-team-vitality-prolonge-zywoo-et-apex-duo-francais-de-classe-mondiale-jusqu-en-2028,2026-12-03,"Announced 19 Aug 2026: ""until 2028"", reported as the end of 2028"

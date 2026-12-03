@@ -87,7 +87,8 @@ const out = {
   // 0 nick, 1 cc, 2 est, 3 tier, 4 best, 5 bteam, 6 bdate, 7 status, 8 now, 9 last, 10 m,
   // 11 x, 12 y, 13 r, 14 Liquipedia page, 15 name, 16 birth date, 17 roles,
   // 18 nationality source, 19 other nationalities, 20 earnings (USD),
-  // 21 contract [since, kind, est. end lo, mid, hi, loan from, loan to, benched since, source],
+  // 21 contract [since, kind, 25/50/75% months, loan from, loan to, benched since, source,
+  //    % leaving within 6 months, within 12, warning signs, reported end, its source],
   // 22 FACEIT [id, nickname, Elo, level, how linked] or []
   nodes: g.nodes.map((n, i) => { const [x, y] = pos.get(i); return [
     n.nick, n.cc, n.est, n.tier, n.best, n.bteam, n.bdate, n.status, n.now, n.last, n.m,

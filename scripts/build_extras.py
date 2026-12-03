@@ -3,10 +3,11 @@
 Contracts
   Real contract dates in Counter-Strike aren't public. What is public: when a player
   joined (Liquipedia rosters), loans and benchings, and the transfer announcement.
-  The estimated end comes from how long similar Liquipedia roster stints lasted
-  (Kaplan-Meier, so stints still running count too): given how long a player has
-  been on the team, the date by which half of similar stints had ended, with the
-  25% and 75% dates as the range. Benchings and loans get their own curves.
+  The chance of leaving within 6 and 12 months, and when, comes from
+  contract_model.py, learned from Liquipedia roster history and checked against what
+  really happened (scripts/contract_backtest.py, docs/contract-backtest.md).
+  Contract ends that a team or player announced publicly come from
+  data/contracts/reported.csv, kept by hand.
 
 FACEIT
   data/faceit/ comes from scripts/fetch_faceit.py. A map player's FACEIT account is
@@ -33,77 +34,6 @@ STAFF_ROLE = re.compile(r"coach|analyst|manager|psycholog|owner|ceo|founder|dire
 RADAR_MAX_AGE = 23
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 STEAM = re.compile(r"/profiles/(\d{17})")
-
-
-# ------------------------------------------------------------- tenure curves
-
-def km(obs: list[tuple[int, int]]) -> list[tuple[int, float]]:
-    """Kaplan-Meier survival curve from (days, ended) pairs."""
-    obs = sorted(obs)
-    at_risk, s, out, i = len(obs), 1.0, [(0, 1.0)], 0
-    while i < len(obs):
-        t, ended, n = obs[i][0], 0, 0
-        while i < len(obs) and obs[i][0] == t:
-            ended += obs[i][1]; n += 1; i += 1
-        if ended and at_risk:
-            s *= 1 - ended / at_risk
-            out.append((t, s))
-        at_risk -= n
-    return out
-
-
-def after(curve, t: int, frac: float) -> int | None:
-    """Days at which the share of stints still running, among those that lasted t
-    days, falls to frac. None when the data never gets that low."""
-    st = next((s for x, s in reversed(curve) if x <= t), 1.0)
-    if st <= 0:
-        return None
-    for x, s in curve:
-        if x > t and s / st <= frac:
-            return x
-    return None
-
-
-class Tenure:
-    def __init__(self, stints_by_player: dict, pages, today: date, since: date = date(2019, 1, 1)):
-        self.today = today
-        reg, bench, loan = [], [], []
-        for page in pages:
-            for s in stints_by_player.get(page, []):
-                if s["type"] != "player" or not s["start"] or s["start"] < since:
-                    continue
-                if s["current"]:
-                    dur, ended = (today - s["start"]).days, 0
-                elif s["end"] and (s["end"] - s["start"]).days >= 14:
-                    dur, ended = (s["end"] - s["start"]).days, 1
-                else:
-                    continue
-                if s.get("loanedto") or LOAN_ROLE.search(s["role"] or ""):
-                    loan.append((dur, ended))
-                    continue
-                if TEMP_ROLE.search(s["role"] or ""):
-                    continue
-                reg.append((dur, ended))
-                ina = s.get("inactive")
-                if ina and ina >= s["start"]:
-                    if s["current"]:
-                        bench.append(((today - ina).days, 0))
-                    elif s["end"] and s["end"] >= ina:
-                        bench.append(((s["end"] - ina).days, 1))
-        self.n = {"stints": len(reg), "benchings": len(bench), "loans": len(loan)}
-        self.curves = {"reg": km(reg), "bench": km(bench), "loan": km(loan) if len(loan) >= 40 else km(reg)}
-
-    def estimate(self, kind: str, start: date | None):
-        """(lo, mid, hi) as YYYY-MM, or empty strings where the data runs out."""
-        if not start:
-            return "", "", ""
-        c = self.curves[kind]
-        t = max(0, (self.today - start).days)
-        out = []
-        for frac in (0.75, 0.5, 0.25):
-            d = after(c, t, frac)
-            out.append((start + timedelta(days=d)).strftime("%Y-%m") if d is not None else "")
-        return tuple(out)
 
 
 # ----------------------------------------------------------------- contracts
@@ -139,11 +69,16 @@ def find_source(tidx, keys, when: date | None, team: str, side: str, norm_team) 
     return best[1] if best else ""
 
 
-def contract_info(sts, status: str, tenure: Tenure, tmpl: dict, team_name, tidx, keys, norm_team):
-    """[since, kind, est lo, est mid, est hi, loan from, loan to, benched since, source]
-    kind: signed, loan, benched, trial, free, or "" when nothing is known."""
+EMPTY_CONTRACT = {"since": "", "kind": "", "lo": "", "mid": "", "hi": "", "from": "", "to": "", "bench": "", "src": "",
+                  "team": "", "p6": None, "p12": None, "flags": [], "rep": "", "rep_src": ""}
+
+
+def contract_info(page: str, sts, status: str, est, tmpl: dict, team_name, tidx, keys, norm_team):
+    """Team since, loan, benched since, transfer source, and the estimate from
+    contract_model.Estimator: chance of leaving within 6 / 12 months, the months by
+    which it's 25/50/75% likely they've left, and the warning signs. kind: signed, loan, benched, trial, free, or "" when nothing is known."""
     cur = [s for s in sts if s["current"] and s["type"] == "player"]
-    out = {"since": "", "kind": "", "lo": "", "mid": "", "hi": "", "from": "", "to": "", "bench": "", "src": "", "team": ""}
+    out = dict(EMPTY_CONTRACT)
     if not cur:
         if status == "free":
             last = max((s for s in sts if s["end"] and s["type"] == "player"), key=lambda s: s["end"], default=None)
@@ -159,8 +94,8 @@ def contract_info(sts, status: str, tenure: Tenure, tmpl: dict, team_name, tidx,
         out["to"] = team_name(tmpl.get(parent["loanedto"].lower(), parent["loanedto"]))
         s = pick(playing) if playing else parent
         out.update(kind="loan", since=s["start"].isoformat() if s["start"] and playing else "", team=s["team"] if playing else "")
-        if playing:
-            out["lo"], out["mid"], out["hi"] = tenure.estimate("loan", s["start"])
+        if playing and s["start"]:
+            out.update(est.estimate(page, s, loan=True))
             out["src"] = find_source(tidx, keys, s["start"], s["team"], "to", norm_team)
         return out
     s = pick(cur)
@@ -168,23 +103,46 @@ def contract_info(sts, status: str, tenure: Tenure, tmpl: dict, team_name, tidx,
                src=find_source(tidx, keys, s["start"], s["team"], "to", norm_team))
     if LOAN_ROLE.search(s["role"] or ""):
         out["kind"] = "loan"
-        out["lo"], out["mid"], out["hi"] = tenure.estimate("loan", s["start"])
+        if s["start"]:
+            out.update(est.estimate(page, s, loan=True))
     elif TEMP_ROLE.search(s["role"] or ""):
         out["kind"] = "trial"
     elif s["benched"]:
         out["kind"] = "benched"
         ina = s.get("inactive")
         out["bench"] = ina.isoformat() if ina else ""
-        if ina:
-            out["lo"], out["mid"], out["hi"] = tenure.estimate("bench", ina)
+        if s["start"]:
+            out.update(est.estimate(page, s if ina else dict(s, inactive=est.today - timedelta(days=1))))
     else:
         out["kind"] = "signed"
-        out["lo"], out["mid"], out["hi"] = tenure.estimate("reg", s["start"])
+        if s["start"]:
+            out.update(est.estimate(page, s))
     return out
 
 
+def add_reported(c: dict, rows: list[dict], team_name, norm_team, today: date, late: list):
+    """A contract end the team or player announced (data/contracts/reported.csv), when
+    it is for the team the player is on now."""
+    if not rows or not c["team"] or c["kind"] in ("free", ""):
+        return
+    nt = norm_team(c["team"])
+    mine = [r for r in rows if norm_team(r.get("team") or "") and
+            (norm_team(r["team"]) == nt or norm_team(r["team"]) in nt or nt in norm_team(r["team"]))]
+    if not mine:
+        return
+    r = max(mine, key=lambda r: r["ends"])
+    if r["ends"] < today.isoformat()[:len(r["ends"])]:
+        late.append(f"{r['page']} ({team_name(c['team'])}): reported end {r['ends']} has passed")
+        return
+    c["rep"], c["rep_src"] = r["ends"], r.get("source") or ""
+
+
 def pack_contract(c: dict, team_name) -> list:
-    return [c["since"], c["kind"], c["lo"], c["mid"], c["hi"], c["from"], c["to"], c["bench"], c["src"]]
+    """0 since, 1 kind, 2-4 months by which it's 25/50/75% likely they've left, 5 loan from,
+    6 loan to, 7 benched since, 8 source, 9 chance of leaving within 6 months (%),
+    10 within 12 months (%), 11 warning signs, 12 reported end, 13 its source"""
+    return [c["since"], c["kind"], c["lo"], c["mid"], c["hi"], c["from"], c["to"], c["bench"], c["src"],
+            c["p6"], c["p12"], ",".join(c["flags"]), c["rep"], c["rep_src"]]
 
 
 # -------------------------------------------------------------------- FACEIT
