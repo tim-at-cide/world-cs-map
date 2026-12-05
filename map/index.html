@@ -278,6 +278,17 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .tx small{display:block;color:var(--mut);font-size:13px}
 .tx .lnk{font-size:14.5px;padding:0}
 .tx a.src{color:var(--mut);font-size:13px;text-decoration:none}.tx a.src:hover{color:var(--acc)}
+.feed.short{max-height:60dvh}
+.fee{display:inline-block;font-size:12.5px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:2px;white-space:nowrap;vertical-align:1px}
+.fee.official{border-color:var(--ink)}.fee.rumour{border-style:dashed;color:var(--mut)}.fee.denied{color:var(--mut)}
+.rst{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}.rst.open{color:var(--acc)}
+.tx.rm.stale,.tx.rm.happened,.tx.rm.elsewhere,.tx.rm.dead,.tx.rm.denied{opacity:.72}
+ul.claims{list-style:none;margin:6px 0 2px;padding:0;font-size:13.5px}
+ul.claims li{padding:6px 0;border-top:1px solid var(--line)}ul.claims li small{display:block;color:var(--mut);font-size:12.5px}
+ul.claims a{color:var(--mut)}
+details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px}
+.feeb{padding:9px 0;border-bottom:1px solid var(--line)}.feeb:last-child{border-bottom:0}.feeb p{margin:0}
+.rumr{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.rumr small{display:block;color:var(--mut);font-size:13px}
 .post{width:100%;min-height:150px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--land);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin-top:8px}
 /* shortlist and compare */
 .ptable td.nt textarea{width:18em;min-height:42px;height:42px;font:14px/1.35 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 9px;resize:vertical;vertical-align:middle}
@@ -369,7 +380,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   <p class="small" id="rnote" style="margin-top:10px"></p>
 </section>
 <section class="band market" id="market" hidden aria-label="Market">
-  <p class="rintro"><b>Who's available and who's moving.</b> Free agents, benched players, contracts the news says end soon and players likely to move, next to Liquipedia's latest transfers. <span id="mupd"></span></p>
+  <p class="rintro"><b>Who's available and who's moving.</b> Free agents, benched players, contracts the news says end soon and players likely to move, next to Liquipedia's latest transfers, the rumours and what teams have paid. <span id="mupd"></span></p>
   <div class="mgrid">
     <div>
       <h2>Available now</h2>
@@ -398,9 +409,19 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
       <div class="feed" id="feed"></div>
       <h3 style="font:700 15px 'Archivo',sans-serif;margin:22px 0 4px">This week's post</h3>
       <p class="small" style="margin:0">The week's moves involving top 50 teams and the best free agents, short enough for one post on X.</p>
+      <label class="small" style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="mprum"> Add open rumours (marked as rumours)</label>
       <textarea class="post" id="mpost" aria-label="Text for a post on X"></textarea>
       <div class="acts2"><button type="button" class="pri" id="mpostx">Post on X</button><button type="button" id="mcopy">Copy text</button></div>
       <p class="small" id="mpmsg" aria-live="polite"></p>
+      <h2 style="margin-top:30px">Rumours</h2>
+      <p class="small" style="margin:0 0 8px">Moves that are talked about but not confirmed, with who said it and the link. A rumour closes when Liquipedia records the move.</p>
+      <div class="pfilters"><select id="rmstate" aria-label="Which rumours"><option value="open">Open rumours</option><option value="all">All, with closed ones</option></select></div>
+      <div class="phead"><span id="rmcount"></span></div>
+      <div class="feed short" id="rmfeed"></div>
+      <h2 style="margin-top:30px">Reported fees</h2>
+      <p class="small" style="margin:0 0 8px">What teams paid, as reported. The most trusted claim is shown (official, then reported, then rumour); open a row for every claim, denials too. Dollar figures are shown in euros at the ECB rate of the month of the move (≈).</p>
+      <div class="phead"><span id="fecount"></span></div>
+      <div class="feed short" id="fefeed"></div>
     </div>
   </div>
 </section>
@@ -1116,6 +1137,7 @@ function openProfile(k, push) {
   setView("profile", false); renderProfile(); window.scrollTo({top: 0});
   const n = KEY.get(k);
   if (!CAR) loadCareers().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
+  if (!MK) loadMarket();     // rumours about the player (re-renders the profile when it arrives)
   if (!R && (k.startsWith("fc:") || (n && n.fc.length))) loadRadar().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
 }
 const ym2i = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
@@ -1124,8 +1146,10 @@ const nowTxt = o => o.status === "signed" ? `now ${o.now}` : o.status === "bench
 function careerHTML(n) {
   if (!CAR) return `<p class="small">Loading the career…</p>`;
   const c = CAR[pKey(n)];
-  if (!c || (!c.s.length && !c.r.length)) return `<p class="small">${n.page ? "No roster history on Liquipedia." : "No Liquipedia page, so no roster history."}</p>`;
+  if (!c || (!c.s.length && !c.r.length && !c.f)) return `<p class="small">${n.page ? "No roster history on Liquipedia." : "No Liquipedia page, so no roster history."}</p>`;
   let html = "";
+  // a reported fee for the move that started a stint: same team, within two months
+  const feeOf = s => (c.f || []).find(m => m.to === s[0] && Math.abs(ym2i(m.d) - ym2i(s[1])) <= 2);
   if (c.s.length) {
     const now = thisMonth(), m0 = Math.min(...c.s.map(s => ym2i(s[1]))), m1 = ym2i(now) + 1, span = Math.max(12, m1 - m0);
     const pos = m => ((m - m0) / span * 100).toFixed(2);
@@ -1136,7 +1160,8 @@ function careerHTML(n) {
       const a = ym2i(s[1]), b = s[2] ? ym2i(s[2]) + 1 : m1, cls = s[3] === "s" ? "s" : s[6] === "loan" ? "l" : s[6] === "temp" ? "t" : "";
       const bench = s[5] ? ym2i(s[5]) : null;
       const role = s[3] === "s" ? (s[4] || "Staff") : s[6] === "loan" ? "Loan" : s[6] === "temp" ? (s[4] || "Stand-in") : s[4];
-      return `<div class="r"><div>${esc(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}</small></div>`
+      const fee = feeOf(s);
+      return `<div class="r"><div>${esc(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}${fee ? ` · fee ${esc(feeShort(fee))}` : ""}</small></div>`
         + `<div class="tr" title="${esc(s[0])}: ${esc(mon(s[1]))} – ${s[2] ? esc(mon(s[2])) : "now"}"><i class="${cls}" style="left:${pos(a)}%;width:${((b - a) / span * 100).toFixed(2)}%"></i>${bench != null && bench < b ? `<i class="b" style="left:${pos(bench)}%;width:${((b - bench) / span * 100).toFixed(2)}%"></i>` : ""}</div></div>`;
     }).join("") + `<div class="ax"><div></div><div>${ticks}</div></div></div>`
       + `<div class="tlkey"><span><i></i>Player</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
@@ -1144,6 +1169,9 @@ function careerHTML(n) {
   }
   if (c.r.length > 1) html += rankChart(c);
   else if (c.r.length === 1) html += `<p class="small" style="margin-top:12px">In Valve's rankings once: ${esc(c.t[c.r[0][2]])} #${c.r[0][1]}, ${mon(c.r[0][0])}.</p>`;
+  if (c.f && c.f.length) html += `<h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 2px">Transfer fees</h3>
+    <p class="small" style="margin:0 0 4px">As reported, with every claim and its source. Dollar figures in euros at the ECB rate of the month of the move (≈).</p>`
+    + c.f.slice().reverse().map(m => `<div class="feeb"><p><b>${esc(mon(m.d))}</b> ${esc(m.fr || "–")} → ${esc(m.to || "–")} ${feeTag(m)}${feeFor(m, n.nick)}</p>${feeClaims(m)}</div>`).join("");
   return html;
 }
 // the team's place in Valve's monthly rankings while the player was in its lineup
@@ -1203,7 +1231,7 @@ function faceitCard(fc, r) {
     <p class="small" style="margin-top:12px">${nick ? `<a href="${fcUrl(nick)}" target="_blank" rel="noopener">${esc(nick)} on FACEIT ↗</a> · ` : ""}${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
 }
 const noteBox = k => `<textarea class="note" data-note="${esc(k)}" placeholder="Your notes on this player: only saved in this browser" aria-label="Your notes">${esc(NOTES[k] || "")}</textarea>`;
-const pfFoot = `<p class="small" style="margin-top:6px">Rosters, roles, transfers and status from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; FACEIT numbers from the FACEIT Data API. Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
+const pfFoot = `<p class="small" style="margin-top:6px">Rosters, roles, transfers and status from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; FACEIT numbers from the FACEIT Data API; fees and rumours from news reports, each linked. Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
 function renderProfile() {
   const k = profKey, n = KEY.get(k), el = $("#profile");
   const backB = `<button type="button" class="back" data-pfback="1">← Back</button>`;
@@ -1219,7 +1247,7 @@ function renderProfile() {
     <div class="pfacts">${starBtn(k, n.nick, true)}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your five ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">+ Add to my five</button>`}<button type="button" class="btn" data-pfmap="${n.i}">Show on map</button><button type="button" class="btn" data-pfcopy="1">Copy link</button>${n.page ? `<a class="btn" href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${av ? av.k : ""}"><h3>Availability${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}</section>
+      <section class="pcard avail ${av ? av.k : ""}"><h3>Availability${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${rumoursHTML(k)}</section>
       <section class="pcard"><div class="facts">
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age not on Liquipedia"}</span></div>
@@ -1365,7 +1393,7 @@ $("#players").addEventListener("click", ev => {
 
 // ================= Market: who's available and who's moving =================
 let MK = null, mP = null, mRows = [], mTimer = null, mPostSet = false;
-const loadMarket = () => mP || (mP = fetch("market.json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; if (document.body.dataset.view === "market") renderMarket(); }));
+const loadMarket = () => mP || (mP = fetch("market.json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; if (document.body.dataset.view === "market") renderMarket(); else if (document.body.dataset.view === "profile") renderProfile(); }));
 const STAFFR = /coach|analyst|manager|staff|director|trainer|psycholog|content|caster/i;
 // a transfer row: [date, player key, nickname, country, from, to, role at old team, role at new team, source, old team rank, new team rank]
 function moveTxt(t) {
@@ -1384,6 +1412,88 @@ function moveTxt(t) {
   return "roster change";
 }
 const tRank = t => Math.min(t[9] ?? 999, t[10] ?? 999);
+// ---- transfer fees and rumours: kept by hand in data/transfers/ (build_fees.py), each claim with its source.
+// A move's fee: {d, fr, to, k kind, sh others it covers, c claims, b the claim to show (null if all are denials)};
+// a claim: {st official/reported/rumour/denied, lo, hi (euros), plus, amt (as given), fx (converted), cq (currency
+// not given), who, out (outlet), said, src, note}
+const FST = {official: "official", reported: "reported", rumour: "rumour", denied: "denied"};
+const eurN = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : Math.max(10, Math.round(v / 1e4) * 10) + "k";
+function eurTxt(lo, hi, plus) {
+  if (lo == null) return "";
+  let a = eurN(lo); const b = hi != null ? eurN(hi) : a;
+  if (b !== a) { if (a.slice(-1) === b.slice(-1)) a = a.slice(0, -1); return `€${a}–${b}`; }
+  return `€${a}${plus ? "+" : ""}`;
+}
+const saidTxt = s => !s ? "" : s.length === 7 ? mon(s) : day(s);
+const feeBest = m => m && m.b != null ? m.c[m.b] : null;
+const feeShort = m => { const c = feeBest(m); return m.k === "free" ? "free" : c && c.lo != null ? (c.fx ? "≈" : "") + eurTxt(c.lo, c.hi, c.plus) : "undisclosed"; };
+function feeTag(m) {
+  if (!m) return "";
+  const c = feeBest(m), all = m.c.map(x => `${x.st}: ${x.amt || "no amount"}${x.who ? ", " + x.who : ""}`).join("\n");
+  if (m.k === "free") return `<span class="fee official" title="${esc(all)}">free transfer</span>`;
+  if (!c) { const d = m.c[0]; return `<span class="fee denied" title="${esc(all)}">fee unknown · ${esc(d.amt)} denied</span>`; }
+  if (c.lo == null) return `<span class="fee ${c.st}" title="${esc(all)}">fee undisclosed</span>`;
+  return `<span class="fee ${c.st}" title="${esc(all)}">${c.fx ? "≈" : ""}${eurTxt(c.lo, c.hi, c.plus)} · ${FST[c.st]}</span>`;
+}
+function feeClaims(m) {
+  return `<ul class="claims">` + m.c.map(c => {
+    const conv = c.fx && c.lo != null ? ` <span class="small">(≈ ${eurTxt(c.lo, c.hi, c.plus)}${c.cq ? "; currency not given, read as dollars" : ""})</span>` : "";
+    const head = c.st === "denied" ? `Denied: <b>${esc(c.amt)}</b>` : `<b>${esc(c.amt) || "amount not given"}</b>${conv} · ${FST[c.st]}`;
+    const by = [c.who, c.out, saidTxt(c.said)].filter(Boolean).map(esc).join(", ");
+    return `<li>${head}<small>${by} · <a href="${esc(c.src)}" target="_blank" rel="noopener">source ↗</a>${c.note ? ` · ${esc(c.note)}` : ""}</small></li>`;
+  }).join("") + `</ul>`;
+}
+const feeFor = (m, nick) => m.sh && m.sh.length ? ` <span class="small">for ${esc([nick, ...m.sh].join(", ").replace(/, ([^,]*)$/, " and $1"))}</span>` : "";
+const RUMK = {move: "move", leave: "leave", bench: "bench", loan: "loan"};
+function rumTxt(r) {
+  if (r.kind === "leave") return `to leave ${esc(r.fr)}`;
+  if (r.kind === "bench") return `to the bench at ${esc(r.fr)}`;
+  if (r.kind === "loan") return `on loan to ${esc(r.to)}${r.fr ? " from " + esc(r.fr) : ""}`;
+  return `linked with ${esc(r.to)}${r.fr ? ` (now ${esc(r.fr)})` : ""}`;
+}
+function rumState(r) {
+  if (r.state === "open") return `<span class="rst open">${r.stage === "agreed" ? "said to be agreed" : r.stage === "reported" ? "reported" : "rumour"}</span>`;
+  const t = {stale: "no news for 2+ months", happened: `happened ${day(r.hd)}`, elsewhere: `went to ${esc(r.went)} instead`, denied: "denied", dead: "talks ended"}[r.state] || esc(r.state);
+  return `<span class="rst ${r.state}">${t}</span>`;
+}
+const rumFee = r => r.lo == null ? "" : ` · ${({asking: "asking price", offer: "offer", agreed: "fee"})[r.fk] || "fee"} ${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}${r.fx ? ` (${esc(r.amt)})` : ""}`;
+const rumBy = r => [r.who, r.out].filter(Boolean).map(esc).join(", ");
+const rumOpen = r => r.state === "open";
+function rumRow(r) {
+  const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
+  const who = r.key && KEY.has(r.key) ? profLink(r.key, name) : `<b style="font-weight:700">${name}</b>`;
+  return `<div class="tx rm ${r.state}"><time datetime="${r.said}">${esc(day(r.said))}</time><div>${who} ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""}</small></div><a class="src" href="${esc(r.src)}" target="_blank" rel="noopener" title="Where it was said">source ↗</a></div>`;
+}
+function renderRumours() {
+  const all = $("#rmstate").value === "all", R0 = (MK && MK.rumours) || [];
+  const rows = R0.filter(r => all || rumOpen(r));
+  $("#rmcount").textContent = MK ? `${rows.length} ${all ? (rows.length === 1 ? "rumour" : "rumours") : "open"}${!all && R0.length > rows.length ? `, ${R0.length - rows.length} closed` : ""}` : "";
+  $("#rmfeed").innerHTML = rows.map(rumRow).join("") || `<p class="meta" style="padding:12px 0">${MK ? "No open rumours right now." : "Loading…"}</p>`;
+}
+function renderFees() {
+  // one row per deal: players bought together for one fee share a row
+  const groups = new Map();
+  for (const m of (MK && MK.fees) || []) {
+    const g = `${m.d}|${m.fr}|${m.to}|${m.c.map(c => c.src).join(" ")}`;
+    if (m.sh && m.sh.length && groups.has(g)) groups.get(g).push(m); else groups.set(m.sh && m.sh.length ? g : g + "|" + m.nick, [m]);
+  }
+  const F0 = [...groups.values()];
+  $("#fecount").textContent = MK ? `${F0.length} ${F0.length === 1 ? "deal" : "deals"} with a reported fee` : "";
+  $("#fefeed").innerHTML = F0.map(ms => {
+    const m = ms[0], c = feeBest(m) || m.c[0];
+    const who = ms.map(x => { const name = `<span class="fl">${flag(x.cc || "xx")}</span> ${esc(x.nick)}`; return x.key && KEY.has(x.key) ? profLink(x.key, name) : `<b style="font-weight:700">${name}</b>`; }).join(", ");
+    return `<div class="tx"><time datetime="${m.d}">${esc(mon(m.d))}</time><div>${who} ${esc(m.fr)} → ${esc(m.to)} ${feeTag(m)}${ms.length > 1 ? ` <span class="small">for the ${ms.length === 2 ? "two" : ms.length === 3 ? "three" : ms.length}</span>` : feeFor(m, m.nick)}`
+      + `<details class="cl"><summary>${m.c.length === 1 ? "1 claim" : m.c.length + " claims"}: ${esc([c.who, c.out].filter(Boolean).join(", "))}</summary>${feeClaims(m)}</details></div>`
+      + `<a class="src" href="${esc(c.src)}" target="_blank" rel="noopener">source ↗</a></div>`;
+  }).join("") || `<p class="meta" style="padding:12px 0">${MK ? "No fees recorded yet." : "Loading…"}</p>`;
+}
+// the profile: rumours about this player in the last 12 months, open ones first
+function rumoursHTML(k) {
+  if (!MK) return "";
+  const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  const rs = (MK.rumours || []).filter(r => r.key === k && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
+  return rs.map(r => `<p class="rumr">${r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
+}
 function availDetail(n, a) {
   const c = n.ct;
   if (a.k === "free") return c[0] ? `since ${mon(c[0])}` : "";
@@ -1443,9 +1553,11 @@ function renderFeed() {
     const name = `<span class="fl">${flag(t[3] || "xx")}</span> ${esc(t[2])}`;
     const who = t[1] && KEY.has(t[1]) ? profLink(t[1], name) : `<b style="font-weight:700">${name}</b>`;
     const rk = [t[9] && t[4] ? `${esc(t[4])} #${t[9]}` : "", t[10] && t[5] ? `${esc(t[5])} #${t[10]}` : ""].filter(Boolean).join(", ");
-    return `<div class="tx"><time datetime="${t[0]}">${esc(day(t[0]))}</time><div>${who} ${esc(moveTxt(t))}${rk ? `<small>Valve rank: ${rk}</small>` : ""}</div>${t[8] ? `<a class="src" href="${esc(t[8])}" target="_blank" rel="noopener" title="Announcement">source ↗</a>` : "<span></span>"}</div>`;
+    const fee = t[11] ? ` ${feeTag(t[11])}${feeFor(t[11], t[2])}` : "";
+    return `<div class="tx"><time datetime="${t[0]}">${esc(day(t[0]))}</time><div>${who} ${esc(moveTxt(t))}${fee}${rk ? `<small>Valve rank: ${rk}</small>` : ""}${t[11] ? `<details class="cl"><summary>Where the fee comes from</summary>${feeClaims(t[11])}</details>` : ""}</div>${t[8] ? `<a class="src" href="${esc(t[8])}" target="_blank" rel="noopener" title="Announcement">source ↗</a>` : "<span></span>"}</div>`;
   }).join("") || `<p class="meta" style="padding:12px 0">No moves in this period.</p>`;
   if (!mPostSet) { $("#mpost").value = weeklyPost(); mPostSet = true; }
+  renderRumours(); renderFees();
 }
 // X counts every link as 23 characters
 const xLen = t => [...t.replace(/https?:\/\/\S+/g, "x".repeat(23))].length;
@@ -1458,16 +1570,27 @@ function weeklyPost() {
   const moves = MK.transfers.filter(t => t[0] >= since && !STAFFR.test(t[6] + " " + t[7]) && tRank(t) <= 50)
     .sort((a, b) => tRank(a) - tRank(b)).filter(t => !seen.has(t[2]) && seen.add(t[2]));
   const fas = N.filter(n => n.status === "free" && n.best <= 30).sort((a, b) => a.best - b.best || (b.ct[0] || "").localeCompare(a.ct[0] || "")).map(n => n.nick);
-  for (let m = Math.min(6, moves.length), f = Math.min(5, fas.length); m >= 0; m--) {
-    const lines = moves.slice(0, m).map(t => `- ${t[2]} ${moveTxt(t)}`);
-    const text = [lines.length ? `This week in the CS market:\n${lines.join("\n")}` : "Quiet week in the CS market.", fas.length ? `Best free agents right now: ${fas.slice(0, f).join(", ")}` : "", `Everyone available: ${url}`].filter(Boolean).join("\n\n");
-    if (xLen(text) <= 280 || m === 0) return text;
+  // a fee goes on the line only when it's more than one insider's word
+  const feeNote = t => { const c = feeBest(t[11]); return c && c.lo != null && c.st !== "rumour" ? ` (${feeShort(t[11])}, ${c.st})` : ""; };
+  const rums = $("#mprum").checked ? (MK.rumours || []).filter(r => rumOpen(r) && r.said >= since && r.key && KEY.has(r.key)).sort((a, b) => (KEY.get(a.key).best - KEY.get(b.key).best)) : [];
+  const rumLine = r => `- Rumour: ${r.nick} ${rumTxt(r).replace(/&amp;/g, "&")} (${r.who.split(/[,(]/)[0].trim()})`;
+  const f = Math.min(5, fas.length);
+  const build = (m, q) => {
+    const lines = moves.slice(0, m).map(t => `- ${t[2]} ${moveTxt(t)}${feeNote(t)}`);
+    return [lines.length ? `This week in the CS market:\n${lines.join("\n")}` : "Quiet week in the CS market.", q ? rums.slice(0, q).map(rumLine).join("\n") : "", fas.length ? `Best free agents right now: ${fas.slice(0, f).join(", ")}` : "", `Everyone available: ${url}`].filter(Boolean).join("\n\n");
+  };
+  // the most lines that fit in one post; moves before rumours on a tie, and at least one rumour if any were asked for
+  let best = null;
+  for (let m = Math.min(6, moves.length); m >= 0; m--) for (let q = Math.min(3, rums.length); q >= (rums.length ? 1 : 0); q--) {
+    if (xLen(build(m, q)) <= 280 && (!best || m + q > best[0] + best[1] || (m + q === best[0] + best[1] && m > best[0]))) best = [m, q];
   }
-  return "";
+  return best ? build(...best) : build(0, 0);
 }
 $("#market").addEventListener("input", ev => {
   if (ev.target.id === "mpost") return;
   if (["tdays", "tlvl", "tstaff"].includes(ev.target.id)) { renderFeed(); return; }
+  if (ev.target.id === "rmstate") { renderRumours(); return; }
+  if (ev.target.id === "mprum") { $("#mpost").value = weeklyPost(); $("#mpmsg").textContent = ev.target.checked ? "Rumours added, marked as rumours. Check the text before you post." : ""; return; }
   if (ev.target.closest(".pfilters")) { clearTimeout(mTimer); mTimer = setTimeout(renderMarket, 120); }
 });
 $("#market").addEventListener("click", async ev => {

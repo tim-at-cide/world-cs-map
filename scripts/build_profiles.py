@@ -12,7 +12,10 @@ Writes
                     region for each country (VRS)
   map/careers.json  loaded with the first profile: every Liquipedia roster stint, and
                     the team's Valve rank in each monthly table the player was on
-  map/market.json   loaded with the Market tab: Liquipedia transfers of the last 120 days
+  map/market.json   loaded with the Market tab: Liquipedia transfers of the last 120 days, the
+                    reported fees and the rumours (build_fees.py, from data/transfers/)
+
+Fees found for a player's moves also go into careers.json ("f"), and into the transfer feed.
 
 Players are keyed like the page does: Liquipedia page, else "nickname|country".
 """
@@ -27,6 +30,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
+from build_fees import build_fees, page_key
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -62,6 +66,16 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
     dates = sorted(snaps)
     latest = dates[-1] if dates else ""
     keys = [key_of(n) for n in nodes]
+
+    # ---- transfer fees and rumours, kept by hand in data/transfers/
+    by_page = {page_key(n["page"]): i for i, n in enumerate(nodes) if n["page"]}
+
+    def who_of(page: str):
+        i = by_page.get(page_key(page))
+        return (keys[i], nodes[i]["nick"], nodes[i]["cc"]) if i is not None else None
+    F = build_fees(root, today, transfers, who_of, strict_team, parse_date, team_name)
+    # what the page needs of a move's fee: date, teams, kind, others it covers, claims, which claim to show
+    fee_out = lambda m: {k: m[k] for k in ("d", "fr", "to", "k", "sh", "c", "b")}
 
     # ---- the team's Valve rank in every monthly table a player was on
     by_name = defaultdict(set)
@@ -165,8 +179,11 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         ser = series.get(i) or {}
         teams = sorted({t for _, t in ser.values()})
         tix = {t: k for k, t in enumerate(teams)}
-        if sts or ser:
+        fees = F["moves"].get(page_key(n["page"])) if n["page"] else None
+        if sts or ser or fees:
             careers[keys[i]] = {"s": sts, "t": teams, "r": [[m, r, tix[t]] for m, (r, t) in sorted(ser.items())]}
+            if fees:   # reported transfer fees for this player's moves (build_fees.py)
+                careers[keys[i]]["f"] = [fee_out(m) for m in fees]
     (root / "map" / "careers.json").write_text(json.dumps({"updated": out["updated"], "vrs_date": latest, "p": careers},
                                                           ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -199,12 +216,24 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         nick = ex.get("displayname") or (nodes[i]["nick"] if i is not None else page.split("_(")[0].replace("_", " "))
         cc = nodes[i]["cc"] if i is not None else (country_code(t.get("nationality") or "") or "xx")
         rf, rt = rank_of(frm), rank_of(to)
+        fee = F["feed"].get((page_key(page), d.isoformat(), strict_team(to) or strict_team(frm)))
         feed.append([d.isoformat(), keys[i] if i is not None else "", nick, cc, frm, to,
-                     t.get("role1") or "", t.get("role2") or "", url, rf[0] if rf else None, rt[0] if rt else None])
+                     t.get("role1") or "", t.get("role2") or "", url, rf[0] if rf else None, rt[0] if rt else None,
+                     fee_out(fee) if fee else None])
     feed.sort(key=lambda r: (r[0], r[4], r[5], r[2].lower()), reverse=True)
+    fees = []
+    for m in F["fees"]:
+        row = fee_out(m)
+        row.update(key=m["key"], nick=m["nick"], cc=m["cc"], ranks=[(rank_of(m["fr"]) or [None])[0], (rank_of(m["to"]) or [None])[0]])
+        fees.append(row)
     market = {"updated": out["updated"], "since": cutoff.isoformat(), "vrs_date": latest,
               # [date, player key or "", nickname, country, from team, to team, role at the old
-              # team, role at the new team, source link, Valve rank of the old team, of the new team]
-              "transfers": feed}
+              # team, role at the new team, source link, Valve rank of the old team, of the new team,
+              # the reported fee or null]
+              "transfers": feed,
+              # every move with a reported fee, newest first (build_fees.py)
+              "fees": fees,
+              # rumoured moves, newest first: state open / stale / happened / elsewhere / denied / dead
+              "rumours": F["rumours"]}
     (root / "map" / "market.json").write_text(json.dumps(market, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}; Market: {len(feed):,} transfers since {cutoff}")
