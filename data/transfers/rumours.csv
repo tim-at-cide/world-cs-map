@@ -1,7 +1,7 @@
 # Moves that are talked about but haven't happened. Kept by hand. One row per report.
 # The build closes a rumour by itself when Liquipedia records the move ("happened"), and marks open ones older than
 # 60 days "stale". Rumours are always shown as rumours, with who said it and the link.
-# said: when it was reported, YYYY-MM-DD
+# said: when it was reported, YYYY-MM-DD (YYYY-MM if the day isn't known)
 # page: the player's Liquipedia page name, as in the page's address
 # from: the player's team now; to: the team they're linked with (empty if none is named)
 # kind: move (to another team), leave (leaving, no team named), bench (to the bench), loan
@@ -20,3 +20,4 @@ said,page,from,to,kind,stage,low,high,currency,fee_kind,who,outlet,source,added,
 2026-11-25,Karrigan,Team Falcons,,bench,rumour,,,,,"KRL (streamer), unnamed sources",X,https://x.com/KRL_STREAM/status/2125661701982847132,2026-12-05,"NiKo would take over as in-game leader after the Singapore Major"
 2026-07-22,FL4MUS,Virtus.pro,BetBoom Team,move,dead,1M,,USD,asking,OverDrive (insider),Esports.ru,https://esports.ru/counter-strike-2/news/overdrive-raskryl-stoimost-fl4mus-v-virtuspro/,2026-12-05,"BetBoom didn't pay it; he joined GamerLegion instead"
 2026-07-09,FL4MUS,Virtus.pro,BC.Game Esports,move,dead,700k,+,USD,asking,"harumi (insider), after BC.Game's CEO said the price didn't make sense",GGScore,https://ggscore.com/en/csgo/news/79406,2026-12-05,"BC.Game signed mzinho instead"
+2026-04,Donk,Team Spirit,BC.Game Esports,move,dead,5M,,USD,offer,"Ali Muhanned, BC.Game CEO, on stream",Escorenews,https://escorenews.com/en/csgo/news/77353-i-offered-to-buy-donk-they-weren-t-interested-bc-game-ceo-about-contacting-spirit,2026-12-05,"BC.Game said it had offered $5M; Spirit weren't interested"

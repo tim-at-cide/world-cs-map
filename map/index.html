@@ -279,6 +279,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .tx .lnk{font-size:14.5px;padding:0}
 .tx a.src{color:var(--mut);font-size:13px;text-decoration:none}.tx a.src:hover{color:var(--acc)}
 .feed.short{max-height:60dvh}
+.valb{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}.valb>b{display:block;font:700 22px/1.2 'Archivo',sans-serif;margin:2px 0}.valb>span:not(.small){display:block;font-size:14px}.valb>.small{display:block;color:var(--mut)}.valb p{margin:6px 0 0}
 .fee{display:inline-block;font-size:12.5px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:2px;white-space:nowrap;vertical-align:1px}
 .fee.official{border-color:var(--ink)}.fee.rumour{border-style:dashed;color:var(--mut)}.fee.denied{color:var(--mut)}
 .rst{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}.rst.open{color:var(--acc)}
@@ -355,13 +356,14 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <select id="pst" aria-label="Status"><option value="">Any status but unclear</option><option value="all">Any status, unclear too</option></select>
     <select id="prole" aria-label="Role"><option value="">Any role</option></select>
     <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available: free, benched, ending or likely to move</option><option value="6">Likely to leave within 6 months</option><option value="12">Likely to leave within 12 months</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
+    <select id="pval" aria-label="Estimated value"><option value="">Any value</option><option value="50000">Fee up to €50k</option><option value="100000">Up to €100k</option><option value="250000">Up to €250k</option><option value="500000">Up to €500k</option><option value="1000000">Up to €1M</option><option value="-1000000">€1M and more</option></select>
     <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
     <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
     <button type="button" class="btn" id="preset">Clear filters</button>
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats). Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
+  <p class="small" style="margin-top:10px">☆ saves a player to your shortlist, + adds them to your team builder. Click a name for the full profile. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Value: the estimated fee to sign the player today, in euros, from expected prize money scaled by reported transfer fees (rough; free agents cost no fee). Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats). Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talent radar">
   <p class="rintro"><b>FACEIT level 10 players: the best outside the pro pool, young players, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
@@ -391,7 +393,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
         <select id="mreg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
         <select id="mlvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
         <label>Age <input type="number" id="mamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="mamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
-        <select id="msort" aria-label="Sort"><option value="lvl">Best team level first</option><option value="new">Newest on the market first</option><option value="young">Youngest first</option><option value="elo">Highest FACEIT Elo first</option></select>
+        <select id="msort" aria-label="Sort"><option value="lvl">Best team level first</option><option value="new">Newest on the market first</option><option value="young">Youngest first</option><option value="elo">Highest FACEIT Elo first</option><option value="cheap">Lowest fee first</option></select>
         <button type="button" class="btn" id="mreset">Clear filters</button>
       </div>
       <div class="phead"><span id="mcount"></span><button type="button" class="btn" id="mcsv">Download CSV</button><span id="mmsg" aria-live="polite"></span></div>
@@ -501,6 +503,25 @@ function busyMonths(by) {
 const ESTNOTE = () => `An estimate, not a contract date: the chance they leave their team, learned from every Liquipedia roster stint on a pro team since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
 const pctTxt = v => v == null ? "" : v < 1 ? "<1%" : v > 99 ? ">99%" : v + "%";
 const BACKTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md";
+// ---- estimated market value: what it would cost to sign the player today (scripts/market_value.py).
+// n.val = [low €, high €, kind, estimate €]; kind fee (signed or benched), free (free agent: no fee, the
+// range is what he'd be worth under contract) or none (not enough data)
+const VALBT = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/market-value-backtest.md";
+const valTxt = v => v && v[0] != null ? eurTxt(v[0], v[1]) : "";
+const valFee = n => n.val && n.val[2] === "fee" ? n.val[3] : n.val && n.val[2] === "free" ? 0 : null;   // the fee to sign him now
+const VALNOTE = () => { const s = X.value || {}; return `An estimate, not a price: his expected prize money over the next 12 months, scaled by ${s.points || "the"} reported transfer fees. About ${Math.round((s.within || 0.7) * 10)} in 10 known fees fall inside a range like this.${s.rough ? " Rough for now: few fees are public, and it gets better as more are added." : ""}`; };
+function valueHTML(n) {
+  const v = n.val; if (!v) return "";
+  if (v[2] === "none") return `<div class="valb"><p class="small">Market value: not enough data (no recent prize money or team).</p></div>`;
+  const why = [n.status === "benched" ? "benched players go for less" : "", n.rep && n.rep.slice(0, 7) >= thisMonth() && v[2] === "fee" ? `lower because the contract reportedly ends ${mon(n.rep)}` : ""].filter(Boolean).join("; ");
+  const head = v[2] === "free" ? `<b>No fee</b><span>free agent · under contract he'd be worth about ${valTxt(v)}</span>`
+    : `<b>${valTxt(v)}</b><span>estimated fee to sign him today${why ? ` (${esc(why)})` : ""}</span>`;
+  return `<div class="valb"><span class="small">Estimated market value</span>${head}<p class="small">${esc(VALNOTE())} <a href="${VALBT}" target="_blank" rel="noopener">How it's estimated ↗</a></p></div>`;
+}
+function valCell(n) {
+  const v = n.val; if (!v || v[2] === "none") return "";
+  return v[2] === "free" ? `<span class="small" title="Free agent: no fee. Under contract about ${valTxt(v)}">no fee</span>` : `<span title="Estimate ${eurTxt(v[3])}; range ${valTxt(v)}">${valTxt(v)}</span>`;
+}
 // Who could be had: free agents, benched players, reported ends within 6 months, trials, 50%+ chance of moving
 function avail(n) {
   if (n.status === "free") return {k: "free", t: "Free agent"};
@@ -612,6 +633,7 @@ function boot(d, x) {
     n.rank = e[0] ?? null; n.vteam = e[1] || "";
     n.p6 = (fresh ? c[9] : e[2]) ?? null; n.p12 = (fresh ? c[10] : e[3]) ?? null; n.signs = (fresh ? c[11] : e[4]) || "";
     n.rep = (fresh ? c[12] : e[5]) || ""; n.repSrc = (fresh ? c[13] : e[6]) || ""; n.even = (fresh ? c[3] : e[7]) || "";
+    n.val = e[8] || null;      // estimated market value [low €, high €, fee/free/none, estimate €] (market_value.py)
     KEY.set(pKey(n), n);
   }
   $("#upd").textContent = `Updated ${d.updated}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
@@ -1043,6 +1065,8 @@ function teamStats() {
   return {picks, pairs, played, links, ccs, reg, fam: pairs ? Math.round(sum / pairs) : 0,
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "",
     prize: picks.reduce((s, n) => s + (n.earn || 0), 0),
+    // the five's estimated fees: free agents cost none; players without an estimate are left out
+    val: picks.reduce((a, n) => { const v = n.val; if (!v || v[2] === "none") { a.miss++; return a; } if (v[2] === "fee") { a.lo += v[0]; a.hi += v[1]; } return a; }, {lo: 0, hi: 0, miss: 0}),
     roles: new Set(picks.flatMap(n => n.roles.toLowerCase().split(", "))),
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
 }
@@ -1072,6 +1096,7 @@ function renderBuilder() {
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
     [s.prize ? money(s.prize) : "–", "prize money, whole careers"],
+    [s.picks.length && s.val.hi ? valTxt([s.val.lo, s.val.hi]) : s.picks.length && !s.val.miss ? "No fees" : "–", `estimated fees to sign them${s.val.miss ? ` (${s.val.miss} without an estimate)` : ""}`, "The sum of each player's estimated fee to sign him today (free agents cost no fee). Rough: from expected prize money, scaled by reported transfer fees. Salaries aren't included."],
   ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${l}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
   if (vrsMsg) w.push(vrsMsg);
@@ -1247,7 +1272,7 @@ function renderProfile() {
     <div class="pfacts">${starBtn(k, n.nick, true)}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your five ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">+ Add to my five</button>`}<button type="button" class="btn" data-pfmap="${n.i}">Show on map</button><button type="button" class="btn" data-pfcopy="1">Copy link</button>${n.page ? `<a class="btn" href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${av ? av.k : ""}"><h3>Availability${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${rumoursHTML(k)}</section>
+      <section class="pcard avail ${av ? av.k : ""}"><h3>Availability${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${valueHTML(n)}${rumoursHTML(k)}</section>
       <section class="pcard"><div class="facts">
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age not on Liquipedia"}</span></div>
@@ -1308,6 +1333,7 @@ const COLS = [
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
+  {k: "val", l: "Value", n: 1, sort: n => n.val && n.val[2] !== "none" ? (n.val[2] === "free" ? 0 : n.val[3]) : null, first: -1, tip: "Estimated fee to sign the player today, as a range in euros: expected prize money over the next 12 months, scaled by the reported transfer fees. Rough. Free agents: no fee."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
 let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first
@@ -1321,8 +1347,9 @@ function fillFilters() {
 }
 function filtered() {
   const q = $("#pq").value.trim().toLowerCase(), cc = $("#pcc").value, st = $("#pst").value, role = $("#prole").value, lv = +$("#plvl").value;
-  const amin = +$("#pamin").value || 0, amax = +$("#pamax").value || 99, pend = $("#pend").value;
+  const amin = +$("#pamin").value || 0, amax = +$("#pamax").value || 99, pend = $("#pend").value, pval = +$("#pval").value;
   return N.filter(n => {
+    if (pval) { const f = valFee(n); if (f == null || (pval > 0 ? f > pval : f < -pval)) return false; }
     if (pend === "loan" && n.ct[1] !== "loan") return false;
     if (pend === "avail" && !avail(n)) return false;
     if (pend === "rep" && !n.rep) return false;
@@ -1364,6 +1391,7 @@ function renderTable() {
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td>`
       + `<td class="ce">${moveCell(n)}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
+      + `<td class="n vl">${valCell(n)}</td>`
       + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
@@ -1380,14 +1408,14 @@ $("#players").addEventListener("click", ev => {
     else { const r = addToTeam(i); $("#pmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
     renderTable();
   }
-  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
+  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend", "pval"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "value_estimate_eur", "value_low_eur", "value_high_eur", "value_note", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), ...(n.val && n.val[2] !== "none" ? [n.val[2] === "free" ? 0 : n.val[3], n.val[0], n.val[1], n.val[2] === "free" ? "free agent: no fee; low/high = worth under contract" : "estimated fee"] : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
-    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances are estimates.`;
+    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
   }
 });
 
@@ -1417,7 +1445,7 @@ const tRank = t => Math.min(t[9] ?? 999, t[10] ?? 999);
 // a claim: {st official/reported/rumour/denied, lo, hi (euros), plus, amt (as given), fx (converted), cq (currency
 // not given), who, out (outlet), said, src, note}
 const FST = {official: "official", reported: "reported", rumour: "rumour", denied: "denied"};
-const eurN = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : Math.max(10, Math.round(v / 1e4) * 10) + "k";
+const eurN = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : v >= 1e4 ? Math.round(v / 1e4) * 10 + "k" : Math.max(1, Math.round(v / 1e3)) + "k";
 function eurTxt(lo, hi, plus) {
   if (lo == null) return "";
   let a = eurN(lo); const b = hi != null ? eurN(hi) : a;
@@ -1462,7 +1490,7 @@ const rumOpen = r => r.state === "open";
 function rumRow(r) {
   const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
   const who = r.key && KEY.has(r.key) ? profLink(r.key, name) : `<b style="font-weight:700">${name}</b>`;
-  return `<div class="tx rm ${r.state}"><time datetime="${r.said}">${esc(day(r.said))}</time><div>${who} ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""}</small></div><a class="src" href="${esc(r.src)}" target="_blank" rel="noopener" title="Where it was said">source ↗</a></div>`;
+  return `<div class="tx rm ${r.state}"><time datetime="${r.said}">${esc(saidTxt(r.said))}</time><div>${who} ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""}</small></div><a class="src" href="${esc(r.src)}" target="_blank" rel="noopener" title="Where it was said">source ↗</a></div>`;
 }
 function renderRumours() {
   const all = $("#rmstate").value === "all", R0 = (MK && MK.rumours) || [];
@@ -1492,7 +1520,7 @@ function rumoursHTML(k) {
   if (!MK) return "";
   const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
   const rs = (MK.rumours || []).filter(r => r.key === k && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
-  return rs.map(r => `<p class="rumr">${r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
+  return rs.map(r => `<p class="rumr">${r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)}<small>${rumBy(r)}, ${esc(saidTxt(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
 }
 function availDetail(n, a) {
   const c = n.ct;
@@ -1524,10 +1552,11 @@ function renderMarket() {
   mRows = mFiltered().sort(([a, x], [b, y]) => {
     if (sort === "young") { const p = age(a.birth), q = age(b.birth); if (p !== q) return p === "" ? 1 : q === "" ? -1 : p - q; }
     else if (sort === "elo") { const p = a.fc[2] ?? -1, q = b.fc[2] ?? -1; if (p !== q) return q - p; }
+    else if (sort === "cheap") { const p = valFee(a), q = valFee(b); if (p !== q) return p == null ? 1 : q == null ? -1 : p - q; }
     else if (sort === "new") { const p = availSince(a, x), q = availSince(b, y); if (p !== q) return p < q ? 1 : -1; }
     return (a.best - b.best) || (a.rank ?? 999) - (b.rank ?? 999) || a.nick.localeCompare(b.nick);
   });
-  $("#mhr").innerHTML = ["Add", "Player", "Availability", "Role", "Age", "Region", "Best team", "FACEIT"].map((l, i) => `<th${[4, 6, 7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
+  $("#mhr").innerHTML = ["Add", "Player", "Availability", "Role", "Age", "Region", "Best team", "Value", "FACEIT"].map((l, i) => `<th${[4, 6, 7, 8].includes(i) ? ' class="n"' : ""}${i === 7 ? ` title="${esc("Estimated fee to sign the player today (rough). Free agents cost no fee.")}"` : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
   const full = !team.p.includes(null);
   $("#mbody").innerHTML = mRows.slice(0, 400).map(([n, a]) => {
     const inT = team.p.includes(n.i), g = age(n.birth);
@@ -1536,8 +1565,9 @@ function renderMarket() {
       + `<td><span class="av ${a.k}">${esc(AVK[a.k])}</span><small class="small" style="display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis">${availDetail(n, a)}</small></td>`
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td><td class="n">${g}</td><td>${esc(vrsName(n.cc))}</td>`
       + `<td class="n" title="${esc(n.bteam ? `${n.bteam}, ${mon(n.bdate)}` : "")}">${n.best < 999 ? "#" + n.best : ""}</td>`
+      + `<td class="n vl">${valCell(n)}</td>`
       + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
-  }).join("") || `<tr><td class="none" colspan="8">No available players match these filters. <button type="button" class="btn" data-mclear="1">Clear filters</button></td></tr>`;
+  }).join("") || `<tr><td class="none" colspan="9">No available players match these filters. <button type="button" class="btn" data-mclear="1">Clear filters</button></td></tr>`;
   const cnt = {}; for (const [, a] of mRows) cnt[a.k] = (cnt[a.k] || 0) + 1;
   $("#mcount").textContent = `${mRows.length.toLocaleString("en")} available${mRows.length ? ": " + Object.entries(cnt).sort((p, q) => q[1] - p[1]).map(([k, v]) => `${v} ${({free: v === 1 ? "free agent" : "free agents", benched: "benched", ending: v === 1 ? "contract ending" : "contracts ending", likely: "likely to move", trial: "on trial"})[k]}`).join(", ") : ""}${mRows.length > 400 ? " (showing 400)" : ""}`;
   renderFeed();
@@ -1660,6 +1690,7 @@ function renderCompare() {
     + row("Team rank now", it => n_(it, n => n.rank ? `#${n.rank} <span class="small">(Valve)</span>` : ""))
     + row("Best team rank", it => n_(it, n => n.best < 999 ? `#${n.best} <span class="small">${esc(n.bteam)}, ${mon(n.bdate)}</span>` : ""))
     + row("Leave chance 6 · 12 mo", it => n_(it, n => moveCell(n)))
+    + row("Est. value", it => n_(it, n => n.val && n.val[2] !== "none" ? (n.val[2] === "free" ? `no fee <span class="small">(free agent; ${valTxt(n.val)} under contract)</span>` : `${valTxt(n.val)} <span class="small">to sign now</span>`) : ""))
     + row("Role", it => esc(roleTxt(it.roles)))
     + row("Age", it => it.age === "" || it.age == null ? "" : String(it.age))
     + row("Country", it => `<span class="fl">${flag(it.cc)}</span> ${esc(NAME[it.cc] || RC(it.cc))}${vrsName(it.cc) ? ` <span class="small">· ${esc(vrsName(it.cc))} (VRS)</span>` : ""}`)
