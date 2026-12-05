@@ -65,3 +65,15 @@ Built after a review of the site from a scout's point of view:
 - **FACEIT**: privacy page, removal route, attribution and a no-affiliation line. Still open: FACEIT's written OK before promoting the radar or turning on the weekly run.
 
 Valve rank history now exists: `data/complement/valve_standings.json.gz` has every monthly Valve table since 2024, matched to players in `map/careers.json`, so "the team keeps losing" can now be tested in the contract model. Next: individual performance numbers for pros (GRID Open Access, or team results with and without a player from Valve's match data), a profile picture card to share, and putting the site in front of a few tier-2 GMs and coaches.
+
+## Transfer fees and rumours (5 Dec 2026)
+
+Fees aren't in Liquipedia's data and are rarely official in CS, and the numbers often disagree (kyousuke: an insider said $2M, Falcons' chairman said it wasn't close, Spirit later said around €2M). So every number is a claim with a source and a status, never a fact on its own.
+
+- **Data, kept by hand** in `data/transfers/`: `fees.csv` (one row per claim: official, reported, rumour or denied; who said it, outlet, link, when), `rumours.csv` (moves talked about: rumour, reported, agreed, denied or dead; an asking price or offer if one was mentioned), `outlets.csv` (trust tier per outlet) and `usd_per_eur.csv` (ECB monthly rates).
+- **Euros.** Amounts are shown in euros (Tim, 5 Dec 2026). Dollar figures are converted at the ECB rate of the month of the move and marked ≈, with the original amount next to them.
+- **Build**: `scripts/build_fees.py`, called from `build_profiles.py`. Fees are matched to Liquipedia's transfers (player, teams, within 45 days; the arrival when Liquipedia splits a move in two). The page shows the most trusted claim (official, then reported, then rumour; tier, then newest) and lists the rest, denials included. Rumours close by themselves when Liquipedia records the move ("happened", or "went elsewhere"); open ones older than 60 days become "stale". Rows without a link are dropped and printed.
+- **On the site**: a fee badge on moves in the Market's transfer feed, a Rumours list (open by default, closed ones on request) and a Reported fees list in the Market; rumours in the profile's availability card; fees on the career timeline and a "Transfer fees" list with every claim on the profile. The weekly post can add open rumours (off by default, marked "Rumour:"); fees go on post lines only when they're more than one insider's word.
+- **Seeded** with 17 claims on 10 deals (kyousuke, m0NESY, NiKo twice, sh1ro, stavn and jabbi, tN1R twice, the SAW trio, FL4MUS) and 8 rumours (OG releasing its players, karrigan to Falcons' bench, two dead FL4MUS deals with Virtus.pro's asking prices).
+
+Next: a daily GitHub Action that reads a few outlets' RSS feeds for fee and buyout words plus map players' names and opens one GitHub issue per hit (headline and link only) to review; team spending totals; a "linked with another team" rumour as a signal in the contract model, only if the backtest shows it helps.

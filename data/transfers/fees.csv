@@ -1,0 +1,31 @@
+# Transfer fees as they were reported. Kept by hand. One row per claim: a team's statement, a report, an insider's
+# number or a denial, so one move can have several rows that disagree. The page shows the most trusted claim
+# (official, then reported, then rumour; the newest first) and lists the others with it, denials included.
+# date: the move's date, YYYY-MM-DD (Liquipedia's date if you have it; within a few weeks is fine)
+# page: the player's Liquipedia page name, as in the page's address (e.g. Sh1ro, Nut_nut)
+# from, to: the teams; Liquipedia's names or short forms ("Spirit" finds "Team Spirit")
+# low, high: the amount as given; 750k, 1.2M or plain numbers. high empty = one number; high "+" = "more than low"
+# currency: EUR or USD; "USD?" when the source didn't say (shown as if dollars, with a note). Dollars are shown in
+#   euros at the ECB rate of the month of the move (usd_per_eur.csv)
+# kind: buyout (default), loan (a loan fee), free (no fee), undisclosed (a fee was paid, amount unknown)
+# status: official (a team or player in the deal said it), reported (an outlet with its own sources),
+#   rumour (an insider or a single unverified post), denied (a team or player in the deal denied this amount)
+# who: who gave the number; outlet: where it was published (see outlets.csv); source: a link (required)
+# said: when the claim was made, YYYY-MM-DD or YYYY-MM (empty if unknown)
+# shared_with: other players the same fee covers (their page names, separated by spaces)
+# added: the day you added the row; note: short, in your own words. Never paste article text here.
+date,page,from,to,low,high,currency,kind,status,who,outlet,source,said,shared_with,added,note
+2025-06-23,Kyousuke,Team Spirit Academy,Team Falcons,2M,,EUR,buyout,official,"Konstantin Machaidze, Spirit's director of marketing",Dust2.us,https://www.dust2.us/news/66242/spirit-confirm-they-sold-kyousuke-to-falcons-for-2-million,2025-10-01,,2026-12-05,"Said in Spirit's YouTube documentary: around €2M"
+2025-06-23,Kyousuke,Team Spirit Academy,Team Falcons,2M,,USD,buyout,denied,"Msdossary, Falcons chairman",Dust2.us,https://www.dust2.us/news/63009/falcons-chairman-denies-they-paid-2-million-for-kyousuke,2025-06-23,,2026-12-05,"Said the fee was big but not close to $2M"
+2025-06-23,Kyousuke,Team Spirit Academy,Team Falcons,2M,,USD,buyout,rumour,OverDrive (insider),GGScore,https://ggscore.com/en/csgo/news/69447,2025-06-12,,2026-12-05,
+2025-04-14,M0NESY,G2 Esports,Team Falcons,2M,2.5M,USD,buyout,rumour,OverDrive (insider),Dust2.us,https://www.dust2.us/news/59943/m0nesy-transfer-to-falcons-reportedly-worth-25-million,2025-04,,2026-12-05,"neL had called it a multi-million deal"
+2025-01-03,NiKo,G2 Esports,Team Falcons,1M,1.2M,USD,buyout,reported,Sheep Esports' sources,Sheep Esports,https://sheepesports.com/articles/sources-niko-set-to-join-team-falcons,2024-08-26,,2026-12-05,"Agreed months before the move; three-year contract"
+2020-10-28,NiKo,FaZe Clan,G2 Esports,750k,1M,USD,buyout,rumour,Figures in reports before the move,Win.gg,https://win.gg/news/faze-niko-s-transfer-to-g2-esports-appears-all-but-official/,2020-10,,2026-12-05,
+2023-12-17,Sh1ro,Cloud9,Team Spirit,1.75M,,USD,buyout,reported,"Thorin, citing Cloud9 staff",Metaratings,https://cybersport.metaratings.ru/news/thorin-podtverdil-chto-team-spirit-zaplatila-1-750-000-dollarov-za-transfer-sh1ro-324012/,,,2026-12-05,"Later reports said bonuses could take it past $2M"
+2023-12-17,Sh1ro,Cloud9,Team Spirit,1.75M,,USD,buyout,rumour,harumi (insider),Fragster,https://www.fragster.com/sh1ro-joins-team-spirit-replaces-artfr0st/,2023-12,,2026-12-05,"s1mple said insiders had it wrong, without giving a number"
+2023-12-17,Sh1ro,Cloud9,Team Spirit,1M,+,USD,buyout,rumour,OverDrive (insider),bo3.gg,https://bo3.gg/news/team-spirit-has-arranged-a-transfer-sh1o,2023-12,,2026-12-05,
+2023-11-24,Stavn,Heroic,Astralis,1.5M,2M,USD?,buyout,reported,"Striker (HLTV), on HLTV Confirmed",Escorenews,https://escorenews.com/en/csgo/news/53445-striker-astralis-paid-between-1-5-and-2-million-for-stavn-and-jabbi-combined,2023-11,Jabbi,2026-12-05,"For both players; the currency wasn't given"
+2025-09-08,TN1R,HEROIC,Team Spirit,1.5M,,USD,buyout,rumour,CS2NEWS (Telegram),Esports.ru,https://esports.ru/counter-strike-2/news/spirit-potratili-1-5-mln-na-pokupku-tn1r/,2025-08-12,,2026-12-05,"HEROIC said a buyout clause in his contract was used"
+2025-01-10,TN1R,GUN5 Esports,HEROIC,300k,,USD,buyout,rumour,"Insiders, per CS2NEWS (Telegram)",Esports.ru,https://esports.ru/counter-strike-2/news/spirit-potratili-1-5-mln-na-pokupku-tn1r/,2025-08-12,,2026-12-05,
+2026-01-03,MUTiRiS,SAW,BC.Game Esports,2.5M,,USD,buyout,rumour,OverDrive (insider),GGScore,https://ggscore.com/en/csgo/news/74873,2026-01,Krazy AragornN,2026-12-05,"For the three SAW players"
+2024-12-29,FL4MUS,GamerLegion,Virtus.pro,1M,,USD,buyout,rumour,OverDrive (insider),Esports.ru,https://esports.ru/counter-strike-2/news/overdrive-raskryl-stoimost-fl4mus-v-virtuspro/,2026-07-22,,2026-12-05,"Implied: Virtus.pro asked for what it had paid GamerLegion, up to $1M"
