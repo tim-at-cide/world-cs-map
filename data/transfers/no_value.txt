@@ -1,0 +1,2 @@
+# Players who asked not to have an estimated market value on Player Pool: their Liquipedia page name,
+# one per line (e.g. Sh1ro). The build leaves them out of the value (scripts/market_value.py).

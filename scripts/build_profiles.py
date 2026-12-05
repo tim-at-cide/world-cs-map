@@ -31,6 +31,7 @@ from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, page_key
+from market_value import value_all
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -148,6 +149,12 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         if any(v not in (None, "") for v in row):
             extra[keys[i]] = row
 
+    # ---- estimated market value (market_value.py): prize-money level, fitted to the reported fees
+    lp_rows = {k: v for k, v in people.items() if not v.get("roster_only")}
+    MV = value_all(root, today, nodes, keys, lp_rows, people, stints_by_player, F["fees"])
+    for k, v in MV["p"].items():
+        extra.setdefault(k, [None, "", None, None, "", "", "", ""]).append(v)
+
     vrs = (V or {}).get("regions") or {}
     out = {
         "updated": today.strftime("%-d %b %Y"),
@@ -157,8 +164,11 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         "vrs": dict(sorted(vrs.items())),
         # key -> [current team's Valve rank, Valve's team name, % chance of leaving within 6
         # months, within 12 months, warning signs, reported contract end, its source, month by
-        # which it's even odds they've left]
+        # which it's even odds they've left, and (when there is one) the estimated market value
+        # [low €, high €, kind fee/free/none, estimate €]]
         "p": extra,
+        # how the market value was fitted and how well it does (docs/market-value-backtest.md)
+        "value": MV["stats"],
     }
     (root / "map" / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

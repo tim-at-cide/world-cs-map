@@ -194,7 +194,7 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
     for i, r in enumerate(read_rows(d / "rumours.csv"), 1):
         where = f"rumours.csv row {i} ({r.get('page')})"
         stage, kind = r.get("stage", "").lower(), (r.get("kind") or "move").lower()
-        said = parse_date(r.get("said"))
+        said = day_of(r.get("said"), parse_date)       # YYYY-MM-DD, or YYYY-MM when the day isn't known
         if stage not in STAGES:
             problems.append(f"{where}: stage must be rumour, reported, agreed, denied or dead"); continue
         if kind not in RUMOUR_KINDS:
@@ -226,7 +226,7 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
         e_hi, _ = money.eur(hi, cur, said)
         who = who_of(page)
         key, nick, cc = who if who else ("", page.split("_(")[0].replace("_", " "), "xx")
-        rumours.append({"said": said.isoformat(), "key": key, "nick": nick, "cc": cc, "fr": frm, "to": to, "kind": kind,
+        rumours.append({"said": r["said"] if len(r["said"]) == 7 else said.isoformat(), "key": key, "nick": nick, "cc": cc, "fr": frm, "to": to, "kind": kind,
                         "stage": stage, "state": state, "hd": hd, "went": went,
                         "lo": round(e_lo) if e_lo is not None else None, "hi": round(e_hi) if e_hi is not None else None,
                         "plus": plus, "amt": given(lo, hi, plus, cur) if lo is not None else "", "fx": fx,

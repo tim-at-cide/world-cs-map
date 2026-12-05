@@ -77,3 +77,14 @@ Fees aren't in Liquipedia's data and are rarely official in CS, and the numbers 
 - **Seeded** with 17 claims on 10 deals (kyousuke, m0NESY, NiKo twice, sh1ro, stavn and jabbi, tN1R twice, the SAW trio, FL4MUS) and 8 rumours (OG releasing its players, karrigan to Falcons' bench, two dead FL4MUS deals with Virtus.pro's asking prices).
 
 Next: a daily GitHub Action that reads a few outlets' RSS feeds for fee and buyout words plus map players' names and opens one GitHub issue per hit (headline and link only) to review; team spending totals; a "linked with another team" rumour as a signal in the contract model, only if the backtest shows it helps.
+
+## Estimated market value (5 Dec 2026)
+
+Tim: show a value on every profile from day one, as a price range; it's fine that it's uncertain, it should get better over time.
+
+- **What it is**: the estimated fee to sign a player today, in euros, as a range. Free agents cost no fee (the profile says what they'd be worth under contract).
+- **How**: `scripts/market_value.py`. A level (expected prize money over the next 12 months, learned from Liquipedia player-years since 2016 and checked on 2024–2025) times a factor fitted on the reported fees, with the range from leave-one-out errors. Benched players and players with a reported contract end go for less. Details and the check: `docs/market-value-backtest.md`.
+- **Fees backfilled** to 33 claims on 21 deals (HEROIC trio to Falcons, electroNic, jambo, m0NESY to G2, ropz on a free, the SAW denial and others), 19 usable fee points.
+- **On the site**: profile, Players column and filter, Market column and "Lowest fee first", shortlist compare, team builder total.
+
+Next, in order of what helps most: more fees (small tier-2 deals and free transfers, which the model has almost none of); individual performance (GRID, or team results with and without the player) so a strong player on a weak team isn't undervalued; Valve rank and results as level inputs once there are enough years; contract ends; then let B and an age discount be fitted once there are fees across tiers.

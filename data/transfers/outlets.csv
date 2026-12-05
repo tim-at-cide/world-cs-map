@@ -4,6 +4,7 @@
 # A claim's status (official / reported / rumour / denied) comes first; the tier only orders claims with the same
 # status. An outlet that isn't listed counts as tier 3.
 outlet,tier,url,note
+ENCE,1,https://ence.gg/,"The team's own site"
 HLTV,2,https://www.hltv.org/,
 Dust2.us,2,https://www.dust2.us/,
 Dust2.dk,2,https://www.dust2.dk/,
@@ -16,4 +17,5 @@ Escorenews,3,https://escorenews.com/,
 GGScore,3,https://ggscore.com/,
 bo3.gg,3,https://bo3.gg/,
 Win.gg,3,https://win.gg/,
+Ensigame,3,https://ensigame.com/,
 X,4,https://x.com/,
