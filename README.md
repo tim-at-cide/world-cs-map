@@ -16,6 +16,8 @@ Every player has a **profile** with its own link (`map/#player=<Liquipedia page>
 
 Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
+**Estimated value** (a concept): every signed player gets a rough buyout range in euros from the team's place in Valve's ranking, age, role, being benched and a contract end that was reported publicly. It's a rule of thumb, checked against the reported fees, and shown with that check on each profile; see [`scripts/build_value.py`](scripts/build_value.py).
+
 **Transfer fees and rumours** are kept by hand in `data/transfers/` (`fees.csv`, `rumours.csv`), one row per claim with who said it and a link, labelled official, reported, rumour or denied. Fees rarely get confirmed in Counter-Strike and reports disagree, so the page shows the most trusted claim and lists the others, denials included. Amounts are shown in euros; dollar figures are converted at the ECB's rate for the month of the move (`usd_per_eur.csv`). `scripts/build_fees.py` matches fees to Liquipedia's transfers and closes a rumour when Liquipedia records the move.
 
 ## Data sources
