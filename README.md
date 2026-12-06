@@ -50,7 +50,7 @@ It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a
 
 ## How the FACEIT data is fetched
 
-`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
+`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`) every Wednesday at 02:41 UTC or when started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
 
 ## Privacy
 
