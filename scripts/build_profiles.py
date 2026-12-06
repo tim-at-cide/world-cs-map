@@ -179,6 +179,18 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
     by_key = {keys[i]: n for i, n in enumerate(nodes)}
     vcheck = check(F["fees"], by_key, rank_before)
 
+    # ---- public X accounts that Liquipedia lists, so "who to ask" can say how to reach someone
+    xh = {}
+    lp_file = root / "data" / "liquipedia" / "player.json.gz"
+    if lp_file.exists():
+        with gzip.open(lp_file, "rt", encoding="utf-8") as fh:
+            links = {r.get("pagename"): (r.get("links") or {}) for r in json.load(fh) if isinstance(r, dict)}
+        for i, n in enumerate(nodes):
+            u = (links.get(n["page"]) or {}).get("twitter") if n["page"] else None
+            m = re.match(r"https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:#!/)?@?([A-Za-z0-9_]{1,15})/?$", (u or "").strip())
+            if m:
+                xh[keys[i]] = m.group(1)
+
     vrs = (V or {}).get("regions") or {}
     out = {
         "updated": today.strftime("%-d %b %Y"),
@@ -194,6 +206,8 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         "val": value,
         # the bands checked against reported fees: n deals, how many fell inside, and each deal
         "val_check": vcheck,
+        # key -> the player's X handle, as listed on his Liquipedia page
+        "x": xh,
     }
     (root / "map" / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

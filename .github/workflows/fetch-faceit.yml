@@ -73,6 +73,17 @@ jobs:
             data/faceit/_state.json
           key: faceit-${{ github.run_id }}
 
+      # The newest Liquipedia tables live in the Actions cache (the Liquipedia workflow keeps
+      # them there every morning); the repo only gets a weekly copy, for local builds
+      - name: Restore Liquipedia data
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/liquipedia/*.json.gz
+            data/liquipedia/_state.json
+          key: liquipedia-${{ github.run_id }}
+          restore-keys: liquipedia-
+
       # Rebuild the map and the talent radar with the new FACEIT numbers
       - name: Build the map
         if: inputs.mode != 'sample'
@@ -91,6 +102,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data map
+          # the Liquipedia tables from the cache stay out of this commit (the repo keeps a weekly copy)
+          git reset -q -- data/liquipedia
+          git checkout -q -- data/liquipedia
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0

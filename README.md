@@ -10,9 +10,9 @@ A free, non-commercial fan project: a map of professional Counter-Strike players
 
 Who is on it: everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months.
 
-Tabs on the same page: **Map**, **Players** (a sortable, filterable table with CSV download), **Market** (who's available: free agents, benched players, contracts ending, players likely to move; the latest transfers, with a ready-made weekly post for X; rumours; and reported transfer fees in euros), **Talent radar** (young players and the best FACEIT players outside the pro pool, from `map/radar.json`), **Shortlist** (players you starred, with notes, side-by-side compare and CSV export; kept in your browser only) and **Team builder** (five players and a coach, familiarity, Valve region, and a picture to share).
+Tabs on the same page: **Map**; **Find**, with three lists: *Available now* (free agents who are still playing, benched players, contracts ending, players on trial and players likely to move), *Everyone in the pro pool* (a sortable, filterable table) and *Outside the pool* (the best FACEIT players outside the pro pool and young players, from `map/radar.json`), each with CSV download; **Team builder** (start from a real team's lineup, press *Replace* on a player to get ranked candidates for his slot with the reasons in words, familiarity, Valve region, and a picture to share); **Shortlist** (players you starred, with notes, side-by-side compare and CSV export; kept in your browser only) and **Fees and rumours** (every reported fee and rumour with its source and how certain it is).
 
-Every player has a **profile** with its own link (`map/#player=<Liquipedia page>`): availability first, then role, age, current and best team rank, a career timeline, the team's Valve rank month by month, FACEIT numbers, and who to ask about them (coaches and former teammates who worked with them longest).
+Every player has a **profile** with its own link (`map/#player=<Liquipedia page>`): availability first, a rough estimated value, then role, age, current and best team rank, team results with and without him, a career timeline, the team's Valve rank month by month, FACEIT numbers, links to his HLTV stats and X account, and who to ask about him (coaches and former teammates who worked with him longest, with the years and their X accounts).
 
 Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
@@ -44,7 +44,7 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 - `sample` mode fetches a few rows from each table to check access.
 - `full` mode fetches whole tables. Each run makes a limited number of calls and the next run continues where it stopped.
 
-It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a catch-up run at 05:47 UTC that finishes the pull if Liquipedia's rate limit stopped the first one, and does nothing otherwise. The map is rebuilt whenever a table changed.
+It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a catch-up run at 05:47 UTC that finishes the pull if Liquipedia's rate limit stopped the first one, and does nothing otherwise. The map is rebuilt whenever a table changed. The newest tables are kept in the GitHub Actions cache, which the Valve and FACEIT workflows also use for their rebuilds; the repo gets a copy only on Mondays (or when the workflow is started by hand), so it doesn't grow by about 6 MB a day. Local builds use that weekly copy.
 
 ## How the Valve data is fetched
 

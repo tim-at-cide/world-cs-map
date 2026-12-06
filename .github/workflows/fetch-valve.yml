@@ -68,6 +68,18 @@ jobs:
           key: faceit-${{ github.run_id }}
           restore-keys: faceit-
 
+      # The newest Liquipedia tables live in the Actions cache (the Liquipedia workflow keeps
+      # them there every morning); the repo only gets a weekly copy, for local builds
+      - name: Restore Liquipedia data
+        if: steps.check.outputs.build == '1'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/liquipedia/*.json.gz
+            data/liquipedia/_state.json
+          key: liquipedia-${{ github.run_id }}
+          restore-keys: liquipedia-
+
       - name: Build the map
         if: steps.check.outputs.build == '1'
         run: |
@@ -90,6 +102,7 @@ jobs:
             exit 0
           fi
           git commit -m "Update Valve match data and map"
+          git checkout -q -- data/liquipedia
           # If another update pushed during this run, keep this run's freshly built
           # files where both changed the same generated file (map/*.json, data/build)
           git pull --rebase -X theirs
