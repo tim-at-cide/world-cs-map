@@ -12,10 +12,13 @@ on:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if Liquipedia's rate limit is reached."
         type: string
         default: "300"
-  # Weekly refresh. Turned on once the first full pull has worked and the
-  # request settings below match the rate limit on the Liquipedia plan.
-  # schedule:
-  #   - cron: "17 3 * * 1"
+  # Every morning (times are UTC; 05:17 and 06:47 in Sweden in winter, an hour later in summer).
+  # The first run starts a fresh full pull (~120 calls). If Liquipedia's rate limit stops it
+  # part-way, the second run finishes it; when the first run got everything, the second
+  # finds the tables fresh and does nothing.
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "47 5 * * *"
 
 permissions:
   contents: write
@@ -50,10 +53,26 @@ jobs:
           REQUEST_DELAY: "2"
           MAX_REQUESTS: ${{ inputs.max_calls || '300' }}
           PAGE_SIZE: "1000"
+          # A new full pull when the last one is more than 18 hours old, so each morning
+          # starts one and the catch-up run later the same morning doesn't
+          REFRESH_DAYS: "0.75"
         run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode || 'full' }}"
+
+      # Rebuild only when Liquipedia data changed (or when started by hand), so a
+      # catch-up run that had nothing to do doesn't commit a new map
+      - name: Anything new?
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet -- ':(glob)data/liquipedia/*.json.gz' || [ -n "$(git ls-files --others --exclude-standard ':(glob)data/liquipedia/*.json.gz')" ]; then
+            echo "build=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new Liquipedia data, so the map isn't rebuilt."
+            echo "build=0" >> "$GITHUB_OUTPUT"
+          fi
 
       # FACEIT numbers for the rebuild (kept in the Actions cache, not the repo)
       - name: Restore FACEIT data
+        if: steps.check.outputs.build == '1'
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -65,12 +84,12 @@ jobs:
       # Valve's monthly team rankings and country regions, for team ranks and the VRS
       # region in the team builder. If GitHub can't be reached, the saved copy is used.
       - name: Refresh Valve's team rankings
-        if: inputs.mode != 'sample'
+        if: inputs.mode != 'sample' && steps.check.outputs.build == '1'
         run: python scripts/fetch_valve.py || echo "Valve's rankings weren't refreshed; the saved copy in data/complement is used."
 
       # Rebuild the map from the new data once the player and roster tables are complete
       - name: Build the map
-        if: inputs.mode != 'sample'
+        if: inputs.mode != 'sample' && steps.check.outputs.build == '1'
         run: |
           if python -c "import json,sys; s=json.load(open('data/liquipedia/_state.json')); sys.exit(0 if all(s.get(t,{}).get('done') for t in ('player','squadplayer')) else 1)"; then
             pip install --quiet pycountry numpy

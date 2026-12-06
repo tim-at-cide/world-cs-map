@@ -42,13 +42,15 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 - `sample` mode fetches a few rows from each table to check access.
 - `full` mode fetches whole tables. Each run makes a limited number of calls and the next run continues where it stopped.
 
+It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a catch-up run at 05:47 UTC that finishes the pull if Liquipedia's rate limit stopped the first one, and does nothing otherwise. The map is rebuilt whenever a table changed.
+
 ## How the Valve data is fetched
 
-`.github/workflows/fetch-valve.yml` clones Valve's public repository every Tuesday (or when started by hand). `scripts/fetch_valve_matches.py` reads each snapshot's global standings and roster pages, and `scripts/fetch_valve.py` refreshes the monthly rankings and regions in `data/complement/` from the same clone. The same match appears in many snapshots, so each team's side of a match is counted once (same day, same result, four of five players the same). When Valve has published something new, the workflow rebuilds the map. No key is needed.
+`.github/workflows/fetch-valve.yml` clones Valve's public repository every morning at 04:53 UTC (or when started by hand). `scripts/fetch_valve_matches.py` reads each snapshot's global standings and roster pages, and `scripts/fetch_valve.py` refreshes the monthly rankings and regions in `data/complement/` from the same clone. The same match appears in many snapshots, so each team's side of a match is counted once (same day, same result, four of five players the same). When Valve has published something new, the workflow rebuilds the map. No key is needed.
 
 ## How the FACEIT data is fetched
 
-`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`), started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
+`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`) every Wednesday at 02:41 UTC or when started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
 
 ## Privacy
 

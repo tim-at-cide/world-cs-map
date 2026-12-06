@@ -13,10 +13,12 @@ on:
         type: string
         default: "6000"
   # Weekly refresh, so the talent radar can show who is rising (Elo change over 30 days).
-  # Keep this off until FACEIT has confirmed in writing that a free fan site may show
-  # levels, Elo and stats and keep a few weeks of Elo readings (see CLAUDE.md, FACEIT).
-  # schedule:
-  #   - cron: "41 4 * * 3"
+  # Turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
+  # Wednesdays 02:41 UTC (03:41 in Sweden in winter), well before the morning Liquipedia
+  # and Valve runs: they share one queue, and a run waiting there is dropped when another
+  # one is queued behind it.
+  schedule:
+    - cron: "41 2 * * 3"
 
 permissions:
   contents: write
