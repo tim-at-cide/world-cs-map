@@ -6,9 +6,10 @@ name: Fetch Valve matches
 # Valve has published something new, or whenever this is started by hand.
 on:
   workflow_dispatch:
-  # Valve posts new standings about once a month; a weekly look costs nothing
+  # Every morning (05:53 in Sweden in winter, after the Liquipedia run). Valve posts new
+  # standings about once a month; on other days this finds nothing new and stops early.
   schedule:
-    - cron: "23 5 * * 2"
+    - cron: "53 4 * * *"
 
 permissions:
   contents: write
