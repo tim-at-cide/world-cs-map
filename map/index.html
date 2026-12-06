@@ -31,15 +31,18 @@ html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
 .fl{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 48px;align-items:end;padding-bottom:10px}
-h1{font:800 clamp(34px,5.4vw,56px)/1.02 "Archivo",sans-serif;font-stretch:118%;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding-top:10px;padding-bottom:10px;position:relative;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:9px;font:800 23px "Archivo",sans-serif;font-stretch:115%;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px;fill:var(--ink);stroke:var(--acc);stroke-width:1.3}.brand svg circle:nth-child(3){fill:var(--acc)}
+.brand:hover{color:var(--acc)}
+h1{font:800 clamp(34px,4.6vw,58px)/1.02 "Archivo",sans-serif;font-stretch:118%;margin:0;letter-spacing:-.015em;text-wrap:balance}
 .lede{margin:12px 0 0;color:var(--mut);max-width:62ch;font-size:17px}
 .key{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;color:var(--mut)}
 .key li{display:flex;align-items:center;gap:10px}
 .k{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
 .k.on{background:var(--ink)}.k.fa{background:var(--acc)}.k.off{border:2px solid var(--off)}
 .k.sz{width:18px;height:18px;background:var(--ink);box-shadow:-10px 4px 0 -5px var(--ink)}
-.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:6px;padding-bottom:12px;position:relative;z-index:5}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px;position:absolute;top:0;left:0;right:0;z-index:4;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 input[type=search]{font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:10px 16px;width:14em;min-height:44px}
 .seg{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg button,.btn{font:600 15px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:8px 14px;min-height:38px;cursor:pointer}
@@ -64,12 +67,13 @@ details.more summary{cursor:pointer;color:var(--mut);padding:8px 4px}
 .flt{font:500 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
 .flt[aria-pressed=false]{color:var(--mut);text-decoration:line-through}
 .flt{display:inline-flex;align-items:center;gap:7px}.flt .k{width:10px;height:10px}.flt[aria-pressed=false] .k{opacity:.35}
-.stage{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.map{position:relative;height:calc(100dvh - var(--ctrlh, 80px));min-height:460px;overflow:hidden;touch-action:none}
-.map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-.hint{position:absolute;left:16px;bottom:10px;margin:0;font-size:14px;color:var(--mut);pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 6px;border-radius:6px}
+.stage{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.map{position:relative;height:calc(100dvh - var(--hdrh, 62px));min-height:520px;overflow:hidden;touch-action:none}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity .9s ease}
+.map canvas.on{opacity:1}
+.hint{position:absolute;left:16px;bottom:42px;margin:0;font-size:14px;color:var(--mut);pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 6px;border-radius:6px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px;opacity:0}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,88vw);z-index:3;transform:translateX(100%);transition:transform .25s ease}
+.drawer{position:absolute;top:var(--ctlh,0);right:0;bottom:0;width:min(380px,88vw);z-index:3;transform:translateX(100%);transition:transform .25s ease}
 .stage.open .drawer{transform:none}
 aside{height:100%;overflow:auto;padding:18px 20px 24px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(0,0,0,.10)}
 .ptog{position:absolute;top:50%;left:-36px;width:36px;height:64px;margin-top:-32px;display:grid;place-items:center;padding:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;cursor:pointer;box-shadow:-4px 0 14px rgba(0,0,0,.08)}
@@ -110,9 +114,6 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
-.views{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.views button{font:700 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 16px;min-height:44px;cursor:pointer}
-.views button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plist{border-top:1px solid var(--line)}
 .plist[hidden]{display:none}
 .rintro{max-width:62em;margin:0 0 14px;font-size:15.5px;color:var(--mut)}.rintro b{color:var(--ink)}
@@ -156,25 +157,42 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .st.free i{background:var(--acc)}.st.benched i,.st.staff i,.st.retired i,.st.unknown i{background:none;border:1.5px solid var(--off)}
 @media(max-width:600px){.pfilters input[type=search]{width:100%}
-  .key{display:none}.lede{font-size:15.5px;margin-top:8px}.views{margin-top:12px}
+  .lede{font-size:15.5px;margin-top:8px}
   .controls #q{order:1}.controls #cbtn{order:2}.controls details.more{order:3}.controls .seg{order:4}.controls #cnt{order:5}.controls .chips{order:6}
   .ptable{min-width:600px}.ptable th:nth-child(3),.ptable td.ctry{display:none}
   .rtable th.hm,.rtable td.hm{display:none}}
-.builder{border-top:1px solid var(--line)}
+.builder{border-top:0}
 .builder[hidden]{display:none}
-.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 44px;align-items:start}
-.builder h3{font:700 15px "Archivo",sans-serif;color:var(--mut);margin:22px 0 6px}
-.tname{display:grid;gap:6px;font-weight:600;color:var(--mut);font-size:14px;margin-bottom:14px}
-.tname input{font:700 22px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:50px;width:100%}
-.slots{display:grid;gap:8px}
-.slot{position:relative;display:grid;grid-template-columns:5.2em minmax(0,1fr) 40px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;min-height:60px;background:var(--bg)}
-.slot.coach{border-style:dashed;margin-top:6px}
-.slot .lab{font-size:13.5px;color:var(--mut);font-weight:600}
-.slot.has{grid-template-columns:5.2em minmax(0,1fr) auto 40px}
-.slot .who b{font-size:17px}.slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot input{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;width:100%;min-height:42px}
-.x{font:700 20px "Archivo",sans-serif;color:var(--mut);background:none;border:0;width:40px;height:40px;border-radius:99px;cursor:pointer}
+.btool{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 14px;margin:0 0 18px;background:var(--land);border-radius:14px}
+.btool label{font-weight:600;color:var(--mut);font-size:14px}
+.loadteam{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btool input{font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;min-width:12em}
+.tname{display:flex;align-items:center;gap:8px}
+.tname input{font-weight:700}
+.btool .btn{min-height:42px}
+.btool #bmsg{flex-basis:100%;min-height:0}.btool #bmsg:empty{display:none}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.builder h3{font:800 19px "Archivo",sans-serif;font-stretch:108%;color:var(--ink);margin:0 0 4px}
+.roster{display:grid;gap:8px}
+.slot{position:relative;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px 14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px;min-height:66px;background:var(--bg)}
+.slot.has{grid-template-columns:2.2em minmax(0,1.1fr) minmax(0,1.3fr) auto}
+.slot.coach{border-style:dashed}
+.slot .num{font:800 16px "Archivo",sans-serif;color:var(--mut);text-align:center;width:2em;height:2em;line-height:2em;border-radius:50%;background:var(--land)}
+.slot.coach .num{font-size:12px}
+.slot .who{min-width:0}.slot .who b{font-size:17.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .who .lnk{font-size:17.5px;padding:0}
+.sfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.sfig b{display:block;font:800 16px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.sfig span{display:block;font-size:12px;color:var(--mut);white-space:nowrap}
+.sact{display:flex;gap:6px;align-items:center}
+.slot input.sq{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;width:100%;min-height:42px}
+.x{font:700 20px "Archivo",sans-serif;color:var(--mut);background:none;border:0;width:38px;height:38px;border-radius:99px;cursor:pointer}
 .x:hover{background:var(--land);color:var(--ink)}
+.slot .rp{font:700 13.5px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:7px 13px;min-height:38px;cursor:pointer;white-space:nowrap}
+.slot .rp:hover{border-color:var(--ink)}
+.slot .rp[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.slot.repl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .sres{position:absolute;left:8px;right:8px;top:calc(100% + 4px);z-index:6;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-height:340px;overflow:auto;padding:4px}
 .sres[hidden]{display:none}
 .sres button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:8px 6px;cursor:pointer;min-height:44px}
@@ -183,37 +201,109 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .sres p{margin:8px;color:var(--mut);font-size:14px}
 .tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 6px}
 .tstats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.tstats b{display:block;font:800 22px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstats b{display:block;font:800 21px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tstats span{font-size:13px;color:var(--mut)}
+.tstats .ok{color:var(--ink)}.tstats .miss{color:var(--acc)}
 .warn{color:var(--acc);font-size:14.5px;margin:4px 0}
-.cardwrap{position:sticky;top:16px}
-.cardwrap canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.18)}
-.acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.acts2 button{font:600 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 15px;min-height:44px;cursor:pointer}
-.acts2 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.acts2 button[hidden]{display:none}
-@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.cardwrap{position:static}}
-@media(max-width:600px){.tstats{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{grid-template-columns:4.4em minmax(0,1fr) 40px}.slot.has{grid-template-columns:4.4em minmax(0,1fr) auto 40px}}
+.famx{margin-top:18px}
+.famx table{width:auto;border-collapse:separate;border-spacing:3px;font-size:13.5px}
+.famx th{border:0;padding:2px 6px;font-weight:600;white-space:nowrap;max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.famx thead th{text-align:center}
+.famx td{border:0;width:58px;height:40px;text-align:center;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--land);color:var(--mut)}
+.famx td.me{background:none}
+.famx td.on{color:var(--ink)}
+.famx td.hi{color:#fff}
+.cands{position:sticky;top:12px;border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px;max-height:calc(100dvh - 24px);overflow:auto}
+.cands .cfil{margin:10px 0 6px;gap:6px 8px}.cands .cfil[hidden]{display:none}
+.cands .cfil select{min-height:38px;padding:6px 34px 6px 12px;font-size:14px;background-position:right 12px center}
+.cands .chk{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--ink);font-weight:600}
+.cand{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.cand:last-child{border-bottom:0}
+.cmain{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:10px 4px;cursor:pointer;border-radius:8px}
+.cmain:hover{background:var(--land)}
+.cmain .cn{font-weight:700;font-size:16px}
+.cmain .cs{font:800 17px "Archivo",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.cmain .cw{grid-column:1/-1;font-size:13.5px;color:var(--mut)}
+.cmain .put{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--acc);display:none}
+.cmain:hover .put,.cmain:focus-visible .put{display:block}
+.cand .star{width:34px;height:34px;font-size:17px;margin-top:8px}
+.acts2{display:flex;flex-wrap:wrap;gap:8px}
+.acts2 button{font:600 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 15px;min-height:42px;cursor:pointer}
+.acts2 button:hover{border-color:var(--ink)}
+@media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr)}.cands{position:static;max-height:none}}
+@media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .sfig{grid-column:2/-1;grid-row:2}
+  .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}.btool input{min-width:0;flex:1}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
   aside{border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12)}
   .ptog{top:-36px;left:50%;width:64px;height:36px;margin:0 0 0 -32px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
   .ptog svg{transform:rotate(90deg)}.stage.open .ptog svg{transform:rotate(-90deg)}
   .hint{display:none}}
 @media(max-width:600px){.map{min-height:420px}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
-/* after the first view the header shrinks to one line: name and tabs */
-body.compact .top{padding-top:12px;padding-bottom:12px;align-items:center}
-body.compact .top>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
-body.compact h1{font-size:26px;font-stretch:112%}
-body.compact .lede{display:none}
-body.compact .views{margin-top:0}
-body.compact .key{display:none}
-.mkey{display:none;position:absolute;left:12px;top:10px;z-index:2;list-style:none;margin:0;padding:5px 10px;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:10px;pointer-events:none;max-width:calc(100% - 24px)}
+body:not([data-view=map]) :is(.stage,#home){display:none}
+.mkey{display:none;position:absolute;left:12px;bottom:10px;z-index:2;list-style:none;margin:0;padding:5px 10px;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:10px;pointer-events:none;max-width:calc(100% - 24px)}
 .mkey li{display:flex;align-items:center;gap:6px}.mkey .k{width:10px;height:10px}.mkey .k.sz{width:14px;height:14px;box-shadow:-8px 3px 0 -4px var(--ink)}
-body.compact .mkey{display:flex}
-@media(max-width:700px){body.compact .top>div{display:block}body.compact h1{font-size:21px;margin-bottom:8px}
-  body.compact .views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(4vw,16px));padding:0 max(4vw,16px)}
-  body.compact .views::-webkit-scrollbar{display:none}body.compact .views button{flex:none;min-height:40px;padding:7px 14px}}
-body:not([data-view=map]) :is(.controls,.stage,.key){display:none}
+/* header tabs */
+.views{display:flex;flex-wrap:wrap;gap:4px}
+.views button{font:650 15px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:9px 15px;min-height:42px;cursor:pointer}
+.views button:hover{color:var(--ink);background:var(--land)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){.top{gap:2px 12px;padding-top:6px;padding-bottom:6px}.brand{font-size:20px}
+  .views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(4vw,16px));padding:0 max(4vw,16px);width:calc(100% + 2 * max(4vw,16px))}
+  .views::-webkit-scrollbar{display:none}.views button{flex:none;min-height:38px;padding:7px 13px}}
+/* landing: the map is the hero; exploring hides the intro and brings out the map's tools */
+.veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 25%,color-mix(in srgb,var(--bg) 72%,transparent) 39%,transparent 56%);transition:opacity .45s ease}
+.hero{position:absolute;z-index:3;left:max(4vw,16px);top:50%;transform:translateY(-50%);width:min(530px,40vw);transition:opacity .35s ease,transform .45s ease}
+.hero .eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:700 13px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hero .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hero .lede{font-size:17.5px;margin-top:16px}.hero .lede b{color:var(--ink)}
+.hsearch{display:flex;gap:8px;margin-top:22px}
+.hsearch input[type=search]{flex:1;width:auto;min-height:52px;font-size:17px;padding:12px 20px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.hsearch .btn{min-height:52px;padding:10px 20px;white-space:nowrap}
+.hcta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hcta .btn{min-height:44px;background:var(--bg)}
+.hstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:24px 0 0}
+.hstats div{display:flex;flex-direction:column-reverse}
+.hstats dd{margin:0;font:800 28px/1.05 "Archivo",sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums}
+.hstats dd.acc{color:var(--acc)}
+.hstats dt{font-size:13.5px;color:var(--mut)}
+.spot{margin-top:22px;min-height:70px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);font-size:14.5px;color:var(--mut);transition:opacity .3s ease}
+.spot:empty{visibility:hidden}
+.spot.fade{opacity:0}
+.spot small{display:block;font:700 11.5px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
+.spot .lnk{font-size:16px;padding:0}
+.scrollcue{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);font:600 14px "Archivo",sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line);border-radius:99px;padding:8px 15px;cursor:pointer}
+.scrollcue:hover{color:var(--ink);border-color:var(--ink)}
+body:not(.explore) :is(.controls,.mkey,.hint,.drawer){display:none}
+body:not(.explore) .map{touch-action:pan-y}
+body:not(.explore) .map canvas{cursor:pointer}
+body.explore :is(.hero,.veil,.scrollcue){opacity:0;pointer-events:none;visibility:hidden}
+body.explore .hero{transform:translate(-30px,-50%)}
+body.explore .mkey{display:flex}
+@media(prefers-reduced-motion:reduce){.hero,.veil,.map canvas{transition:none}.hero .eyebrow i{animation:none}}
+@media(max-width:900px){
+  .veil{background:linear-gradient(0deg,var(--bg) 0,var(--bg) 48%,color-mix(in srgb,var(--bg) 60%,transparent) 64%,transparent 80%)}
+  .hero{top:auto;bottom:18px;right:max(4vw,16px);width:auto;transform:none}
+  body.explore .hero{transform:translateY(20px)}
+  .hero .lede{font-size:15.5px;margin-top:10px}.hsearch{margin-top:14px}.hstats{margin-top:14px;gap:6px 22px}.hstats dd{font-size:22px}
+  .spot,.scrollcue{display:none}}
+@media(max-width:500px){.hsearch .btn{display:none}.hero .eyebrow{font-size:11.5px;margin-bottom:10px}.hero h1{font-size:31px}}
+/* home: what's here, under the map */
+.home{padding-top:clamp(36px,5vw,64px);padding-bottom:clamp(30px,4vw,48px)}
+.home h2{font:800 clamp(26px,3vw,36px)/1.1 "Archivo",sans-serif;font-stretch:112%;margin:0}
+.home .lede{margin-top:8px}
+.hcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.hcard{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.hcard:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.07)}
+.hcard .hn{font:800 34px/1 "Archivo",sans-serif;font-stretch:112%;color:var(--acc);font-variant-numeric:tabular-nums}
+.hcard b{font:800 20px "Archivo",sans-serif;font-stretch:110%}
+.hcard span:not(.hn){color:var(--mut);font-size:15px;flex:1}
+.hcard i{font-style:normal;font-weight:700;font-size:14.5px;margin-top:6px}
+@media(max-width:1000px){.hcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hcards{grid-template-columns:minmax(0,1fr)}}
+/* a title at the top of each tab */
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin:6px 0 18px}
+.vhead h2{font:800 clamp(28px,3.4vw,40px)/1.05 "Archivo",sans-serif;font-stretch:115%;margin:0;letter-spacing:-.01em}
+.vhead p{margin:6px 0 0;color:var(--mut);max-width:64ch}
 .star{font:20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;flex:none}
 .star:hover{border-color:var(--acc);color:var(--acc)}
 .star[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
@@ -259,7 +349,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .tl .ax div{position:relative;height:18px;font-size:12px;color:var(--mut)}
 .tl .ax span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
 @media(max-width:600px){.tl .r,.tl .ax{grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}.tl .ax span.alt{display:none}
-  .mkey{font-size:12px;padding:4px 8px;gap:2px 10px}.mkey li:last-child{display:none}}
+  .mkey{font-size:12px;padding:4px 8px;gap:2px 10px;bottom:44px}.mkey li:last-child{display:none}}
 .tlkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:8px}
 .tlkey i{display:inline-block;width:16px;height:9px;border-radius:2px;background:var(--ink);margin-right:5px;vertical-align:middle}
 .tlkey i.s{background:none;border:1.5px solid var(--mut)}.tlkey i.l{background:var(--acc)}.tlkey i.t{background:var(--off)}
@@ -284,12 +374,6 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .seg2{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg2 button{font:600 15px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:8px 14px;min-height:38px;cursor:pointer}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.loadteam{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.loadteam input{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-width:13em}
-.slot .rp{font:600 13px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;white-space:nowrap}
-.slot .rp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.slot.repl{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
-.why{display:flex;flex-wrap:wrap;gap:2px 10px}
 .arow{display:flex;align-items:center;gap:10px}.arow>.row{flex:1;min-width:0}.arow .xl{font-size:13px;white-space:nowrap}
 .mgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:8px 36px;align-items:start}
 @media(max-width:1250px){.mgrid{grid-template-columns:minmax(0,1fr)}.feed{max-height:70dvh}}
@@ -313,6 +397,41 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .feeb{padding:9px 0;border-bottom:1px solid var(--line)}.feeb:last-child{border-bottom:0}.feeb p{margin:0}
 .rumr{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.rumr small{display:block;color:var(--mut);font-size:13px}
 .post{width:100%;min-height:150px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--land);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin-top:8px}
+/* market news */
+.mnstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.mnstats div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mnstats b{display:block;font:800 28px/1.1 "Archivo",sans-serif;font-stretch:110%;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnstats span{display:block;font-size:13.5px;color:var(--mut)}
+.mnstats .acc{color:var(--acc)}
+.mnbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:8px}
+.certhelp{margin:4px 0 6px;color:var(--mut);font-size:14px}
+.certhelp summary{cursor:pointer;font-weight:600;padding:6px 0}
+.certhelp p{margin:4px 0 8px;max-width:70em;line-height:1.7}
+.news{max-width:980px}
+.nper{font:800 14px "Archivo",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ncard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:16px 18px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.ncard.closed{opacity:.68}
+.nmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:13px;color:var(--mut)}
+.ntype{font:800 11.5px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--land);color:var(--ink)}
+.ncard.nrum .ntype{background:color-mix(in srgb,var(--acc) 14%,var(--bg));color:var(--acc)}
+.nhead{font:750 19px/1.3 "Archivo",sans-serif;margin:6px 0 2px}
+.nhead .lnk{font-size:19px;padding:0}
+.nwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:15px}
+.nwho .lnk{font-size:15px;padding:0}
+.nwho small{color:var(--mut);font-size:13px}
+.nnote{margin:6px 0 0;color:var(--mut);font-size:14.5px}
+.nsrc{margin:8px 0 0;font-size:13.5px;color:var(--mut)}
+.nsrc a{color:var(--ink);font-weight:600}
+.nside{text-align:right;min-width:7em}
+.nside .big{display:block;font:800 26px/1.05 "Archivo",sans-serif;font-stretch:108%;white-space:nowrap}
+.nside .lab{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.nstate{display:inline-block;font:700 13px "Archivo",sans-serif;border-radius:99px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap}
+.nstate.open{border-color:var(--acc);color:var(--acc)}
+.ncard details.cl{grid-column:1/-1}
+.ncard details.cl summary{font-size:13.5px;padding:4px 0}
+.nempty{padding:30px 0;color:var(--mut)}
+@media(max-width:800px){.mnstats{grid-template-columns:repeat(2,minmax(0,1fr))}.mnstats b{font-size:23px}}
+@media(max-width:560px){.ncard{grid-template-columns:minmax(0,1fr)}.nside{text-align:left;grid-row:2}.nside .big{display:inline;margin-right:8px}.nside .lab{display:inline}}
 /* shortlist and compare */
 .ptable td.nt textarea{width:18em;min-height:42px;height:42px;font:14px/1.35 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 9px;resize:vertical;vertical-align:middle}
 .cmp{margin:6px 0 22px;overflow:auto;border:1px solid var(--line);border-radius:12px}
@@ -325,19 +444,12 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 </style>
 </head>
 <body data-view="map">
-<header class="band top">
-  <div>
-    <h1>Player Pool</h1>
-    <p class="lede">Find Counter-Strike players you can actually get, who fit your team, and who someone can vouch for. Every pro's availability, who they've played with, fees and rumours, and a team builder that finds a replacement for any slot. Data from Liquipedia, Valve and FACEIT.</p>
-    <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="find" aria-pressed="false">Find</button><button type="button" data-view="team" aria-pressed="false">Team builder</button><button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button><button type="button" data-view="market" aria-pressed="false">Fees and rumours</button></div>
-  </div>
-  <ul class="key" aria-label="Key">
-    <li><i class="k on"></i>On a team</li>
-    <li><i class="k fa"></i>Free agent right now</li>
-    <li><i class="k off"></i>Benched, coaching or inactive</li>
-    <li><i class="k sz"></i>Bigger: higher-ranked team (Valve)</li>
-  </ul>
+<header class="band top" id="top">
+  <button type="button" class="brand" id="brand" aria-label="Player Pool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Player Pool</button>
+  <nav class="views" role="group" aria-label="Sections"><button type="button" data-view="find" aria-pressed="false">Find</button><button type="button" data-view="market" aria-pressed="false">Market News</button><button type="button" data-view="team" aria-pressed="false">Team Builder</button><button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button></nav>
 </header>
+<main class="stage">
+  <div class="map" id="map">
 <div class="band controls">
   <input type="search" id="q" list="names" placeholder="Find a player" autocomplete="off" aria-label="Find a player">
   <datalist id="names"></datalist>
@@ -367,11 +479,33 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <div id="clist"></div>
   </div>
 </div>
-<main class="stage">
-  <div class="map" id="map"><ul class="mkey" aria-label="Key"><li><i class="k on"></i>On a team</li><li><i class="k fa"></i>Free agent</li><li><i class="k off"></i>Benched, coaching or inactive</li><li><i class="k sz"></i>Bigger: higher-ranked team</li></ul><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p></div>
+    <ul class="mkey" aria-label="Key"><li><i class="k on"></i>On a team</li><li><i class="k fa"></i>Free agent</li><li><i class="k off"></i>Benched, coaching or inactive</li><li><i class="k sz"></i>Bigger: higher-ranked team</li></ul><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="hero" id="hero">
+      <p class="eyebrow"><i></i>Counter-Strike 2 · the pro scene on one map</p>
+      <h1>Every pro, and everyone they've played with.</h1>
+      <p class="lede">Each dot is a pro player, grouped by country. Each line is two players who shared a roster. <span id="hlede"></span></p>
+      <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" list="names" placeholder="Search a player, e.g. donk" autocomplete="off" aria-label="Search a player"><button type="submit" class="btn pri">Show on map</button></form>
+      <div class="hcta"><button type="button" class="btn" id="explore">Explore the map →</button><button type="button" class="btn" data-go-view="avail">Who's available now</button></div>
+      <dl class="hstats" id="hstats"></dl>
+      <div class="spot" id="spot" aria-live="polite"></div>
+    </div>
+    <button type="button" class="scrollcue" id="scrollcue" aria-label="What's in Player Pool">What else is here ↓</button>
+  </div>
   <div class="drawer" id="drawer"><button type="button" class="ptog" id="ptog" aria-expanded="false" aria-controls="panel" aria-label="Show panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><aside id="panel" aria-live="polite"></aside></div>
 </main>
+<section class="band home" id="home" aria-label="What's in Player Pool">
+  <h2>Built for filling a roster slot</h2>
+  <p class="lede">Who could you sign, would they fit, and who can vouch for them? Four tools, one pool of players.</p>
+  <div class="hcards">
+    <button type="button" class="hcard" data-go-view="find"><span class="hn" id="hcA">–</span><b>Find</b><span>Free agents, benched players, contracts ending and players likely to move. Plus everyone in the pro pool and FACEIT talent outside it.</span><i>Open Find →</i></button>
+    <button type="button" class="hcard" data-go-view="market"><span class="hn" id="hcM">–</span><b>Market News</b><span>Transfer rumours and reported fees, each with its source and how certain it is. New items every morning.</span><i>Read the news →</i></button>
+    <button type="button" class="hcard" data-go-view="team"><span class="hn" id="hcT">5 + 1</span><b>Team Builder</b><span>Load a real lineup, press Replace on any slot and get candidates ranked by role, level, who they know and region.</span><i>Build a five →</i></button>
+    <button type="button" class="hcard" data-go-view="shortlist"><span class="hn" id="hcS">☆</span><b>Shortlist</b><span>Star players anywhere, keep notes and compare two to four side by side. Saved in your browser only.</span><i>Open your shortlist →</i></button>
+  </div>
+</section>
 <nav class="band findnav" id="findnav" hidden aria-label="Find players">
+  <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Find</h2><p>Players you could sign now, everyone in the pro pool, and FACEIT talent outside it. ☆ shortlists a player, + adds him to your Team Builder, a name opens the profile.</p></div></div>
   <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="avail" aria-pressed="true">Available now</button><button type="button" data-find="list" aria-pressed="false">Everyone in the pro pool</button><button type="button" data-find="radar" aria-pressed="false">Outside the pool (FACEIT)</button></div>
   <p class="small" id="findtip"></p>
 </nav>
@@ -422,55 +556,59 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
       <div class="tablewrap"><table class="ptable"><thead><tr id="mhr"></tr></thead><tbody id="mbody"></tbody></table></div>
       <p class="small" style="margin-top:10px">Free agents only count as available when they've played a Valve-ranked match in the last 9 months, left their team in the last 6 months, or played on FACEIT in the last 60 days; the rest are under "Free agents with no recent matches". Region is where Valve's rankings (VRS) place a player's country. "Likely to move": a 50% or higher chance of leaving their team within six months, estimated from Liquipedia roster history. Reported contract ends come from news articles, with the link on the profile.</p>
 </section>
-<section class="band market" id="market" hidden aria-label="Fees and rumours">
-  <p class="rintro"><b>Fees and rumours, in one place.</b> What teams paid and which moves are talked about, each claim with who said it, the link and how certain it is. New claims are found every morning.</p>
-  <p class="small certkey"><span class="cert high">high certainty</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person.</p>
-  <div class="mgrid2">
-    <div>
-      <h2>Rumours</h2>
-      <p class="small" style="margin:0 0 8px">Moves that are talked about but not confirmed, with who said it and the link. A rumour closes when Liquipedia records the move.</p>
-      <div class="pfilters"><select id="rmstate" aria-label="Which rumours"><option value="open">Open rumours</option><option value="all">All, with closed ones</option></select></div>
-      <div class="phead"><span id="rmcount"></span></div>
-      <div class="feed short" id="rmfeed"></div>
-    </div>
-    <div>
-      <h2>Reported fees</h2>
-      <p class="small" style="margin:0 0 8px">What teams paid, as reported. The most trusted claim is shown (official, then reported, then rumour); open a row for every claim, denials too. Dollar figures are shown in euros at the ECB rate of the month of the move (≈).</p>
-      <div class="phead"><span id="fecount"></span></div>
-      <div class="feed short" id="fefeed"></div>
+<section class="band market" id="market" hidden aria-label="Market News">
+  <div class="vhead"><div><h2>Market News</h2><p>Transfer rumours and reported fees from around the scene. Every item links to where it was said and says how sure it is. New items are added every morning.</p></div><p class="small" id="mnupd"></p></div>
+  <div class="mnstats" id="mnstats"></div>
+  <div class="mnbar">
+    <div class="seg2" role="group" aria-label="Show"><button type="button" data-mn="all" aria-pressed="true">Everything</button><button type="button" data-mn="rum" aria-pressed="false">Rumours</button><button type="button" data-mn="fee" aria-pressed="false">Fees</button></div>
+    <div class="pfilters">
+      <input type="search" id="mnq" placeholder="Player or team" autocomplete="off" aria-label="Search the news">
+      <select id="mncert" aria-label="Certainty"><option value="">Any certainty</option><option value="medium">Medium or high</option><option value="high">High only</option></select>
+      <label><input type="checkbox" id="mnclosed"> Show closed rumours</label>
     </div>
   </div>
+  <details class="certhelp"><summary>How sure is it? The certainty tags</summary>
+    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
+  </details>
+  <div class="news" id="news"></div>
 </section>
 <section class="band slist" id="shortlist" hidden aria-label="Shortlist">
-  <p class="rintro"><b>Your shortlist.</b> Players you starred, with your notes. It's saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it. Tick two to four players to compare them side by side.</p>
+  <div class="vhead"><div><h2>Shortlist</h2><p>Players you starred, with your notes. Tick two to four to compare them side by side. Saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it.</p></div></div>
   <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear shortlist</button><span id="smsg" aria-live="polite"></span></div>
   <div id="cmp"></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="shr"></tr></thead><tbody id="sbody"></tbody></table></div>
 </section>
 <section class="band profile" id="profile" hidden aria-label="Player profile"></section>
-<section class="band builder" id="builder" hidden aria-label="Team builder">
+<section class="band builder" id="builder" hidden aria-label="Team Builder">
+  <div class="vhead">
+    <div><h2>Team Builder</h2><p>Start from a real lineup, press <b>Replace</b> on the slot you need to fill and pick from ranked candidates: the same role, a good team level, players who already know your five, and the same Valve region.</p></div>
+    <div class="acts2"><button type="button" id="cplink">Copy link to this five</button><button type="button" id="dl">Download as picture</button><button type="button" id="tclear">Clear</button></div>
+  </div>
+  <div class="btool">
+    <div class="loadteam"><label for="tload">Start from a team</label><input id="tload" list="tlist" placeholder="e.g. Astralis" autocomplete="off"><datalist id="tlist"></datalist><button type="button" class="btn pri" id="tloadb">Load lineup</button></div>
+    <label class="tname">Name <input id="tname" maxlength="28" placeholder="My five" autocomplete="off"></label>
+    <span class="small" id="bmsg" aria-live="polite"></span>
+  </div>
   <div class="bgrid">
-    <div>
-      <div class="loadteam"><label class="small" for="tload" style="font-weight:600">Start from a team</label><input id="tload" list="tlist" placeholder="Team name, e.g. Astralis" autocomplete="off" aria-label="Team to start from"><datalist id="tlist"></datalist><button type="button" class="btn" id="tloadb">Load lineup</button></div>
-      <label class="tname">Team name<input id="tname" maxlength="28" placeholder="My five" autocomplete="off"></label>
-      <p class="small" style="margin:6px 0 0">Press <b>Replace</b> on a player to get ranked candidates for his slot.</p>
-      <div class="slots" id="slots"></div>
+    <div class="bmain">
+      <div class="roster" id="slots"></div>
       <div class="tstats" id="tstats"></div>
       <div id="twarn"></div>
-      <h3 style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:center"><span id="shead">Who fits with your picks</span> <label class="small" style="font-weight:500"><input type="checkbox" id="savail"> Available only</label></h3>
+      <div id="famx"></div>
+    </div>
+    <div class="cands">
+      <h3 id="shead">Candidates</h3>
+      <p class="small" id="ssub"></p>
+      <div class="cfil pfilters">
+        <label class="chk"><input type="checkbox" id="savail"> Available only</label>
+        <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option>Anchor</option></select>
+        <select id="sreg" aria-label="Region"><option value="">Any region</option><option value="keep">Keep the five's region</option></select>
+        <select id="sage" aria-label="Age"><option value="">Any age</option><option value="21">21 or younger</option><option value="24">24 or younger</option><option value="27">27 or younger</option></select>
+      </div>
       <div id="sugg"></div>
     </div>
-    <div class="cardwrap">
-      <canvas id="card" width="1200" height="675" role="img" aria-label="Picture of your team to share"></canvas>
-      <div class="acts2">
-        <button type="button" class="pri" id="postx">Post on X</button>
-        <button type="button" id="dl">Download picture</button>
-        <button type="button" id="cplink">Copy link to this team</button>
-        <button type="button" id="tclear">Clear team</button>
-      </div>
-      <p class="small" id="bmsg" aria-live="polite">Post on X puts the picture, your five and a link to this team in one post.</p>
-    </div>
   </div>
+  <canvas id="card" width="1200" height="675" hidden></canvas>
 </section>
 <footer class="band foot">
   <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
@@ -635,7 +773,9 @@ const ctr = new Set(), sts = new Set(ALLST);
 let col = {};
 const probe = document.createElement("i"); probe.style.display = "none"; document.body.append(probe);
 const readCol = () => { for (const v of ["bg","land","ink","mut","acc","off","line"]) { probe.style.color = `var(--${v})`; col[v] = getComputedStyle(probe).color; } };
-const zoom = d3.zoom().scaleExtent([0.05, 40]).on("zoom", e => { t = e.transform; draw(); });
+const zoom = d3.zoom().scaleExtent([0.05, 40])
+  .filter(ev => (!ev.ctrlKey || ev.type === "wheel") && !ev.button && (exploring() || (ev.type !== "wheel" && !ev.type.startsWith("touch"))))
+  .on("zoom", e => { t = e.transform; if (e.sourceEvent && e.sourceEvent.type === "mousemove" && !exploring()) enterExplore(false); draw(); });
 
 // data.json is the map; extra.json (team ranks, move chances, reported ends, Valve regions) can be missing
 Promise.all([fetch("data.json").then(r => r.json()), fetch("extra.json").then(r => r.ok ? r.json() : null).catch(() => null)])
@@ -666,27 +806,40 @@ function boot(d, x) {
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
   if (!location.hash.includes("team=") && !location.hash.includes("&p=")) route(false);
-  try { if (localStorage.getItem("pp-seen")) compact(); localStorage.setItem("pp-seen", "1"); } catch (e) {}
+  updHome(); loadMarket();
+  requestAnimationFrame(() => cv.classList.add("on"));
+  if (document.body.dataset.view === "map" && !exploring()) startSpot();
   document.fonts?.load('16px "Noto Color Emoji"', "🇸🇪🇧🇷").then(draw).catch(() => {});
   document.fonts?.load('600 13px "Archivo"').then(draw).catch(() => {});
 }
 // The map fills the window; the panel slides over it from the right (from below on phones).
 const stage = $(".stage"), drawer = $("#drawer"), ptog = $("#ptog");
-const ctrlH = () => document.documentElement.style.setProperty("--ctrlh", $(".controls").offsetHeight + "px");
+const ctrlH = () => { const r = document.documentElement.style; r.setProperty("--hdrh", $("#top").offsetHeight + "px"); r.setProperty("--ctlh", $(".controls").offsetHeight + "px"); };
 window.addEventListener("resize", ctrlH);
 const isOpen = () => stage.classList.contains("open");
 const sheet = () => matchMedia("(max-width:700px)").matches;
-// the part of the map the panel doesn't cover
-const viewBox = () => { const W = map.clientWidth, H = map.clientHeight; if (!isOpen()) return [W, H]; return sheet() ? [W, H - drawer.offsetHeight] : [W - drawer.offsetWidth, H]; };
+// the part of the map nothing covers: [left, top, right, bottom]. On the landing page the intro
+// sits on the left (at the bottom on narrow screens); when exploring, the tools sit on top and the panel on the right
+const exploring = () => document.body.classList.contains("explore");
+function viewBox() {
+  const W = map.clientWidth, H = map.clientHeight;
+  if (!exploring()) {
+    const h = $("#hero");
+    return matchMedia("(max-width:900px)").matches ? [0, 0, W, Math.max(H * 0.35, h.offsetTop - 10)] : [Math.min(W * 0.5, h.offsetLeft + h.offsetWidth + 10), 0, W, H];
+  }
+  const top = $(".controls").offsetHeight;
+  if (!isOpen()) return [0, top, W, H];
+  return sheet() ? [0, top, W, H - drawer.offsetHeight] : [0, top, W - drawer.offsetWidth, H];
+}
 function setOpen(on) {
   stage.classList.toggle("open", on);
   ptog.setAttribute("aria-expanded", on); ptog.setAttribute("aria-label", on ? "Hide panel" : "Show panel");
 }
 // keep a picked player in sight when the panel opens over them
 function keepInView(n) {
-  const [W, H] = viewBox(), [x, y] = P(n), m = 48;
-  if (x > m && x < W - m && y > m && y < H - m) return;
-  const dx = x < m || x > W - m ? W / 2 - x : 0, dy = y < m || y > H - m ? H / 2 - y : 0;
+  const [X0, Y0, X1, Y1] = viewBox(), [x, y] = P(n), m = 48;
+  if (x > X0 + m && x < X1 - m && y > Y0 + m && y < Y1 - m) return;
+  const dx = x < X0 + m || x > X1 - m ? (X0 + X1) / 2 - x : 0, dy = y < Y0 + m || y > Y1 - m ? (Y0 + Y1) / 2 - y : 0;
   d3.select(cv).transition().duration(450).call(zoom.translateBy, dx / t.k, dy / t.k);
 }
 ptog.addEventListener("click", () => setOpen(!isOpen()));
@@ -709,13 +862,13 @@ function apply(refit) {
 }
 function fit(list, ms) {
   if (!list.length) { draw(); return; }
-  const [W, H] = viewBox();
+  const [X0, Y0, X1, Y1] = viewBox(), W = X1 - X0, H = Y1 - Y0;
   const x0 = d3.min(list, n => n.x - n.r), x1 = d3.max(list, n => n.x + n.r), y0 = d3.min(list, n => n.y - n.r) - 40, y1 = d3.max(list, n => n.y + n.r);
   const k = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60), 3);
   if (!ctr.size && list.length > 400) k0 = k;
   const slack = H - k * (y1 - y0 + 60);   // spare height when the players are wider than the box
-  const ty = slack > 80 ? 30 + Math.min(slack / 2, 50) - k * y0 : H / 2 - k * (y0 + y1) / 2;
-  const tr = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, ty).scale(k);
+  const ty = Y0 + (slack > 80 ? 30 + Math.min(slack / 2, 50) - k * y0 : H / 2 - k * (y0 + y1) / 2);
+  const tr = d3.zoomIdentity.translate(X0 + W / 2 - k * (x0 + x1) / 2, ty).scale(k);
   (ms ? d3.select(cv).transition().duration(ms) : d3.select(cv)).call(zoom.transform, tr);
 }
 const rad = n => Math.max(1.3, n.r * Math.pow(Math.min(1, t.k), 0.72) * Math.pow(Math.max(1, t.k), 0.3));
@@ -820,6 +973,7 @@ let moved = false, hovE = null, hovXY = [0, 0];
 cv.addEventListener("pointerdown", () => moved = false);
 cv.addEventListener("pointermove", ev => {
   moved = true; if (!D) return; const n = hit(ev);
+  if (!exploring() && !n) { cv.style.cursor = ""; tip.style.opacity = 0; return; }
   if (n) { cv.style.cursor = "pointer"; return showTip(ev, `<b>${esc(n.nick)}</b> <span class="fl">${flag(n.cc)}</span><br>${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}`); }
   const e = hitE(ev); hovE = e; hovXY = d3.pointer(ev, cv);
   if (e) { cv.style.cursor = "pointer"; return showTip(ev, `<span class="fl">${flag(e.a.cc)}</span> <b>${esc(e.a.nick)}</b> + <span class="fl">${flag(e.b.cc)}</span> <b>${esc(e.b.nick)}</b><br>Score ${e.score} · ${esc(teamList(e))} · ${span(e)}`); }
@@ -827,6 +981,7 @@ cv.addEventListener("pointermove", ev => {
 });
 cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; hovE = null; });
 cv.addEventListener("click", ev => {
+  if (!exploring()) { const n0 = hit(ev); enterExplore(!n0); if (!n0) return; }
   const n = hit(ev); if (n) { select(n); setOpen(true); keepInView(n); return; }
   // open the pair the tooltip shows when the pointer is where it was hovering (clicks round to whole pixels)
   const [cx, cy] = d3.pointer(ev, cv);
@@ -840,7 +995,7 @@ cv.addEventListener("click", ev => {
 
 function select(n, zoomTo) {
   sel = n; selE = null; renderPanel(); draw();
-  if (zoomTo) { setOpen(true); const [W, H] = viewBox(), k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - k * n.x, H / 2 - k * n.y).scale(k)); }
+  if (zoomTo) { setOpen(true); const [X0, Y0, X1, Y1] = viewBox(), k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate((X0 + X1) / 2 - k * n.x, (Y0 + Y1) / 2 - k * n.y).scale(k)); }
 }
 const natTxt = n => n.cc === "xx" ? "Nationality not found" : `${esc(NAME[n.cc])}${n.cc2.length ? n.cc2.map(c => ` · <span class="fl">${flag(c)}</span> ${esc(NAME[c] || c.toUpperCase())}`).join("") : ""}${n.est ? " (estimated from teammates)" : n.natsrc === "lookup" ? ' <span class="small">(stats sites; not on Liquipedia)</span>' : ""}`;
 const teamList = e => [...new Set(e.teams.map(x => x[0]))].join(", ");
@@ -920,13 +1075,70 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
 document.querySelectorAll(".flt").forEach(b => b.addEventListener("click", () => {
   const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? sts.add(b.dataset.st) : sts.delete(b.dataset.st); apply(); renderPanel(); }));
 $("#min").addEventListener("input", ev => { minS = +ev.target.value; $("#minv").textContent = minS; apply(); renderPanel(); });
-$("#q").addEventListener("change", ev => { const v = ev.target.value.trim().toLowerCase(); const n = N.find(x => x.nick.toLowerCase() === v) || N.find(x => x.nick.toLowerCase().startsWith(v)); if (!n) return;
+$("#q").addEventListener("change", ev => findOnMap(ev.target.value));
+function findOnMap(q) {
+  const v = q.trim().toLowerCase(); if (!v) return false;
+  const n = N.find(x => x.nick.toLowerCase() === v) || N.find(x => x.nick.toLowerCase().startsWith(v)) || N.find(x => x.name.toLowerCase().includes(v)); if (!n) return false;
+  if (!exploring()) enterExplore(false);
   if (!isV(n)) { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
-  select(n, true); });
+  select(n, true); return true;
+}
+
+// ================= The landing page: the map behind an intro, a player in the spotlight =================
+function enterExplore(refit) {
+  if (exploring()) return;
+  stopSpot(); document.body.classList.add("explore"); ctrlH();
+  if (refit) requestAnimationFrame(() => fit(vN, 700));
+}
+function goHome() {
+  setView("map"); stopSpot(); sel = null; selE = null; setOpen(false); renderPanel();
+  document.body.classList.remove("explore"); window.scrollTo({top: 0});
+  requestAnimationFrame(() => { fit(vN, 600); startSpot(); });
+}
+// a player in the spotlight every few seconds: his lines light up and the intro says who he is
+let spotT = null, spotN = null, spotLast = [];
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spotPool() {
+  const [X0, Y0, X1, Y1] = viewBox();
+  return N.filter(n => isV(n) && n.status === "signed" && n.rank && n.rank <= 30 && adj[n.i].length >= 5 && !spotLast.includes(n.i))
+    .filter(n => { const [x, y] = P(n); return x > X0 + 60 && x < X1 - 60 && y > Y0 + 60 && y < Y1 - 60; });
+}
+function spotNext() {
+  if (exploring() || document.body.dataset.view !== "map" || document.hidden) return;
+  const pool = spotPool(); if (!pool.length) { spotLast = []; return; }
+  const n = pool[Math.floor(Math.random() * pool.length)];
+  spotLast = [...spotLast, n.i].slice(-12); spotN = n; sel = n; selE = null; draw();
+  const el = $("#spot"), es = adj[n.i], now = es.filter(e => e.now).length, top = es.slice().sort((a, b) => b.score - a.score)[0];
+  const o = top ? (top.a === n ? top.b : top.a) : null;
+  const html = `<small>In the spotlight</small>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)} · ${esc(n.vteam || n.now)}${n.rank ? ` (#${n.rank})` : ""}<br>Has shared a roster with <b>${es.length}</b> players on the map${o ? `, longest with ${esc(o.nick)} (${durTxt(top.months)})` : ""}.`;
+  if (reduced() || !el.innerHTML) el.innerHTML = html;
+  else { el.classList.add("fade"); setTimeout(() => { el.innerHTML = html; el.classList.remove("fade"); }, 300); }
+}
+function startSpot() { if (spotT || exploring()) return; spotNext(); spotT = setInterval(spotNext, 4800); }
+function stopSpot() { clearInterval(spotT); spotT = null; if (spotN && sel === spotN) { sel = null; selE = null; draw(); } spotN = null; }
+function updHome() {
+  const nc = new Set(N.map(n => n.cc)).size, av = N.filter(n => avail(n)).length, fa = N.filter(n => n.status === "free" && avail(n)).length;
+  const open = MK ? (MK.rumours || []).filter(r => r.state === "open").length : null;
+  $("#hlede").innerHTML = `Find who's available, who fits your five and who can vouch for them.`;
+  $("#hstats").innerHTML = [[N.length.toLocaleString("en"), "pro players"], [nc, "countries"], [E.length.toLocaleString("en"), "shared rosters"], [fa, "free agents now", "acc"], ...(open != null ? [[open, "open rumours"]] : [])]
+    .map(([v, l, c]) => `<div><dt>${l}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd></div>`).join("");
+  $("#hcA").textContent = av.toLocaleString("en");
+  if (MK) { const nf = new Set((MK.fees || []).map(m => m.d + m.fr + m.to)).size; $("#hcM").textContent = `${open} · ${nf}`; $("#hcM").title = `${open} open rumours, ${nf} reported fees`; }
+  $("#hcS").textContent = SL.length ? SL.length : "☆";
+  const tc = team.p.filter(i => i != null).length; $("#hcT").textContent = tc ? `${tc}/5` : "5 + 1";
+}
+$("#brand").addEventListener("click", goHome);
+$("#explore").addEventListener("click", () => enterExplore(true));
+$("#hsearch").addEventListener("submit", ev => { ev.preventDefault(); if (!findOnMap($("#hq").value)) { $("#hq").setCustomValidity("No player by that name on the map"); $("#hq").reportValidity(); } });
+$("#hq").addEventListener("input", ev => ev.target.setCustomValidity(""));
+$("#hq").addEventListener("change", ev => { if (N.some(n => n.nick.toLowerCase() === ev.target.value.trim().toLowerCase())) findOnMap(ev.target.value); });
+$("#scrollcue").addEventListener("click", () => $("#home").scrollIntoView({behavior: reduced() ? "auto" : "smooth"}));
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-go-view]"); if (b) setView(b.dataset.goView); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && spotT) spotNext(); });
 
 // ================= Team builder: five players and a coach, and a picture to share =================
 let C = [], REG = {};
-const team = {name: "", p: [null, null, null, null, null], c: null};   // p: player indexes, c: coach index
+const team = {name: "", p: [null, null, null, null, null], c: null, base: ""};   // p: player indexes, c: coach index, base: the team the lineup was loaded from
 const builder = $("#builder"), slotsEl = $("#slots"), card = $("#card"), cx = card.getContext("2d");
 const pairOf = new Map(), eKey = (i, j) => i < j ? i + "|" + j : j + "|" + i;
 const pKey = n => n.page || `${n.nick}|${n.cc}`, cKey = c => c[2] || `${c[0]}|${c[1]}`;
@@ -937,14 +1149,16 @@ const msg = t => { $("#bmsg").textContent = t; };
 // team (builder), shortlist, market (fees and rumours), and profile (no tab of its own)
 const VIEWS = ["map", "avail", "list", "radar", "market", "shortlist", "team"];
 const FINDV = ["avail", "list", "radar"];
-const FINDTIP = {avail: "Players a team could sign now or soon. ☆ shortlists, + adds to your team, a name opens the profile.",
+const FINDTIP = {avail: "Free agents, benched players, contracts ending soon and players likely to move.",
   list: "Every player on the map, signed or not, with team rank, team results and leave chance.",
   radar: "FACEIT level 10 players outside the pro pool: young talent and players Liquipedia hasn't covered yet."};
 let lastView = "map", lastFind = "avail";
 try { if (FINDV.includes(localStorage.getItem("pp-find"))) lastFind = localStorage.getItem("pp-find"); } catch (e) {}
-const compact = () => { document.body.classList.add("compact"); requestAnimationFrame(() => { ctrlH(); if (document.body.dataset.view === "map") { size(); draw(); } }); };
+const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
 function setView(v, url) {
   if (v === "find") v = lastFind;
+  if (v === "news") v = "market";
+  if (v !== "map") stopSpot();
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
   if (v !== "profile") { lastView = v; document.title = "Player Pool"; }
   document.body.dataset.view = v;
@@ -962,7 +1176,8 @@ function setView(v, url) {
   else if (v === "avail") { loadMarket(); renderAvail(); }
   else if (v === "market") { loadMarket(); renderMarket(); }
   else if (v === "shortlist") renderShortlist();
-  else if (v === "map") { ctrlH(); size(); draw(); }
+  else if (v === "map") { ctrlH(); size(); draw(); if (!exploring()) startSpot(); }
+  if (v !== "map" && v !== "profile") window.scrollTo({top: 0});
 }
 document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => { compact(); setView(b.dataset.view); }));
 document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListener("click", () => setView(b.dataset.find)));
@@ -970,29 +1185,31 @@ document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListene
 function route(push) {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
-  if (VIEWS.includes(q.get("view")) || q.get("view") === "find") { compact(); setView(q.get("view"), false); return true; }
+  if (q.get("view") === "map") { setView("map", false); enterExplore(false); return true; }
+  if (VIEWS.includes(q.get("view")) || ["find", "news"].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
   return false;
 }
 window.addEventListener("popstate", () => { if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return; if (!route(false)) setView(lastView === "profile" ? "map" : lastView, false); });
 
 function saveTeam() {
-  const o = {n: team.name, p: team.p.map(i => i == null ? "" : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c])};
+  const o = {n: team.name, p: team.p.map(i => i == null ? "" : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c]), b: team.base || ""};
   try { localStorage.setItem("wcsm-team", JSON.stringify(o)); } catch (e) {}
   const cnt = team.p.filter(i => i != null).length;
-  $(".views [data-view=team]").textContent = cnt ? `Team builder (${cnt}/5)` : "Team builder";
+  $(".views [data-view=team]").textContent = cnt ? `Team Builder (${cnt}/5)` : "Team Builder";
   return o;
 }
 function applyTeam(o) {
   team.name = String(o.n || "").slice(0, 28);
   team.p = [0, 1, 2, 3, 4].map(k => { const key = (o.p || [])[k]; const i = key ? N.findIndex(n => pKey(n) === key) : -1; return i >= 0 ? i : null; });
   const ci = o.c ? C.findIndex(c => cKey(c) === o.c) : -1; team.c = ci >= 0 ? ci : null;
+  team.base = String(o.b || "");
 }
-const teamLink = () => { const o = saveTeam(); return location.href.split("#")[0] + "#" + new URLSearchParams({team: o.n, p: o.p.join("~"), c: o.c}).toString(); };
+const teamLink = () => { const o = saveTeam(); return location.href.split("#")[0] + "#" + new URLSearchParams({team: o.n, p: o.p.join("~"), c: o.c, ...(o.b ? {b: o.b} : {})}).toString(); };
 function bootTeam(d) {
   C = d.coaches || []; REG = d.regions || {};
   for (const e of E) pairOf.set(eKey(e.a.i, e.b.i), e);
   let o = null, shared = false;
-  if (location.hash.length > 1) { const q = new URLSearchParams(location.hash.slice(1)); if (q.has("p")) { o = {n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || ""}; shared = true; } }
+  if (location.hash.length > 1) { const q = new URLSearchParams(location.hash.slice(1)); if (q.has("p")) { o = {n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || "", b: q.get("b") || ""}; shared = true; } }
   if (!o) { try { o = JSON.parse(localStorage.getItem("wcsm-team") || "null"); } catch (e) {} }
   if (o) applyTeam(o);
   $("#tname").value = team.name; saveTeam();
@@ -1002,7 +1219,7 @@ function bootTeam(d) {
 window.addEventListener("hashchange", () => {
   const q = new URLSearchParams(location.hash.slice(1));
   if (!D || !q.has("p")) return;
-  applyTeam({n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || ""});
+  applyTeam({n: q.get("team") || "", p: (q.get("p") || "").split("~"), c: q.get("c") || "", b: q.get("b") || ""});
   $("#tname").value = team.name; setView("team");
 });
 function addToTeam(i) {
@@ -1060,7 +1277,7 @@ function showRes(inp) {
   box.innerHTML = html; box.hidden = false;
 }
 function pick(kind, k, idx) {
-  if (kind === "p") team.p[k] = idx; else team.c = idx;
+  if (kind === "p") { team.p[k] = idx; if (replK === k) replK = null; } else team.c = idx;
   renderBuilder();
   const next = slotsEl.querySelector(".sq"); if (next) next.focus();
 }
@@ -1078,90 +1295,116 @@ slotsEl.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pick != null) { const inp = b.closest(".slot").querySelector(".sq"); pick(inp.dataset.kind, +inp.dataset.k, +b.dataset.pick); }
   else if (b.dataset.rm) { const kind = b.dataset.rm[0], k = +b.dataset.rm.slice(1); if (kind === "p") team.p[k] = null; else team.c = null; renderBuilder(); }
-  else if (b.dataset.repl != null) { const k = +b.dataset.repl; replK = replK === k ? null : k; renderBuilder(); if (replK != null && matchMedia("(max-width:900px)").matches) $("#sugg").scrollIntoView({behavior: "smooth", block: "start"}); }
+  else if (b.dataset.repl != null) { const k = +b.dataset.repl; replK = replK === k ? null : k; renderBuilder(); if (replK != null && matchMedia("(max-width:1100px)").matches) $(".cands").scrollIntoView({behavior: "smooth", block: "start"}); }
 });
 document.addEventListener("click", ev => { if (!ev.target.closest(".slot")) slotsEl.querySelectorAll(".sres").forEach(x => x.hidden = true); });
 $("#sugg").addEventListener("click", ev => {
-  const r = ev.target.closest("[data-replpick]"), st = ev.target.closest("[data-replstop]"), b = ev.target.closest("[data-add]");
-  if (r && replK != null) { const was = N[team.p[replK]].nick, n = N[+r.dataset.replpick]; team.p[replK] = n.i; replK = null; renderBuilder(); msg(`${n.nick} in for ${was}.`); }
-  else if (st) { replK = null; renderBuilder(); }
-  else if (b) addToTeam(+b.dataset.add);
+  const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
+  const was = team.p[k] != null ? N[team.p[k]].nick : null, n = N[+r.dataset.replpick];
+  team.p[k] = n.i; replK = null; renderBuilder(); msg(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`);
 });
+["srole", "sreg", "sage"].forEach(id => $("#" + id).addEventListener("change", renderBuilder));
 $("#tloadb").addEventListener("click", () => loadLineup($("#tload").value));
 $("#tload").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); loadLineup(ev.target.value); } });
 $("#tload").addEventListener("focus", () => { if (!$("#tlist").children.length) $("#tlist").innerHTML = teamNames().map(t => `<option value="${esc(t)}">`).join(""); }, {once: true});
-$("#tname").addEventListener("input", ev => { team.name = ev.target.value; saveTeam(); drawCard(); });
+$("#tname").addEventListener("input", ev => { team.name = ev.target.value; saveTeam(); });
 
 // ---- what the team adds up to
+const famPair = sc => Math.min(100, Math.round(sc * 100 / 66));
+const FAMNOTE = "How well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
+const pairFam = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? famPair(e.score) : 0; };
+// how well one pick knows the rest of the five: average familiarity with each of the others
+const knowsFive = i => { const o = team.p.filter(j => j != null && j !== i); return o.length ? Math.round(o.reduce((t, j) => t + pairFam(i, j), 0) / o.length) : null; };
+const ROLEW = r => ROLE[r] || (r.charAt(0).toUpperCase() + r.slice(1));
+const roleSet = n => new Set((n.roles || "").split(", ").filter(Boolean).map(r => ROLEW(r.toLowerCase())).filter(r => !/coach|analyst|manager|caster|interviewer/i.test(r)));
+const newSigning = n => !team.base || n.now !== team.base;   // players from the team you started from cost nothing
 function teamStats() {
-  const picks = team.p.filter(i => i != null).map(i => N[i]), links = [];
-  let sum = 0, pairs = 0, played = 0;
+  const picks = team.p.filter(i => i != null).map(i => N[i]);
+  const links = []; let sum = 0, pairs = 0, played = 0;
   for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
     const i = team.p[a], j = team.p[b]; if (i == null || j == null) continue;
     pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += famPair(e.score); played++; links.push([a, b, e.score]); }
   }
-  const ccs = [...new Set(picks.map(n => n.cc))];
-  const reg = vrsRegion(picks.map(n => n.cc));
   const ages = picks.map(n => age(n.birth)).filter(a => a !== "");
   const coach = team.c == null ? null : C[team.c];
-  return {picks, pairs, played, links, ccs, reg, fam: pairs ? Math.round(sum / pairs) : 0,
-    avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "",
-    prize: picks.reduce((s, n) => s + (n.earn || 0), 0),
-    roles: new Set(picks.flatMap(n => n.roles.toLowerCase().split(", "))),
+  const roles = new Set(picks.flatMap(n => [...roleSet(n)]));
+  // estimated cost of the new signings, from the value ranges (a concept: rough on purpose)
+  const buy = picks.filter(newSigning); let lo = 0, hi = 0, unk = 0;
+  for (const n of buy) { if (n.val === "free") continue; if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
+  return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
+    avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, buy: buy.length, lo, hi, unk,
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
 }
 function slotHTML(kind, k, x) {
-  const lab = kind === "c" ? "Coach" : `Player ${k + 1}`, cls = kind === "c" ? "slot coach" : "slot";
-  if (x == null) return `<div class="${cls}"><span class="lab">${lab}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${kind === "c" ? "Find a coach" : "Find a player"}" autocomplete="off" aria-label="${lab}"><span></span><div class="sres" hidden></div></div>`;
-  const nick = kind === "c" ? x[0] : x.nick, cc = kind === "c" ? x[1] : x.cc;
-  const info = kind === "c" ? (x[4] ? "Coach of " + x[4] : "Last: " + x[5]) : [roleTxt(x.roles), x.now || ST[x.status]].filter(Boolean).join(" · ");
-  const rp = kind === "p" ? `<button type="button" class="rp" data-repl="${k}" aria-pressed="${replK === k}" title="Ranked candidates for this slot">${replK === k ? "Replacing" : "Replace"}</button>` : "";
-  return `<div class="${cls}${rp ? " has" : ""}${replK === k && kind === "p" ? " repl" : ""}"><span class="lab">${lab}</span><div class="who"><b><span class="fl">${flag(cc)}</span> ${esc(nick)}</b><span>${esc(info)}</span></div>${rp}<button type="button" class="x" data-rm="${kind}${k}" aria-label="Remove ${esc(nick)}">×</button></div>`;
+  const coachS = kind === "c", num = coachS ? "C" : k + 1, cls = coachS ? "slot coach" : "slot", on = !coachS && replK === k;
+  if (x == null) return `<div class="${cls}${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : "Find a player, or press Suggest"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}">`
+    + (coachS ? "<span></span>" : `<button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Suggesting" : "Suggest"}</button>`) + `<div class="sres" hidden></div></div>`;
+  if (coachS) {
+    const info = x[4] ? "Coach of " + x[4] : "Last: " + x[5], s = teamStats();
+    return `<div class="${cls}"><span class="num" aria-hidden="true">C</span><div class="who"><b><span class="fl">${flag(x[1])}</span> ${esc(x[0])}</b><span>${esc(info)}${s.picks.length ? ` · has coached ${s.coached} of your five` : ""}</span></div><button type="button" class="x" data-rm="c0" aria-label="Remove ${esc(x[0])}">×</button></div>`;
+  }
+  const n = x, a = avail(n), g = age(n.birth), kn = knowsFive(n.i), role = roleTxt(n.roles).split(", ")[0];
+  const where = n.status === "free" ? "" : `${n.vteam || n.now || ST[n.status]}${n.rank ? " #" + n.rank : ""}`;
+  const sub = [role, where, g !== "" ? g + " y" : ""].filter(Boolean).map(esc).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
+  const val = !newSigning(n) ? "yours" : valShort(n) || "–";
+  return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
+    + `<div class="who">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<span>${sub}</span></div>`
+    + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)${team.base && !newSigning(n) ? `: already on ${esc(team.base)}` : ""}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>knows the five</span></div></div>`
+    + `<div class="sact"><button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Replacing" : "Replace"}</button><button type="button" class="x" data-rm="p${k}" aria-label="Remove ${esc(n.nick)}">×</button></div></div>`;
 }
-// familiarity of a pair, 0 to 100: about three years together, and still together, makes 90
-const famPair = sc => Math.min(100, Math.round(sc * 100 / 66));
-const FAMNOTE = "How well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
-// ---- fill a slot: rank everyone who could take one player's place, with the reasons in words
+// ---- candidates for one slot: someone to replace a pick, or to fill an empty slot. Ranked by role 35,
+// team level 30, how well they know the other picks 25, keeping the five's Valve region 10, with the reasons in words
 let replK = null;
-const ROLEW = r => ROLE[r] || (r.charAt(0).toUpperCase() + r.slice(1));
-const roleSet = n => new Set((n.roles || "").split(", ").filter(Boolean).map(r => ROLEW(r.toLowerCase())).filter(r => !/coach|analyst|manager|caster|interviewer/i.test(r)));
-function replacements(k) {
-  const out = N[team.p[k]], keep = team.p.filter((i, j) => i != null && j !== k).map(i => N[i]);
-  const oR = roleSet(out), curReg = keep.length ? vrsRegion([...keep, out].map(n => n.cc)) : null;
+const target = () => replK != null ? replK : team.p.indexOf(null) >= 0 ? team.p.indexOf(null) : null;
+function candidates(k) {
+  const out = team.p[k] != null ? N[team.p[k]] : null, keep = team.p.filter((i, j) => i != null && j !== k).map(i => N[i]);
+  const oR = out ? roleSet(out) : new Set(), have = new Set(keep.flatMap(n => [...roleSet(n)]));
+  const need = out ? oR : new Set(keep.length >= 2 ? ["AWPer", "In-game leader"].filter(r => !have.has(r)) : []);
+  const curReg = keep.length ? vrsRegion((out ? [...keep, out] : keep).map(n => n.cc)) : null;
+  const fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0;
   const res = [];
   for (const n of N) {
     if (team.p.includes(n.i) || ["retired", "staff", "unknown"].includes(n.status)) continue;
     const a = avail(n); if (availOnly && !a) continue;
-    const nR = roleSet(n), same = [...oR].filter(r => nR.has(r));
-    const role = !oR.size || !nR.size ? 0.4 : same.length ? 1 : 0;
+    const nR = roleSet(n); if (fRole && !nR.has(fRole)) continue;
+    const g = age(n.birth); if (fAge && (g === "" || g > fAge)) continue;
+    const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
+    if (fReg === "keep" && !keeps) continue;
+    const same = [...need].filter(r => nR.has(r));
+    const role = !need.size ? 0.5 : !nR.size ? 0.3 : same.length ? 1 : 0;
     const fam = keep.map(p => { const e = pairOf.get(eKey(p.i, n.i)); return e ? {p, f: famPair(e.score), e} : null; }).filter(Boolean).sort((x, y) => y.f - x.f);
     const famAvg = keep.length ? fam.reduce((t, x) => t + x.f, 0) / keep.length : 0;
-    const lv = n.rank || (n.best < 999 ? n.best : null);
-    const lvS = lv ? Math.max(0, 1 - Math.log(lv) / Math.log(300)) : 0;
-    const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
-    const score = 35 * role + 30 * lvS + 25 * famAvg / 100 + (keeps ? 10 : 0);
-    res.push({n, a, score, same, nR, fam, lv, reg, keeps});
+    const lv = n.rank || (n.best < 999 ? n.best : null), lvS = lv ? Math.max(0, 1 - Math.log(lv) / Math.log(300)) : 0;
+    res.push({n, a, g, score: 35 * role + 30 * lvS + 25 * famAvg / 100 + (keeps ? 10 : 0), same, nR, fam, reg, keeps});
   }
   res.sort((x, y) => y.score - x.score || (x.n.rank ?? 999) - (y.n.rank ?? 999));
-  return {out, curReg, oR, list: res.slice(0, 12)};
+  return {k, out, keep, need, oR, curReg, list: res.slice(0, 15)};
 }
-function replHTML(k) {
-  const {out, curReg, oR, list} = replacements(k);
-  const why = c => {
-    const n = c.n, w = [];
-    w.push(c.same.length ? `${c.same[0]} like ${out.nick}` : !oR.size || !c.nR.size ? "role not on Liquipedia" : `${[...c.nR][0]}, not ${[...oR][0]}`);
-    if (c.a) w.push(c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `${pctTxt(n.p6)} chance of leaving ${n.now} in 6 months` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`);
-    else w.push(`on ${n.now}${n.p6 != null ? `, ${pctTxt(n.p6)} chance of leaving in 6 months` : ""}`);
-    if (c.fam.length) w.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
-    if (curReg) w.push(c.keeps ? `keeps the five in ${curReg.name}` : `would make the five ${c.reg.name}`);
-    w.push(n.rank ? `${n.vteam || n.now} #${n.rank} now` : n.best < 999 ? `best team #${n.best}` : "no ranked team");
-    const wr = winR(n); if (wr != null) w.push(`team won ${winPct(wr)} with him in 12 months`);
-    const g = age(n.birth); if (g !== "") w.push(`${g} years old`);
-    return w;
-  };
-  const rows = list.map(c => `<button type="button" class="row" data-replpick="${c.n.i}"><span><span class="fl">${flag(c.n.cc)}</span> ${esc(c.n.nick)} <span class="small">${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : esc(c.n.now || ST[c.n.status])}</span></span><span class="s" title="Match score: role 35, team level 30, familiarity with your other picks 25, keeping your Valve region 10">${Math.round(c.score)}</span><span class="d">${esc(why(c).join(" · "))}</span></button>`).join("");
-  return `<p class="meta">Ranked by role (35), team level (30), how well they know your other picks (25) and keeping your Valve region (10). Click one to put him in ${esc(out.nick)}'s place. <button type="button" class="lnk" data-replstop="1">Stop replacing</button></p>`
-    + (rows || `<p class="meta">${availOnly ? "No available players fit. Untick “Available only” to see everyone." : "No one fits."}</p>`);
+function candHTML(c, ctx) {
+  const n = c.n, w = [], {out, need, oR, curReg, keep} = ctx;
+  if (out) w.push(c.same.length ? `${c.same[0]} like ${out.nick}` : !oR.size || !c.nR.size ? "role not on Liquipedia" : `${[...c.nR][0]}, not ${[...oR][0]}`);
+  else if (need.size) w.push(c.same.length ? `the ${c.same[0]} your five is missing` : c.nR.size ? [...c.nR].slice(0, 2).join(", ") : "role not on Liquipedia");
+  else if (c.nR.size) w.push([...c.nR].slice(0, 2).join(", "));
+  if (c.a) w.push(c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `${pctTxt(n.p6)} chance of leaving ${n.now} in 6 months` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`);
+  else w.push(`on ${n.now}${n.p6 != null ? `, ${pctTxt(n.p6)} chance of leaving in 6 months` : ""}`);
+  if (c.fam.length) w.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
+  else if (keep.length) w.push("hasn't played with any of your picks");
+  if (curReg && !c.keeps) w.push(`would make the five ${c.reg.name}`);
+  w.push(n.rank ? `${n.vteam || n.now} #${n.rank} now` : n.best < 999 ? `best team #${n.best}` : "no ranked team");
+  const wr = winR(n); if (wr != null) w.push(`team won ${winPct(wr)} with him in 12 months`);
+  if (c.g !== "") w.push(`${c.g} years old`);
+  const v = valShort(n); if (v) w.push(v === "free" ? "no buyout" : `est. ${v}`);
+  return `<div class="cand"><button type="button" class="cmain" data-replpick="${n.i}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
+    + `<span class="cs" title="Match score out of 100: role 35, team level 30, knows your other picks 25, keeps your Valve region 10">${Math.round(c.score)}</span><span class="cw">${esc(w.join(" · "))}</span>`
+    + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${starBtn(pKey(n), n.nick)}</div>`;
+}
+function famGrid() {
+  const ps = team.p.map((i, k) => [i, k]).filter(([i]) => i != null);
+  if (ps.length < 2) return "";
+  const tip = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? `${N[i].nick} and ${N[j].nick}: ${durTxt(e.months)} together on ${teamList(e)}${e.now ? ", together now" : ""}` : `${N[i].nick} and ${N[j].nick} have never shared a roster`; };
+  const cell = (i, j) => { if (i === j) return `<td class="me"></td>`; const f = pairFam(i, j); return `<td class="${f ? "on" : ""}${f >= 55 ? " hi" : ""}" style="${f ? `background:color-mix(in srgb,var(--acc) ${Math.round(12 + f * 0.8)}%,var(--land))` : ""}" title="${esc(tip(i, j))}">${f || "–"}</td>`; };
+  return `<div class="famx"><h3>Who has played with whom</h3><p class="small" style="margin:0 0 8px">Familiarity of each pair, 0 to 100: about three years together, and still together, makes 90. Hover a square for the teams.</p>`
+    + `<table><thead><tr><th></th>${ps.map(([i]) => `<th>${esc(N[i].nick)}</th>`).join("")}</tr></thead><tbody>${ps.map(([i]) => `<tr><th>${esc(N[i].nick)}</th>${ps.map(([j]) => cell(i, j)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 // ---- start from a real team: its current lineup (no benched players or stand-ins) and its coach
 function teamNames() {
@@ -1177,13 +1420,13 @@ function loadLineup(name) {
     .sort((a, b) => ((b.res[4] || 0) - (a.res[4] || 0)) || ((a.p12 ?? 100) - (b.p12 ?? 100))).slice(0, 5);
   team.p = [0, 1, 2, 3, 4].map(k => ps[k] ? ps[k].i : null);
   const ci = C.findIndex(c => c[4] === real); team.c = ci >= 0 ? ci : null;
-  team.name = real.slice(0, 28); $("#tname").value = team.name; replK = null;
-  renderBuilder(); msg(`Loaded ${real}'s lineup. Press Replace on a player to find someone for his slot.`);
+  team.name = real.slice(0, 28); team.base = real; $("#tname").value = team.name; replK = null;
+  renderBuilder(); msg(`Loaded ${real}'s lineup. Press Replace on the player whose slot you want to fill.`);
   return true;
 }
 let lastVRS = null, vrsMsg = "";
 function renderBuilder() {
-  if (replK != null && team.p[replK] == null) replK = null;
+  if (replK != null && replK > 4) replK = null;
   slotsEl.innerHTML = team.p.map((i, k) => slotHTML("p", k, i == null ? null : N[i])).join("") + slotHTML("c", 0, team.c == null ? null : C[team.c]);
   const s = teamStats();
   // Valve places a roster in the region most of its players are from; say so when a pick changes it
@@ -1191,31 +1434,38 @@ function renderBuilder() {
   if (!s.picks.length) { lastVRS = null; vrsMsg = ""; }
   else if (lastVRS && vr && vr !== lastVRS) vrsMsg = `This five now counts as ${vr} for Valve's rankings (VRS), not ${lastVRS}: Valve goes by where most of the players are from, which decides the invites and qualifiers it plays.`;
   if (vr) lastVRS = vr;
+  const rl = (r, l) => `<span class="${s.roles.has(r) ? "ok" : "miss"}">${l} ${s.roles.has(r) ? "✓" : "✗"}</span>`;
+  const cost = s.buy ? (s.hi ? `€${valN(s.lo)}–${valN(s.hi)}` : "free") : "–";
   $("#tstats").innerHTML = [
     [s.pairs ? s.fam : "–", "familiarity, 0 to 100", FAMNOTE],
     [s.pairs ? `${s.played} of ${s.pairs}` : "–", "pairs who've played together"],
-    [s.ccs.length ? s.ccs.map(c => `<span class="fl">${flag(c)}</span>`).join("") : "–", s.ccs.length === 1 ? "nationality" : "nationalities"],
+    [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
-    [s.prize ? money(s.prize) : "–", "prize money, whole careers"],
-  ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${l}${tip ? " ⓘ" : ""}</span></div>`).join("");
+    [cost, s.buy ? `est. cost of ${team.base ? "the new signings" : "signing all of them"}${s.unk ? ` (${s.unk} without an estimate)` : ""}` : team.base ? "no new signings yet" : "est. cost to sign them", "Adds up the estimated value ranges (a rough concept built on reported fees). Free agents cost no buyout." + (team.base ? ` Players already on ${team.base} aren't counted.` : "")],
+  ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${esc(l)}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
   if (vrsMsg) w.push(vrsMsg);
-  if (s.picks.length === 5) {
-    if (!s.roles.has("igl")) w.push("No in-game leader among your five, going by Liquipedia's roles.");
-    if (!s.roles.has("awp") && !s.roles.has("awper")) w.push("No AWPer among your five, going by Liquipedia's roles.");
-  }
   for (const n of s.picks) if (n.status === "retired" || n.status === "staff") w.push(`${n.nick} is listed as ${ST[n.status].toLowerCase()}.`);
-  $("#twarn").innerHTML = (s.coach ? `<p class="meta">${esc(s.coach[0])} has coached ${s.coached} of your players.</p>` : "") + w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
-  if (replK != null) { $("#shead").textContent = `Replacements for ${N[team.p[replK]].nick}`; $("#sugg").innerHTML = replHTML(replK); saveTeam(); drawCard(); return; }
-  $("#shead").textContent = "Who fits with your picks";
-  const f = fitPlayers().slice(0, 8);
-  const flip = n => { if (!vr || s.picks.length < 2) return ""; const r = vrsRegion([...s.picks.map(p => p.cc), n.cc]); return r && r.name !== vr ? ` · <span class="up">would make it ${esc(r.name)}</span>` : ""; };
-  $("#sugg").innerHTML = !s.picks.length ? `<p class="meta">Pick a player to see who has played most with them${availOnly ? " and could be had" : ""}.</p>`
-    : s.picks.length === 5 ? `<p class="meta">Your five is full. Remove someone to see who else fits.</p>`
-    : f.map(([n, sc, wi]) => { const a = avail(n); return `<button type="button" class="row" data-add="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} <span class="small">${a ? `<span class="av ${a.k}">${esc(a.t)}</span>${a.k === "free" ? "" : " · " + esc(n.now)}` : esc(n.now || ST[n.status])}</span></span><span class="s">+${sc}</span><span class="d">Played with ${esc(wi.join(", "))}${flip(n)}</span></button>`; }).join("")
-      || `<p class="meta">${availOnly ? "No free agents, benched players or players likely to move have played with your picks. Untick “Available only” to see everyone." : "No one on the map has played with your picks."}</p>`;
-  saveTeam(); drawCard();
+  $("#twarn").innerHTML = w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
+  $("#famx").innerHTML = famGrid();
+  // the candidate list: for the slot being replaced or suggested, else the first empty one
+  const k = target();
+  if (k == null) {
+    $("#shead").textContent = "Your five is full";
+    $("#ssub").textContent = "Press Replace on a player to see who could take his place.";
+    $("#sugg").innerHTML = ""; $(".cfil").hidden = true;
+  } else {
+    $(".cfil").hidden = false;
+    const ctx = candidates(k);
+    $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Best players you could sign" : `Candidates for slot ${k + 1}`;
+    $("#ssub").textContent = ctx.out ? `Ranked by role (35), team level (30), how well they know your other picks (25) and keeping your Valve region (10). Click one to put him in.`
+      : !ctx.keep.length ? "Ranked by team level. Load a lineup or pick a player first to rank by fit with your five."
+      : `Ranked by ${ctx.need.size ? `the missing role${ctx.need.size > 1 ? "s" : ""} (${[...ctx.need].join(", ")}), ` : ""}team level, how well they know your picks and keeping your Valve region. Click one to put him in slot ${k + 1}.`;
+    $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
+      || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
+  }
+  saveTeam(); updHome();
 }
 
 // ================= Shortlist and notes: saved in this browser only, never sent anywhere =================
@@ -1227,7 +1477,7 @@ const saveSL = () => { try { localStorage.setItem("pp-shortlist", JSON.stringify
 let noteTimer = null;
 const saveNotes = () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => { try { localStorage.setItem("pp-notes", JSON.stringify(NOTES)); } catch (e) {} }, 250); };
 const slHas = k => SL.some(x => x.k === k);
-function updTabs() { const b = $(".views [data-view=shortlist]"); if (b) b.textContent = SL.length ? `Shortlist (${SL.length})` : "Shortlist"; }
+function updTabs() { const b = $(".views [data-view=shortlist]"); if (b) b.textContent = SL.length ? `Shortlist (${SL.length})` : "Shortlist"; if (D) updHome(); }
 const starLabel = (on, wide) => wide ? (on ? "★ On your shortlist" : "☆ Add to shortlist") : (on ? "★" : "☆");
 const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${on ? "Remove " + esc(nick) + " from" : "Add " + esc(nick) + " to"} your shortlist" title="${on ? "On your shortlist: click to remove" : "Add to your shortlist"}">${starLabel(on, wide)}</button>`; };
 // a talent-radar player outside the map is kept with what the radar showed when starred
@@ -1417,7 +1667,7 @@ function radarProfile(k, sn, r, backB) {
 $("#profile").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pfback) { if (history.state && history.state.pp) history.back(); else setView(lastView === "profile" ? "map" : lastView); }
-  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map"); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
+  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map"); enterExplore(false); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
   else if (b.dataset.pfadd) { const r = addToTeam(+b.dataset.pfadd); renderProfile(); $("#pfmsg").textContent = r === "full" ? "Your five is full. Remove someone in the team builder first." : "Added to your five."; }
   else if (b.dataset.viewGo) setView(b.dataset.viewGo);
   else if (b.dataset.pfall) { pfAll[b.dataset.pfall] = !pfAll[b.dataset.pfall]; renderProfile(); }
@@ -1558,7 +1808,7 @@ $("#players").addEventListener("click", ev => {
 
 // ================= Market: who's available and who's moving =================
 let MK = null, mP = null, mRows = [], mTimer = null;
-const loadMarket = () => mP || (mP = fetch("market.json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; const v = document.body.dataset.view; if (v === "market") renderMarket(); else if (v === "avail") renderAvail(); else if (v === "profile") renderProfile(); }));
+const loadMarket = () => mP || (mP = fetch("market.json").then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; const v = document.body.dataset.view; if (v === "market") renderMarket(); else if (v === "avail") renderAvail(); else if (v === "profile") renderProfile(); updHome(); }));
 const STAFFR = /coach|analyst|manager|staff|director|trainer|psycholog|content|caster/i;
 // a transfer row: [date, player key, nickname, country, from, to, role at old team, role at new team, source, old team rank, new team rank]
 function moveTxt(t) {
@@ -1626,36 +1876,81 @@ function rumState(r) {
   return `<span class="rst ${r.state}">${t}</span>`;
 }
 const rumFee = r => r.lo == null ? "" : ` · ${({asking: "asking price", offer: "offer", agreed: "fee"})[r.fk] || "fee"} ${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}${r.fx ? ` (${esc(r.amt)})` : ""}`;
-const rumBy = r => [r.who, r.out].filter(Boolean).map(esc).join(", ");
+const rumBy = r => [r.who, r.out && !(r.who || "").includes(r.out) ? r.out : ""].filter(Boolean).map(esc).join(", ");
 const rumOpen = r => r.state === "open";
-function rumRow(r) {
-  const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
-  const who = r.key && KEY.has(r.key) ? profLink(r.key, name) : `<b style="font-weight:700">${name}</b>`;
-  return `<div class="tx rm ${r.state}"><time datetime="${r.said}">${esc(day(r.said))}</time><div>${who} ${rumTxt(r)} ${rumState(r)} ${certTag(r)}<small>${rumBy(r)}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""}</small></div><a class="src" href="${esc(r.src)}" target="_blank" rel="noopener" title="Where it was said">source ↗</a></div>`;
-}
-function renderRumours() {
-  const all = $("#rmstate").value === "all", R0 = (MK && MK.rumours) || [];
-  const rows = R0.filter(r => all || rumOpen(r));
-  $("#rmcount").textContent = MK ? `${rows.length} ${all ? (rows.length === 1 ? "rumour" : "rumours") : "open"}${!all && R0.length > rows.length ? `, ${R0.length - rows.length} closed` : ""}` : "";
-  $("#rmfeed").innerHTML = rows.map(rumRow).join("") || `<p class="meta" style="padding:12px 0">${MK ? "No open rumours right now." : "Loading…"}</p>`;
-}
-function renderFees() {
-  // one row per deal: players bought together for one fee share a row
+// ---- Market News: rumours and reported fees in one feed, newest first, grouped by period
+let mnType = "all";
+const CERTN = {low: 0, medium: 1, high: 2};
+const nameOf = x => { const h = `<span class="fl">${flag(x.cc || "xx")}</span> ${esc(x.nick)}`; return x.key && KEY.has(x.key) ? profLink(x.key, h) : `<b>${h}</b>`; };
+function feeDeals() {   // one entry per deal: players bought together for one fee share it
   const groups = new Map();
   for (const m of (MK && MK.fees) || []) {
     const g = `${m.d}|${m.fr}|${m.to}|${m.c.map(c => c.src).join(" ")}`;
     if (m.sh && m.sh.length && groups.has(g)) groups.get(g).push(m); else groups.set(m.sh && m.sh.length ? g : g + "|" + m.nick, [m]);
   }
-  const F0 = [...groups.values()];
-  $("#fecount").textContent = MK ? `${F0.length} ${F0.length === 1 ? "deal" : "deals"} with a reported fee` : "";
-  $("#fefeed").innerHTML = F0.map(ms => {
-    const m = ms[0], c = feeBest(m) || m.c[0];
-    const who = ms.map(x => { const name = `<span class="fl">${flag(x.cc || "xx")}</span> ${esc(x.nick)}`; return x.key && KEY.has(x.key) ? profLink(x.key, name) : `<b style="font-weight:700">${name}</b>`; }).join(", ");
-    return `<div class="tx"><time datetime="${m.d}">${esc(mon(m.d))}</time><div>${who} ${esc(m.fr)} → ${esc(m.to)} ${feeTag(m)} ${certTag(c)}${ms.length > 1 ? ` <span class="small">for the ${ms.length === 2 ? "two" : ms.length === 3 ? "three" : ms.length}</span>` : feeFor(m, m.nick)}`
-      + `<details class="cl"><summary>${m.c.length === 1 ? "1 claim" : m.c.length + " claims"}: ${esc([c.who, c.out].filter(Boolean).join(", "))}</summary>${feeClaims(m)}</details></div>`
-      + `<a class="src" href="${esc(c.src)}" target="_blank" rel="noopener">source ↗</a></div>`;
-  }).join("") || `<p class="meta" style="padding:12px 0">${MK ? "No fees recorded yet." : "Loading…"}</p>`;
+  return [...groups.values()];
 }
+function newsItems() {
+  const items = [], g = new Map();
+  // rumours: one card per story (same day, source, kind and teams), e.g. a team letting its five go
+  for (const r of (MK && MK.rumours) || []) { const k = [r.said, r.src, r.kind, r.fr, r.to, r.state].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
+  for (const rs of g.values()) items.push({t: "rum", d: rs[0].said, rs, q: rs[0].q});
+  for (const ms of feeDeals()) { const c = feeBest(ms[0]) || ms[0].c[0]; items.push({t: "fee", d: ms[0].d, ms, q: c.q}); }
+  return items.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+}
+const ageDays = d => (Date.now() - Date.parse(d.slice(0, 10) + (d.length > 7 ? "" : "-01") + "T00:00:00")) / 864e5;
+function period(d) {
+  if (d.length > 7 && ageDays(d) <= 7) return "This week";
+  if (d.slice(0, 4) === String(new Date().getFullYear())) return new Date(d.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month: "long", year: "numeric"});
+  return d.slice(0, 4);
+}
+function rumCard(it) {
+  const rs = it.rs, r = rs[0], many = rs.length > 1, open = rumOpen(r);
+  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
+  // the note most of them share goes under the headline; anything different goes next to the player
+  const notes = d3.rollups(rs, v => v.length, x => x.note || "").sort((a, b) => b[1] - a[1]), main = notes[0][0];
+  const who = many ? `<p class="nwho">${rs.map(x => `<span>${nameOf(x)}${x.note && x.note !== main ? ` <small>(${esc(x.note.split(";")[0])})</small>` : ""}</span>`).join("")}</p>` : "";
+  const st = open ? ({agreed: "Said to be agreed", reported: "Reported", rumour: "Rumour"})[r.stage] || "Rumour" : rumState(r).replace(/<[^>]+>/g, "");
+  const fee = r.lo != null ? `<span class="big">${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}</span><span class="lab">${({asking: "asking price", offer: "offer", agreed: "agreed fee"})[r.fk] || "fee"}${r.fx ? ` (${esc(r.amt)})` : ""}</span>` : "";
+  return `<article class="ncard nrum${open ? "" : " closed"}"><div><p class="nmeta"><span class="ntype">Rumour</span><time datetime="${r.said}">${esc(day(r.said))}</time>${certTag(r)}</p>`
+    + `<h3 class="nhead">${head}</h3>${who}${main ? `<p class="nnote">${esc(main)}</p>` : ""}`
+    + `<p class="nsrc">${rumBy(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
+    + `<div class="nside"><span class="nstate${open ? " open" : ""}">${esc(st)}</span>${fee ? `<div style="margin-top:10px">${fee}</div>` : ""}</div></article>`;
+}
+function feeCard(it) {
+  const ms = it.ms, m = ms[0], c = feeBest(m), c0 = c || m.c[0];
+  const others = ms.length === 1 && m.sh && m.sh.length ? m.sh.length + 1 : ms.length;
+  const den = m.c.filter(x => x.st === "denied").length;
+  const big = m.k === "free" ? "free" : c ? feeShort(m) : "unknown";
+  const lab = m.k === "free" ? "free transfer" : !c ? `${esc(m.c[0].amt)} was denied` : c.lo == null ? "fee not disclosed" : `${FST[c.st]} fee${others > 1 ? ` for ${others === 2 ? "both" : others === 3 ? "all three" : "all " + others}` : ""}`;
+  const by = [c0.who, c0.out].filter(Boolean).map(esc).join(", ");
+  return `<article class="ncard nfee"><div><p class="nmeta"><span class="ntype">Fee</span><time datetime="${m.d}">${esc(mon(m.d))}</time>${certTag(c0)}</p>`
+    + `<h3 class="nhead">${ms.map(nameOf).join(", ")}${ms.length === 1 ? feeFor(m, m.nick) : ""}</h3><p class="nwho"><span>${esc(m.fr)} → ${esc(m.to)}</span></p>`
+    + `${c0.note ? `<p class="nnote">${esc(c0.note)}</p>` : ""}<p class="nsrc">${by} · <a href="${esc(c0.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
+    + `<div class="nside"><span class="big">${esc(big)}</span><span class="lab">${lab}</span></div>`
+    + (m.c.length > 1 || den ? `<details class="cl"><summary>All ${m.c.length} claims${den ? `, ${den === 1 ? "one denial" : den + " denials"}` : ""}</summary>${feeClaims(m)}</details>` : "") + `</article>`;
+}
+function renderMarket() {
+  if (!MK) { $("#news").innerHTML = `<p class="nempty">Loading…</p>`; return; }
+  const all = newsItems(), q = $("#mnq").value.trim().toLowerCase(), cert = $("#mncert").value, closed = $("#mnclosed").checked;
+  const text = it => (it.t === "rum" ? it.rs.flatMap(r => [r.nick, r.fr, r.to, r.note, r.who, r.out]) : it.ms.flatMap(m => [m.nick, m.fr, m.to, ...(m.sh || [])])).join(" ").toLowerCase();
+  const items = all.filter(it => (mnType === "all" || it.t === mnType) && (closed || it.t !== "rum" || rumOpen(it.rs[0]))
+    && (!cert || CERTN[it.q] >= CERTN[cert]) && (!q || text(it).includes(q)));
+  // the numbers on top
+  const R0 = MK.rumours || [], open = R0.filter(rumOpen), deals = feeDeals();
+  const off = deals.map(ms => ms[0]).filter(m => { const c = feeBest(m); return c && c.st === "official" && c.lo != null; }).sort((a, b) => (feeBest(b).hi ?? feeBest(b).lo) - (feeBest(a).hi ?? feeBest(a).lo))[0];
+  const wk = all.filter(it => it.d.length > 7 && ageDays(it.d) <= 7).length;
+  $("#mnstats").innerHTML = [[open.length, open.length === 1 ? "open rumour" : "open rumours", "acc"], [deals.length, "deals with a reported fee"],
+    [off ? feeShort(off) : "–", off ? `biggest official fee: ${off.nick}, ${off.fr} → ${off.to}` : "biggest official fee"], [wk, "new in the last 7 days"]]
+    .map(([v, l, c]) => `<div><b${c ? ` class="${c}"` : ""}>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("#mnupd").textContent = `Data of ${MK.updated}.`;
+  let html = "", last = "";
+  for (const it of items) { const p = period(it.d); if (p !== last) { html += `<h3 class="nper">${esc(p)}</h3>`; last = p; } html += it.t === "rum" ? rumCard(it) : feeCard(it); }
+  const hidden = all.filter(it => it.t === "rum" && !rumOpen(it.rs[0])).length;
+  $("#news").innerHTML = html || `<p class="nempty">Nothing matches.${!closed && hidden ? " Tick “Show closed rumours” to see older ones." : ""}</p>`;
+}
+document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { mnType = b.dataset.mn; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMarket(); }));
+["mnq", "mncert", "mnclosed"].forEach(id => $("#" + id).addEventListener("input", renderMarket));
 // the profile: rumours about this player in the last 12 months, open ones first
 function rumoursHTML(k) {
   if (!MK) return "";
@@ -1712,10 +2007,6 @@ function renderAvail() {
   const cnt = {}; for (const [, a] of mRows) cnt[a.k] = (cnt[a.k] || 0) + 1;
   $("#mcount").textContent = `${mRows.length.toLocaleString("en")} available${mRows.length ? ": " + Object.entries(cnt).sort((p, q) => q[1] - p[1]).map(([k, v]) => `${v} ${({free: v === 1 ? "free agent" : "free agents", idle: v === 1 ? "free agent with no recent matches" : "free agents with no recent matches", benched: "benched", ending: v === 1 ? "contract ending" : "contracts ending", likely: "likely to move", trial: "on trial"})[k]}`).join(", ") : ""}${mRows.length > 400 ? " (showing 400)" : ""}`;
 }
-// Fees and rumours
-function renderMarket() { renderRumours(); renderFees(); }
-
-$("#market").addEventListener("input", ev => { if (ev.target.id === "rmstate") renderRumours(); });
 $("#avail").addEventListener("input", ev => {
   if (ev.target.closest(".pfilters")) { clearTimeout(mTimer); mTimer = setTimeout(renderAvail, 120); }
 });
@@ -1987,48 +2278,17 @@ function drawCard() {
 const fileName = () => (team.name || "my-five").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
 const cardBlob = () => new Promise(res => { drawCard(); card.toBlob(res, "image/png"); });
 $("#dl").addEventListener("click", async () => { await downloadCard(); msg("Picture downloaded."); });
-// Post on X. X's post link can carry the text and the link but not a picture, so the
-// picture comes along another way: on phones the share menu takes picture and text
-// together; on computers the picture is copied and X opens with the text filled in.
-const shareText = () => {
-  const s = teamStats(), names = s.picks.map(n => n.nick).join(", ");
-  if (!names) return "Build your own Counter-Strike five on Player Pool";
-  return `${team.name || "My five"}: ${names}${s.coach ? ", coach " + s.coach[0] : ""}. What would you change?`;
-};
-const touch = () => matchMedia("(pointer: coarse)").matches;
-function msgLink(text, href, label) { const b = $("#bmsg"); b.textContent = text + " "; const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label; b.append(a); }
 async function downloadCard() {
   const b = await cardBlob(), a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-$("#postx").addEventListener("click", async () => {
-  const url = teamLink(); history.replaceState(null, "", url);
-  const intent = "https://x.com/intent/tweet?" + new URLSearchParams({text: shareText(), url}).toString();
-  if (touch() && navigator.canShare) {
-    try {
-      const f = new File([await cardBlob()], fileName(), {type: "image/png"});
-      if (navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: `${shareText()} ${url}`}); msg("Shared."); return; }
-    } catch (e) { if (e.name === "AbortError") return; }
-  }
-  let copied = false;
-  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-    // some browsers hold the copy (e.g. waiting for focus): give it a second, then download instead
-    try { copied = await Promise.race([navigator.clipboard.write([new ClipboardItem({"image/png": cardBlob()})]).then(() => true), new Promise(r => setTimeout(() => r(false), 1200))]); } catch (e) {}
-  }
-  if (!copied) await downloadCard();
-  const w = window.open(intent, "_blank");
-  if (w) w.opener = null;
-  const how = copied ? "Click in the post box and press Ctrl+V (⌘V on a Mac) to add the picture." : "The picture was downloaded: add it with X's photo button.";
-  if (w) msg(`X is open in a new tab with your text and link. ${how}`);
-  else msgLink(`${copied ? "Picture copied." : "Picture downloaded."} Your browser blocked the new tab:`, intent, "open X with your post");
-});
 $("#cplink").addEventListener("click", async () => {
   const url = teamLink(); history.replaceState(null, "", url);
   try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this team."); }
   catch (e) { msg("Copy this link: " + url); }
 });
-$("#tclear").addEventListener("click", () => { team.name = ""; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0]); renderBuilder(); msg("Team cleared."); });
+$("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0]); renderBuilder(); msg("Team cleared."); });
 }
 </script>
 </body>
