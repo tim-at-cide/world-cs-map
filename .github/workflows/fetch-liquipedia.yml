@@ -47,6 +47,20 @@ jobs:
         with:
           node-version: "22"
 
+      # Pick up where the last run left off: the newest tables live in the Actions cache, and
+      # the repo only gets a weekly copy (Mondays, or a run started by hand) for local builds
+      - name: Restore Liquipedia data
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/liquipedia/*.json.gz
+            data/liquipedia/_state.json
+          key: liquipedia-${{ github.run_id }}
+          restore-keys: liquipedia-
+
+      - name: Note the tables before fetching
+        run: sha256sum data/liquipedia/*.json.gz 2>/dev/null > "$RUNNER_TEMP/before.txt" || true
+
       - name: Fetch from Liquipedia
         env:
           LIQUIPEDIA_API_KEY: ${{ secrets.LIQUIPEDIA_API_KEY }}
@@ -63,7 +77,8 @@ jobs:
       - name: Anything new?
         id: check
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet -- ':(glob)data/liquipedia/*.json.gz' || [ -n "$(git ls-files --others --exclude-standard ':(glob)data/liquipedia/*.json.gz')" ]; then
+          sha256sum data/liquipedia/*.json.gz 2>/dev/null > "$RUNNER_TEMP/after.txt" || true
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! cmp -s "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"; then
             echo "build=1" >> "$GITHUB_OUTPUT"
           else
             echo "No new Liquipedia data, so the map isn't rebuilt."
@@ -99,12 +114,28 @@ jobs:
             echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
           fi
 
+      - name: Keep the Liquipedia tables in the Actions cache
+        if: always() && inputs.mode != 'sample' && hashFiles('data/liquipedia/*.json.gz') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            data/liquipedia/*.json.gz
+            data/liquipedia/_state.json
+          key: liquipedia-${{ github.run_id }}
+
+      # The map goes to the repo every time; the raw tables (~6 MB) only on Mondays or when
+      # the run was started by hand, so the repo doesn't grow by 6 MB a day. Local builds
+      # (and the daily fees task) use that weekly copy.
       - name: Save data and map to the repo
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data map
+          if [ "$(date -u +%u)" != "1" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            git reset -q -- data/liquipedia
+            git checkout -q -- data/liquipedia
+          fi
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0

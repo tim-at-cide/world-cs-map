@@ -9,6 +9,9 @@ Neither is in Liquipedia's data, so both are kept by hand in data/transfers/:
 Fees are matched to Liquipedia's transfers by player, teams and date, so a fee sits on the move it belongs to
 (the market feed, the profile's career). Rumours are closed by the build when Liquipedia records the move.
 Amounts are shown in euros; a dollar amount is converted at the rate of the month of the move.
+
+Every claim and rumour gets a certainty the page shows next to it (certainty()), and "chk": whether Tim has
+looked at the row (the checked column is y). Rows the daily task adds leave checked empty: "not checked".
 """
 from __future__ import annotations
 
@@ -25,6 +28,25 @@ RUMOUR_KINDS = {"move", "leave", "bench", "loan"}
 MATCH_DAYS = 45          # a fee row's date may be this far from Liquipedia's date for the move
 STALE_DAYS = 60          # an open rumour older than this is "stale"
 INACTIVE = re.compile(r"inactive", re.I)
+
+
+def certainty(status: str, tier: int) -> str:
+    """How far to trust a claim: high, medium or low.
+
+    high: said by the team or the player (an official statement, or tier 1: their own channels)
+    medium: reported by news with its own sources (tier 2)
+    low: an insider's word, a site passing on insiders or social posts (tier 3 and 4), any rumour from those
+    A denial keeps the certainty of whoever denied it.
+    """
+    if status == "official" or tier <= 1:
+        return "high"
+    if status in ("reported", "agreed", "denied") and tier <= 2:
+        return "medium"
+    return "low"
+
+
+def checked(r: dict) -> bool:
+    return (r.get("checked") or "").strip().lower() in ("y", "yes", "1", "x")
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -172,7 +194,8 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
             mv["c"].append({"st": st, "lo": round(e_lo) if e_lo is not None else None, "hi": round(e_hi) if e_hi is not None else None,
                             "plus": plus, "amt": given(lo, hi, plus, cur), "fx": fx, "cq": cur.endswith("?"),
                             "who": r.get("who", ""), "out": r.get("outlet", ""), "tier": tiers.get(r.get("outlet", "").lower(), 3),
-                            "said": r.get("said", ""), "src": r["source"], "note": r.get("note", "")})
+                            "said": r.get("said", ""), "src": r["source"], "note": r.get("note", ""),
+                            "q": certainty(st, tiers.get(r.get("outlet", "").lower(), 3)), "chk": checked(r)})
 
     for mv in moves.values():
         mv["c"].sort(key=lambda c: c["said"], reverse=True)                  # newest first ...
@@ -231,7 +254,8 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
                         "lo": round(e_lo) if e_lo is not None else None, "hi": round(e_hi) if e_hi is not None else None,
                         "plus": plus, "amt": given(lo, hi, plus, cur) if lo is not None else "", "fx": fx,
                         "fk": (r.get("fee_kind") or "").lower(), "who": r.get("who", ""), "out": r.get("outlet", ""),
-                        "tier": tiers.get(r.get("outlet", "").lower(), 3), "src": r["source"], "note": r.get("note", "")})
+                        "tier": tiers.get(r.get("outlet", "").lower(), 3), "src": r["source"], "note": r.get("note", ""),
+                        "q": certainty(stage, tiers.get(r.get("outlet", "").lower(), 3)), "chk": checked(r)})
     rumours.sort(key=lambda x: x["said"], reverse=True)
 
     for p in problems:
