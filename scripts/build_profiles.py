@@ -31,6 +31,7 @@ from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, page_key
+from build_value import age_on, band, check, months_until
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -148,6 +149,36 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         if any(v not in (None, "") for v in row):
             extra[keys[i]] = row
 
+    # ---- a rough estimated value (buyout) per signed player: build_value.py
+    def rank_before(team: str, when: date):
+        """The team's Valve rank in the last table before a date (within 60 days), or None."""
+        prev = [d for d in dates if when - timedelta(days=60) <= date.fromisoformat(d) < when]
+        if not prev:
+            return None
+        nt = strict_team(team)
+        rows = snaps[prev[-1]]
+        hit = next(((r, t) for r, _p, t, _ro in rows if strict_team(t) == nt), None)
+        if not hit and len(nt) >= 5:
+            near = {(r, t) for r, _p, t, _ro in rows if len(strict_team(t)) >= 5 and (nt in strict_team(t) or strict_team(t) in nt)}
+            hit = near.pop() if len(near) == 1 else None
+        return hit
+
+    value, n_val = {}, 0
+    for i, n in enumerate(nodes):
+        if n["status"] == "free":
+            value[keys[i]] = "free"
+        elif n["status"] in ("signed", "benched"):
+            row = extra.get(keys[i]) or []
+            c = n["contract"] or []
+            rep = c[12] if len(c) > 12 else ""
+            lo, hi, why = band(row[0] if row else None, age_on(n["birth"], today), n["roles"],
+                               benched=n["status"] == "benched" or (len(c) > 1 and c[1] == "benched"),
+                               months_left=months_until(rep, today) if rep else None)
+            value[keys[i]] = [lo, hi, ",".join(why)]
+            n_val += 1
+    by_key = {keys[i]: n for i, n in enumerate(nodes)}
+    vcheck = check(F["fees"], by_key, rank_before)
+
     vrs = (V or {}).get("regions") or {}
     out = {
         "updated": today.strftime("%-d %b %Y"),
@@ -159,6 +190,10 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         # months, within 12 months, warning signs, reported contract end, its source, month by
         # which it's even odds they've left]
         "p": extra,
+        # key -> [low, high, reasons] estimated value in EUR (build_value.py), or "free" for free agents
+        "val": value,
+        # the bands checked against reported fees: n deals, how many fell inside, and each deal
+        "val_check": vcheck,
     }
     (root / "map" / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -237,3 +272,6 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
               "rumours": F["rumours"]}
     (root / "map" / "market.json").write_text(json.dumps(market, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}; Market: {len(feed):,} transfers since {cutoff}")
+    print(f"Value: estimate for {n_val:,} signed players; {vcheck['in']} of {vcheck['n']} reported fees inside their band")
+    for d in vcheck["deals"]:
+        print(f"  value check: {d[1]} {d[2]} from {d[3]} (#{d[4]}): band {d[5]:,}-{d[6]:,}, fee {d[7]:,}-{d[8]:,} ({d[9]}) -> {d[10]}")
