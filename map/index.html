@@ -441,18 +441,113 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .cmp thead th{font:800 19px "Archivo",sans-serif;color:var(--ink)}
 .cmp thead th small{display:block;font:500 13px "Archivo",sans-serif;color:var(--mut)}
 .empty{padding:28px 4px;color:var(--mut);max-width:44em}
+/* phones: compact header that hides on scroll, filters folded away, tables as cards */
+.views .cn{font-size:.82em;opacity:.8}
+.seg2 .sm,.mfil,.ftog,.msel{display:none}
+.top{transition:transform .25s ease}
+@media(max-width:700px){.brand{align-self:flex-start}}
+@media(max-width:700px){
+  .top{position:sticky;top:0;flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:0;padding-top:4px;padding-bottom:4px}
+  body:not([data-view=map]) .top.away{transform:translateY(-100%)}
+  .brand{font-size:19px;padding:4px 0}.brand svg{width:22px;height:22px}
+  .views{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px;margin:0 -8px;padding:0;width:auto;overflow:visible}
+  .views button{font-size:14.5px;padding:7px 10px;min-height:38px;white-space:nowrap}
+  .views .lg,.seg2 .lg{display:none}.seg2 .sm{display:inline}
+  .band{padding-left:14px;padding-right:14px}
+  .vhead{margin:2px 0 12px}.vhead p{font-size:15px}
+  .findnav .vhead p{display:none}.findnav{padding-top:10px}.findnav .vhead{margin-bottom:0!important}
+  .seg2{flex-wrap:nowrap;width:100%}.seg2 button{flex:1;padding:8px 6px;font-size:14.5px;white-space:nowrap}
+  .rintro{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-bottom:10px}
+  .rintro.open{display:block}
+  .plist,.market{padding-top:14px}
+  /* filters: search plus a Filters button; the rest opens below */
+  .pfilters.fold{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .pfilters.fold>*{grid-column:1/-1}
+  .pfilters.fold>input[type=search]{grid-column:1;width:100%}
+  .pfilters.fold>.ftog{display:inline-flex;grid-column:2;align-items:center;gap:6px;min-height:44px}
+  .ftog b{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 5px}
+  .pfilters.fold:not(.fopen)>:not(input[type=search]):not(.ftog){display:none}
+  .pfilters.fold select{width:100%}
+  .pfilters.fold>label{justify-content:flex-start}
+  .pfilters.fold input[type=number]{flex:1;width:auto}
+  .phead{margin:10px 0 6px;gap:8px 10px}.phead #pcount,.phead span{font-size:14.5px}
+  .phead .btn{min-height:36px;padding:6px 12px;font-size:14px}
+  .msel{display:block;font:500 14px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;max-width:100%}
+  /* tables become one card per player */
+  .tablewrap{overflow:visible;max-height:none;border:0;border-radius:0;border-top:1px solid var(--line)}
+  .ptable,#market .ptable{min-width:0;display:block;font-size:14px}
+  .ptable thead{display:none}
+  .ptable tbody{display:block}
+  .ptable tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .ptable tbody tr:hover{background:none}
+  .ptable td,.ptable td:first-child{display:block;padding:0;border:0;white-space:normal;max-width:none!important;width:auto;text-align:left;overflow:visible}
+  .ptable td.n{text-align:left}
+  .ptable td:empty{display:none}
+  .ptable td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ptable td.pn{grid-column:1/3;grid-row:1;align-self:center}.ptable td.pn::before,.ptable td.ad::before,.ptable td.cb::before,.ptable td.none::before{display:none}
+  .ptable td.pn .lnk{font-size:17px;padding:0}
+  .ptable .pn small{max-width:none;white-space:nowrap}
+  .ptable td.ad{grid-column:3;grid-row:1;justify-self:end;align-self:center;display:flex;gap:6px;width:auto}
+  .ptable td.ad button+button{margin-left:0}
+  .ptable td.none{grid-column:1/-1;padding:20px 4px}
+  .ptable small.small{max-width:none!important;white-space:normal!important}
+  .ptable td.ce,.ptable td.tn{overflow-wrap:anywhere}
+  /* shortlist: tick box before the name, notes full width */
+  .ptable tr.sl{position:relative}
+  .ptable tr.sl td.cb{position:absolute;left:2px;top:22px}
+  .ptable tr.sl td.pn{padding-left:34px}
+  .ptable tr.sl td.nt{grid-column:1/-1}.ptable td.nt textarea{width:100%}
+  /* map tools: one row with search and Filters; the rest opens below */
+  .controls{gap:8px;padding-top:8px;padding-bottom:8px;padding-left:12px;padding-right:12px}
+  .controls #q{flex:1 1 calc(100% - 120px);width:auto;order:1}
+  .controls .mfil{display:inline-flex;order:2;min-height:44px}
+  .controls:not(.open)>:not(#q):not(.mfil):not(.chips):not(.pop):not(datalist){display:none}
+  .controls .chips{order:7;flex-basis:100%}.controls .chips:empty{display:none}
+  .controls .seg{width:100%}.controls .seg button{flex:1;padding:7px 4px;font-size:13.5px;white-space:nowrap}
+  .controls #cnt{font-size:13.5px}
+  .controls #cbtn{order:3}.controls details.more{order:4}.controls .seg{order:5}.controls #cnt{order:6}
+  .map{min-height:380px}
+  .hero .lede{font-size:14.5px;line-height:1.45}.hsearch{margin-top:12px}.hsearch input[type=search]{min-height:46px;font-size:16px}
+  .hcta{flex-wrap:nowrap}.hcta .btn{flex:1;justify-content:center;padding:8px 10px;font-size:14.5px;white-space:nowrap}
+  .hstats{margin-top:12px;gap:4px 18px}.hstats dd{font-size:20px}.hstats dt{font-size:12.5px}
+}
+@media(max-width:500px){.hero .eyebrow{display:none}.hero h1{font-size:28px}}
+@media(max-width:700px){
+  /* team builder */
+  .acts2{gap:6px}.acts2 button{padding:7px 12px;min-height:38px;font-size:14px}
+  .btool{padding:10px 12px;gap:10px}
+  .loadteam,.tname{width:100%}
+  .loadteam label{flex-basis:100%}.loadteam input{flex:1}
+  .tname input{flex:1}
+  .cands{padding:12px 12px 6px}
+  .famx{overflow-x:auto}
+  /* profile */
+  .pfacts{gap:6px}.pfacts .btn{min-height:36px;padding:6px 12px;font-size:14px}
+  .pcard{padding:14px}
+  .pfhead{margin-bottom:14px}
+  .ncard{padding:14px}
+  .ask .row{grid-template-columns:minmax(0,1fr);padding-right:0}.ask .row .s{text-align:left;font-size:12.5px}
+  .arow{position:relative}.arow .xl{position:absolute;right:2px;top:11px;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+  .arow>.row>span:first-child{padding-right:44%}
+  .cmp table{min-width:0;font-size:14px}.cmp td{min-width:118px}
+  .cmp th,.cmp td{padding:8px 9px}
+  .cmp tbody th{width:auto;min-width:6.5em;position:sticky;left:0;background:var(--bg);z-index:1}
+  .cmp thead th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){.top{transition:none}}
 </style>
 </head>
 <body data-view="map">
 <header class="band top" id="top">
   <button type="button" class="brand" id="brand" aria-label="Player Pool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Player Pool</button>
-  <nav class="views" role="group" aria-label="Sections"><button type="button" data-view="find" aria-pressed="false">Find</button><button type="button" data-view="market" aria-pressed="false">Market News</button><button type="button" data-view="team" aria-pressed="false">Team Builder</button><button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button></nav>
+  <nav class="views" role="group" aria-label="Sections"><button type="button" data-view="find" aria-pressed="false">Find</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="shortlist" aria-pressed="false">Shortlist</button></nav>
 </header>
 <main class="stage">
   <div class="map" id="map">
 <div class="band controls">
   <input type="search" id="q" list="names" placeholder="Find a player" autocomplete="off" aria-label="Find a player">
   <datalist id="names"></datalist>
+  <button type="button" class="btn mfil" id="mfil" aria-expanded="false">Filters</button>
   <button type="button" class="btn" id="cbtn" aria-expanded="false" aria-controls="pop">Countries ▾</button>
   <div class="chips" id="chips"></div>
   <div class="seg" role="group" aria-label="Team level">
@@ -506,7 +601,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 </section>
 <nav class="band findnav" id="findnav" hidden aria-label="Find players">
   <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Find</h2><p>Players you could sign now, everyone in the pro pool, and FACEIT talent outside it. ☆ shortlists a player, + adds him to your Team Builder, a name opens the profile.</p></div></div>
-  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="avail" aria-pressed="true">Available now</button><button type="button" data-find="list" aria-pressed="false">Everyone in the pro pool</button><button type="button" data-find="radar" aria-pressed="false">Outside the pool (FACEIT)</button></div>
+  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="avail" aria-pressed="true">Available now</button><button type="button" data-find="list" aria-pressed="false"><span class="lg">Everyone in the pro pool</span><span class="sm">Pro pool</span></button><button type="button" data-find="radar" aria-pressed="false"><span class="lg">Outside the pool (FACEIT)</span><span class="sm">FACEIT talent</span></button></div>
   <p class="small" id="findtip"></p>
 </nav>
 <section class="band plist" id="players" hidden aria-label="All players">
@@ -867,7 +962,7 @@ function fit(list, ms) {
   const k = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60), 3);
   if (!ctr.size && list.length > 400) k0 = k;
   const slack = H - k * (y1 - y0 + 60);   // spare height when the players are wider than the box
-  const ty = Y0 + (slack > 80 ? 30 + Math.min(slack / 2, 50) - k * y0 : H / 2 - k * (y0 + y1) / 2);
+  const ty = Y0 + (slack > 80 && !sheet() ? 30 + Math.min(slack / 2, 50) - k * y0 : H / 2 - k * (y0 + y1) / 2);
   const tr = d3.zoomIdentity.translate(X0 + W / 2 - k * (x0 + x1) / 2, ty).scale(k);
   (ms ? d3.select(cv).transition().duration(ms) : d3.select(cv)).call(zoom.transform, tr);
 }
@@ -1185,7 +1280,7 @@ document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListene
 function route(push) {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
-  if (q.get("view") === "map") { setView("map", false); enterExplore(false); return true; }
+  if (q.get("view") === "map") { setView("map", false); enterExplore(true); return true; }
   if (VIEWS.includes(q.get("view")) || ["find", "news"].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
   return false;
 }
@@ -1195,7 +1290,7 @@ function saveTeam() {
   const o = {n: team.name, p: team.p.map(i => i == null ? "" : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c]), b: team.base || ""};
   try { localStorage.setItem("wcsm-team", JSON.stringify(o)); } catch (e) {}
   const cnt = team.p.filter(i => i != null).length;
-  $(".views [data-view=team]").textContent = cnt ? `Team Builder (${cnt}/5)` : "Team Builder";
+  $(".views [data-view=team]").innerHTML = `Team<span class="lg"> Builder</span>${cnt ? ` <span class="cn">${cnt}/5</span>` : ""}`;
   return o;
 }
 function applyTeam(o) {
@@ -1302,6 +1397,7 @@ $("#sugg").addEventListener("click", ev => {
   const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
   const was = team.p[k] != null ? N[team.p[k]].nick : null, n = N[+r.dataset.replpick];
   team.p[k] = n.i; replK = null; renderBuilder(); msg(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`);
+  if (matchMedia("(max-width:1100px)").matches) slotsEl.children[k]?.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "center"});
 });
 ["srole", "sreg", "sage"].forEach(id => $("#" + id).addEventListener("change", renderBuilder));
 $("#tloadb").addEventListener("click", () => loadLineup($("#tload").value));
@@ -1476,7 +1572,7 @@ const saveSL = () => { try { localStorage.setItem("pp-shortlist", JSON.stringify
 let noteTimer = null;
 const saveNotes = () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => { try { localStorage.setItem("pp-notes", JSON.stringify(NOTES)); } catch (e) {} }, 250); };
 const slHas = k => SL.some(x => x.k === k);
-function updTabs() { const b = $(".views [data-view=shortlist]"); if (b) b.textContent = SL.length ? `Shortlist (${SL.length})` : "Shortlist"; if (D) updHome(); }
+function updTabs() { const b = $(".views [data-view=shortlist]"); if (b) b.innerHTML = `Shortlist${SL.length ? ` <span class="cn">${SL.length}</span>` : ""}`; if (D) updHome(); }
 const starLabel = (on, wide) => wide ? (on ? "★ On your shortlist" : "☆ Add to shortlist") : (on ? "★" : "☆");
 const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${on ? "Remove " + esc(nick) + " from" : "Add " + esc(nick) + " to"} your shortlist" title="${on ? "On your shortlist: click to remove" : "Add to your shortlist"}">${starLabel(on, wide)}</button>`; };
 // a talent-radar player outside the map is kept with what the radar showed when starred
@@ -2047,7 +2143,7 @@ function renderShortlist() {
   $("#scmp").disabled = cmpSel.size < 2; $("#scmp").textContent = cmpOpen && cmpSel.size >= 2 ? "Hide comparison" : `Compare${cmpSel.size >= 2 ? ` ${cmpSel.size}` : ""}`;
   $("#scsv").disabled = !SL.length; $("#sclear").disabled = !SL.length;
   $("#shr").innerHTML = ["Compare", "", "Player", "Availability", "Team", "Role", "Age", "FACEIT", "Notes"].map((l, i) => `<th${[6, 7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
-  $("#sbody").innerHTML = items.map(it => `<tr><td><input type="checkbox" data-cmp="${esc(it.k)}" ${cmpSel.has(it.k) ? "checked" : ""} ${!cmpSel.has(it.k) && cmpSel.size >= 4 ? "disabled" : ""} aria-label="Compare ${esc(it.nick)}"></td>`
+  $("#sbody").innerHTML = items.map(it => `<tr class="sl"><td class="cb"><input type="checkbox" data-cmp="${esc(it.k)}" ${cmpSel.has(it.k) ? "checked" : ""} ${!cmpSel.has(it.k) && cmpSel.size >= 4 ? "disabled" : ""} aria-label="Compare ${esc(it.nick)}"></td>`
     + `<td class="ad">${starBtn(it.k, it.nick)}</td>`
     + `<td class="pn">${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}${it.name ? `<small>${esc(it.name)}</small>` : !it.n ? `<small>talent radar</small>` : ""}</td>`
     + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
@@ -2282,6 +2378,68 @@ async function downloadCard() {
   a.href = URL.createObjectURL(b); a.download = fileName(); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+// ================= Phones =================
+// tables turn into cards: each cell gets its column name as a label
+const headText = th => (th.textContent || "").replace(/[↑↓]/g, "").trim();
+function labelCells(tb) {
+  const tr = tb.closest("table").querySelector("thead tr"); if (!tr) return;
+  const ls = [...tr.children].map(headText);
+  for (const row of tb.rows) [...row.cells].forEach((td, i) => { if (td.colSpan === 1 && ls[i]) td.dataset.l = ls[i]; });
+}
+// sortable tables get a Sort select (the column headers are hidden on phones)
+function sortSelect(tr) {
+  const bs = [...tr.querySelectorAll("th button")]; if (!bs.length) return;
+  const head = tr.closest("section").querySelector(".phead"); if (!head) return;
+  let sel = head.querySelector(".msel");
+  if (!sel) {
+    sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Sort by");
+    head.insertBefore(sel, head.children[1] || null);
+    sel.addEventListener("change", () => { const th = tr.closest("thead").querySelector(`th button[${sel.value}]`); if (th) th.click(); });
+  }
+  const cur = tr.querySelector("th[aria-sort]");
+  sel.innerHTML = bs.map(b => { const a = b.hasAttribute("data-sort") ? "data-sort" : "data-rsort", v = `${a}="${b.getAttribute(a)}"`, on = cur && cur.contains(b);
+    return `<option value='${v}'${on ? " selected" : ""}>Sort: ${esc(headText(b))}${on ? (cur.getAttribute("aria-sort") === "ascending" ? " ↑" : " ↓") : ""}</option>`; }).join("");
+}
+document.querySelectorAll(".ptable").forEach(tbl => {
+  const tb = tbl.tBodies[0], tr = tbl.querySelector("thead tr");
+  new MutationObserver(() => labelCells(tb)).observe(tb, {childList: true});
+  new MutationObserver(() => { labelCells(tb); sortSelect(tr); }).observe(tr, {childList: true});
+});
+// filters fold away behind a button, which counts the ones in use
+for (const box of document.querySelectorAll("#players>.pfilters,#avail>.pfilters,#radar>.pfilters")) {
+  box.classList.add("fold");
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn ftog"; b.setAttribute("aria-expanded", "false");
+  box.querySelector("input[type=search]").after(b);
+  const upd = () => {
+    const n = [...box.querySelectorAll("select")].filter(x => x.selectedIndex > 0 && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length
+      + [...box.querySelectorAll("input[type=number]")].filter(x => x.value).length + [...box.querySelectorAll("input[type=checkbox]")].filter(x => x.checked).length;
+    b.innerHTML = `Filters${n ? ` <b>${n}</b>` : ""}`;
+  };
+  b.addEventListener("click", () => { const on = box.classList.toggle("fopen"); b.setAttribute("aria-expanded", on); });
+  box.addEventListener("change", upd); box.addEventListener("input", upd);
+  box.closest("section").addEventListener("click", ev => { if (ev.target.closest("button")) setTimeout(upd); });
+  upd();
+}
+// long intros show two lines until tapped
+document.querySelectorAll(".rintro").forEach(p => p.addEventListener("click", ev => { if (!ev.target.closest("a")) p.classList.toggle("open"); }));
+// the header slides away while scrolling down a list and comes back when scrolling up
+{
+  let y0 = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, top = $("#top");
+    if (!sheet() || y < 80) top.classList.remove("away");
+    else if (y > y0 + 6) top.classList.add("away");
+    else if (y < y0 - 6) top.classList.remove("away");
+    y0 = y;
+  }, {passive: true});
+}
+// the map's tools: search and a Filters button; the rest opens below
+$("#mfil").addEventListener("click", () => {
+  const c = $(".controls"), on = c.classList.toggle("open"); $("#mfil").setAttribute("aria-expanded", on);
+  if (!on) $("#pop").hidden = true;
+  ctrlH();
+});
+
 $("#cplink").addEventListener("click", async () => {
   const url = teamLink(); history.replaceState(null, "", url);
   try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this team."); }
