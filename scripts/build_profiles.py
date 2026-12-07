@@ -44,6 +44,21 @@ def strict_team(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", NOISE.sub(" ", s))
 
 
+# a second or youth team (Vitality Academy, NAVI Junior, MOUZ NXT, Falcons Force) is not the main team
+YOUTH = re.compile(r"academy|junior|junio|youth|young|nxt|next|rising|talent|force|prospects?|future|female|women|ladies")
+
+
+def close_team(a: str, b: str) -> bool:
+    """Two strict_team() names that are the same team, or one inside the other (Liquipedia and Valve
+    spell some teams differently), unless the longer one is the shorter's academy or youth team."""
+    if a == b:
+        return True
+    if len(a) < 5 or len(b) < 5 or not (a in b or b in a):
+        return False
+    short, long_ = sorted((a, b), key=len)
+    return not YOUTH.fullmatch(long_.replace(short, "", 1))
+
+
 def load_valve(root: Path):
     f = root / "data" / "complement" / "valve_standings.json.gz"
     if not f.exists():
@@ -91,7 +106,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             if s["type"] != "player" or not s["start"]:
                 continue
             st = strict_team(s["team"])
-            same = st == nt or (len(nt) >= 5 and len(st) >= 5 and (nt in st or st in nt))
+            same = close_team(st, nt)
             if same and s["start"] - timedelta(days=45) <= when <= (s["end"] or today) + timedelta(days=45):
                 return True
         return False
@@ -119,7 +134,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             return None
         if nt in team_rank:
             return team_rank[nt]
-        hits = {v for k, v in team_rank.items() if len(nt) >= 5 and len(k) >= 5 and (nt in k or k in nt)}
+        hits = {v for k, v in team_rank.items() if close_team(nt, k)}
         return hits.pop() if len(hits) == 1 else None
 
     def current_rank(i: int, n: dict):
@@ -159,7 +174,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         rows = snaps[prev[-1]]
         hit = next(((r, t) for r, _p, t, _ro in rows if strict_team(t) == nt), None)
         if not hit and len(nt) >= 5:
-            near = {(r, t) for r, _p, t, _ro in rows if len(strict_team(t)) >= 5 and (nt in strict_team(t) or strict_team(t) in nt)}
+            near = {(r, t) for r, _p, t, _ro in rows if close_team(nt, strict_team(t))}
             hit = near.pop() if len(near) == 1 else None
         return hit
 

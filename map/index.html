@@ -171,20 +171,23 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .tname input{font-weight:700}
 .btool .btn{min-height:42px}
 .btool #bmsg{flex-basis:100%;min-height:0}.btool #bmsg:empty{display:none}
-.bgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.btool #bmsg .undo{font:700 14px "Archivo",sans-serif;color:var(--acc);background:none;border:0;padding:4px 6px;margin-left:6px;cursor:pointer;text-decoration:underline}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"main cands" "more cands";grid-template-rows:auto 1fr;gap:24px 36px;align-items:start}
+.bmain{grid-area:main}.bmore{grid-area:more;margin-top:-18px}.bgrid>.cands{grid-area:cands}
 .builder h3{font:800 19px "Archivo",sans-serif;font-stretch:108%;color:var(--ink);margin:0 0 4px}
 .roster{display:grid;gap:8px}
 .slot{position:relative;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px 14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px;min-height:66px;background:var(--bg)}
-.slot.has{grid-template-columns:2.2em minmax(0,1.1fr) minmax(0,1.3fr) auto}
+.slot.has{grid-template-columns:2.2em minmax(0,1.15fr) minmax(0,1.3fr) auto}
 .slot.coach{border-style:dashed}
 .slot .num{font:800 16px "Archivo",sans-serif;color:var(--mut);text-align:center;width:2em;height:2em;line-height:2em;border-radius:50%;background:var(--land)}
 .slot.coach .num{font-size:12px}
 .slot .who{min-width:0}.slot .who b{font-size:17.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot .who .lnk{font-size:17.5px;padding:0}
-.sfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.sfig{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.9fr);gap:4px 10px}
+.lvp{display:inline-block;font:700 12px "Archivo",sans-serif;color:var(--bg);background:var(--ink);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-variant-numeric:tabular-nums}
 .sfig b{display:block;font:800 16px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.sfig span{display:block;font-size:12px;color:var(--mut);white-space:nowrap}
+.sfig span{display:block;font-size:12px;line-height:1.25;color:var(--mut)}
 .sact{display:flex;gap:6px;align-items:center}
 .slot input.sq{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;width:100%;min-height:42px}
 .x{font:700 20px "Archivo",sans-serif;color:var(--mut);background:none;border:0;width:38px;height:38px;border-radius:99px;cursor:pointer}
@@ -192,7 +195,10 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .slot .rp{font:700 13.5px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:7px 13px;min-height:38px;cursor:pointer;white-space:nowrap}
 .slot .rp:hover{border-color:var(--ink)}
 .slot .rp[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-.slot.repl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.slot.repl,.slot.tgt{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.slot .thint{font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.slot .thint .dn{display:none}
+.slot:not(.has):not(.coach):not(.tgt){cursor:pointer}
 .sres{position:absolute;left:8px;right:8px;top:calc(100% + 4px);z-index:6;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-height:340px;overflow:auto;padding:4px}
 .sres[hidden]{display:none}
 .sres button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:8px 6px;cursor:pointer;min-height:44px}
@@ -223,14 +229,28 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .cmain:hover{background:var(--land)}
 .cmain .cn{font-weight:700;font-size:16px}
 .cmain .cs{font:800 17px "Archivo",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.cmain .cs{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+.cmain .cs small{font:600 11px "Archivo",sans-serif;color:var(--mut);letter-spacing:.02em}
 .cmain .cw{grid-column:1/-1;font-size:13.5px;color:var(--mut)}
+.cmain .cw b{color:var(--ink);font-weight:600}
+.cmain .ck{grid-column:1/-1;font-size:13.5px;color:var(--ink)}
+.cbars{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;margin:5px 0 3px}
+.cbar{font-size:11.5px;color:var(--mut);white-space:nowrap;min-width:0}
+.cbar i{display:block;height:5px;border-radius:3px;background:var(--land);margin-top:3px;overflow:hidden}
+.cbar i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc);border-radius:3px}
+.cbar.lv i::after{background:var(--ink)}
 .cmain .put{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--acc);display:none}
 .cmain:hover .put,.cmain:focus-visible .put{display:block}
 .cand .star{width:34px;height:34px;font-size:17px;margin-top:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;background:var(--bg)}
+.seg button{font:600 13.5px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rankby{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 2px;font-size:14px;font-weight:600}
 .acts2{display:flex;flex-wrap:wrap;gap:8px}
 .acts2 button{font:600 15px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:9px 15px;min-height:42px;cursor:pointer}
 .acts2 button:hover{border-color:var(--ink)}
-@media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr)}.cands{position:static;max-height:none}}
+@media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "cands" "more";grid-template-rows:auto}.bmore{margin-top:0}.cands{position:static;max-height:none}
+  .slot .thint .rt{display:none}.slot .thint .dn{display:inline}}
 @media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .sfig{grid-column:2/-1;grid-row:2}
   .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}.btool input{min-width:0;flex:1}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
@@ -676,7 +696,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <section class="band profile" id="profile" hidden aria-label="Player profile"></section>
 <section class="band builder" id="builder" hidden aria-label="Team Builder">
   <div class="vhead">
-    <div><h2>Team Builder</h2><p>Start from a real lineup, press <b>Replace</b> on the slot you need to fill and pick from ranked candidates: the same role, a good team level, players who already know your five, and the same Valve region.</p></div>
+    <div><h2>Team Builder</h2><p>Load a real lineup, press <b>Replace</b> on a player (or click an empty slot) and pick from ranked candidates: strong players first, in the role you need, who know your five.</p></div>
     <div class="acts2"><button type="button" id="cplink">Copy link to this five</button><button type="button" id="dl">Download as picture</button><button type="button" id="tclear">Clear</button></div>
   </div>
   <div class="btool">
@@ -687,6 +707,8 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="bgrid">
     <div class="bmain">
       <div class="roster" id="slots"></div>
+    </div>
+    <div class="bmore">
       <div class="tstats" id="tstats"></div>
       <div id="twarn"></div>
       <div id="famx"></div>
@@ -694,6 +716,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <div class="cands">
       <h3 id="shead">Candidates</h3>
       <p class="small" id="ssub"></p>
+      <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="skill" aria-pressed="false">Best player</button><button type="button" data-rk="bal" aria-pressed="true">Balanced</button><button type="button" data-rk="fit" aria-pressed="false">Best fit</button></div></div>
       <div class="cfil pfilters">
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
         <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option>Anchor</option></select>
@@ -721,6 +744,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <script>
 {
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const flag = cc => cc === "xx" ? "🏳️" : String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
 const ST = {signed:"On a team", free:"Free agent", benched:"Benched", staff:"Coach or staff", retired:"Inactive or retired", unknown:"Status unclear"};
@@ -843,6 +867,33 @@ const winR = (n, k = 4) => n.res.length && n.res[k] >= MINM ? n.res[k + 1] / n.r
 const topR = (n, k = 6) => n.res.length && n.res[k] >= 5 ? n.res[k + 1] / n.res[k] : null;
 const winPct = v => v == null ? "" : Math.round(v * 100) + "%";
 const wl = (w, m) => `${w}–${m - w}`;
+// Player level, 0 to 100: a stand-in for how good a player is, since there are no free individual stats for pros.
+// 60% how strong the teams he has played ranked matches for lately were (Valve rank, between the spell's best and where
+// it ended; spells over 6 months old count less, fading to 35% at 2.5 years; under 20 matches a little less),
+// 30% his record vs top 30 in the last 12 months (how many such matches, and how many won, pulled towards 40% when few),
+// 10% FACEIT Elo when known (2,000 = 0, 4,500 = top). Without ranked spells: his team's rank now, else his best ever, faded by age.
+const rankS = r => r > 0 ? Math.max(0, 1 - Math.log(r) / Math.log(300)) : 0;
+const LVNOTE = "Player level, 0 to 100: how strong the teams he has played for lately were (Valve's ranking, older spells count less), how his teams did against the top 30 with him in the last 12 months, and his FACEIT Elo when known. A rough stand-in: there are no free individual stats for pros.";
+const LVC = new Map();
+function lvOf(n) {
+  if (LVC.has(n.i)) return LVC.get(n.i);
+  const ref = refDay(), sp = (n.res && n.res[8]) || [];
+  let team = 0, src = null;
+  for (const s of sp) {
+    if (!s || (s[3] || 0) < 5) continue;
+    const r = s[9] > 0 && s[8] > 0 ? Math.sqrt(s[9] * s[8]) : s[9] || s[8]; if (!(r > 0)) continue;
+    const mo = (ref - dayN(s[2])) / 30.4, f = Math.max(0.35, Math.min(1, 1 - Math.max(0, mo - 6) / 30));
+    const v = rankS(r) * f * (0.6 + 0.4 * Math.min(1, s[3] / 20));
+    if (v > team) { team = v; src = {t: s[0], r: Math.round(r), mo, now: !!s[10] && ["signed", "benched"].includes(n.status)}; }
+  }
+  if (!src && n.rank) { team = rankS(n.rank) * 0.85; src = {t: n.vteam || n.now, r: n.rank, mo: 0, now: true}; }
+  if (!src && n.best < 999) { const mo = n.bdate ? (ref - dayN(n.bdate)) / 30.4 : 60; team = rankS(n.best) * Math.max(0.3, Math.min(0.8, 1 - mo / 48)); src = {t: n.bteam, r: n.best, mo, old: true}; }
+  const m = (n.res && n.res[6]) || 0, w = (n.res && n.res[7]) || 0, rate = (w + 3.2) / (m + 8);
+  const res = Math.min(1, m / 25) * 0.5 + Math.max(0, Math.min(1, (rate - 0.25) / 0.4)) * 0.5 * Math.min(1, m / 8);
+  const elo = n.fc && n.fc[2] ? Math.max(0, Math.min(1, (n.fc[2] - 2000) / 2500)) : null;
+  const o = {v: (elo == null ? 0.65 * team + 0.35 * res : 0.6 * team + 0.3 * res + 0.1 * elo), src, m, w};
+  o.n = Math.round(o.v * 100); LVC.set(n.i, o); return o;
+}
 const rkTxt = v => v > 0 ? "#" + v : "unranked";
 const RESNOTE = "How the team did in Valve-ranked matches with this player in the lineup. These are team results, not personal stats.";
 const spellWhen = s => s[10] ? `${mon(s[1])} – now` : mon(s[1]) === mon(s[2]) ? mon(s[1]) : `${mon(s[1])} – ${mon(s[2])}`;
@@ -1377,7 +1428,8 @@ function pick(kind, k, idx) {
   const next = slotsEl.querySelector(".sq"); if (next) next.focus();
 }
 slotsEl.addEventListener("input", ev => { if (ev.target.classList.contains("sq")) showRes(ev.target); });
-slotsEl.addEventListener("focusin", ev => { if (ev.target.classList.contains("sq")) showRes(ev.target); });
+// a player slot opens its list only once you type (the candidate list already suggests); the coach slot opens at once
+slotsEl.addEventListener("focusin", ev => { const t = ev.target; if (t.classList.contains("sq") && (t.dataset.kind === "c" || t.value.trim())) showRes(t); });
 slotsEl.addEventListener("keydown", ev => {
   const inp = ev.target; if (!inp.classList.contains("sq")) return;
   const box = inp.parentElement.querySelector(".sres"), bs = [...box.querySelectorAll("button")], cur = bs.findIndex(b => b.classList.contains("on"));
@@ -1389,14 +1441,39 @@ slotsEl.addEventListener("pointerdown", ev => { if (ev.target.closest(".sres")) 
 slotsEl.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pick != null) { const inp = b.closest(".slot").querySelector(".sq"); pick(inp.dataset.kind, +inp.dataset.k, +b.dataset.pick); }
-  else if (b.dataset.rm) { const kind = b.dataset.rm[0], k = +b.dataset.rm.slice(1); if (kind === "p") team.p[k] = null; else team.c = null; renderBuilder(); }
+  else if (b.dataset.rm) { const kind = b.dataset.rm[0], k = +b.dataset.rm.slice(1), sv = snap(), who = kind === "p" ? N[team.p[k]].nick : C[team.c][0]; if (kind === "p") { team.p[k] = null; replK = k; } else team.c = null; renderBuilder(); msgUndo(`${who} removed.`, sv); }
   else if (b.dataset.repl != null) { const k = +b.dataset.repl; replK = replK === k ? null : k; renderBuilder(); if (replK != null && matchMedia("(max-width:1100px)").matches) $(".cands").scrollIntoView({behavior: "smooth", block: "start"}); }
 });
 document.addEventListener("click", ev => { if (!ev.target.closest(".slot")) slotsEl.querySelectorAll(".sres").forEach(x => x.hidden = true); });
+// how to weigh the candidates (see candidates() below): Best player, Balanced or Best fit
+const RANKW = {skill: {lv: 70, role: 20, fam: 0, reg: 10}, bal: {lv: 50, role: 25, fam: 15, reg: 10}, fit: {lv: 30, role: 25, fam: 35, reg: 10}};
+let rankBy = "bal";
+try { const v = localStorage.getItem("pp-rankby"); if (RANKW[v]) rankBy = v; } catch (e) {}
+// undo the last change made from the candidate list or the × buttons
+const snap = () => ({p: [...team.p], c: team.c, r: replK});
+let undoS = null;
+const msgUndo = (t, sv) => { undoS = sv; $("#bmsg").innerHTML = `${esc(t)}<button type="button" class="undo" id="tundo">Undo</button>`; };
+$("#bmsg").addEventListener("click", ev => { if (!ev.target.closest("#tundo") || !undoS) return; team.p = undoS.p; team.c = undoS.c; replK = undoS.r; undoS = null; renderBuilder(); msg("Undone."); });
+$("#srank").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-rk]"); if (!b) return;
+  rankBy = b.dataset.rk; try { localStorage.setItem("pp-rankby", rankBy); } catch (e) {}
+  $$("#srank [data-rk]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderCands();
+});
+$$("#srank [data-rk]").forEach(x => x.setAttribute("aria-pressed", x.dataset.rk === rankBy));
+// an empty player slot becomes the slot the candidates are for as soon as it's clicked or focused
+function setTarget(k) {
+  if (replK === k) return; replK = k;
+  slotsEl.querySelectorAll("[data-slot]").forEach(el => { const on = +el.dataset.slot === k; el.classList.toggle("tgt", on); el.querySelector(".thint").innerHTML = on ? `<span class="rt">Candidates →</span><span class="dn">Candidates ↓</span>` : ""; });
+  slotsEl.querySelectorAll(".slot.has.repl").forEach(el => { el.classList.remove("repl"); const b = el.querySelector(".rp"); if (b) { b.setAttribute("aria-pressed", "false"); b.textContent = "Replace"; } });
+  renderCands();
+}
+slotsEl.addEventListener("focusin", ev => { const el = ev.target.closest("[data-slot]"); if (el) setTarget(+el.dataset.slot); });
+slotsEl.addEventListener("click", ev => { const el = ev.target.closest("[data-slot]"); if (el && !ev.target.closest("input,button")) el.querySelector(".sq").focus(); });
+$("#tload").addEventListener("change", ev => { const v = ev.target.value.trim().toLowerCase(); if (v && teamNames().some(t => t.toLowerCase() === v)) loadLineup(ev.target.value); });
 $("#sugg").addEventListener("click", ev => {
   const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
-  const was = team.p[k] != null ? N[team.p[k]].nick : null, n = N[+r.dataset.replpick];
-  team.p[k] = n.i; replK = null; renderBuilder(); msg(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`);
+  const was = team.p[k] != null ? N[team.p[k]].nick : null, n = N[+r.dataset.replpick], sv = snap();
+  team.p[k] = n.i; replK = null; renderBuilder(); msgUndo(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`, sv);
   if (matchMedia("(max-width:1100px)").matches) slotsEl.children[k]?.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "center"});
 });
 ["srole", "sreg", "sage"].forEach(id => $("#" + id).addEventListener("change", renderBuilder));
@@ -1428,12 +1505,13 @@ function teamStats() {
   const buy = picks.filter(newSigning); let lo = 0, hi = 0, unk = 0;
   for (const n of buy) { if (n.val === "free") continue; if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
   return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
+    lv: picks.length ? Math.round(picks.reduce((t, n) => t + lvOf(n).n, 0) / picks.length) : 0,
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, buy: buy.length, lo, hi, unk,
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
 }
 function slotHTML(kind, k, x) {
   const coachS = kind === "c", num = coachS ? "C" : k + 1, cls = coachS ? "slot coach" : "slot", on = !coachS && replK === k;
-  if (x == null) return `<div class="${cls}"><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : "Find a player"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}"><span></span><div class="sres" hidden></div></div>`;
+  if (x == null) return `<div class="${cls}${!coachS && target() === k ? " tgt" : ""}"${coachS ? "" : ` data-slot="${k}"`}><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : "Find a player"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}">${coachS ? "<span></span>" : `<span class="thint">${target() === k ? `<span class="rt">Candidates →</span><span class="dn">Candidates ↓</span>` : ""}</span>`}<div class="sres" hidden></div></div>`;
   if (coachS) {
     const info = x[4] ? "Coach of " + x[4] : "Last: " + x[5], s = teamStats();
     return `<div class="${cls}"><span class="num" aria-hidden="true">C</span><div class="who"><b><span class="fl">${flag(x[1])}</span> ${esc(x[0])}</b><span>${esc(info)}${s.picks.length ? ` · has coached ${s.coached} of your five` : ""}</span></div><button type="button" class="x" data-rm="c0" aria-label="Remove ${esc(x[0])}">×</button></div>`;
@@ -1443,20 +1521,36 @@ function slotHTML(kind, k, x) {
   const sub = [role, where, g !== "" ? g + " y" : ""].filter(Boolean).map(esc).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = !newSigning(n) ? "yours" : valShort(n) || "–";
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
-    + `<div class="who">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<span>${sub}</span></div>`
+    + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<span class="lvp" title="${esc(LVNOTE)}">Lv ${lvOf(n).n}</span></b><span>${sub}</span></div>`
     + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)${team.base && !newSigning(n) ? `: already on ${esc(team.base)}` : ""}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>knows the five</span></div></div>`
     + `<div class="sact"><button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Replacing" : "Replace"}</button><button type="button" class="x" data-rm="p${k}" aria-label="Remove ${esc(n.nick)}">×</button></div></div>`;
 }
-// ---- candidates for one slot: someone to replace a pick, or to fill an empty slot. Ranked by role 35,
-// team level 30, how well they know the other picks 25, keeping the five's Valve region 10, with the reasons in words
+// ---- candidates for one slot: someone to replace a pick, or to fill an empty slot (the one clicked, else the first).
+// Score out of 100 = player level + role fit + how well he knows the other picks + keeping the five's Valve region,
+// weighted by the "Rank by" choice: Best player 70/20/0/10, Balanced 50/25/15/10, Best fit 30/25/35/10.
 let replK = null;
 const target = () => replK != null ? replK : team.p.indexOf(null) >= 0 ? team.p.indexOf(null) : null;
+const CORE = ["AWPer", "In-game leader"], rifle = R => [...R].some(r => !CORE.includes(r));
+// 0 to 1: the role the slot needs. A second AWPer (or IGL) next to one the five already has fits badly.
+function roleFit(nR, need, have, out) {
+  if (!nR.size) return 0.4;
+  const dup = CORE.filter(r => nR.has(r) && have.has(r));
+  if (out && need.size) {
+    if ([...need].some(r => nR.has(r))) return 1;
+    if (dup.length) return dup.includes("AWPer") ? 0.1 : rifle(nR) ? 0.5 : 0.25;
+    return rifle(need) && rifle(nR) ? 0.8 : 0.45;
+  }
+  if (need.size) return [...need].some(r => nR.has(r)) ? 1 : dup.length ? 0.1 : 0.3;
+  if (dup.includes("AWPer")) return 0.1;
+  if (dup.length) return rifle(nR) ? 0.6 : 0.3;
+  return 1;
+}
 function candidates(k) {
   const out = team.p[k] != null ? N[team.p[k]] : null, keep = team.p.filter((i, j) => i != null && j !== k).map(i => N[i]);
   const oR = out ? roleSet(out) : new Set(), have = new Set(keep.flatMap(n => [...roleSet(n)]));
-  const need = out ? oR : new Set(keep.length >= 2 ? ["AWPer", "In-game leader"].filter(r => !have.has(r)) : []);
+  const need = out ? oR : new Set(keep.length >= 2 ? CORE.filter(r => !have.has(r)) : []);
   const curReg = keep.length ? vrsRegion((out ? [...keep, out] : keep).map(n => n.cc)) : null;
-  const fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0;
+  const fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, W = RANKW[rankBy];
   const res = [];
   for (const n of N) {
     if (team.p.includes(n.i) || ["retired", "staff", "unknown"].includes(n.status)) continue;
@@ -1465,32 +1559,39 @@ function candidates(k) {
     const g = age(n.birth); if (fAge && (g === "" || g > fAge)) continue;
     const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
     if (fReg === "keep" && !keeps) continue;
-    const same = [...need].filter(r => nR.has(r));
-    const role = !need.size ? 0.5 : !nR.size ? 0.3 : same.length ? 1 : 0;
+    const same = [...need].filter(r => nR.has(r)), role = keep.length ? roleFit(nR, need, have, out) : 0.5;
     const fam = keep.map(p => { const e = pairOf.get(eKey(p.i, n.i)); return e ? {p, f: famPair(e.score), e} : null; }).filter(Boolean).sort((x, y) => y.f - x.f);
-    const famAvg = keep.length ? fam.reduce((t, x) => t + x.f, 0) / keep.length : 0;
-    const lv = n.rank || (n.best < 999 ? n.best : null), lvS = lv ? Math.max(0, 1 - Math.log(lv) / Math.log(300)) : 0;
-    res.push({n, a, g, score: 35 * role + 30 * lvS + 25 * famAvg / 100 + (keeps ? 10 : 0), same, nR, fam, reg, keeps});
+    const famAvg = keep.length ? fam.reduce((t, x) => t + x.f, 0) / keep.length : 0, L = lvOf(n);
+    const part = {lv: L.v, role, fam: famAvg / 100, reg: keeps ? 1 : 0};
+    // with no picks yet there is nothing to fit: rank by level alone
+    const score = keep.length ? W.lv * part.lv + W.role * part.role + W.fam * part.fam + W.reg * part.reg : 100 * part.lv;
+    res.push({n, a, g, score, part, L, same, nR, fam, reg, keeps});
   }
-  res.sort((x, y) => y.score - x.score || (x.n.rank ?? 999) - (y.n.rank ?? 999));
-  return {k, out, keep, need, oR, curReg, list: res.slice(0, 15)};
+  res.sort((x, y) => y.score - x.score || y.L.v - x.L.v);
+  return {k, out, keep, need, oR, have, curReg, list: res.slice(0, 15)};
 }
+const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 function candHTML(c, ctx) {
-  const n = c.n, w = [], {out, need, oR, curReg, keep} = ctx;
-  if (out) w.push(c.same.length ? `${c.same[0]} like ${out.nick}` : !oR.size || !c.nR.size ? "role not on Liquipedia" : `${[...c.nR][0]}, not ${[...oR][0]}`);
-  else if (need.size) w.push(c.same.length ? `the ${c.same[0]} your five is missing` : c.nR.size ? [...c.nR].slice(0, 2).join(", ") : "role not on Liquipedia");
-  else if (c.nR.size) w.push([...c.nR].slice(0, 2).join(", "));
-  if (c.a) w.push(c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `${pctTxt(n.p6)} chance of leaving ${n.now} in 6 months` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`);
-  else w.push(`on ${n.now}${n.p6 != null ? `, ${pctTxt(n.p6)} chance of leaving in 6 months` : ""}`);
-  if (c.fam.length) w.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
-  else if (keep.length) w.push("hasn't played with any of your picks");
-  if (curReg && !c.keeps) w.push(`would make the five ${c.reg.name}`);
-  w.push(n.rank ? `${n.vteam || n.now} #${n.rank} now` : n.best < 999 ? `best team #${n.best}` : "no ranked team");
-  const wr = winR(n); if (wr != null) w.push(`team won ${winPct(wr)} with him in 12 months`);
-  if (c.g !== "") w.push(`${c.g} years old`);
-  const v = valShort(n); if (v) w.push(v === "free" ? "no buyout" : `est. ${v}`);
+  const n = c.n, {out, need, oR, curReg, keep, have} = ctx, L = c.L, W = RANKW[rankBy];
+  // role in words
+  let role;
+  if (!c.nR.size) role = "role not on Liquipedia";
+  else if (out && c.same.length) role = `${c.same[0]} like ${out.nick}`;
+  else if (!out && need.size && c.same.length) role = `the ${c.same[0]} you're missing`;
+  else { const dup = CORE.filter(r => c.nR.has(r) && have.has(r)); role = [...c.nR].slice(0, 2).join(", ") + (keep.length && dup.length ? ` (you have ${dup[0] === "AWPer" ? "an AWPer" : "an IGL"})` : out && oR.size ? ` for ${out.nick}'s ${[...oR][0]}` : ""); }
+  const av = c.a ? (c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `${pctTxt(n.p6)} chance of leaving ${n.now}` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`)
+    : `on ${n.now}${n.p6 != null ? `, ${pctTxt(n.p6)} to leave in 6 mo` : ""}`;
+  const v = valShort(n), key = [role, av, c.g !== "" ? `${c.g} y` : "", v ? (v === "free" ? "no buyout" : `est. ${v}`) : ""].filter(Boolean);
+  // why the level is what it is
+  const s = L.src, lvWhy = !s ? "no ranked team" : s.old ? `best team ${s.t} #${s.r} (${mon(n.bdate)})` : `${s.t}, around #${s.r}${s.now ? " now" : s.mo > 2 ? `, ${durTxt(s.mo)} ago` : ""}`;
+  const why = [`level ${L.n}: ${lvWhy}`, L.m ? `${wl(L.w, L.m)} vs top 30 in 12 mo` : "no top-30 matches in 12 mo"];
+  if (c.fam.length) why.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
+  else if (keep.length) why.push("new to your picks");
+  if (curReg && !c.keeps) why.push(`would make the five ${c.reg.name}`);
+  const bars = keep.length ? `<span class="cbars">${pctBar("lv", `Level ${L.n}`, c.part.lv, LVNOTE)}${pctBar("", "Role", c.part.role, "How well his Liquipedia role fits the slot")}${pctBar("", "Knows picks", c.part.fam, "Average familiarity with your other picks")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
+  const tip = keep.length ? `Score out of 100: level ${W.lv}, role ${W.role}, knows your picks ${W.fam}, keeps your Valve region ${W.reg}` : "Player level, 0 to 100";
   return `<div class="cand"><button type="button" class="cmain" data-replpick="${n.i}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
-    + `<span class="cs" title="Match score out of 100: role 35, team level 30, knows your other picks 25, keeps your Valve region 10">${Math.round(c.score)}</span><span class="cw">${esc(w.join(" · "))}</span>`
+    + `<span class="cs" title="${esc(tip)}">${Math.round(c.score)}<small>${keep.length ? "match" : "level"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
     + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${starBtn(pKey(n), n.nick)}</div>`;
 }
 function famGrid() {
@@ -1520,8 +1621,28 @@ function loadLineup(name) {
   return true;
 }
 let lastVRS = null, vrsMsg = "";
+function renderCands() {
+  // the candidate list: for the slot being replaced or suggested, else the first empty one
+  const k = target();
+  if (k == null) {
+    $("#shead").textContent = "Your five is full";
+    $("#ssub").textContent = "Press Replace on a player to see who could take his place.";
+    $("#sugg").innerHTML = ""; $$(".cands .cfil").forEach(x => x.hidden = true);
+  } else {
+    $$(".cands .cfil").forEach(x => x.hidden = false);
+    const ctx = candidates(k);
+    $(".rankby").hidden = !ctx.keep.length;
+    $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Best players you could sign" : `Candidates for slot ${k + 1}`;
+    const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
+    $("#ssub").textContent = !ctx.keep.length ? "The strongest players you could sign, by player level. Pick or load a few players to rank by fit with your five."
+      : (rankBy === "skill" ? `The best players first; ${slot} and your Valve region count a little.` : rankBy === "fit" ? `Players who already know your picks first, then level, ${slot} and your Valve region.` : `Player level first, then ${slot}, who knows your picks and your Valve region.`)
+        + ` Click one to put him ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
+    $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
+      || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
+  }
+}
 function renderBuilder() {
-  if (replK != null && (replK > 4 || team.p[replK] == null)) replK = null;
+  if (replK != null && replK > 4) replK = null;
   slotsEl.innerHTML = team.p.map((i, k) => slotHTML("p", k, i == null ? null : N[i])).join("") + slotHTML("c", 0, team.c == null ? null : C[team.c]);
   const s = teamStats();
   // Valve places a roster in the region most of its players are from; say so when a pick changes it
@@ -1532,8 +1653,8 @@ function renderBuilder() {
   const rl = (r, l) => `<span class="${s.roles.has(r) ? "ok" : "miss"}">${l} ${s.roles.has(r) ? "✓" : "✗"}</span>`;
   const cost = s.buy ? (s.hi ? `€${valN(s.lo)}–${valN(s.hi)}` : "free") : "–";
   $("#tstats").innerHTML = [
-    [s.pairs ? s.fam : "–", "familiarity, 0 to 100", FAMNOTE],
-    [s.pairs ? `${s.played} of ${s.pairs}` : "–", "pairs who've played together"],
+    [s.picks.length ? s.lv : "–", "average player level", LVNOTE],
+    [s.pairs ? s.fam : "–", s.pairs ? `familiarity: ${s.played} of ${s.pairs} pairs have played together` : "familiarity, 0 to 100", FAMNOTE],
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
@@ -1544,22 +1665,7 @@ function renderBuilder() {
   for (const n of s.picks) if (n.status === "retired" || n.status === "staff") w.push(`${n.nick} is listed as ${ST[n.status].toLowerCase()}.`);
   $("#twarn").innerHTML = w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
   $("#famx").innerHTML = famGrid();
-  // the candidate list: for the slot being replaced or suggested, else the first empty one
-  const k = target();
-  if (k == null) {
-    $("#shead").textContent = "Your five is full";
-    $("#ssub").textContent = "Press Replace on a player to see who could take his place.";
-    $("#sugg").innerHTML = ""; $(".cfil").hidden = true;
-  } else {
-    $(".cfil").hidden = false;
-    const ctx = candidates(k);
-    $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Best players you could sign" : `Candidates for slot ${k + 1}`;
-    $("#ssub").textContent = ctx.out ? `Ranked by role (35), team level (30), how well they know your other picks (25) and keeping your Valve region (10). Click one to put him in.`
-      : !ctx.keep.length ? "Ranked by team level. Load a lineup or pick a player first to rank by fit with your five."
-      : `Ranked by ${ctx.need.size ? `the missing role${ctx.need.size > 1 ? "s" : ""} (${[...ctx.need].join(", ")}), ` : ""}team level, how well they know your picks and keeping your Valve region. Click one to put him in slot ${k + 1}.`;
-    $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
-      || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
-  }
+  renderCands();
   saveTeam(); updHome();
 }
 
