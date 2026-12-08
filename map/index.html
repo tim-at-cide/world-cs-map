@@ -151,7 +151,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .add:hover{border-color:var(--acc);color:var(--acc)}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .add.full{opacity:.4}
-.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}.tag.nwt{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.nwline{margin:6px 0 0}.nwline small{display:block;color:var(--mut)}
 .lvl{display:inline-block;min-width:1.7em;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
 .ptable td.ce{white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -784,6 +784,10 @@ function busyMonths(by) {
   return runs.length ? `Moves bunch up in ${runs.join(" and ")}.` : "";
 }
 const ESTNOTE = () => `An estimate, not a contract date: the chance they leave their team, learned from every Liquipedia roster stint on a pro team since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
+const NWK = {move: "a reported move", leave: "a report that he's leaving or being benched", listed: "being transfer-listed or open to offers"};
+const NEWSTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/news-backtest.md";
+const nwBy = n => [n.nw.who, n.nw.out && !(n.nw.who || "").includes(n.nw.out) ? n.nw.out : ""].filter(Boolean).join(", ");
+const nwTip = n => n.nw ? `With the news: ${n.p6}% within 6 months, ${n.p12}% within 12, because of ${NWK[n.nw.kind] || "a rumour"} (${n.nw.q} certainty: ${nwBy(n)}, ${n.nw.said}). The estimate alone said ${pctTxt(n.p6m)} and ${pctTxt(n.p12m)}. ${n.nw.q === "low" ? "Low-certainty rumours count for less." : "Tested on past news: players in such stories mostly left within weeks."}` : "";
 const pctTxt = v => v == null ? "" : v < 1 ? "<1%" : v > 99 ? ">99%" : v + "%";
 const BACKTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md";
 // A free agent counts as available only with signs of play: a Valve-ranked match in the last 9 months, leaving a team
@@ -806,12 +810,12 @@ function avail(n) {
   if (n.status === "benched" || n.ct[1] === "benched") return {k: "benched", t: "Benched"};
   if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : repLow(n) ? "Contract said to end" : "Contract ends"} ${mon(n.rep)}`};
   if (n.status === "signed" && n.ct[1] === "trial") return {k: "trial", t: "On trial or standing in"};
-  if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months`};
+  if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months${n.nw ? " (with the news)" : ""}`};
   return null;
 }
 const AVK = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial", idle: "Free, no recent matches"};
 function moveCell(n) {
-  const ch = n.p12 != null ? `<span title="Within 6 months">${pctTxt(n.p6)}</span> · <b title="Within 12 months">${pctTxt(n.p12)}</b>` : "";
+  const ch = n.p12 != null ? `<span title="Within 6 months">${pctTxt(n.p6)}</span> · <b title="Within 12 months">${pctTxt(n.p12)}</b>` + (n.nw ? ` <span class="tag nwt${n.nw.q === "low" ? " low" : ""}" title="${esc(nwTip(n))}">news</span>` : "") : "";
   const rp = n.rep && ["signed", "benched"].includes(n.status) ? ` <span class="tag${repLow(n) ? " low" : ""}" title="${repLow(n) ? esc(LOWREP) : "Contract end announced by the team or player"}">to ${esc(mon(n.rep))}${repLow(n) ? "?" : ""}</span>` : "";
   return ch + rp || (["signed", "benched"].includes(n.status) ? `<span class="small" title="No join date on Liquipedia, so no estimate">–</span>` : "");
 }
@@ -834,10 +838,11 @@ function availHTML(n, big) {
   }
   if (n.p6 != null && ["signed", "benched"].includes(n.status)) {
     const what = c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`, signs = signTxt(n);
-    const odds = n.even ? ` Even odds they've left by ${mon(n.even)}.` : "";
-    more += big ? `<div class="meter"><i><b style="width:${Math.max(1, n.p6)}%"></b></i><span>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12</span></div>`
+    const odds = n.even && !n.nw ? ` Even odds they've left by ${mon(n.even)}.` : "";     // the timing is the estimate's own
+    const nwl = n.nw ? `<p class="nwline">Raised by the news: ${NWK[n.nw.kind] || "a rumour"} <span class="cert ${esc(n.nw.q)}" title="${esc(CERTNOTE)}">${esc(n.nw.q)} certainty</span> <small>${esc(nwBy(n))}, ${esc(day(n.nw.said))} · <a href="${esc(n.nw.src)}" target="_blank" rel="noopener">source ↗</a></small><span class="small">The estimate alone: ${pctTxt(n.p6m)} within 6 months, ${pctTxt(n.p12m)} within 12. ${n.nw.q === "low" ? "Low-certainty rumours count for less than reports from outlets with their own sources." : "Players in stories like this mostly left within weeks."} <a href="${NEWSTEST}" target="_blank" rel="noopener">How it's tested ↗</a></span></p>` : "";
+    more += big ? `<div class="meter"><i><b style="width:${Math.max(1, n.p6)}%"></b></i><span>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12${n.nw ? ", with the news" : ""}</span></div>` + nwl
         + (signs.length ? `<p>Signs: ${esc(signs.join("; "))}.</p>` : "") + `<p class="small">${esc(ESTNOTE())}${odds} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p>`
-      : `<p>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12.${odds}${signs.length ? ` Signs: ${esc(signs.join("; "))}.` : ""} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span></p>`;
+      : `<p>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12${n.nw ? ` <span class="tag nwt${n.nw.q === "low" ? " low" : ""}" title="${esc(nwTip(n))}">with the news</span>` : ""}.${odds}${signs.length ? ` Signs: ${esc(signs.join("; "))}.` : ""} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span></p>`;
   }
   return big ? `<p class="big">${line}</p>${src ? `<p class="small">${src.trim()}</p>` : ""}${more}` : `<p class="meta">${line}${src}</p>${more ? `<div class="meta">${more}</div>` : ""}`;
 }
@@ -948,6 +953,10 @@ function boot(d, x) {
     const rx = e.length > 8;    // extra.json with the confidence field: the reported end comes from there
     n.rep = (rx ? e[5] : fresh ? c[12] : e[5]) || ""; n.repSrc = (rx ? e[6] : fresh ? c[13] : e[6]) || "";
     n.repQ = (rx ? e[8] : c[14]) || "";
+    // an open rumour raises the chance (extra.json nw, scripts/news_backtest.py); the estimate alone stays in p6m/p12m
+    n.p6m = n.p6; n.p12m = n.p12; n.nw = null;
+    const nw = (X.nw || {})[pKey(n)];
+    if (nw && n.p6 != null) { n.nw = {kind: nw[2], q: nw[3], said: nw[4], who: nw[5], out: nw[6], src: nw[7]}; n.p6 = nw[0]; n.p12 = nw[1]; }
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
     KEY.set(pKey(n), n);
   }
@@ -2007,9 +2016,9 @@ $("#players").addEventListener("click", ev => {
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.p6m != null ? n.p6m + "%" : "", n.p12m != null ? n.p12m + "%" : "", n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
     $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
@@ -2073,11 +2082,12 @@ function feeClaims(m) {
   }).join("") + `</ul>`;
 }
 const feeFor = (m, nick) => m.sh && m.sh.length ? ` <span class="small">for ${esc([nick, ...m.sh].join(", ").replace(/, ([^,]*)$/, " and $1"))}</span>` : "";
-const RUMK = {move: "move", leave: "leave", bench: "bench", loan: "loan", contract: "contract"};
+const RUMK = {move: "move", leave: "leave", bench: "bench", loan: "loan", listed: "listed", contract: "contract"};
 function rumTxt(r) {
   if (r.kind === "contract") return `under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`;
   if (r.kind === "leave") return `to leave ${esc(r.fr)}`;
   if (r.kind === "bench") return `to the bench at ${esc(r.fr)}`;
+  if (r.kind === "listed") return `on the transfer list at ${esc(r.fr)}`;
   if (r.kind === "loan") return `on loan to ${esc(r.to)}${r.fr ? " from " + esc(r.fr) : ""}`;
   return `linked with ${esc(r.to)}${r.fr ? ` (now ${esc(r.fr)})` : ""}`;
 }
@@ -2118,7 +2128,7 @@ function period(d) {
 }
 function rumCard(it) {
   const rs = it.rs, r = rs[0], many = rs.length > 1, open = rumOpen(r);
-  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`, contract: `${rs.length} players under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
+  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`, listed: `${rs.length} players on the transfer list at ${esc(r.fr)}`, contract: `${rs.length} players under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
   // the note most of them share goes under the headline; anything different goes next to the player
   const notes = d3.rollups(rs, v => v.length, x => x.note || "").sort((a, b) => b[1] - a[1]), main = notes[0][0];
   const who = many ? `<p class="nwho">${rs.map(x => `<span>${nameOf(x)}${x.note && x.note !== main ? ` <small>(${esc(x.note.split(";")[0])})</small>` : ""}</span>`).join("")}</p>` : "";
@@ -2176,7 +2186,7 @@ function availDetail(n, a) {
   if (a.k === "idle") return n.last ? `last ranked match ${mon(n.last)}` : "no ranked match on record";
   if (a.k === "benched") return `${esc(n.now)}${c[7] ? `, since ${mon(c[7])}` : ""}`;
   if (a.k === "ending") return `${esc(n.now)}, ends ${mon(n.rep)}${repLow(n) ? " (low confidence)" : ""}`;
-  if (a.k === "likely") return `${esc(n.now)}, ${pctTxt(n.p6)} in 6 months`;
+  if (a.k === "likely") return `${esc(n.now)}, ${pctTxt(n.p6)} in 6 months${n.nw ? " with the news" : ""}`;
   return esc(n.now);
 }
 const availSince = (n, a) => a.k === "free" || a.k === "idle" ? n.ct[0] || "" : a.k === "benched" ? n.ct[7] || n.ct[0] || "" : a.k === "ending" ? n.rep : "";

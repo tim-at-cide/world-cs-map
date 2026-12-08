@@ -6,7 +6,8 @@
 # page: the player's Liquipedia page name, as in the page's address
 # from: the player's team now (for contract: the team the contract is with); to: the team they're linked with
 #   (empty if none is named, and for contract)
-# kind: move (to another team), leave (leaving, no team named), bench (to the bench), loan, contract (when his
+# kind: move (to another team), leave (leaving, no team named), bench (to the bench), loan, listed (his team put him on
+#   the transfer list or said he can look for a new team), contract (when his
 #   contract with "from" ends, as news, an interview passed on by an outlet, or an insider says; put the date in
 #   "ends"). Contract rows are always shown as low certainty, and the newest one for his current team feeds the
 #   contract end on the map and profile, labelled low confidence. An end the team or player announces on their own
@@ -17,6 +18,8 @@
 #   offer (what was offered), agreed (the fee in a deal)
 # who, outlet, source: as in fees.csv (source required)
 # added, note: as in fees.csv. Short, in your own words.
+# An open move, leave, bench or listed row raises the player's chance of leaving on the map (scripts/news_backtest.py);
+#   low-certainty rows count for less.
 # checked: y once Tim has looked at the row. Rows the daily task adds leave it empty and show as "not checked".
 # ends: contract rows only: when the contract ends, YYYY-MM-DD or YYYY-MM ("end of the year" = that year's -12)
 said,page,from,to,kind,stage,low,high,currency,fee_kind,who,outlet,source,added,note,checked,ends

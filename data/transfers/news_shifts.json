@@ -1,0 +1,42 @@
+{
+ "made": "2026-12-07",
+ "shift": {
+  "p6": {
+   "move": 3.272,
+   "leave": 2.307,
+   "listed": 1.803
+  },
+  "p12": {
+   "move": 2.965,
+   "leave": 2.047,
+   "listed": 2.409
+  }
+ },
+ "low": {
+  "p6": {
+   "move": 1.636,
+   "leave": 1.153,
+   "listed": 0.901
+  },
+  "p12": {
+   "move": 1.482,
+   "leave": 1.024,
+   "listed": 1.204
+  }
+ },
+ "low_how": {
+  "move": "0.5 \u00d7 the tested shift (0 played out so far, 15 needed)",
+  "leave": "0.5 \u00d7 the tested shift (0 played out so far, 15 needed)",
+  "listed": "0.5 \u00d7 the tested shift (0 played out so far, 15 needed)"
+ },
+ "n": {
+  "move": 98,
+  "leave": 35,
+  "listed": 32
+ },
+ "n_low": {
+  "move": 0,
+  "leave": 0,
+  "listed": 0
+ }
+}

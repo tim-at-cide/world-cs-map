@@ -17,6 +17,8 @@ looked at the row (the checked column is y). Rows the daily task adds leave chec
 from __future__ import annotations
 
 import csv
+import json
+import math
 import re
 from collections import defaultdict
 from datetime import date, timedelta
@@ -25,7 +27,7 @@ from pathlib import Path
 STATUS_RANK = {"official": 0, "reported": 1, "rumour": 2, "denied": 3}
 STAGES = {"rumour", "reported", "agreed", "denied", "dead"}
 KINDS = {"buyout", "loan", "free", "undisclosed"}
-RUMOUR_KINDS = {"move", "leave", "bench", "loan", "contract"}
+RUMOUR_KINDS = {"move", "leave", "bench", "loan", "listed", "contract"}
 ENDS = re.compile(r"\d{4}-\d{2}(-\d{2})?")
 MATCH_DAYS = 45          # a fee row's date may be this far from Liquipedia's date for the move
 STALE_DAYS = 60          # an open rumour older than this is "stale"
@@ -223,7 +225,7 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
         if stage not in STAGES:
             problems.append(f"{where}: stage must be rumour, reported, agreed, denied or dead"); continue
         if kind not in RUMOUR_KINDS:
-            problems.append(f"{where}: kind must be move, leave, bench, loan or contract"); continue
+            problems.append(f"{where}: kind must be move, leave, bench, loan, listed or contract"); continue
         ends = r.get("ends", "")
         if kind == "contract" and not ENDS.fullmatch(ends):
             problems.append(f"{where}: a contract row needs ends as YYYY-MM or YYYY-MM-DD"); continue
@@ -243,7 +245,7 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
                 state, hd = "happened", w.isoformat(); break
             if kind in ("move", "loan") and to and same(t, to) and not same(f, t):
                 state, hd = "happened", w.isoformat(); break
-            if kind in ("leave", "contract") and same(f, frm) and not same(t, frm):
+            if kind in ("leave", "listed", "contract") and same(f, frm) and not same(t, frm):
                 state, hd, went = "happened", w.isoformat(), t; break
             if kind in ("move", "loan") and same(f, frm) and t and not same(t, frm) and not same(t, to) and state == "open":
                 state, hd, went = "elsewhere", w.isoformat(), t; break
@@ -298,4 +300,42 @@ def contract_rumours(path: Path) -> dict[str, list[dict]]:
         out[page_key(r.get("page"))].append({"page": page_key(r.get("page")), "team": r["from"], "ends": r["ends"],
                                              "source": r["source"], "said": r["said"],
                                              "stage": (r.get("stage") or "").lower(), "conf": "low"})
+    return out
+
+
+# ---- the news layer: open rumours raise the contract estimate's chance of leaving (scripts/news_backtest.py)
+NEWS_GROUP = {"move": "move", "leave": "leave", "bench": "leave", "listed": "listed"}
+
+
+def news_layer(root: Path, rumours: list[dict], base: dict, teams_of, strict_team) -> dict:
+    """key -> [6-month %, 12-month %, kind (move/leave/listed), certainty, said, who, outlet, source] for players
+    with an open rumour from their current team. base: key -> (6-month %, 12-month %) from the contract estimate;
+    teams_of(key) -> the team names he plays for now (loan team and parent team). The shift per kind comes from
+    data/transfers/news_shifts.json: tested on past news for certainty high and medium; low certainty gets the
+    smaller shift written there. Several rumours: the one that raises the 6-month chance most counts."""
+    f = root / "data" / "transfers" / "news_shifts.json"
+    if not f.exists():
+        return {}
+    sh = json.loads(f.read_text(encoding="utf-8"))
+    sig = lambda z: 1 / (1 + math.exp(-z))
+    logit = lambda p: math.log(min(max(p, 1e-3), 1 - 1e-3) / (1 - min(max(p, 1e-3), 1 - 1e-3)))
+
+    def same(a: str, b: str) -> bool:
+        x, y = strict_team(a), strict_team(b)
+        return bool(x and y) and (x == y or (len(x) >= 4 and len(y) >= 4 and (x in y or y in x)))
+    out = {}
+    for r in rumours:
+        g = NEWS_GROUP.get(r["kind"])
+        if not g or r["state"] != "open" or r["stage"] not in ("rumour", "reported", "agreed") or not r["key"]:
+            continue
+        b = base.get(r["key"])
+        if not b or b[0] is None or b[1] is None or not any(same(r["fr"], t) for t in teams_of(r["key"])):
+            continue
+        tab = sh["low"] if r["q"] == "low" else sh["shift"]
+        p6 = round(100 * sig(logit(b[0] / 100) + tab["p6"][g]))
+        p12 = max(p6, round(100 * sig(logit(b[1] / 100) + tab["p12"][g])))
+        if p6 <= b[0]:
+            continue
+        if r["key"] not in out or p6 > out[r["key"]][0]:
+            out[r["key"]] = [p6, p12, g, r["q"], r["said"], r["who"], r["out"], r["src"]]
     return out

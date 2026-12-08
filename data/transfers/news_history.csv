@@ -1,0 +1,179 @@
+# Past transfer news, to learn how much a rumour says about a move (scripts/news_backtest.py). Collected on
+# 8 Dec 2026 from HLTV's monthly news archives, Jan 2023 to May 2026 (Jul 2024, Jul and Aug 2025 didn't load; parts of
+# some months were read from a summary). Only news from before a move: "Sources:" (HLTV's own sources), "Media:" /
+# "Report" (HLTV passing on another outlet), and team or player statements about a coming move ("set to leave",
+# transfer-listed, "allowed to explore options"). Announcements of moves already made are left out.
+# Only players who were on a pro team that day. One row per player and story.
+# date: when the story was published; page: Liquipedia page; team: his team then (Liquipedia)
+# kind: move (linked with or set to join another team), leave (set to leave, no team named), bench (set to be benched),
+#   listed (team put him on the transfer list / open to offers), stay (reported to be staying)
+# strength: strong (set to / close / agreed / done) or weak (target / interest / talks); empty for other kinds
+# dest: the team named; prefix: the headline's prefix; source: the story
+date,page,team,kind,strength,dest,outlet,prefix,source
+2023-01-01,Nqz,9z_Team,move,strong,00NATION,HLTV,Report,https://www.hltv.org/news/35315/
+2023-01-01,Try,00_Nation,move,strong,9z,HLTV,Report,https://www.hltv.org/news/35315/
+2023-01-02,Buster,Outsiders,move,strong,Cloud9,HLTV,Other,https://www.hltv.org/news/35324/
+2023-01-03,CeRq,Evil_Geniuses,bench,,,HLTV,Report,https://www.hltv.org/news/35330/
+2023-01-16,Afro,HEET,move,strong,LDLC,HLTV,Report,https://www.hltv.org/news/35388/
+2023-01-24,JACKZ,HEET,leave,strong,,HLTV,Report,https://www.hltv.org/news/35442/
+2023-02-08,SyrsoN,BIG,bench,,,HLTV,Report,https://www.hltv.org/news/35569/
+2023-02-14,NertZ,Endpoint,move,weak,ENCE,HLTV,Other,https://www.hltv.org/news/35608/
+2023-05-25,FlameZ,OG,listed,,,HLTV,Other,https://www.hltv.org/news/36357/
+2023-05-27,Nitr0,Team_Liquid,listed,,,HLTV,Other,https://www.hltv.org/news/36365/
+2023-05-31,Lucaozy,Fluxo,move,weak,MIBR,HLTV,Report,https://www.hltv.org/news/36392/
+2023-05-31,Tuurtle,MIBR,bench,,,HLTV,Report,https://www.hltv.org/news/36392/
+2023-06-12,Siuhy,GamerLegion,move,strong,MOUZ,HLTV,Media,https://www.hltv.org/news/36474/
+2023-06-15,Drop,FURIA,bench,,,HLTV,Media,https://www.hltv.org/news/36484/
+2023-06-17,BOROS,Monte,move,weak,Falcons,HLTV,Sources,https://www.hltv.org/news/36488/
+2023-06-17,Jerry,FORZE_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/36490/
+2023-06-17,Npl,Natus_Vincere,bench,,,HLTV,Media,https://www.hltv.org/news/36489/
+2023-06-17,Zorte,FORZE_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/36490/
+2023-06-19,EliGE,Team_Liquid,leave,weak,,HLTV,Media,https://www.hltv.org/news/36498/
+2023-06-19,Patsi,Team_Spirit,move,weak,Liquid,HLTV,Media,https://www.hltv.org/news/36498/
+2023-06-20,Degster,OG,listed,,,HLTV,Other,https://www.hltv.org/news/36504/
+2023-06-20,FalleN,Imperial_Esports,move,strong,FURIA,HLTV,Media,https://www.hltv.org/news/36501/
+2023-06-20,NEOFRAG,OG,listed,,,HLTV,Other,https://www.hltv.org/news/36504/
+2023-06-21,Aleksib,Ninjas_in_Pyjamas,move,weak,NAVI,HLTV,Media,https://www.hltv.org/news/36510/
+2023-06-21,Gla1ve,Astralis,bench,,,HLTV,Sources,https://www.hltv.org/news/36513/
+2023-06-21,IM,GamerLegion,move,weak,NAVI,HLTV,Media,https://www.hltv.org/news/36510/
+2023-06-21,Staehr,Sprout,move,strong,Astralis,HLTV,Sources,https://www.hltv.org/news/36513/
+2023-06-22,Q-Q,MOUZ_NXT,listed,,,HLTV,Other,https://www.hltv.org/news/36517/
+2023-06-22,Sl3nd,MOUZ_NXT,listed,,,HLTV,Other,https://www.hltv.org/news/36517/
+2023-06-22,Zorte,FORZE_Esports,leave,strong,,HLTV,Media,https://www.hltv.org/news/36514/
+2023-06-23,ElectroNic,Natus_Vincere,move,weak,Cloud9,HLTV,Media,https://www.hltv.org/news/36526/
+2023-06-23,Nicoodoz,Fnatic,leave,strong,,HLTV,Media,https://www.hltv.org/news/36527/
+2023-06-23,Perfecto,Natus_Vincere,move,weak,Cloud9,HLTV,Media,https://www.hltv.org/news/36526/
+2023-06-24,FASHR,Fnatic,move,strong,OG,HLTV,Media,https://www.hltv.org/news/36531/
+2023-06-24,K1to,BIG,move,strong,OG,HLTV,Media,https://www.hltv.org/news/36531/
+2023-06-27,Drop,FURIA,move,weak,MIBR,HLTV,Media,https://www.hltv.org/news/36544/
+2023-06-27,Krad,FORZE_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/36542/
+2023-06-27,Saffee,FURIA,move,weak,MIBR,HLTV,Media,https://www.hltv.org/news/36544/
+2023-06-30,JUST,SAW,move,strong,Movistar Riders,HLTV,Sources,https://www.hltv.org/news/36562/
+2023-06-30,Sausol,Movistar_Riders,leave,strong,,HLTV,Sources,https://www.hltv.org/news/36562/
+2023-07-04,Kauez,FURIA_Academy,move,strong,paiN,HLTV,Media,https://www.hltv.org/news/36584/
+2023-07-06,CYPHER,Into_The_Breach,move,strong,TSM,HLTV,Media,https://www.hltv.org/news/36602/
+2023-07-25,Nicoodoz,Fnatic,move,strong,Preasy,HLTV,Media,https://www.hltv.org/news/36703/
+2023-07-25,Refrezh,Evil_Geniuses,move,strong,Preasy,HLTV,Media,https://www.hltv.org/news/36703/
+2023-07-26,MoDo,Nexus_Gaming,move,strong,TSM,HLTV,Media,https://www.hltv.org/news/36705/
+2023-07-26,Valde,ENCE,move,strong,TSM,HLTV,Media,https://www.hltv.org/news/36705/
+2023-10-01,Rainwaker,Team_Liquid,bench,,,HLTV,Media,https://www.hltv.org/news/37169/
+2023-10-03,FaveN,BIG,listed,,,HLTV,Other,https://www.hltv.org/news/37189/
+2023-10-11,Dav1deuS,9z_Team,leave,strong,,HLTV,Media,https://www.hltv.org/news/37229/
+2023-10-11,HUASOPEEK,Flamengo_Esports,move,strong,9z,HLTV,Media,https://www.hltv.org/news/37229/
+2023-10-20,Skullz,PaiN_Gaming,move,weak,Fluxo,HLTV,Media,https://www.hltv.org/news/37300/
+2023-10-22,Twistzz,FaZe_Clan,move,strong,Liquid,HLTV,Media,https://www.hltv.org/news/37313/
+2023-10-24,KSCERATO,FURIA,stay,,Liquid,HLTV,Media,https://www.hltv.org/news/37321/
+2023-10-24,Nqz,Legacy,move,strong,paiN,HLTV,Media,https://www.hltv.org/news/37323/
+2023-10-25,Jabbi,HEROIC,move,strong,Astralis,HLTV,Other,https://www.hltv.org/news/37325/
+2023-10-25,Stavn,HEROIC,move,strong,Astralis,HLTV,Other,https://www.hltv.org/news/37325/
+2023-10-26,W0nderful,Sprout,move,strong,NAVI,HLTV,Sources,https://www.hltv.org/news/37338/
+2023-10-27,Magisk,Team_Vitality,move,strong,Falcons,HLTV,Sources,https://www.hltv.org/news/37347/
+2023-10-30,Boltz,Imperial_Esports,leave,strong,,HLTV,Media,https://www.hltv.org/news/37373/
+2023-10-30,Decenty,O_Plano,move,strong,Imperial,HLTV,Media,https://www.hltv.org/news/37373/
+2023-10-31,Alex_(Spanish_player),Movistar_Riders,move,strong,NIP,HLTV,Sources,https://www.hltv.org/news/37395/
+2023-11-01,Mezii,Fnatic,move,strong,Vitality,HLTV,Other,https://www.hltv.org/news/37400/
+2023-11-05,Gla1ve,Astralis,move,weak,ENCE,HLTV,Media,https://www.hltv.org/news/37432/
+2023-11-05,Snappi,ENCE,move,strong,Falcons,HLTV,Media,https://www.hltv.org/news/37432/
+2023-11-09,Jks,G2_Esports,bench,,,HLTV,Sources,https://www.hltv.org/news/37473/
+2023-11-10,OSee,Team_Liquid,move,weak,NRG,HLTV,Media,https://www.hltv.org/news/37486/
+2023-11-10,Slaxz-,ALTERNATE_aTTaX,move,strong,M80,HLTV,Sources,https://www.hltv.org/news/37480/
+2023-11-14,Jabbi,HEROIC,move,strong,Astralis,HLTV,Sources,https://www.hltv.org/news/37512/
+2023-11-14,Stavn,HEROIC,move,strong,Astralis,HLTV,Sources,https://www.hltv.org/news/37512/
+2023-11-27,Brehze,Evil_Geniuses,move,weak,NRG,HLTV,Sources,https://www.hltv.org/news/37613/
+2023-12-02,Frozen,MOUZ,move,strong,FaZe,HLTV,Sources,https://www.hltv.org/news/37660/
+2023-12-14,Sh1ro,Cloud9,move,strong,Spirit,HLTV,Sources,https://www.hltv.org/news/37769/
+2023-12-18,ArtFr0st,Team_Spirit,listed,,,HLTV,Other,https://www.hltv.org/news/37820/
+2023-12-23,Stadodo,For_The_Win_Esports,move,strong,Movistar Riders,HLTV,Sources,https://www.hltv.org/news/37836/
+2024-01-26,Zyphon,Sprout,move,weak,TSM,HLTV,Sources,https://www.hltv.org/news/38060/
+2024-03-13,CRUC1AL,Into_The_Breach,listed,,,HLTV,Other,https://www.hltv.org/news/38473/
+2024-03-13,Rallen,Into_The_Breach,listed,,,HLTV,Other,https://www.hltv.org/news/38473/
+2024-03-18,Dupreeh,Esport_Academy_Copenhagen,move,weak,Falcons,HLTV,Media,https://www.hltv.org/news/38514/
+2024-03-25,Coldzera,Legacy,listed,,,HLTV,Other,https://www.hltv.org/news/38615/
+2024-03-25,S1n,BIG,move,weak,M80,HLTV,Media,https://www.hltv.org/news/38621/
+2024-04-05,Headtr1ck,Ninjas_in_Pyjamas,move,strong,B8,HLTV,Other,https://www.hltv.org/news/38706/
+2024-04-15,ArT,FURIA,bench,,,HLTV,Media,https://www.hltv.org/news/38784/
+2024-04-24,Coldzera,Legacy,move,strong,RED Canids,HLTV,Media,https://www.hltv.org/news/38834/
+2024-04-24,Snow,Case_Esports,move,strong,paiN,HLTV,Media,https://www.hltv.org/news/38837/
+2024-05-03,Saadzin,W7m_esports,move,weak,Legacy,HLTV,Media,https://www.hltv.org/news/38905/
+2024-05-16,CadiaN,Team_Liquid,leave,weak,,HLTV,Sources,https://www.hltv.org/news/39001/
+2024-06-13,MalbsMd,M80,move,weak,G2,HLTV,Sources,https://www.hltv.org/news/39230/
+2024-06-17,Skullz,Team_Liquid,move,strong,FURIA,HLTV,Media,https://www.hltv.org/news/39275/
+2024-06-24,Try,9z_Team,move,weak,Imperial,HLTV,Media,https://www.hltv.org/news/39301/
+2024-08-16,Sdaim,AMKAL_ESPORTS,listed,,,HLTV,Other,https://www.hltv.org/news/39636/
+2024-08-29,Spinx,Team_Vitality,listed,,,HLTV,Other,https://www.hltv.org/news/39742/
+2024-09-04,Lucaozy,Fluxo,move,strong,MIBR,HLTV,Media,https://www.hltv.org/news/39791/
+2024-09-24,Br0,Astralis,move,weak,ENCE,HLTV,Sources,https://www.hltv.org/news/39924/
+2024-09-27,S1mple,Natus_Vincere,move,strong,Falcons,HLTV,Sources,https://www.hltv.org/news/39945/
+2024-10-29,NBK-,Revenant_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/40155/
+2024-11-25,Nivera,Revenant_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/40397/
+2024-11-27,Glowiing,9Pandas,listed,,,HLTV,Other,https://www.hltv.org/news/40406/
+2024-11-27,IDISBALANCE,9Pandas,listed,,,HLTV,Other,https://www.hltv.org/news/40406/
+2024-12-05,Lack1,Aurora_Gaming,leave,strong,,HLTV,Other,https://www.hltv.org/news/40480/
+2024-12-18,Lux,PaiN_Gaming,bench,,,HLTV,Media,https://www.hltv.org/news/40591/
+2024-12-18,M0NESY,G2_Esports,stay,,Falcons,HLTV,Sources,https://www.hltv.org/news/40587/
+2024-12-21,SyrsoN,BIG,bench,,,HLTV,Sources,https://www.hltv.org/news/40600/
+2024-12-23,Lux,PaiN_Gaming,move,strong,Legacy,HLTV,Media,https://www.hltv.org/news/40606/
+2024-12-23,N1ssim,DENDELE_CS,move,strong,Legacy,HLTV,Media,https://www.hltv.org/news/40606/
+2024-12-23,Ropz,FaZe_Clan,move,strong,Vitality,HLTV,Sources,https://www.hltv.org/news/40607/
+2024-12-24,Ewjerkz,SAW,move,weak,Falcons,HLTV,Media,https://www.hltv.org/news/40609/
+2024-12-24,Jambo,Passion_UA,move,weak,Falcons,HLTV,Media,https://www.hltv.org/news/40609/
+2024-12-26,HooXi,G2_Esports,leave,strong,,HLTV,Other,https://www.hltv.org/news/40617/
+2024-12-28,FL4MUS,GamerLegion,move,weak,Virtus.pro,HLTV,Sources,https://www.hltv.org/news/40626/
+2024-12-28,NertZ,HEROIC,move,strong,Liquid,HLTV,Media,https://www.hltv.org/news/40625/
+2024-12-29,EliGE,Complexity,move,strong,FaZe,HLTV,Sources,https://www.hltv.org/news/40636/
+2024-12-29,HeavyGod,Cloud9,move,weak,G2,HLTV,Sources,https://www.hltv.org/news/40629/
+2025-01-03,Dav1deuS,RED_Canids,move,strong,paiN,HLTV,Media,https://www.hltv.org/news/40665/
+2025-01-05,Blytz,Dynamo_Eclot,listed,,,HLTV,Other,https://www.hltv.org/news/40681/
+2025-01-07,Nilo,Metizport,move,strong,HEROIC,HLTV,Media,https://www.hltv.org/news/40699/
+2025-01-07,SunPayus,Team_Falcons,move,strong,HEROIC,HLTV,Media,https://www.hltv.org/news/40699/
+2025-01-23,Spinx,Team_Vitality,move,strong,MOUZ,HLTV,Media,https://www.hltv.org/news/40817/
+2025-02-13,Shr,SAW,leave,strong,,HLTV,Other,https://www.hltv.org/news/40989/
+2025-03-14,Kauez,PaiN_Gaming,leave,strong,,HLTV,Media,https://www.hltv.org/news/41204/
+2025-04-07,Hades,Monte,move,weak,G2,HLTV,Sources,https://www.hltv.org/news/41376/
+2025-04-07,M0NESY,G2_Esports,move,strong,Falcons,HLTV,Sources,https://www.hltv.org/news/41376/
+2025-04-08,Kyousuke,Team_Spirit_Academy,move,weak,Falcons,HLTV,Media,https://www.hltv.org/news/41391/
+2025-04-21,Skullz,FURIA,bench,,,HLTV,Media,https://www.hltv.org/news/41496/
+2025-05-09,Kyousuke,Team_Spirit_Academy,move,strong,Falcons,HLTV,Media,https://www.hltv.org/news/41646/
+2025-05-27,SunPayus,HEROIC,move,strong,G2,HLTV,Other,https://www.hltv.org/news/41792/
+2025-06-10,Adamb,Metizport,leave,strong,,HLTV,Other,https://www.hltv.org/news/41917/
+2025-06-21,Chelo,FURIA,move,strong,Imperial,HLTV,Media,https://www.hltv.org/news/42021/
+2025-06-25,Zweih,Nemiga_Gaming,move,weak,Spirit,HLTV,Sources,https://www.hltv.org/news/42050/
+2025-06-27,Decenty,Imperial_Esports,bench,,,HLTV,Media,https://www.hltv.org/news/42064/
+2025-06-28,Shr,SAW,move,strong,Imperial,HLTV,Sources,https://www.hltv.org/news/42069/
+2025-09-04,Dycha,Betclic_Apogee_Esports,leave,strong,,HLTV,Other,https://www.hltv.org/news/42599/
+2025-09-13,Twistzz,Team_Liquid,leave,strong,,HLTV,Other,https://www.hltv.org/news/42666/
+2025-09-14,Kursy,GamerLegion,bench,,,HLTV,Other,https://www.hltv.org/news/42671/
+2025-10-31,Rain,FaZe_Clan,move,strong,100 Thieves,HLTV,Media,https://www.hltv.org/news/43077/
+2025-11-20,Chr1zN,OG,move,strong,HEROIC,HLTV,Media,https://www.hltv.org/news/43236/
+2025-11-22,FL4MUS,Virtus.pro,move,strong,OG,HLTV,Media,https://www.hltv.org/news/43244/
+2025-12-05,Ewjerkz,Ninjas_in_Pyjamas,leave,strong,,HLTV,Media,https://www.hltv.org/news/43377/
+2025-12-09,Dev1ce,Astralis,move,strong,100 Thieves,HLTV,Sources,https://www.hltv.org/news/43412/
+2025-12-09,Nawwk,Metizport,leave,strong,,HLTV,Other,https://www.hltv.org/news/43414/
+2025-12-12,Magisk,Astralis,leave,strong,,HLTV,Sources,https://www.hltv.org/news/43430/
+2025-12-15,JBa,Wildcard,move,strong,M80,HLTV,Sources,https://www.hltv.org/news/43459/
+2025-12-21,Poiii,Alliance,move,strong,100 Thieves,HLTV,Sources,https://www.hltv.org/news/43486/
+2025-12-22,Ewjerkz,Ninjas_in_Pyjamas,move,weak,paiN,HLTV,Media,https://www.hltv.org/news/43493/
+2025-12-26,Zweih,Team_Spirit,move,weak,PARIVISION,HLTV,Other,https://www.hltv.org/news/43507/
+2025-12-31,Qikert,MIBR,leave,strong,,HLTV,Media,https://www.hltv.org/news/43532/
+2026-01-02,Ryu_(Lithuanian_player),Monte,move,strong,Astralis,HLTV,Sources,https://www.hltv.org/news/43544/
+2026-01-03,Senzu,The_MongolZ,listed,,,HLTV,Sources,https://www.hltv.org/news/43549/
+2026-01-04,Headtr1ck,B8,listed,,,HLTV,Other,https://www.hltv.org/news/43555/
+2026-01-04,Norwi,Sangal_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/43557/
+2026-01-04,Piriajr,Bounty_Hunters_Esports,move,strong,paiN,HLTV,Media,https://www.hltv.org/news/43562/
+2026-01-06,1eeR,Nemiga_Gaming,listed,,,HLTV,Other,https://www.hltv.org/news/43577/
+2026-01-06,Xant3r,Nemiga_Gaming,listed,,,HLTV,Other,https://www.hltv.org/news/43577/
+2026-02-01,Lux,Legacy,bench,,,HLTV,Media,https://www.hltv.org/news/43781/
+2026-02-02,ArT,Fluxo_W7M,move,strong,Legacy,HLTV,Other,https://www.hltv.org/news/43796/
+2026-02-04,Perfecto,Virtus.pro,listed,,,HLTV,Other,https://www.hltv.org/news/43816/
+2026-02-14,FL1T,Virtus.pro,listed,,,HLTV,Other,https://www.hltv.org/news/43870/
+2026-02-14,Fame,Virtus.pro,listed,,,HLTV,Other,https://www.hltv.org/news/43870/
+2026-02-15,Grim,Passion_UA,move,strong,NRG,HLTV,Media,https://www.hltv.org/news/43876/
+2026-02-23,Bodyy,3DMAX,leave,strong,,HLTV,Media,https://www.hltv.org/news/43946/
+2026-02-23,Misutaaa,GenOne,move,strong,3DMAX,HLTV,Media,https://www.hltv.org/news/43946/
+2026-03-08,Flierax,IC_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/44020/
+2026-03-17,Br4tkO,Lazer_Cats,move,strong,fnatic,HLTV,Sources,https://www.hltv.org/news/44116/
+2026-03-21,Stanislaw,BOSS,move,weak,Metizport,HLTV,Sources,https://www.hltv.org/news/44122/
+2026-04-12,Karrigan,FaZe_Clan,move,strong,Falcons,HLTV,Media,https://www.hltv.org/news/44343/
+2026-05-07,Dav1deuS,RED_Canids,move,weak,Fluxo,HLTV,Other,https://www.hltv.org/news/44525/
+2026-05-24,Clax,Sangal_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/44703/
+2026-05-24,Patsi,Sangal_Esports,listed,,,HLTV,Other,https://www.hltv.org/news/44703/

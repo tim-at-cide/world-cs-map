@@ -30,7 +30,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
-from build_fees import build_fees, page_key
+from build_fees import build_fees, news_layer, page_key
 from build_value import age_on, band, check, months_until
 
 TRANSFER_DAYS = 120
@@ -165,6 +165,19 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         if any(v not in (None, "") for v in row):
             extra[keys[i]] = row
 
+    # ---- the news layer: an open rumour from his current team raises the chance of leaving (news_backtest.py)
+    idx = {k: i for i, k in enumerate(keys)}
+
+    def teams_of(k):
+        n = nodes[idx[k]]
+        c = n["contract"] or []
+        if n["status"] not in ("signed", "benched"):
+            return []
+        return [t for t in (n["now"], c[5] if len(c) > 5 and c[1] == "loan" else "") if t]
+    news = news_layer(root, F["rumours"], {k: (r[2], r[3]) for k, r in extra.items()}, teams_of, strict_team)
+    print(f"News layer: {len(news)} players with an open rumour get a higher chance of leaving"
+          + (" (" + ", ".join(f"{nodes[idx[k]]['nick']} {extra[k][2]}%→{v[0]}%" for k, v in sorted(news.items(), key=lambda x: -x[1][0])[:8]) + ")" if news else ""))
+
     # ---- a rough estimated value (buyout) per signed player: build_value.py
     def rank_before(team: str, when: date):
         """The team's Valve rank in the last table before a date (within 60 days), or None."""
@@ -225,6 +238,9 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         "val_check": vcheck,
         # key -> the player's X handle, as listed on his Liquipedia page
         "x": xh,
+        # key -> [% chance of leaving within 6 months, within 12, with the news; kind of news (move / leave /
+        # listed), its certainty, said, who, outlet, source]: players with an open rumour (build_fees.news_layer)
+        "nw": news,
     }
     (root / "map" / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
