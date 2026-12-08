@@ -2,7 +2,8 @@
 
 Neither is in Liquipedia's data, so both are kept by hand in data/transfers/:
   fees.csv        one row per claim about a fee (official, reported, rumour or denied), with its source
-  rumours.csv     moves that are talked about but haven't happened, with their source
+  rumours.csv     moves that are talked about but haven't happened, with their source; also contract ends
+                  that news or insiders mention (kind "contract", column "ends"), always low certainty
   outlets.csv     where claims are published, and how much to lean on them (tier)
   usd_per_eur.csv the ECB's monthly dollar rate, to show dollar fees in euros
 
@@ -24,7 +25,8 @@ from pathlib import Path
 STATUS_RANK = {"official": 0, "reported": 1, "rumour": 2, "denied": 3}
 STAGES = {"rumour", "reported", "agreed", "denied", "dead"}
 KINDS = {"buyout", "loan", "free", "undisclosed"}
-RUMOUR_KINDS = {"move", "leave", "bench", "loan"}
+RUMOUR_KINDS = {"move", "leave", "bench", "loan", "contract"}
+ENDS = re.compile(r"\d{4}-\d{2}(-\d{2})?")
 MATCH_DAYS = 45          # a fee row's date may be this far from Liquipedia's date for the move
 STALE_DAYS = 60          # an open rumour older than this is "stale"
 INACTIVE = re.compile(r"inactive", re.I)
@@ -221,7 +223,12 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
         if stage not in STAGES:
             problems.append(f"{where}: stage must be rumour, reported, agreed, denied or dead"); continue
         if kind not in RUMOUR_KINDS:
-            problems.append(f"{where}: kind must be move, leave, bench or loan"); continue
+            problems.append(f"{where}: kind must be move, leave, bench, loan or contract"); continue
+        ends = r.get("ends", "")
+        if kind == "contract" and not ENDS.fullmatch(ends):
+            problems.append(f"{where}: a contract row needs ends as YYYY-MM or YYYY-MM-DD"); continue
+        if kind == "contract" and not r.get("from"):
+            problems.append(f"{where}: a contract row needs the team (from)"); continue
         if not said:
             problems.append(f"{where}: needs the date it was said"); continue
         if not r.get("source", "").startswith("http"):
@@ -236,11 +243,17 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
                 state, hd = "happened", w.isoformat(); break
             if kind in ("move", "loan") and to and same(t, to) and not same(f, t):
                 state, hd = "happened", w.isoformat(); break
-            if kind == "leave" and same(f, frm) and not same(t, frm):
+            if kind in ("leave", "contract") and same(f, frm) and not same(t, frm):
                 state, hd, went = "happened", w.isoformat(), t; break
             if kind in ("move", "loan") and same(f, frm) and t and not same(t, frm) and not same(t, to) and state == "open":
                 state, hd, went = "elsewhere", w.isoformat(), t; break
-        if state == "open" and (today - said).days > STALE_DAYS:
+        if kind == "contract":
+            # a contract end isn't a move: it stays open until he leaves the team or the date passes
+            if state == "happened":
+                state = "left"
+            elif state == "open" and ends < today.isoformat()[:len(ends)]:
+                state = "ended"
+        elif state == "open" and (today - said).days > STALE_DAYS:
             state = "stale"
         lo, hi_s, cur = amount(r.get("low")), r.get("high", ""), r.get("currency", "").upper()
         plus = hi_s == "+"
@@ -255,7 +268,11 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
                         "plus": plus, "amt": given(lo, hi, plus, cur) if lo is not None else "", "fx": fx,
                         "fk": (r.get("fee_kind") or "").lower(), "who": r.get("who", ""), "out": r.get("outlet", ""),
                         "tier": tiers.get(r.get("outlet", "").lower(), 3), "src": r["source"], "note": r.get("note", ""),
-                        "q": certainty(stage, tiers.get(r.get("outlet", "").lower(), 3)), "chk": checked(r)})
+                        "ends": ends if kind == "contract" else "",
+                        # contract ends from news or insiders are always low certainty (Tim, 8 Dec 2026);
+                        # ends the team or player announced go in data/contracts/reported.csv instead
+                        "q": "low" if kind == "contract" else certainty(stage, tiers.get(r.get("outlet", "").lower(), 3)),
+                        "chk": checked(r)})
     rumours.sort(key=lambda x: x["said"], reverse=True)
 
     for p in problems:
@@ -266,3 +283,19 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
           + (f"; {len(problems)} rows to check" if problems else ""))
     return {"moves": dict(by_page), "feed": feed, "rumours": rumours,
             "fees": sorted(moves.values(), key=lambda m: m["d"], reverse=True)}
+
+
+def contract_rumours(path: Path) -> dict[str, list[dict]]:
+    """Liquipedia page -> contract ends mentioned in rumours.csv (kind contract), for the contract info
+    (build_extras.add_reported). Each row: team, ends, source, said, stage; the newest per team wins, and a
+    denial or "dead" row as the newest drops it. Shown with low confidence."""
+    out = defaultdict(list)
+    for r in read_rows(path):
+        if (r.get("kind") or "").lower() != "contract" or not ENDS.fullmatch(r.get("ends", "")):
+            continue
+        if not r.get("source", "").startswith("http") or not r.get("from") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r.get("said", "")):
+            continue
+        out[page_key(r.get("page"))].append({"page": page_key(r.get("page")), "team": r["from"], "ends": r["ends"],
+                                             "source": r["source"], "said": r["said"],
+                                             "stage": (r.get("stage") or "").lower(), "conf": "low"})
+    return out

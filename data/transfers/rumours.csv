@@ -1,10 +1,16 @@
-# Moves that are talked about but haven't happened. Kept by hand. One row per report.
+# Moves that are talked about but haven't happened, and contract ends mentioned in news or by insiders. Kept by
+# hand. One row per report.
 # The build closes a rumour by itself when Liquipedia records the move ("happened"), and marks open ones older than
 # 60 days "stale". Rumours are always shown as rumours, with who said it and the link.
 # said: when it was reported, YYYY-MM-DD
 # page: the player's Liquipedia page name, as in the page's address
-# from: the player's team now; to: the team they're linked with (empty if none is named)
-# kind: move (to another team), leave (leaving, no team named), bench (to the bench), loan
+# from: the player's team now (for contract: the team the contract is with); to: the team they're linked with
+#   (empty if none is named, and for contract)
+# kind: move (to another team), leave (leaving, no team named), bench (to the bench), loan, contract (when his
+#   contract with "from" ends, as news, an interview passed on by an outlet, or an insider says; put the date in
+#   "ends"). Contract rows are always shown as low certainty, and the newest one for his current team feeds the
+#   contract end on the map and profile, labelled low confidence. An end the team or player announces on their own
+#   channels goes in data/contracts/reported.csv instead
 # stage: rumour (an insider or a single post), reported (an outlet with its own sources), agreed (said to be done),
 #   denied (a team or the player denied it), dead (talks ended)
 # low, high, currency: a fee if one was mentioned (same format as fees.csv); fee_kind: asking (what the team wants),
@@ -12,7 +18,8 @@
 # who, outlet, source: as in fees.csv (source required)
 # added, note: as in fees.csv. Short, in your own words.
 # checked: y once Tim has looked at the row. Rows the daily task adds leave it empty and show as "not checked".
-said,page,from,to,kind,stage,low,high,currency,fee_kind,who,outlet,source,added,note,checked
+# ends: contract rows only: when the contract ends, YYYY-MM-DD or YYYY-MM ("end of the year" = that year's -12)
+said,page,from,to,kind,stage,low,high,currency,fee_kind,who,outlet,source,added,note,checked,ends
 2026-12-01,Spooke,OG,,leave,reported,,,,,"HLTV, several sources",HLTV,https://www.hltv.org/news/46122/sources-og-set-to-release-team,2026-12-05,OG are said to have ended the players' contracts and to be pausing CS,y
 2026-12-01,Ex3rcice,OG,,leave,reported,,,,,"HLTV, several sources",HLTV,https://www.hltv.org/news/46122/sources-og-set-to-release-team,2026-12-05,OG are said to have ended the players' contracts and to be pausing CS,y
 2026-12-01,Nut_nut,OG,,leave,reported,,,,,"HLTV, several sources",HLTV,https://www.hltv.org/news/46122/sources-og-set-to-release-team,2026-12-05,OG are said to have ended the players' contracts and to be pausing CS,y
@@ -27,3 +34,5 @@ said,page,from,to,kind,stage,low,high,currency,fee_kind,who,outlet,source,added,
 2026-12-06,Staehr,Astralis,Team Falcons,move,rumour,,,,,OverDrive (insider),Telegram,https://t.me/ihuntnoobs/5522,2026-12-07,"A one-line post, no sources given; would take kyousuke's spot. Staehr's Astralis contract is said to end in the coming months",
 2026-12-06,IM,Natus Vincere,,leave,rumour,,,,,harumi (insider),Telegram,https://t.me/haruminews/7102,2026-12-08,"A one-line post saying his NAVI exit is decided; no new team named, no sources given. A later post said few concrete decisions have been made yet. Not confirmed",
 2026-12-06,Staehr,Astralis,Team Falcons,move,rumour,,,,,"James Banks (stage host), on the All About Counter-Strike podcast, citing unnamed sources",Dust2.dk,https://www.dust2.dk/nyheder/80744/james-banks-det-er-99-sikkert-at-staehr-skal-til-falcons,2026-12-08,"Says an understanding is in place but nothing is signed (""99% sure""); NAVI said to be out of the race. Dust2.dk says his Astralis contract runs to March 2027",
+2026-12-06,Staehr,Astralis,,contract,reported,,,,,"Staehr, to Dust2.dk",Dust2.dk,https://www.dust2.dk/nyheder/80744/james-banks-det-er-99-sikkert-at-staehr-skal-til-falcons,2026-12-08,He told Dust2.dk his Astralis contract runs until March next year,,2027-03
+2026-12-06,Insani,MIBR,,contract,reported,,,,,"Dust2.us, after DRAFT5's report",Dust2.us,https://www.dust2.us/news/80741/media-insani-targeted-by-navi-and-legacy-ahead-of-mibr-exit,2026-12-08,Said to expire at the end of the year; DRAFT5 says he won't stay at MIBR in 2027,,2026-12

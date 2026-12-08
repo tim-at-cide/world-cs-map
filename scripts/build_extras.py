@@ -70,7 +70,7 @@ def find_source(tidx, keys, when: date | None, team: str, side: str, norm_team) 
 
 
 EMPTY_CONTRACT = {"since": "", "kind": "", "lo": "", "mid": "", "hi": "", "from": "", "to": "", "bench": "", "src": "",
-                  "team": "", "p6": None, "p12": None, "flags": [], "rep": "", "rep_src": ""}
+                  "team": "", "p6": None, "p12": None, "flags": [], "rep": "", "rep_src": "", "rep_q": ""}
 
 
 def contract_info(page: str, sts, status: str, est, tmpl: dict, team_name, tidx, keys, norm_team):
@@ -120,29 +120,36 @@ def contract_info(page: str, sts, status: str, est, tmpl: dict, team_name, tidx,
     return out
 
 
-def add_reported(c: dict, rows: list[dict], team_name, norm_team, today: date, late: list):
-    """A contract end the team or player announced (data/contracts/reported.csv), when
-    it is for the team the player is on now."""
-    if not rows or not c["team"] or c["kind"] in ("free", ""):
+def add_reported(c: dict, rows: list[dict], team_name, norm_team, today: date, late: list, rumoured: list | None = None):
+    """A contract end for the team the player is on now: one the team or player announced
+    (data/contracts/reported.csv) first; otherwise the newest one mentioned in news or by insiders
+    (rumours.csv, kind contract; build_fees.contract_rumours), marked low confidence (rep_q "low")."""
+    if not c["team"] or c["kind"] in ("free", ""):
         return
     nt = norm_team(c["team"])
-    mine = [r for r in rows if norm_team(r.get("team") or "") and
-            (norm_team(r["team"]) == nt or norm_team(r["team"]) in nt or nt in norm_team(r["team"]))]
-    if not mine:
-        return
-    r = max(mine, key=lambda r: r["ends"])
+    on_team = lambda rs: [r for r in rs or [] if norm_team(r.get("team") or "") and
+                          (norm_team(r["team"]) == nt or norm_team(r["team"]) in nt or nt in norm_team(r["team"]))]
+    mine, q = on_team(rows), ""
+    if mine:
+        r = max(mine, key=lambda r: r["ends"])
+    else:
+        heard = sorted(on_team(rumoured), key=lambda r: r["said"])
+        if not heard or heard[-1]["stage"] in ("denied", "dead"):
+            return
+        r, q = heard[-1], "low"
     if r["ends"] < today.isoformat()[:len(r["ends"])]:
-        late.append(f"{r['page']} ({team_name(c['team'])}): reported end {r['ends']} has passed")
+        late.append(f"{r['page']} ({team_name(c['team'])}): {'rumoured' if q else 'reported'} end {r['ends']} has passed")
         return
-    c["rep"], c["rep_src"] = r["ends"], r.get("source") or ""
+    c["rep"], c["rep_src"], c["rep_q"] = r["ends"], r.get("source") or "", q
 
 
 def pack_contract(c: dict, team_name) -> list:
     """0 since, 1 kind, 2-4 months by which it's 25/50/75% likely they've left, 5 loan from,
     6 loan to, 7 benched since, 8 source, 9 chance of leaving within 6 months (%),
-    10 within 12 months (%), 11 warning signs, 12 reported end, 13 its source"""
+    10 within 12 months (%), 11 warning signs, 12 reported end, 13 its source, 14 its confidence
+    ("" announced by the team or player, "low" from news or insiders)"""
     return [c["since"], c["kind"], c["lo"], c["mid"], c["hi"], c["from"], c["to"], c["bench"], c["src"],
-            c["p6"], c["p12"], ",".join(c["flags"]), c["rep"], c["rep_src"]]
+            c["p6"], c["p12"], ",".join(c["flags"]), c["rep"], c["rep_src"], c.get("rep_q", "")]
 
 
 # -------------------------------------------------------------------- FACEIT

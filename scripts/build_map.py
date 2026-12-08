@@ -44,6 +44,7 @@ import pycountry
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
                           load_faceit, pack_contract, profile_faceit, transfer_index, womens_circuit)
 from contract_model import Estimator, Roster, load_reported
+from build_fees import contract_rumours
 from build_profiles import build_profiles
 from build_results import load_vrs, team_results
 
@@ -435,6 +436,7 @@ def main() -> None:
     est = Estimator(Roster(stints_by_player, P, pro_teams - w_teams, today), today)
     print(f"Contract estimates learned from {est.n['stints']:,} stints on pro teams, {est.n['player_months']:,} player-months, {est.n['moves']:,} moves")
     reported = load_reported(ROOT / "data" / "contracts" / "reported.csv")
+    rumoured_ends = contract_rumours(ROOT / "data" / "transfers" / "rumours.csv")   # low confidence
     late_reported: list[str] = []
     tmpl = {}     # team template -> team page, to name the team a player is loaned to
     for s in squad:
@@ -544,7 +546,8 @@ def main() -> None:
                                      {norm(page.split("_(")[0]), norm(nick)}, norm_team)
             if contract["kind"] == "loan" and contract["team"] and status == "signed":
                 now = team_name(contract["team"])     # where a loaned player actually plays
-            add_reported(contract, reported.get(page, []), team_name, norm_team, today, late_reported)
+            add_reported(contract, reported.get(page, []), team_name, norm_team, today, late_reported,
+                         rumoured_ends.get(page[:1].upper() + page[1:], []))
         if p and v and nat_src == "lp" and cc != v["cc"]:
             review.append([v["nick"], v["cc"], page, f"nationality differs: Liquipedia {cc}, earlier lookup {v['cc']} (Liquipedia used)", ""])
         src_count[nat_src] += 1

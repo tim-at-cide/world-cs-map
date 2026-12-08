@@ -153,14 +153,15 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
 
     # ---- per player: the current team's rank, and the contract estimate from data.json's
     # contract field ([9] 6-month %, [10] 12-month %, [11] signs, [12] reported end, [13] source,
-    # [3] month by which it's even odds they've left)
+    # [3] month by which it's even odds they've left, [14] the reported end's confidence: "" announced, "low"
+    # from news or insiders)
     extra, n_rank = {}, 0
     for i, n in enumerate(nodes):
         c = n["contract"] or []
         cr = current_rank(i, n)
         n_rank += cr is not None
         get = lambda k: c[k] if len(c) > k else None
-        row = [cr[0] if cr else None, cr[1] if cr else "", get(9), get(10), get(11) or "", get(12) or "", get(13) or "", get(3) or ""]
+        row = [cr[0] if cr else None, cr[1] if cr else "", get(9), get(10), get(11) or "", get(12) or "", get(13) or "", get(3) or "", get(14) or ""]
         if any(v not in (None, "") for v in row):
             extra[keys[i]] = row
 
@@ -215,7 +216,8 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         "vrs": dict(sorted(vrs.items())),
         # key -> [current team's Valve rank, Valve's team name, % chance of leaving within 6
         # months, within 12 months, warning signs, reported contract end, its source, month by
-        # which it's even odds they've left]
+        # which it's even odds they've left, the reported end's confidence ("" announced, "low" from news or
+        # insiders)]
         "p": extra,
         # key -> [low, high, reasons] estimated value in EUR (build_value.py), or "free" for free agents
         "val": value,

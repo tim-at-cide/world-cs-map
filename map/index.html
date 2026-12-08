@@ -151,7 +151,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .add:hover{border-color:var(--acc);color:var(--acc)}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .add.full{opacity:.4}
-.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}
 .lvl{display:inline-block;min-width:1.7em;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
 .ptable td.ce{white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -683,7 +683,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     </div>
   </div>
   <details class="certhelp"><summary>How sure is it? The certainty tags</summary>
-    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
+    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until he leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
   </details>
   <div class="news" id="news"></div>
 </section>
@@ -762,9 +762,15 @@ const xUrl = h => "https://x.com/" + encodeURIComponent(h);
 const fmtN = v => v == null || v === "" ? "" : Number(v).toLocaleString("en");
 // contract: [0 since, 1 kind, 2-4 months by which it's 25/50/75% likely they've left, 5 loan from,
 // 6 loan to, 7 benched since, 8 source, 9 % chance of leaving within 6 months, 10 within 12 months,
-// 11 warning signs, 12 reported contract end, 13 its source]. Data built before Dec 2026 stops at 8;
-// then the same estimate comes from extra.json (built in the same run as careers and the Market).
+// 11 warning signs, 12 reported contract end, 13 its source, 14 its confidence ("" announced, "low" from news or
+// insiders)]. Data built before Dec 2026 stops at 8; then the same estimate comes from extra.json (built in the same
+// run as careers and the Market). The reported end comes from extra.json when it has it (9 fields): the daily fees
+// task rebuilds extra.json locally, so it can be newer than data.json.
 const thisMonth = () => new Date().toISOString().slice(0, 7);
+// a contract end from news or insiders (rumours.csv, kind contract) rather than from the team or player
+const LOWREP = "Mentioned in the news or by an insider, not announced by the team or player: low confidence";
+const repLow = n => n.repQ === "low";
+const repTag = n => repLow(n) ? ` <span class="cert low" title="${esc(LOWREP)}">low confidence</span>` : "";
 const in6 = s => { if (!s) return false; const d = new Date(); d.setMonth(d.getMonth() + 6); return s.slice(0, 7) <= d.toISOString().slice(0, 7); };
 const SIGN = {bench: "benched", left1: "a teammate left in the last 6 months", left2: "2 teammates left in the last 6 months",
   left3: "3 or more teammates left in the last 6 months", hopper: "short stints before this team"};
@@ -798,7 +804,7 @@ function idleFree(n) {
 function avail(n) {
   if (n.status === "free") return idleFree(n) ? null : {k: "free", t: "Free agent"};
   if (n.status === "benched" || n.ct[1] === "benched") return {k: "benched", t: "Benched"};
-  if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : "Contract ends"} ${mon(n.rep)}`};
+  if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : repLow(n) ? "Contract said to end" : "Contract ends"} ${mon(n.rep)}`};
   if (n.status === "signed" && n.ct[1] === "trial") return {k: "trial", t: "On trial or standing in"};
   if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months`};
   return null;
@@ -806,7 +812,7 @@ function avail(n) {
 const AVK = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial", idle: "Free, no recent matches"};
 function moveCell(n) {
   const ch = n.p12 != null ? `<span title="Within 6 months">${pctTxt(n.p6)}</span> · <b title="Within 12 months">${pctTxt(n.p12)}</b>` : "";
-  const rp = n.rep && ["signed", "benched"].includes(n.status) ? ` <span class="tag" title="Contract end reported publicly">to ${esc(mon(n.rep))}</span>` : "";
+  const rp = n.rep && ["signed", "benched"].includes(n.status) ? ` <span class="tag${repLow(n) ? " low" : ""}" title="${repLow(n) ? esc(LOWREP) : "Contract end announced by the team or player"}">to ${esc(mon(n.rep))}${repLow(n) ? "?" : ""}</span>` : "";
   return ch + rp || (["signed", "benched"].includes(n.status) ? `<span class="small" title="No join date on Liquipedia, so no estimate">–</span>` : "");
 }
 const moveSort = n => n.p12 ?? null;
@@ -824,7 +830,7 @@ function availHTML(n, big) {
   else line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
   let more = "";
   if (n.rep && ["signed", "benched"].includes(n.status)) {
-    more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "until"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">reported ↗</a>` : " (reported)"}</p>`;
+    more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "until"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">${repLow(n) ? "source" : "reported"} ↗</a>` : " (reported)"}${repTag(n)}</p>`;
   }
   if (n.p6 != null && ["signed", "benched"].includes(n.status)) {
     const what = c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`, signs = signTxt(n);
@@ -938,7 +944,10 @@ function boot(d, x) {
     const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
     n.rank = e[0] ?? null; n.vteam = e[1] || "";
     n.p6 = (fresh ? c[9] : e[2]) ?? null; n.p12 = (fresh ? c[10] : e[3]) ?? null; n.signs = (fresh ? c[11] : e[4]) || "";
-    n.rep = (fresh ? c[12] : e[5]) || ""; n.repSrc = (fresh ? c[13] : e[6]) || ""; n.even = (fresh ? c[3] : e[7]) || "";
+    n.even = (fresh ? c[3] : e[7]) || "";
+    const rx = e.length > 8;    // extra.json with the confidence field: the reported end comes from there
+    n.rep = (rx ? e[5] : fresh ? c[12] : e[5]) || ""; n.repSrc = (rx ? e[6] : fresh ? c[13] : e[6]) || "";
+    n.repQ = (rx ? e[8] : c[14]) || "";
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
     KEY.set(pKey(n), n);
   }
@@ -1264,7 +1273,7 @@ function startSpot() { if (spotT || exploring()) return; spotNext(); spotT = set
 function stopSpot() { clearInterval(spotT); spotT = null; if (spotN && sel === spotN) { sel = null; selE = null; draw(); } spotN = null; }
 function updHome() {
   const nc = new Set(N.map(n => n.cc)).size, av = N.filter(n => avail(n)).length, fa = N.filter(n => n.status === "free" && avail(n)).length;
-  const open = MK ? (MK.rumours || []).filter(r => r.state === "open").length : null;
+  const open = MK ? (MK.rumours || []).filter(r => r.state === "open" && r.kind !== "contract").length : null;
   $("#hlede").innerHTML = `Find who's available, who fits your five and who can vouch for them.`;
   $("#hstats").innerHTML = [[N.length.toLocaleString("en"), "pro players"], [nc, "countries"], [E.length.toLocaleString("en"), "shared rosters"], [fa, "free agents now", "acc"], ...(open != null ? [[open, "open rumours"]] : [])]
     .map(([v, l, c]) => `<div><dt>${l}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd></div>`).join("");
@@ -1886,7 +1895,7 @@ const valShort = n => n.val === "free" ? "free" : n.val ? vTxt(n.val[0], n.val[1
 const valSort = n => n.val === "free" ? 0 : n.val ? (n.val[0] + n.val[1]) / 2 : null;
 function valWhy(n) {
   if (!n.val || n.val === "free") return [];
-  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" ? (n.rank ? `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : VWHY[w] || "");
+  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" ? (n.rank ? `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : (VWHY[w] || "") + (/^end/.test(w) && repLow(n) ? " (low-confidence report)" : ""));
 }
 function valCheckHTML() {
   const c = X.val_check; if (!c || !c.n) return "";
@@ -1998,9 +2007,9 @@ $("#players").addEventListener("click", ev => {
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
     $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
@@ -2064,16 +2073,18 @@ function feeClaims(m) {
   }).join("") + `</ul>`;
 }
 const feeFor = (m, nick) => m.sh && m.sh.length ? ` <span class="small">for ${esc([nick, ...m.sh].join(", ").replace(/, ([^,]*)$/, " and $1"))}</span>` : "";
-const RUMK = {move: "move", leave: "leave", bench: "bench", loan: "loan"};
+const RUMK = {move: "move", leave: "leave", bench: "bench", loan: "loan", contract: "contract"};
 function rumTxt(r) {
+  if (r.kind === "contract") return `under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`;
   if (r.kind === "leave") return `to leave ${esc(r.fr)}`;
   if (r.kind === "bench") return `to the bench at ${esc(r.fr)}`;
   if (r.kind === "loan") return `on loan to ${esc(r.to)}${r.fr ? " from " + esc(r.fr) : ""}`;
   return `linked with ${esc(r.to)}${r.fr ? ` (now ${esc(r.fr)})` : ""}`;
 }
 function rumState(r) {
+  if (r.state === "open" && r.kind === "contract") return `<span class="rst open">${r.stage === "denied" ? "denied" : "reported"}</span>`;
   if (r.state === "open") return `<span class="rst open">${r.stage === "agreed" ? "said to be agreed" : r.stage === "reported" ? "reported" : "rumour"}</span>`;
-  const t = {stale: "no news for 2+ months", happened: `happened ${day(r.hd)}`, elsewhere: `went to ${esc(r.went)} instead`, denied: "denied", dead: "talks ended"}[r.state] || esc(r.state);
+  const t = {stale: "no news for 2+ months", happened: `happened ${day(r.hd)}`, elsewhere: `went to ${esc(r.went)} instead`, denied: "denied", dead: "talks ended", left: `left ${esc(r.fr)} ${day(r.hd)}`, ended: "end date passed"}[r.state] || esc(r.state);
   return `<span class="rst ${r.state}">${t}</span>`;
 }
 const rumFee = r => r.lo == null ? "" : ` · ${({asking: "asking price", offer: "offer", agreed: "fee"})[r.fk] || "fee"} ${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}${r.fx ? ` (${esc(r.amt)})` : ""}`;
@@ -2107,13 +2118,13 @@ function period(d) {
 }
 function rumCard(it) {
   const rs = it.rs, r = rs[0], many = rs.length > 1, open = rumOpen(r);
-  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
+  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`, contract: `${rs.length} players under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
   // the note most of them share goes under the headline; anything different goes next to the player
   const notes = d3.rollups(rs, v => v.length, x => x.note || "").sort((a, b) => b[1] - a[1]), main = notes[0][0];
   const who = many ? `<p class="nwho">${rs.map(x => `<span>${nameOf(x)}${x.note && x.note !== main ? ` <small>(${esc(x.note.split(";")[0])})</small>` : ""}</span>`).join("")}</p>` : "";
-  const st = open ? ({agreed: "Said to be agreed", reported: "Reported", rumour: "Rumour"})[r.stage] || "Rumour" : rumState(r).replace(/<[^>]+>/g, "");
+  const st = open ? (r.kind === "contract" ? "Contract end" : ({agreed: "Said to be agreed", reported: "Reported", rumour: "Rumour"})[r.stage] || "Rumour") : rumState(r).replace(/<[^>]+>/g, "");
   const fee = r.lo != null ? `<span class="big">${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}</span><span class="lab">${({asking: "asking price", offer: "offer", agreed: "agreed fee"})[r.fk] || "fee"}${r.fx ? ` (${esc(r.amt)})` : ""}</span>` : "";
-  return `<article class="ncard nrum${open ? "" : " closed"}"><div><p class="nmeta"><span class="ntype">Rumour</span><time datetime="${r.said}">${esc(day(r.said))}</time>${certTag(r)}</p>`
+  return `<article class="ncard nrum${open ? "" : " closed"}"><div><p class="nmeta"><span class="ntype">${r.kind === "contract" ? "Contract" : "Rumour"}</span><time datetime="${r.said}">${esc(day(r.said))}</time>${certTag(r)}</p>`
     + `<h3 class="nhead">${head}</h3>${who}${main ? `<p class="nnote">${esc(main)}</p>` : ""}`
     + `<p class="nsrc">${rumBy(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
     + `<div class="nside"><span class="nstate${open ? " open" : ""}">${esc(st)}</span>${fee ? `<div style="margin-top:10px">${fee}</div>` : ""}</div></article>`;
@@ -2138,7 +2149,7 @@ function renderMarket() {
   const items = all.filter(it => (mnType === "all" || it.t === mnType) && (closed || it.t !== "rum" || rumOpen(it.rs[0]))
     && (!cert || CERTN[it.q] >= CERTN[cert]) && (!q || text(it).includes(q)));
   // the numbers on top
-  const R0 = MK.rumours || [], open = R0.filter(rumOpen), deals = feeDeals();
+  const R0 = MK.rumours || [], open = R0.filter(r => rumOpen(r) && r.kind !== "contract"), deals = feeDeals();
   const off = deals.map(ms => ms[0]).filter(m => { const c = feeBest(m); return c && c.st === "official" && c.lo != null; }).sort((a, b) => (feeBest(b).hi ?? feeBest(b).lo) - (feeBest(a).hi ?? feeBest(a).lo))[0];
   const wk = all.filter(it => it.d.length > 7 && ageDays(it.d) <= 7).length;
   $("#mnstats").innerHTML = [[open.length, open.length === 1 ? "open rumour" : "open rumours", "acc"], [deals.length, "deals with a reported fee"],
@@ -2157,14 +2168,14 @@ function rumoursHTML(k) {
   if (!MK) return "";
   const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
   const rs = (MK.rumours || []).filter(r => r.key === k && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
-  return rs.map(r => `<p class="rumr">${r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)} ${certTag(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
+  return rs.map(r => `<p class="rumr">${r.kind === "contract" ? "Contract end" : r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)} ${certTag(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
 }
 function availDetail(n, a) {
   const c = n.ct;
   if (a.k === "free") return c[0] ? `since ${mon(c[0])}` : "";
   if (a.k === "idle") return n.last ? `last ranked match ${mon(n.last)}` : "no ranked match on record";
   if (a.k === "benched") return `${esc(n.now)}${c[7] ? `, since ${mon(c[7])}` : ""}`;
-  if (a.k === "ending") return `${esc(n.now)}, ends ${mon(n.rep)}`;
+  if (a.k === "ending") return `${esc(n.now)}, ends ${mon(n.rep)}${repLow(n) ? " (low confidence)" : ""}`;
   if (a.k === "likely") return `${esc(n.now)}, ${pctTxt(n.p6)} in 6 months`;
   return esc(n.now);
 }
@@ -2221,9 +2232,9 @@ $("#avail").addEventListener("click", async ev => {
   }
   else if (b.id === "mreset" || b.dataset.mclear) { ["mq", "mamin", "mamax"].forEach(id => $("#" + id).value = ""); ["mkind", "mrole", "mreg"].forEach(id => $("#" + id).value = ""); $("#mlvl").value = "9999"; $("#msort").value = "lvl"; renderAvail(); }
   else if (b.id === "mcsv") {
-    const head = ["nickname", "name", "availability", "detail", "country", "valve_region", "team_or_last_team", "roles", "age", "best_team_rank", "best_team", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "reported_contract_source", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "availability", "detail", "country", "valve_region", "team_or_last_team", "roles", "age", "best_team_rank", "best_team", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "faceit_elo", "faceit_level", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(mRows.map(([n, a]) => [n.nick, n.name, AVK[a.k], availDetail(n, a).replace(/&amp;/g, "&"), NAME[n.cc] || "", vrsName(n.cc), n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.bteam, n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.rep, n.repSrc, n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(mRows.map(([n, a]) => [n.nick, n.name, AVK[a.k], availDetail(n, a).replace(/&amp;/g, "&"), NAME[n.cc] || "", vrsName(n.cc), n.now, roleTxt(n.roles), age(n.birth), n.best < 999 ? n.best : "", n.bteam, n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-market.csv"; document.body.append(a); a.click(); a.remove();
     $("#mmsg").textContent = `Downloaded ${mRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; leave chances are estimates.`;
