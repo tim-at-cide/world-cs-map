@@ -2,11 +2,11 @@ nick,liquipedia_page,country,nationality_source,status,team,roles,birthdate,valv
 1962,1962,ar,lp,free,Last: Dusty Roots,entry,1995-11-19,112
 abizz,Abizz,ar,lp,signed,ShindeN,support,2004-09-01,57
 AGL,AGL,ar,lp,unknown,Last: Procyon Team,,,121
-atarax1a,Atarax1a,ar,lp,signed,Isurus,awp,2002-03-01,90
+atarax1a,Atarax1a,ar,lp,free,Last: Isurus,awp,2002-03-01,90
 BK1,BK1,ar,lp,free,Last: Isurus,entry,1998-12-14,77
 buda,Buda,ar,lp,signed,BESTIA,entry,2003-02-24,22
-deco,Deco,ar,lp,signed,Isurus,entry,1997-09-12,90
-dott1,Dott1,ar,lp,signed,Isurus,rifler,2004-04-03,112
+deco,Deco,ar,lp,free,Last: Isurus,entry,1997-09-12,90
+dott1,Dott1,ar,lp,free,Last: Isurus,rifler,2004-04-03,112
 guty,Guty,ar,lp,signed,ShindeN,rifler,2005-02-28,57
 Hezz,Hezz,ar,lp,free,Last: Isurus,"igl, awp",2000-11-04,112
 ivz,Ivz,ar,lp,signed,ShindeN,awp,2003-04-22,57
@@ -28,7 +28,7 @@ relentless,Relentless,ar,lp,free,Last: ShindeN,"entry, anchor",2001-11-21,146
 reversive,Reversive,ar,lp,free,Last: KRÜ Esports,"igl, rifle",1992-07-15,90
 righi,Righi_(Argentinian_player),ar,lp,free,Last: ODDIK,rifle,2002-08-16,90
 roy,Roy,ar,lp,retired,,rifler,2003-12-18,121
-rzk,Rzk,ar,lp,signed,Isurus,rifler,2004-08-30,84
+rzk,Rzk,ar,lp,free,Last: Isurus,rifler,2004-08-30,84
 tom1jed,Tom1jed,ar,lp,signed,ShindeN,"igl, entry",2002-11-14,57
 tomaszin,Tomaszin,ar,lp,signed,MIBR,lurker,2004-02-15,12
 toto,,ar,lookup,signed,Hacha,,,112
@@ -74,7 +74,7 @@ TjP,TjP,au,lp,free,Last: Sashi Esport,rifle,2002-06-10,50
 tucks,Tucks,au,lp,staff,Ground Zero Gaming,coach,1996-08-18,87
 Valiance,Valiance_(Australian_player),au,lp,free,Last: SemperFi Esports,rifle,2000-10-11,40
 Vexite,Vexite,au,lp,signed,FlyQuest,rifle,2004-09-05,17
-vinhy,,au,lookup,signed,Abyssal,,,126
+vinhy,Vinhy,au,lp,signed,Team Abyssal,rifler,,126
 viridian,Viridian,au,lp,signed,Off Chops,rifle,2000-12-07,116
 vision,Vision,au,lp,signed,Ground Zero Gaming,rifler,2002-01-27,58
 void,Void,au,lp,free,Last: Mindfreak (Australian team),,2001-04-20,
@@ -82,7 +82,7 @@ zune,Zune,au,lp,signed,SemperFi Esports,"awp, rifle",2004-12-19,126
 sugaR,SugaR,az,lp,benched,Insilio,rifle,1999-01-19,37
 brutmonster,Brutmonster,ba,lp,signed,Hype Tech,awp,2001-08-20,43
 huNter-,HuNter-,ba,lp,signed,G2 Esports,"igl, lurk",1996-01-03,1
-NiKo,NiKo,ba,lp,signed,Team Falcons,entry,1997-02-16,1
+NiKo,NiKo,ba,lp,signed,Team Falcons,"igl, entry",1997-02-16,1
 simke,Simke,ba,lp,free,Last: Zero Tenacity,rifle,2004-06-11,43
 Chuckyy,Chuckyy,be,lp,signed,OG,awp,2002-01-28,65
 CrePoW,CrePoW,be,lp,signed,DETONATE,igl,2001-07-09,88
@@ -582,7 +582,7 @@ podi,Podi,fi,lp,signed,FOKUS,awp,2004-08-05,22
 puuha,Puuha,fi,lp,signed,Sangal Esports,igl,2007-01-11,40
 Sm1llee,Sm1llee,fi,lp,free,Last: JANO Esports,rifle,2002-12-31,63
 teme,Teme,fi,lp,free,Last: ENCE,rifle,2007-04-15,93
-uli,Uli,fi,lp,signed,HAVU,rifle,1997-11-28,82
+uli,Uli,fi,lp,free,Last: HAVU,rifle,1997-11-28,82
 xseveN,XseveN,fi,lp,free,Last: HAVU,rifle,1994-08-14,72
 yksjupe,Yksjupe,fi,lp,signed,G2 Ares,rifler,2006-09-09,107
 AdaMmMm,AdaMmMm,fr,lp,unknown,Last: Against All authority,,,148
@@ -1417,6 +1417,7 @@ cacan,Cacan,tr,lp,signed,Bushido Wildcats,rifle,2001-02-03,88
 cadnyx,Cadnyx,tr,lp,signed,Bushido Wildcats,rifle,2005-05-02,88
 Calyx,Calyx,tr,lp,free,Last: Eternal Fire,support,1998-07-27,5
 Cizzx,Cizzx,tr,lp,signed,Fire Flux Esports,igl,2001-02-22,131
+Ckanic,Ckanic,tr,lp,signed,Chaos Enforcers,rifle,2004-08-13,
 cyber,Cyber,tr,lp,signed,Misa Esports,rifler,2000-08-19,134
 darendeli,Darendeli,tr,lp,signed,Bushido Wildcats,entry,2004-07-29,88
 duggy,Duggy,tr,lp,free,Last: Fire Flux Esports,awp,2003-03-03,78
@@ -1439,7 +1440,7 @@ R4DYX,R4DYX,tr,lp,signed,Sangal Esports,awp,2008-11-04,40
 rim3,Rim3,tr,lp,signed,WRAITH PCIFIC,entry,2006-11-11,71
 scolleN,ScolleN,tr,lp,signed,WRAITH PCIFIC,rifle,2005-04-18,114
 soulfly,Soulfly,tr,lp,signed,Eternal Fire,rifle,2004-06-16,5
-souv,Souv,tr,lp,signed,Misa Esports,,,134
+souv,Souv,tr,lp,unknown,Last: Misa Esports,,,134
 swerzieN,SwerzieN,tr,lp,signed,Chaos Enforcers,rifle,2005-09-21,126
 Vej,Vej,tr,lp,signed,Bushido Wildcats,awp,2004-07-09,88
 Wicadia,Wicadia,tr,lp,signed,Aurora Gaming,rifle,2005-03-04,4
