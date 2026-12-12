@@ -40,7 +40,7 @@ alecc,Alecc,au,lp,free,,rifle,2003-07-09,112
 aliStair,AliStair,au,lp,signed,FlyQuest,awp,1998-04-07,17
 apocdud,Apocdud,au,lp,signed,Ground Zero Gaming,"igl, awp",1999-01-31,82
 asap,Asap,au,lp,signed,BC.Game Esports,rifle,2003-05-01,45
-blood,,au,lookup,signed,Abyssal,,,126
+blood,Blood,au,lp,signed,Team Abyssal,,,126
 BRACE,BRACE,au,lp,free,Last: VERTEX Esports Club,"igl, rifle",1999-08-17,58
 Crunchy,Crunchy,au,lp,unknown,Last: Mindfreak (Australian team),,,87
 damyo,Damyo,au,lp,signed,Off Chops,rifle,2001-07-03,82
@@ -51,13 +51,14 @@ dpr,Dpr,au,lp,retired,,rifler,2004-11-13,126
 Drox,Drox,au,lp,free,Last: Mindfreak (Australian team),rifler,2004-07-20,82
 foggers,Foggers,au,lp,signed,Rooster,rifle,2000-01-06,150
 Forleks,Forleks,au,lp,signed,Team Abyssal,rifle,2002-11-14,66
-gump,Gump,au,lp,free,Last: Mindfreak (Australian team),rifle,2003-12-29,112
+gump,Gump,au,lp,free,Last: Team Abyssal,rifle,2003-12-29,112
 Hatz,Hatz,au,lp,free,Last: Sashi Esport,entry,1998-06-20,105
 HaZR,HaZR,au,lp,signed,Ground Zero Gaming,rifle,2001-12-08,58
 INS,INS,au,lp,signed,FlyQuest,"igl, rifle",1998-09-22,17
 jks,Jks,au,lp,signed,FlyQuest,rifle,1995-12-12,8
 ju1ces,Ju1ces,au,lp,free,Last: Rooster,rifler,2002-10-18,134
 kairo,Kairo,au,lp,unknown,Last: Mindfreak (Australian team),,,87
+Kiyo,Kiyo,au,lp,free,Last: Team Abyssal,awp,2002-02-03,
 Liazz,Liazz,au,lp,signed,Off Chops,lurk,1997-08-30,17
 neo,,au,lookup,unknown,No ranked match since Apr 2026 (last: Skele),,,144
 Omichella,Omichella,au,lp,signed,Ground Zero Gaming,rifler,2002-01-27,103
@@ -1049,7 +1050,7 @@ tuxa,Tuxa,pt,lp,unknown,Last: SAW,,,126
 7kick,7kick,ro,lp,signed,SemperFi Esports,"rifle, awp",2005-02-03,26
 adamS,AdamS,ro,lp,signed,Sangal Esports,rifle,2001-06-22,26
 adeX,AdeX,ro,lp,free,Last: Alter Ego,awp,2000-12-03,92
-ADRON,ADRON,ro,lp,signed,Aimclub (Romanian team),rifle,2002-01-01,23
+ADRON,ADRON,ro,lp,free,Last: HYPERSPIRIT,rifle,2002-01-01,23
 Blytz,Blytz,ro,lp,signed,INFINITE,rifle,2000-06-23,35
 BRK,BRK,ro,lp,unknown,Last: INFINITE,,,130
 BTN,BTN,ro,lp,benched,Nexus Gaming,"igl, rifle",1989-05-24,23
@@ -1420,12 +1421,12 @@ Cizzx,Cizzx,tr,lp,signed,Fire Flux Esports,igl,2001-02-22,131
 Ckanic,Ckanic,tr,lp,signed,Chaos Enforcers,rifle,2004-08-13,
 cyber,Cyber,tr,lp,signed,Misa Esports,rifler,2000-08-19,134
 darendeli,Darendeli,tr,lp,signed,Bushido Wildcats,entry,2004-07-29,88
-duggy,Duggy,tr,lp,free,Last: Fire Flux Esports,awp,2003-03-03,78
+duggy,Duggy,tr,lp,signed,Banger Gang,awp,2003-03-03,78
 EMSTAR,EMSTAR,tr,lp,signed,Misa Esports,igl,1999-01-24,64
 eNs,ENs,tr,lp,free,Last: WRAITH PCIFIC,igl,2004-01-21,114
 Experative,Experative,tr,lp,free,Last: Life's A Game,igl,2000-02-14,144
 h0kz,H0kz,tr,lp,signed,Misa Esports,,,71
-hatex,Hatex,tr,lp,free,Last: Misa Esports,"igl, rifle",1997-01-08,
+hatex,Hatex,tr,lp,signed,Banger Gang,"igl, rifle",1997-01-08,
 imoRR,ImoRR,tr,lp,benched,Eternal Fire,"rifle, awp",1999-12-20,89
 jottAAA,JottAAA,tr,lp,signed,Eternal Fire,rifle,2002-07-15,4
 jresy,Jresy,tr,lp,signed,WRAITH PCIFIC,entry,2005-02-25,110
