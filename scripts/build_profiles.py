@@ -40,6 +40,13 @@ TRANSFER_DAYS = 120
 NOISE = re.compile(r"\b(team|esports?|gaming|club|gg|org|cs|cs2|csgo)\b")
 
 
+def strict_team_words(s: str) -> str:
+    """strict_team() with the spaces kept."""
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\(.*?\)", " ", s.replace("_", " "))
+    return re.sub(r"[^a-z0-9 ]", "", NOISE.sub(" ", s))
+
+
 def strict_team(s: str) -> str:
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\(.*?\)", " ", s.replace("_", " "))
@@ -124,10 +131,58 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
                 if len(cands) == 1:
                     series[cands[0]][d[:7]] = (rank, team)
 
+    # ---- who played for a Liquipedia team when: strict team name -> [(nicknames, start, end)].
+    # A loose name match to a Valve team (one name inside the other) only counts when someone in
+    # Valve's ranked roster played for the Liquipedia team then: otherwise HYPERSPIRIT got Spirit's
+    # rank, Team Quest FlyQuest's and Spartak SPARTA's (14 Dec 2026).
+    EARLY = date(1990, 1, 1)
+    page_nicks = defaultdict(set)
+    for i, n in enumerate(nodes):
+        for x in {n["nick"], n.get("vnick") or ""}:
+            if norm(x) and n["page"]:
+                page_nicks[n["page"]].add(norm(x))
+    lineups = defaultdict(list)
+    for page, sts in stints_by_player.items():
+        nicks = page_nicks.get(page, set()) | ({norm(page.split("_(")[0])} - {""})
+        for s in sts:
+            if s["type"] == "player":       # some current stints have no join date
+                lineups[strict_team(s["team"])].append((nicks, s["start"] or EARLY, s["end"] or today))
+    # some teams keep no roster on Liquipedia: then the player's profile gives his team now
+    for i, n in enumerate(nodes):
+        if n["status"] in ("signed", "benched") and n["now"]:
+            nicks = {norm(x) for x in (n["nick"], n.get("vnick") or "", (n["page"] or "").split("_(")[0])} - {""}
+            since = parse_date((n["contract"] or [""])[0]) if n["contract"] else None
+            lineups[strict_team(n["now"])].append((nicks, since or EARLY, today))
+
+    def shared(nt: str, roster, when: date) -> int:
+        """How many in a Valve roster played for the Liquipedia team nt within 45 days of `when`."""
+        valve = {norm(x) for x in roster} - {""}
+        pad = timedelta(days=45)
+        hit = set()
+        for nicks, start, end in lineups.get(nt, ()):
+            if start - pad <= when <= end + pad:
+                hit |= nicks & valve
+        return len(hit)
+
+    def abbrev(name: str) -> str:
+        """Nice Try -> nt, Young27 -> y27: how Valve shortens some team names."""
+        words = re.findall(r"[a-z]+|\d+", strict_team_words(name))
+        return "".join(w if w.isdigit() else w[0] for w in words)
+
+    def near_hit(nt: str, rows, when: date):
+        """The Valve team in `rows` whose name is close to nt and that shares the most players with it
+        (the higher-ranked one on a tie), or None when none shares a player."""
+        if len(nt) < 5:
+            return None
+        near = [(shared(nt, ro, when), -r, t) for r, _p, t, ro in rows if close_team(nt, strict_team(t))]
+        best = max((x for x in near if x[0] > 0), default=None)
+        return (-best[1], best[2]) if best else None
+
     # ---- the current team's rank in Valve's latest table, by team name
     team_rank = {}
     for rank, _pts, team, _roster in snaps.get(latest, []):
         team_rank.setdefault(strict_team(team), (rank, team))
+    latest_day = date.fromisoformat(latest) if latest else today
 
     def rank_of(name: str):
         """(rank, Valve's name) of a team in Valve's latest table, by name; or None."""
@@ -136,21 +191,27 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             return None
         if nt in team_rank:
             return team_rank[nt]
-        hits = {v for k, v in team_rank.items() if close_team(nt, k)}
-        return hits.pop() if len(hits) == 1 else None
+        return near_hit(nt, snaps.get(latest, []), latest_day)
 
     def current_rank(i: int, n: dict):
         if n["status"] not in ("signed", "benched"):
             return None
-        names = {n["now"]}
+        names = [n["now"]]                       # the team he plays for first, then the parent team on loan
         c = n["contract"]
-        if c and c[1] == "loan" and c[5]:
-            names.add(c[5])
+        if c and c[1] == "loan" and c[5] and c[5] != n["now"]:
+            names.append(c[5])
         for name in names:
             hit = rank_of(name)
             if hit:
                 return hit
+        # no team by that name in Valve's table: the Valve team he's on in the latest table, but only
+        # when another of his Liquipedia teammates is on it too (Valve's roster lags a move: SHiNE was
+        # still G2 Ares in Valve's 7 Dec table after joining HYPERSPIRIT on 2 Dec)
         last = series[i].get(latest[:7]) if latest else None
+        if last:
+            roster = next((ro for r, _p, t, ro in snaps[latest] if (r, t) == last), [])
+            if not any(shared(strict_team(name), roster, latest_day) >= 2 or abbrev(name) == strict_team(last[1]) for name in names):
+                return None
         return last
 
     # ---- per player: the current team's rank, and the contract estimate from data.json's
@@ -189,10 +250,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         nt = strict_team(team)
         rows = snaps[prev[-1]]
         hit = next(((r, t) for r, _p, t, _ro in rows if strict_team(t) == nt), None)
-        if not hit and len(nt) >= 5:
-            near = {(r, t) for r, _p, t, _ro in rows if close_team(nt, strict_team(t))}
-            hit = near.pop() if len(near) == 1 else None
-        return hit
+        return hit or near_hit(nt, rows, date.fromisoformat(prev[-1]))
 
     value, n_val = {}, 0
     for i, n in enumerate(nodes):
