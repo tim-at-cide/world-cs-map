@@ -224,6 +224,16 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .others .row{border-bottom-style:dashed}
 .trow .s.yr{font:600 13.5px "Archivo",sans-serif;color:var(--mut);white-space:nowrap}
 .trow .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+/* map panel, one player */
+.pvhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pvhead .meta{margin-top:2px}
+.pvav{margin:12px 0 4px}.pvav .av{display:inline-block;font:600 12.5px "Archivo",sans-serif;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 9px}
+.pvst .meta{font-size:14.5px;margin:2px 0}.pvst .meta p{margin:6px 0 0}
+.tstats.pvf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0 4px}.pvf div{padding:8px 10px;min-width:0}.pvf b{font-size:17px}.pvf span{font-size:12.5px;display:block}
+.pvact{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.pvlinks{margin:0 0 4px}
+aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.pvmore{margin:10px 0 4px}
 .tchips button small{opacity:.7;margin-left:4px}
 .tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 6px}
 .tstats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -958,17 +968,6 @@ const spellWhen = s => s[10] ? `${mon(s[1])} – now` : mon(s[1]) === mon(s[2]) 
 // the same team without him: its ranked matches 6 months either side of the spell that he wasn't in (s[11] = [matches, wins])
 const woR = s => s[11] && s[11][0] >= MINM ? s[11][1] / s[11][0] : null;
 const WONOTE = "Without him: the same team's Valve-ranked matches from 6 months before his first match to 6 months after his last (to now if he's still there) that he didn't play. The other players change too, so read it as a hint, not a measure of him.";
-function resultsHTML(n) {
-  const r = n.res; if (!r.length) return "";
-  const V = D.valve || {}, since = V.from ? mon(V.from) : "2024";
-  const hasWo = r[8].some(s => s[11]);
-  const main = r[8].find(s => s[3] >= MINM && woR(s) != null);
-  const rows = r[8].map(s => `<tr><td>${esc(s[0])}<small>${spellWhen(s)}</small></td><td class="n">${wl(s[4], s[3])}</td>${hasWo ? `<td class="n">${woR(s) == null ? "–" : `${winPct(s[4] / s[3])} / ${winPct(woR(s))}<small>${s[11][0]} without</small>`}</td>` : ""}<td class="n">${s[5] ? wl(s[6], s[5]) : "–"}</td><td class="n">${s[7] === -1 ? "" : rkTxt(s[7]) + " → "}${rkTxt(s[8])}${s[10] ? " now" : ""}${s[9] ? `<small>best ${rkTxt(s[9])}</small>` : ""}</td></tr>`).join("");
-  const w12 = winR(n), wAll = winR(n, 0);
-  return `<div class="figs"><div><b>${w12 == null ? "–" : winPct(w12)}</b><span>won, last<br>12 months (${r[4]})</span></div><div><b>${r[6] ? wl(r[7], r[6]) : "–"}</b><span>against top 30,<br>last 12 months</span></div><div><b>${wAll == null ? "–" : winPct(wAll)}</b><span>won since<br>${since} (${r[0]})</span></div>${main ? `<div title="${esc(WONOTE)}"><b>${winPct(main[4] / main[3])} / ${winPct(woR(main))}</b><span>${esc(main[0])} with him /<br>without him ⓘ</span></div>` : ""}</div>
-  <table class="res"><thead><tr><th>Team</th><th class="n">W–L</th>${hasWo ? `<th class="n" title="${esc(WONOTE)}">With / without</th>` : ""}<th class="n" title="Against teams in Valve's global top 30 at the time">Top 30</th><th class="n" title="The team's global rank before the first match with them, and after the last one (or now)">Team rank</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="small" style="margin-top:8px">${RESNOTE} Top 30: the opponent's place in Valve's global standings just before the match. Team rank: before their first match → after their last, and the best while they were on the ranked roster. Win shares need ${MINM}+ matches.${hasWo ? " " + WONOTE : ""} For his own stats, see <a href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">HLTV ↗</a>. Valve data, ${since} to ${mon(V.to)}.</p>`;
-}
 const cv = $("#cv"), ctx = cv.getContext("2d"), map = $("#map"), tip = $("#tip"), panel = $("#panel");
 let D, N = [], E = [], CL = [], NAME = {}, adj = [], vN = [], vE = [], qt, t = d3.zoomIdentity, k0 = 1;
 let sel = null, selE = null, ptab = "countries", lvl = 9999, minS = 0;
@@ -1209,6 +1208,7 @@ cv.addEventListener("click", ev => {
 });
 
 function select(n, zoomTo) {
+  if (sel !== n) pvAll = false;
   sel = n; selE = null; renderPanel(); draw();
   if (zoomTo) { setOpen(true); const [X0, Y0, X1, Y1] = viewBox(), k = Math.max(t.k, k0 * 3); d3.select(cv).transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate((X0 + X1) / 2 - k * n.x, (Y0 + Y1) / 2 - k * n.y).scale(k)); }
 }
@@ -1232,18 +1232,28 @@ function renderPanel() {
   }
   panel.innerHTML = tabs + body;
 }
+// the map's side panel for one player: who he is, where he stands, then who he has played with (the map's own story).
+// Kept short on purpose; stats live on HLTV, everything else on the full profile.
+let pvAll = false;
+const PVTOP = 8;
 function playerView(n) {
   const es = adj[n.i].filter(e => e.score >= minS).sort((a, b) => b.score - a.score);
+  const k = pKey(n), a = age(n.birth), av = avail(n), val = valShort(n), role = roleTxt(n.roles);
+  const who = [n.name ? esc(n.name) : "", a !== "" ? `${a}` : "", natTxt(n), role ? esc(role) : ""].filter(Boolean).join(" · ");
+  const rk = n.rank ? ["#" + n.rank, "team rank now"] : n.best < 999 ? ["#" + n.best, `best team rank, ${mon(n.bdate)}`] : ["–", "no ranked team"];
+  const facts = [rk, val ? [val === "free" ? "No fee" : esc(val), val === "free" ? "free agent" : "est. value"] : null].filter(Boolean);
+  const list = pvAll ? es : es.slice(0, PVTOP);
   panel.innerHTML = `<button type="button" class="back" data-back="1">← ${org ? esc(org.o.name) : "All players"}</button>
-  <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
-  <p><button type="button" class="btn pri" data-prof="${esc(pKey(n))}">Open full profile →</button></p>
-  <p class="meta">${esc(ST[n.status])}${n.now ? ": " + nowTeam(n) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
-  ${availHTML(n, false)}${faceitHTML(n)}
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${starBtn(pKey(n), n.nick)}${team.p.includes(n.i) ? `<button type="button" class="back" style="margin:0" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" style="margin:0" data-addteam="${n.i}">+ Add to my team</button>`}</div>
-  <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since ${D.valve && D.valve.from ? mon(D.valve.from) : "Apr 2024"}</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
-  ${n.earn ? `<p class="small">Prize money: $${n.earn.toLocaleString("en")}</p>` : ""}${n.page ? `<p class="small"><a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia profile ↗</a></p>` : `<p class="small">No Liquipedia page found</p>`}
-  ${n.res.length ? `<h3>Team results with them</h3>${resultsHTML(n)}` : ""}
-  <h3>Played with</h3>` + (es.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`);
+  <div class="pvhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2><p class="meta">${who}</p></div>${starBtn(k, n.nick)}</div>
+  ${av ? `<p class="pvav"><span class="av ${av.k}">${esc(AVK[av.k])}</span></p>` : ""}
+  <div class="pvst">${availHTML(n, false)}</div>
+  <div class="tstats pvf">${facts.map(([b, l]) => `<div><b title="${b.replace(/<[^>]+>/g, "")}">${b}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="pvact"><button type="button" class="btn pri" data-prof="${esc(k)}">Full profile →</button>${team.p.includes(n.i) ? `<button type="button" class="btn" data-view="team">In your five ✓</button>` : `<button type="button" class="btn" data-addteam="${n.i}">+ Add to my five</button>`}</div>
+  <p class="small pvlinks"><a href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>${n.page ? ` · <a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</p>
+  ${upcoming(n) ? faceitHTML(n) : ""}
+  <h3>Played with <span class="small">(${es.length} on the map)</span></h3>` + (list.map(e => { const o = e.a === n ? e.b : e.a; return `<button type="button" class="row" data-e="${E.indexOf(e)}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)}${e.now ? '<span class="tg">together now</span>' : ""}${isV(o) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s">${e.score}</span><span class="d">${esc(teamList(e))} · ${span(e)}</span></button>`; }).join("") || `<p class="meta">No shared lineups above the minimum score.</p>`)
+  + (es.length > list.length ? `<button type="button" class="back pvmore" data-pvall="1">Show all ${es.length}</button>` : "")
+  + (es.length ? `<p class="small">Score: how long and how recently they shared a roster. Click a name for the pair.</p>` : "");
 }
 function edgeView(n, e) {
   const o = e.a === n ? e.b : e.a;
@@ -1262,6 +1272,7 @@ panel.addEventListener("click", ev => {
   if (b.dataset.addteam) { addToTeam(+b.dataset.addteam); renderPanel(); }
   else if (b.dataset.view) setView(b.dataset.view);
   else if (b.dataset.ptab) { ptab = b.dataset.ptab; renderPanel(); }
+  else if (b.dataset.pvall) { pvAll = true; renderPanel(); }
   else if (b.dataset.back === "1") { sel = null; selE = null; renderPanel(); draw(); }
   else if (b.dataset.back === "2") { selE = null; renderPanel(); draw(); }
   else if (b.dataset.back === "t") { org = null; renderPanel(); draw(); }
