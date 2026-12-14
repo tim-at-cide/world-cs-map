@@ -14,7 +14,9 @@ Sources, in order of trust
 
 Players on the map: everyone in the Valve pro pool (on a Valve-ranked roster since
 2024), plus active free agents: Liquipedia lists them as active, they have no team,
-and they left a team in the last 12 months that a pro-pool player has played for.
+and they left a team in the last 12 months that a pro-pool player has played for,
+plus everyone on the current Liquipedia roster of a team a Valve pro-pool player has
+played for (academies and other teams that don't play Valve-ranked matches).
 
 Each player also gets contract details (team since, loan, benched since, the chance of
 leaving within 6 and 12 months, learned from Liquipedia roster history, and any publicly
@@ -55,6 +57,7 @@ BUILD_DIR = ROOT / "data" / "build"
 OUT = ROOT / "map" / "data.json"
 
 FREE_AGENT_WINDOW = 365     # days since leaving a team, for active free agents
+UPCOMING_MAX_ROSTER_DAYS = 365   # Up and coming: less than this much roster time in a whole career
 MIN_OVERLAP_DAYS = 14       # shorter shared roster time doesn't make a link
 STINT_GAP_DAYS = 31         # breaks shorter than this don't count as a new stint
 RECENT_DAYS = 365
@@ -489,6 +492,22 @@ def main() -> None:
         pool[page] = {"valve": None, "page": page}
         added += 1
     print(f"Active free agents added: {added:,}")
+
+    # players on a team's current Liquipedia roster, when a Valve pro-pool player has played
+    # for that team (Tim, 14 Dec 2026: academies like Vitality Academy were missing because
+    # they don't play Valve-ranked matches). Only teams from the Valve pool, so it doesn't snowball.
+    on_roster = 0
+    for page, sts in stints_by_player.items():
+        if page in pool or page in w_players:
+            continue
+        p = PEOPLE.get(page) or {}
+        if (p.get("type") or "player").lower() != "player":
+            continue
+        if not any(s["current"] and s["type"] == "player" and s["team"] in pro_teams and s["team"] not in w_teams for s in sts):
+            continue
+        pool[page] = {"valve": None, "page": page}
+        on_roster += 1
+    print(f"Players on the current roster of a pro-pool team added: {on_roster:,}")
     print(f"Women's circuit left out: {len(w_teams)} teams, {len(w_players):,} players ({w_out} were in the Valve pool); teams in data/build/womens_teams.txt")
 
     # ---- contracts: learned from every stint on a pro team since 2019 (contract_model.py)
@@ -860,7 +879,16 @@ def main() -> None:
                 reg[0], reg[1], country_pos.get(pid), dt.get("m"), dt.get("kd"), dt.get("hs"), dt.get("wr"),
                 dt.get("last") or "", elo_change(F["elo"].get(pid) or [], today), fp.get("since") or ""]
 
+    def roster_days(page):
+        """Days on player rosters over a whole career (stand-ins and benches count)."""
+        return sum(((s["end"] or today) - s["start"]).days for s in stints_by_player.get(page, [])
+                   if s["type"] == "player" and s["start"])
+
     def add_row(nick, cc, age, cat, ni, page, status, team, roles, pid, how):
+        # Up and coming is for players who have barely played in a team (Tim, 14 Dec 2026):
+        # Liquipedia players outside the pool with a year or more on rosters are left out
+        if cat == "lp" and page and roster_days(page) >= UPCOMING_MAX_ROSTER_DAYS:
+            return
         fnick = ((F["players"].get(pid) or {}).get("nick") or (ranked.get(pid) or ("",))[0]) if F and pid else ""
         if excluded & {x.lower() for x in (pid, fnick, page or "") if x}:
             return
@@ -942,7 +970,7 @@ def main() -> None:
     }
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     cats = Counter(r[3] for r in rows)
-    print(f"Talent radar: {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")
+    print(f"Talent radar (Up and coming): {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")
     linked = sum(1 for n in nodes if n["faceit"])
     with (BUILD_DIR / "faceit_review.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -967,7 +995,7 @@ def main() -> None:
         "regions": {cc: max(r.items(), key=lambda kv: kv[1])[0] for cc, r in regions.items()},
         "valve": vrs_summary,
         "stats": {"players": len(nodes), "matched": matched, "renamed_merged": len(alias), "valve_pool": len(valve),
-                  "free_agents_added": added, "natsrc": dict(src_count),
+                  "free_agents_added": added, "on_roster_added": on_roster, "natsrc": dict(src_count),
                   "links_lp": len(edges) - extra, "links_valve": extra, "faceit_linked": linked,
                   "contracts": est.n},
     }

@@ -8,7 +8,7 @@ A free, non-commercial fan project: a map of professional Counter-Strike players
 
 [`map/`](map/) – Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. `map/index.html` loads `map/data.json`; open it through a web server (or GitHub Pages) rather than straight from disk.
 
-Who is on it: everyone on a Valve top-150 roster since 2024, plus active free agents who left one of those teams in the last 12 months.
+Who is on it: everyone on a Valve top-150 roster since 2024, everyone on the current Liquipedia roster of a team those players have played for (academies and other teams outside Valve's ranking), plus active free agents who left one of those teams in the last 12 months.
 
 The home page is the map, behind a short intro with a player search and a player in the spotlight; click or press *Explore the map* to use it. Tabs: **Players**, with two lists: *Pro scene* (everyone in the pro scene now, a sortable table with one set of filters: availability, status, role, region, team level, age) and *Up and coming* (the best FACEIT players outside the pro pool and young players, from `map/radar.json`), each with CSV download; **Market News** (rumours and reported fees in one feed, each with its source and how certain it is); **Team Builder** (start from scratch, or fill in players from a real team; click an empty slot or press *Replace* to get ranked candidates with the reasons in words, plus familiarity, roles, Valve region and an estimated cost); and **Scouting** (players you're tracking, labelled by why they're on the list, with notes, side-by-side compare and CSV export; kept in your browser only).
 
