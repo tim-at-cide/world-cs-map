@@ -453,12 +453,15 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* scouting labels */
 .slabs{display:inline-flex;margin:0 0 14px}.slabs:empty{display:none}.slabs button[aria-pressed=true] .small{color:inherit;opacity:.75}
-select.slab{-webkit-appearance:none;appearance:none;font:600 13.5px "Archivo",sans-serif;color:var(--mut);background:var(--bg);border:1px dashed var(--line);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;max-width:100%}
-select.slab.target{color:#fff;background:var(--acc);border:1px solid var(--acc)}
-select.slab.radar{color:var(--ink);background:var(--land);border:1px solid var(--line)}
-select.slab.backup{color:var(--ink);border:1px solid var(--ink)}
-select.slab.prospect{color:light-dark(#1d6b4f,#6fd3a8);border:1px solid currentColor}
+select.slab,span.slab{-webkit-appearance:none;appearance:none;font:600 13.5px "Archivo",sans-serif;color:var(--mut);background:var(--bg);border:1px dashed var(--line);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;max-width:100%}
+.slab.target{color:#fff;background:var(--acc);border:1px solid var(--acc)}
+.slab.radar{color:var(--ink);background:var(--land);border:1px solid var(--line)}
+.slab.backup{color:var(--ink);border:1px solid var(--ink)}
+.slab.prospect{color:light-dark(#1d6b4f,#6fd3a8);border:1px solid currentColor}
 select.slab option{color:var(--ink);background:var(--bg)}
+span.slab{display:inline-block;cursor:default;white-space:nowrap}
+.sshare{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 14px}.sshare[hidden]{display:none}.sshare p{margin:3px 0 0}.sshare .acts{display:flex;flex-wrap:wrap;gap:8px}
+.snl{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.snl[hidden]{display:none}.snote{white-space:pre-wrap;font-size:14px;line-height:1.35;max-width:22em}
 .arow{display:flex;align-items:center;gap:10px}.arow>.row{flex:1;min-width:0}.arow .xl{font-size:13px;white-space:nowrap}
 .mgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:8px 36px;align-items:start}
 @media(max-width:1250px){.mgrid{grid-template-columns:minmax(0,1fr)}.feed{max-height:70dvh}}
@@ -734,9 +737,10 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="news" id="news"></div>
 </section>
 <section class="band slist" id="shortlist" hidden aria-label="Scouting">
-  <div class="vhead"><div><h2>Scouting</h2><p>Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. Saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it.</p></div></div>
+  <div class="vhead"><div><h2>Scouting</h2><p>Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. Saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it or share it as a link.</p></div></div>
+  <div class="sshare" id="sshared" hidden aria-live="polite"></div>
   <div class="seg2 slabs" id="slabs" role="group" aria-label="Show"></div>
-  <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear list</button><span id="smsg" aria-live="polite"></span></div>
+  <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="sshare">Copy link to this list</button><label class="small snl" id="snl" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> with my notes</label><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear list</button><span id="smsg" aria-live="polite"></span></div>
   <div id="cmp"></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="shr"></tr></thead><tbody id="sbody"></tbody></table></div>
 </section>
@@ -1729,7 +1733,7 @@ function setView(v, url) {
   if (FINDV.includes(v)) $("#findtip").textContent = FINDTIP[v];
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
   // leaving a profile drops its address, so Back and shared links stay right
-  if (url !== false && v !== "profile" && v !== "teamprof" && /(^|[#&])(player|view|teampage)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
+  if (url !== false && v !== "profile" && v !== "teamprof" && /(^|[#&])(player|view|teampage|scout)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
   else if (v === "pro") renderTable();
   else if (v === "upcoming") { loadRadar(); renderRadar(); }
@@ -1740,13 +1744,14 @@ function setView(v, url) {
 }
 document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => { compact(); setView(b.dataset.view); }));
 document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListener("click", () => setView(b.dataset.find)));
-// #player=key opens a profile, #teampage=name a team's profile, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
+// #player=key opens a profile, #teampage=name a team's profile, #scout=1&s=… a shared scouting list, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
 function route(push) {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
   if (q.has("teampage")) { compact(); openTeam(q.get("teampage"), push); return true; }
   if (q.get("view") === "map") { setView("map", false); enterExplore(true); return true; }
   if (q.has("org")) { setView("map", false); openOrgByName(q.get("org")); return true; }
+  if (q.has("scout")) { compact(); openScout(); return true; }
   if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
   return false;
 }
@@ -2114,7 +2119,7 @@ function renderBuilder() {
 
 // ================= Scouting list (was Shortlist) and notes: saved in this browser only, never sent anywhere =================
 // Kept under the old storage key pp-shortlist so earlier lists carry over. Each entry: k key, t date added, s radar snapshot, l label.
-// Saved rosters and shared lists wait for accounts (see CLAUDE.md).
+// Saved rosters wait for accounts (see CLAUDE.md). A list can be shared as a link, like a team: see scoutLink().
 let SL = [], NOTES = {};
 try { SL = JSON.parse(localStorage.getItem("pp-shortlist") || "[]"); NOTES = JSON.parse(localStorage.getItem("pp-notes") || "{}"); } catch (e) {}
 if (!Array.isArray(SL)) SL = [];
@@ -2638,39 +2643,95 @@ let cmpOpen = false, clearArmed = false;
 function slItem(x) {
   const n = KEY.get(x.k);
   if (n) { const r = R && n.fc[0] ? rAll.find(y => y.pid === n.fc[0]) : null;
-    return {k: x.k, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r, t: x.t, l: x.l}; }
+    return {k: x.k, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r, t: x.t, l: x.l, note: x.note}; }
   const r = radarRow(x.k), s = r || x.s || {nick: x.k};
-  return {k: x.k, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, t: x.t, l: x.l, where: s.where};
+  return {k: x.k, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, t: x.t, l: x.l, note: x.note, where: s.where};
 }
 const availWord = it => { if (!it.n) return it.where === "none" ? "Not on Liquipedia" : it.status ? ST[it.status] || it.status : "Outside the pro pool"; const a = avail(it.n); return a ? AVK[a.k] : ST[it.status]; };
+// ---- sharing a list: everything is in the link, like the Team Builder's; nothing is stored on a server
+// #scout=1&s=<entries>: entries joined by ",", each = label letter (t/r/b/p, "-" = none) + encodeURIComponent(key) [+ ":" + encodeURIComponent(note)]
+let SHARED = null;   // a list opened from a link: {items: [{k, l, note}], notes}
+const curList = () => SHARED ? SHARED.items : SL;
+const SLC = {target: "t", radar: "r", backup: "b", prospect: "p"};
+const scoutLink = (list, withNotes) => location.href.split("#")[0] + "#scout=1&s="
+  + list.map(x => (SLC[x.l] || "-") + encodeURIComponent(x.k) + (withNotes && (NOTES[x.k] || "").trim() ? ":" + encodeURIComponent(NOTES[x.k].trim().slice(0, 600)) : "")).join(",");
+function readScout(hash) {   // read by hand: URLSearchParams would decode the commas inside keys
+  const raw = (hash.slice(1).split("&").find(p => p.startsWith("s=")) || "").slice(2);
+  const back = Object.fromEntries(Object.entries(SLC).map(([l, c]) => [c, l]));
+  const seen = new Set(), items = [];
+  for (const e of raw.split(",")) {
+    if (e.length < 2) continue;
+    const [kp, np] = e.slice(1).split(":");
+    let k, note = "";
+    try { k = decodeURIComponent(kp); note = np ? decodeURIComponent(np) : ""; } catch (err) { continue; }
+    if (!k || seen.has(k)) continue;
+    seen.add(k); items.push({k, l: back[e[0]] || "", ...(note ? {note} : {})});
+  }
+  return items.slice(0, 300);
+}
+function openScout() {
+  const items = readScout(location.hash);
+  SHARED = {items, notes: items.some(x => x.note)};
+  cmpSel.clear(); cmpOpen = false; slFilter = "";
+  setView("scouting", false);
+  if (items.some(x => x.k.startsWith("fc:"))) loadRadar().then(() => { if (SHARED && document.body.dataset.view === "scouting") renderShortlist(); });
+}
+function closeScout(t) {
+  SHARED = null; cmpSel.clear(); cmpOpen = false; slFilter = "";
+  history.replaceState(null, "", location.href.split("#")[0] + "#view=scouting");
+  renderShortlist(); if (t) $("#smsg").textContent = t;
+}
+async function addShared() {
+  if (SHARED.items.some(x => x.k.startsWith("fc:"))) await loadRadar().catch(() => {});
+  let add = 0, lab = 0, nt = 0; const today = new Date().toISOString().slice(0, 10);
+  for (const x of SHARED.items) {
+    const mine = SL.find(y => y.k === x.k);
+    if (!mine) { SL.push({k: x.k, t: today, s: snapOf(x.k), ...(x.l ? {l: x.l} : {})}); add++; }
+    else if (!mine.l && x.l) { mine.l = x.l; lab++; }
+    if (x.note && !(NOTES[x.k] || "").trim()) { NOTES[x.k] = x.note; nt++; }
+  }
+  saveSL(); if (nt) saveNotes();
+  closeScout(`${add ? `Added ${add} ${add === 1 ? "player" : "players"} to your scouting list` : "They were all on your list already"}${lab ? `; labelled ${lab} you already had` : ""}${nt ? `; their notes copied to ${nt} ${nt === 1 ? "player" : "players"} you had no notes on` : ""}.`);
+}
+function renderSharedBanner() {
+  const bn = $("#sshared"); bn.hidden = !SHARED;
+  ["#sshare", "#snl", "#scsv", "#sclear"].forEach(id => { $(id).hidden = !!SHARED; });
+  if (!SHARED) { bn.innerHTML = ""; return; }
+  const n = SHARED.items.length, have = SHARED.items.filter(x => slHas(x.k)).length;
+  bn.innerHTML = n ? `<div><b>A scouting list shared with you</b> <span class="small">· ${n} ${n === 1 ? "player" : "players"}${have ? `, ${have} already on your list` : ""}${SHARED.notes ? ", with the sender's notes" : ""}</span>`
+      + `<p class="small">Nothing is saved until you add them. ☆ adds one player at a time; the labels and notes are the sender's.</p></div>`
+      + `<div class="acts">${have < n ? `<button type="button" class="btn pri" id="sadd">Add ${have ? "the other " + (n - have) : n === 1 ? "him" : "all " + n} to my list</button>` : ""}<button type="button" class="btn" id="sback">Back to my list</button></div>`
+    : `<div><b>This link has no players in it.</b> <span class="small">It may have been cut off when it was pasted.</span></div><div class="acts"><button type="button" class="btn" id="sback">Back to my list</button></div>`;
+}
 let slFilter = "";
 function renderShortlist() {
-  for (const k of [...cmpSel]) if (!slHas(k)) cmpSel.delete(k);
+  const L = curList(); renderSharedBanner();
+  for (const k of [...cmpSel]) if (!L.some(x => x.k === k)) cmpSel.delete(k);
   const ord = l => { const i = SLAB.findIndex(x => x[0] === l); return i < 0 ? SLAB.length : i; };
-  const cnt = {}; for (const x of SL) cnt[x.l || ""] = (cnt[x.l || ""] || 0) + 1;
+  const cnt = {}; for (const x of L) cnt[x.l || ""] = (cnt[x.l || ""] || 0) + 1;
   if (slFilter && !cnt[slFilter]) slFilter = "";
-  $("#slabs").innerHTML = SL.length ? [["", "All"], ...SLAB, ...(cnt[""] && Object.keys(cnt).length > 1 ? [["none", "No label"]] : [])].filter(([v]) => !v || cnt[v === "none" ? "" : v])
-    .map(([v, t]) => `<button type="button" data-slf="${v}" aria-pressed="${slFilter === v}">${esc(t)} <span class="small">${v ? cnt[v === "none" ? "" : v] : SL.length}</span></button>`).join("") : "";
-  const list = SL.filter(x => !slFilter || (slFilter === "none" ? !x.l : x.l === slFilter)).sort((a, b) => ord(a.l) - ord(b.l));
+  $("#slabs").innerHTML = L.length ? [["", "All"], ...SLAB, ...(cnt[""] && Object.keys(cnt).length > 1 ? [["none", "No label"]] : [])].filter(([v]) => !v || cnt[v === "none" ? "" : v])
+    .map(([v, t]) => `<button type="button" data-slf="${v}" aria-pressed="${slFilter === v}">${esc(t)} <span class="small">${v ? cnt[v === "none" ? "" : v] : L.length}</span></button>`).join("") : "";
+  const list = L.filter(x => !slFilter || (slFilter === "none" ? !x.l : x.l === slFilter)).sort((a, b) => ord(a.l) - ord(b.l));
   const items = list.map(slItem);
-  $("#scount").textContent = SL.length ? `${SL.length} ${SL.length === 1 ? "player" : "players"}${list.length < SL.length ? `, ${list.length} shown` : ""}${cmpSel.size ? `, ${cmpSel.size} ticked` : ""}` : "";
+  $("#scount").textContent = L.length ? `${L.length} ${L.length === 1 ? "player" : "players"}${list.length < L.length ? `, ${list.length} shown` : ""}${cmpSel.size ? `, ${cmpSel.size} ticked` : ""}` : "";
   $("#scmp").disabled = cmpSel.size < 2; $("#scmp").textContent = cmpOpen && cmpSel.size >= 2 ? "Hide comparison" : `Compare${cmpSel.size >= 2 ? ` ${cmpSel.size}` : ""}`;
-  $("#scsv").disabled = !SL.length; $("#sclear").disabled = !SL.length;
-  $("#shr").innerHTML = ["Compare", "", "Player", "Why on the list", "Availability", "Team", "Role", "Age", "Notes"].map((l, i) => `<th${[7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
+  $("#scsv").disabled = !SL.length; $("#sclear").disabled = !SL.length; $("#sshare").disabled = !SL.length;
+  $("#shr").innerHTML = ["Compare", "", "Player", "Why on the list", "Availability", "Team", "Role", "Age", SHARED ? (SHARED.notes ? "Their notes" : "") : "Notes"].map((l, i) => `<th${[7].includes(i) ? ' class="n"' : ""}><span class="small" style="display:block;padding:12px 8px;white-space:nowrap">${l}</span></th>`).join("");
   $("#sbody").innerHTML = items.map(it => `<tr class="sl"><td class="cb"><input type="checkbox" data-cmp="${esc(it.k)}" ${cmpSel.has(it.k) ? "checked" : ""} ${!cmpSel.has(it.k) && cmpSel.size >= 4 ? "disabled" : ""} aria-label="Compare ${esc(it.nick)}"></td>`
     + `<td class="ad">${starBtn(it.k, it.nick)}</td>`
     + `<td class="pn">${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}${it.name ? `<small>${esc(it.name)}</small>` : !it.n ? `<small>up and coming</small>` : ""}</td>`
-    + `<td class="lb">${labelSel(it.k)}</td>`
+    + `<td class="lb">${!SHARED ? labelSel(it.k) : it.l ? `<span class="slab ${it.l}">${esc(slabName(it.l))}</span>` : `<span class="small">No label</span>`}</td>`
     + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
     + `<td class="tn" title="${esc(it.team)}">${it.n ? nowTeam(it.n) : esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
-    + `<td class="nt">${noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
-    || `<tr><td class="none" colspan="9"><div class="empty">Your scouting list is empty. Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it. They're kept in this browser, with your notes.</div></td></tr>`;
+    + `<td class="nt">${SHARED ? (it.note ? `<div class="snote">${esc(it.note)}</div>` : "") : noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
+    || (SHARED ? `<tr><td class="none" colspan="9"><div class="empty">No players to show.</div></td></tr>` : "") || `<tr><td class="none" colspan="9"><div class="empty">Your scouting list is empty. Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it. They're kept in this browser, with your notes.</div></td></tr>`;
   renderCompare();
 }
 function renderCompare() {
   const el = $("#cmp");
   if (!cmpOpen || cmpSel.size < 2) { el.innerHTML = ""; return; }
-  const its = SL.filter(x => cmpSel.has(x.k)).map(slItem);
+  const its = curList().filter(x => cmpSel.has(x.k)).map(slItem);
   if (!R && its.some(it => it.n ? it.n.fc.length : true)) loadRadar().then(() => { if (cmpOpen) renderCompare(); });
   const pair = (a, b) => { if (!a.n || !b.n) return null; return pairOf.get(eKey(a.n.i, b.n.i)) || null; };
   const row = (label, f) => `<tr><th scope="row">${label}</th>${its.map(it => `<td>${f(it) || "–"}</td>`).join("")}</tr>`;
@@ -2692,7 +2753,7 @@ function renderCompare() {
     + row("Team won, 12 mo", it => n_(it, n => n.res.length && n.res[4] ? `${winR(n) == null ? "" : winPct(winR(n)) + " "}<span class="small">${wl(n.res[5], n.res[4])} in ranked matches</span>` : ""))
     + row("Vs top 30, 12 mo", it => n_(it, n => n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""))
     + row("Played with the others", it => its.filter(o => o !== it).map(o => { const e = pair(it, o); return e ? `${esc(o.nick)}: ${durTxt(e.months)} on ${esc(teamList(e))}` : ""; }).filter(Boolean).join("<br>"))
-    + row("Your notes", it => esc(NOTES[it.k] || "").replace(/\n/g, "<br>"))
+    + row(SHARED ? "Their notes" : "Your notes", it => esc(SHARED ? it.note || "" : NOTES[it.k] || "").replace(/\n/g, "<br>"))
     + `</tbody></table></div>`;
 }
 $("#shortlist").addEventListener("change", ev => {
@@ -2704,6 +2765,15 @@ $("#shortlist").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.id !== "sclear" && clearArmed) { clearArmed = false; $("#sclear").textContent = "Clear list"; }
   if (b.dataset.slf != null) { slFilter = b.dataset.slf; renderShortlist(); }
+  else if (b.id === "sadd") addShared();
+  else if (b.id === "sback") closeScout();
+  else if (b.id === "sshare") {   // the players shown (a label filter shares just those), with labels; notes only if ticked
+    const L = SL.filter(x => !slFilter || (slFilter === "none" ? !x.l : x.l === slFilter)), withN = $("#snotes").checked;
+    const url = scoutLink(L, withN);
+    const what = `${L.length} ${L.length === 1 ? "player" : "players"}${slFilter ? ` labelled ${slFilter === "none" ? "No label" : slabName(slFilter)}` : ""}${withN ? ", with your notes" : ""}`;
+    const done = () => { $("#smsg").textContent = `Link copied: ${what}. Whoever opens it sees the list and can add it to theirs.${url.length > 4000 ? " It's a long link; some apps cut long links, so check that it opens." : ""}`; };
+    navigator.clipboard.writeText(url).then(done).catch(() => { $("#smsg").textContent = "Copy this link: " + url; });
+  }
   else if (b.id === "scmp") { cmpOpen = !cmpOpen; renderShortlist(); }
   else if (b.id === "sclear") {
     if (!clearArmed) { clearArmed = true; b.textContent = "Click again to clear (notes stay)"; return; }
