@@ -12,6 +12,8 @@ Writes
                     region for each country (VRS)
   map/careers.json  loaded with the first profile: every Liquipedia roster stint, and
                     the team's Valve rank in each monthly table the player was on
+  map/teams.json    loaded with the map's team search: per team that a map player has played for,
+                    everyone else (not on the map) on its Liquipedia rosters
   map/market.json   loaded with the Market tab: Liquipedia transfers of the last 120 days, the
                     reported fees and the rumours (build_fees.py, from data/transfers/)
 
@@ -269,6 +271,30 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
     (root / "map" / "careers.json").write_text(json.dumps({"updated": out["updated"], "vrs_date": latest, "p": careers},
                                                           ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    # ---- teams: everyone not on the map who was on the roster of a team a map player has played for. The map's
+    #      team search lists the pool players from careers.json and these under them, linked to Liquipedia.
+    on_map = {n["page"] for n in nodes if n["page"]}
+    pool_teams = {s[0] for c in careers.values() for s in c["s"]}
+    rosters = defaultdict(list)
+    for page, sts in stints_by_player.items():
+        if page in on_map:
+            continue
+        person = people.get(page) or {}
+        nick = person.get("id") or page.split("_(")[0].replace("_", " ")
+        for s in sts:
+            t = team_name(s["team"])
+            if t not in pool_teams or not s["start"]:
+                continue
+            if s["end"] and not s["current"] and (s["end"] - s["start"]).days < 7:
+                continue
+            flag = "loan" if (s.get("loanedto") or LOAN_ROLE.search(s["role"] or "")) else "temp" if TEMP_ROLE.search(s["role"] or "") else ""
+            cc = country_code(person.get("nationality") or s.get("nat") or "") or ""
+            # [nickname, country, Liquipedia page ("" = the nickname), from, to ("" = now), "p" player / "s" staff, role, loan or temp]
+            rosters[t].append([nick, cc, "" if page.replace("_", " ") == nick else page, ym(s["start"]), "" if s["current"] else ym(s["end"]),
+                               "p" if s["type"] == "player" else "s", s["role"] or "", flag])
+    (root / "map" / "teams.json").write_text(json.dumps({"updated": out["updated"], "t": dict(sorted(rosters.items()))},
+                                                        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     # ---- the Market: recent transfers of map players or into and out of Valve top-150 teams
     top = {strict_team(t) for r, _p, t, _ro in snaps.get(latest, []) if r <= vrs_top}
     node_of = {}
@@ -318,6 +344,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
               # rumoured moves, newest first: state open / stale / happened / elsewhere / denied / dead
               "rumours": F["rumours"]}
     (root / "map" / "market.json").write_text(json.dumps(market, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Teams: {sum(len(v) for v in rosters.values()):,} roster stints of people outside the pool on {len(rosters):,} teams")
     print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}; Market: {len(feed):,} transfers since {cutoff}")
     print(f"Value: estimate for {n_val:,} signed players; {vcheck['in']} of {vcheck['n']} reported fees inside their band")
     for d in vcheck["deals"]:

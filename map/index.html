@@ -215,6 +215,16 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .sres button:hover,.sres button.on{background:var(--land)}
 .sres small{color:var(--mut);font-size:13px}
 .sres p{margin:8px;color:var(--mut);font-size:14px}
+.sres .sgh{margin:8px 8px 2px;font:700 11.5px "Archivo",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.sres .tic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--land);border:1px solid var(--line);font:800 10.5px "Archivo",sans-serif;color:var(--mut);letter-spacing:-.02em;overflow:hidden}
+.msres{right:auto;width:min(380px,calc(100% - 16px))}
+.hsearch{position:relative}.hsearch .sres{left:0;right:0;text-align:left}
+.trow{grid-template-columns:minmax(0,1fr) auto;text-decoration:none}
+.others{margin-top:14px}.others summary{cursor:pointer;font:700 15px "Archivo",sans-serif;padding:6px 0}
+.others .row{border-bottom-style:dashed}
+.trow .s.yr{font:600 13.5px "Archivo",sans-serif;color:var(--mut);white-space:nowrap}
+.trow .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.tchips button small{opacity:.7;margin-left:4px}
 .tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 6px}
 .tstats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tstats b{display:block;font:800 21px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -544,7 +554,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   .controls{gap:8px;padding-top:8px;padding-bottom:8px;padding-left:12px;padding-right:12px}
   .controls #q{flex:1 1 calc(100% - 120px);width:auto;order:1}
   .controls .mfil{display:inline-flex;order:2;min-height:44px}
-  .controls:not(.open)>:not(#q):not(.mfil):not(.chips):not(.pop):not(datalist){display:none}
+  .controls:not(.open)>:not(#q):not(.mfil):not(.chips):not(.pop):not(.msres){display:none}
   .controls .chips{order:7;flex-basis:100%}.controls .chips:empty{display:none}
   .controls .seg{width:100%}.controls .seg button{flex:1;padding:7px 4px;font-size:13.5px;white-space:nowrap}
   .controls #cnt{font-size:13.5px}
@@ -590,8 +600,8 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <main class="stage">
   <div class="map" id="map">
 <div class="band controls">
-  <input type="search" id="q" list="names" placeholder="Find a player" autocomplete="off" aria-label="Find a player">
-  <datalist id="names"></datalist>
+  <input type="search" id="q" placeholder="Find a player or team" autocomplete="off" aria-label="Find a player or team" role="combobox" aria-expanded="false" aria-controls="qres" aria-autocomplete="list">
+  <div class="sres msres" id="qres" role="listbox" aria-label="Players and teams" hidden></div>
   <button type="button" class="btn mfil" id="mfil" aria-expanded="false">Filters</button>
   <button type="button" class="btn" id="cbtn" aria-expanded="false" aria-controls="pop">Countries ▾</button>
   <div class="chips" id="chips"></div>
@@ -625,7 +635,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
       <p class="eyebrow"><i></i>Counter-Strike 2 · the pro scene on one map</p>
       <h1>Every pro, and everyone they've played with.</h1>
       <p class="lede">Each dot is a pro player, grouped by country. Each line is two players who shared a roster. <span id="hlede"></span></p>
-      <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" list="names" placeholder="Search a player, e.g. donk" autocomplete="off" aria-label="Search a player"><button type="submit" class="btn pri">Show on map</button></form>
+      <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" placeholder="A player or team, e.g. donk or Vitality" autocomplete="off" aria-label="Search a player or team" role="combobox" aria-expanded="false" aria-controls="hqres" aria-autocomplete="list"><button type="submit" class="btn pri">Show on map</button><div class="sres" id="hqres" role="listbox" aria-label="Players and teams" hidden></div></form>
       <div class="hcta"><button type="button" class="btn" id="explore">Explore the map →</button><button type="button" class="btn" data-go-view="avail">Who's available now</button></div>
       <dl class="hstats" id="hstats"></dl>
       <div class="spot" id="spot" aria-live="polite"></div>
@@ -983,7 +993,6 @@ function boot(d, x) {
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
   for (const n of N) n.deg = adj[n.i].length;
-  $("#names").innerHTML = N.map(n => `<option value="${esc(n.nick)}">`).join("");
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
@@ -1072,11 +1081,13 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   const nb = new Set(); if (sel) { nb.add(sel); for (const e of adj[sel.i]) { nb.add(e.a); nb.add(e.b); } }
+  const tm = !sel && org ? org.M : null;   // a team picked in the search: its players stay lit, lines from that team light up
+  if (tm) for (const n of tm.keys()) nb.add(n);
   ctx.lineCap = "round";
   const wk = Math.pow(Math.min(1, k / k0), 0.4);
   for (const e of vE) {
-    const on = sel && (e.a === sel || e.b === sel);
-    if (sel && !on) { ctx.strokeStyle = rgba(col.ink, 0.025); ctx.lineWidth = 0.6; }
+    const on = tm ? org.E.has(e) : sel && (e.a === sel || e.b === sel);
+    if ((sel || tm) && !on) { ctx.strokeStyle = rgba(col.ink, 0.025); ctx.lineWidth = 0.6; }
     else if (on) { ctx.strokeStyle = rgba(e === selE ? col.ink : col.acc, e === selE ? 1 : 0.35 + e.score / 160); ctx.lineWidth = (e === selE ? 3.5 : 1 + e.score / 30) * Math.max(0.7, wk); }
     else { ctx.strokeStyle = rgba(col.ink, 0.04 + e.score / 100 * 0.22); ctx.lineWidth = (0.4 + e.score / 70) * wk; }
     const [x1, y1] = P(e.a), [x2, y2] = P(e.b);
@@ -1086,13 +1097,14 @@ function draw() {
   for (const n of vN) {
     const [x, y] = P(n); const r = rad(n);
     if (x < -r || x > W + r || y < -r || y > H + r) continue;
-    ctx.globalAlpha = sel && !nb.has(n) ? 0.16 : 1;
+    ctx.globalAlpha = (sel || tm) && !nb.has(n) ? 0.16 : 1;
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
     if (HOLLOW.has(n.status)) { ctx.fillStyle = col.bg; ctx.fill(); ctx.strokeStyle = col.off; ctx.lineWidth = Math.min(1.8, 0.6 + r / 4); ctx.stroke(); }
     else { ctx.fillStyle = n.status === "free" ? col.acc : col.ink; ctx.fill(); if (r > 2.5) { ctx.strokeStyle = col.bg; ctx.lineWidth = 1; ctx.stroke(); } }
   }
   ctx.globalAlpha = 1;
   if (sel) { const [x, y] = P(sel); ctx.beginPath(); ctx.arc(x, y, rad(sel) + 5, 0, 7); ctx.strokeStyle = col.acc; ctx.lineWidth = 2.5; ctx.stroke(); }
+  else if (tm) for (const [n, a] of tm) if (a.now && isV(n)) { const [x, y] = P(n); ctx.beginPath(); ctx.arc(x, y, rad(n) + 4, 0, 7); ctx.strokeStyle = col.acc; ctx.lineWidth = 2.2; ctx.stroke(); }
   labels(W, H, nb);
 }
 const FLAGC = {"ae":["#00843d","#e0242b"],"al":["#e41e20","#e41e20"],"ar":["#74acdf","#f6b40e"],"at":["#c8102e","#c8102e"],"au":["#2a4aa0","#e4002b"],"az":["#00b5e2","#ef3340"],"ba":["#1f3fa8","#fecb00"],"be":["#fdda24","#ef3340"],"bg":["#00966e","#d62612"],"br":["#009739","#fedd00"],"by":["#c8313e","#4aa657"],"ca":["#d80621","#d80621"],"ch":["#da291c","#da291c"],"cl":["#1f4fb0","#d52b1e"],"cn":["#ee1c25","#ffde00"],"co":["#fcd116","#1f4fa0"],"cz":["#1f5596","#d7141a"],"de":["#ffce00","#dd0000"],"dk":["#c8102e","#c8102e"],"ee":["#0072ce","#0072ce"],"es":["#c60b1e","#f1bf00"],"fi":["#1f4f9c","#1f4f9c"],"fr":["#1f4aa8","#ce1126"],"gb":["#1f3f9a","#c8102e"],"ge":["#e8112d","#e8112d"],"gr":["#0d5eaf","#0d5eaf"],"gt":["#4997d0","#4997d0"],"hk":["#de2910","#de2910"],"hr":["#e8112d","#2a2aa0"],"hu":["#ce2939","#477050"],"id":["#ce1126","#ce1126"],"ie":["#169b62","#ff883e"],"il":["#0038b8","#0038b8"],"in":["#ff9933","#138808"],"iq":["#ce1126","#007a3d"],"ir":["#239f40","#da0000"],"is":["#1f5fa8","#dc1e35"],"jo":["#ce1126","#007a3d"],"kg":["#e8112d","#ffef00"],"kz":["#00afca","#fec50c"],"lb":["#ed1c24","#00a651"],"lt":["#fdb913","#006a44"],"lu":["#00a1de","#ed2939"],"lv":["#9e3039","#9e3039"],"md":["#1f56b8","#ffd200"],"me":["#c40308","#d4af37"],"mk":["#ce2028","#f9d616"],"mn":["#c4272f","#1f5fa8"],"mx":["#006847","#ce1126"],"my":["#2a2a9a","#cc0001"],"nl":["#ae1c28","#21468b"],"no":["#ba0c2f","#1f3f8b"],"nz":["#1f3f9a","#c8102e"],"pe":["#d91023","#d91023"],"pk":["#11603e","#11603e"],"pl":["#dc143c","#dc143c"],"ps":["#007a3d","#ce1126"],"pt":["#046a38","#da291c"],"ro":["#1f3f9f","#fcd116"],"rs":["#c6363c","#1f4a86"],"ru":["#1f4fb0","#d52b1e"],"se":["#006aa7","#fecc00"],"sk":["#1f5ab2","#ee1c25"],"th":["#3b3880","#a51931"],"tr":["#e30a17","#e30a17"],"tw":["#fe0000","#1f1fa5"],"ua":["#0057b7","#ffd700"],"us":["#2a4ea0","#b31942"],"uy":["#1f4fb8","#fcd116"],"uz":["#0099b5","#1eb53a"],"ve":["#1f3f9d","#ffcc00"],"xk":["#244aa5","#d0a650"],"za":["#007749","#ffb81c"]};
@@ -1117,14 +1129,15 @@ function labels(W, H, nb) {
   }
   for (const n of vN) { const [x, y] = P(n); const r = rad(n); if (r >= 4 && x > 0 && x < W && y > 0 && y < H) boxes.push({x0:x - r, x1:x + r, y0:y - r, y1:y + r}); }
   ctx.font = '600 13px "Archivo",sans-serif';
-  let cand = sel ? [sel, ...[...nb].filter(n => n !== sel).sort((a, b) => b.tier - a.tier)] : [...vN].sort((a, b) => b.tier - a.tier).slice(0, Math.round(22 * Math.pow(k / k0, 1.6)) + 8);
+  const tm = !sel && org ? org.M : null;
+  let cand = sel ? [sel, ...[...nb].filter(n => n !== sel).sort((a, b) => b.tier - a.tier)] : tm ? [...tm.keys()].filter(isV).sort((a, b) => tm.get(b).now - tm.get(a).now || b.tier - a.tier) : [...vN].sort((a, b) => b.tier - a.tier).slice(0, Math.round(22 * Math.pow(k / k0, 1.6)) + 8);
   for (const n of cand) {
     const [x, y] = P(n); const r = rad(n); if (x < 0 || x > W || y < 0 || y > H) continue;
     const w = ctx.measureText(n.nick).width;
     const opts = [[x + r + 4, y], [x - r - 4 - w, y], [x - w / 2, y - r - 10], [x - w / 2, y + r + 10]];
     for (const o of opts) { const [lx, ly] = o;
       const b = {x0:lx - 2, x1:lx + w + 2, y0:ly - 8, y1:ly + 8};
-      if (!free(b) && !(sel && nb.has(n) && opts.indexOf(o) === opts.length - 1)) continue;
+      if (!free(b) && !(((sel && nb.has(n)) || (tm && tm.get(n).now)) && opts.indexOf(o) === opts.length - 1)) continue;
       boxes.push(b);
       ctx.strokeStyle = col.bg; ctx.lineWidth = 3.5; ctx.strokeText(n.nick, lx, ly);
       ctx.fillStyle = n === sel ? col.acc : col.ink; ctx.fillText(n.nick, lx, ly); break;
@@ -1173,6 +1186,7 @@ cv.addEventListener("click", ev => {
     selE = e; tip.style.opacity = 0; renderPanel(); draw(); setOpen(true); keepInView(sel); return;
   }
   if (sel) { sel = null; selE = null; renderPanel(); draw(); }
+  else if (org) { org = null; renderPanel(); draw(); }
 });
 
 function select(n, zoomTo) {
@@ -1185,6 +1199,7 @@ const span = e => { const a = e.teams.map(x => x[1]).sort()[0], b = e.teams.map(
 function renderPanel() {
   if (sel && selE) return edgeView(sel, selE);
   if (sel) return playerView(sel);
+  if (org) return orgView();
   const tabs = `<div class="ptabs" role="group" aria-label="Lists">${[["countries","Countries"],["duos","Strongest duos"],["free","Free agents"]].map(([k, l]) => `<button type="button" data-ptab="${k}" aria-pressed="${ptab === k}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (ptab === "countries") {
@@ -1200,7 +1215,7 @@ function renderPanel() {
 }
 function playerView(n) {
   const es = adj[n.i].filter(e => e.score >= minS).sort((a, b) => b.score - a.score);
-  panel.innerHTML = `<button type="button" class="back" data-back="1">← All players</button>
+  panel.innerHTML = `<button type="button" class="back" data-back="1">← ${org ? esc(org.o.name) : "All players"}</button>
   <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
   <p><button type="button" class="btn pri" data-prof="${esc(pKey(n))}">Open full profile →</button></p>
   <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
@@ -1230,6 +1245,9 @@ panel.addEventListener("click", ev => {
   else if (b.dataset.ptab) { ptab = b.dataset.ptab; renderPanel(); }
   else if (b.dataset.back === "1") { sel = null; selE = null; renderPanel(); draw(); }
   else if (b.dataset.back === "2") { selE = null; renderPanel(); draw(); }
+  else if (b.dataset.back === "t") { org = null; renderPanel(); draw(); }
+  else if (b.dataset.tteam) { toggleOrgTeam(b.dataset.tteam); }
+  else if (b.dataset.orgcopy) { const u = location.href.split("#")[0] + "#org=" + encodeURIComponent(org.on.size === 1 ? [...org.on][0] : org.o.name); navigator.clipboard?.writeText(u).then(() => { b.textContent = "Link copied ✓"; }).catch(() => prompt("Copy this link", u)); }
   else if (b.dataset.go) select(N[+b.dataset.go], true);
   else if (b.dataset.n) select(N[+b.dataset.n], true);
   else if (b.dataset.cc) { toggleC(b.dataset.cc); }
@@ -1257,13 +1275,160 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
 document.querySelectorAll(".flt").forEach(b => b.addEventListener("click", () => {
   const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? sts.add(b.dataset.st) : sts.delete(b.dataset.st); apply(); renderPanel(); }));
 $("#min").addEventListener("input", ev => { minS = +ev.target.value; $("#minv").textContent = minS; apply(); renderPanel(); });
-$("#q").addEventListener("change", ev => findOnMap(ev.target.value));
 function findOnMap(q) {
   const v = q.trim().toLowerCase(); if (!v) return false;
   const n = N.find(x => x.nick.toLowerCase() === v) || N.find(x => x.nick.toLowerCase().startsWith(v)) || N.find(x => x.name.toLowerCase().includes(v)); if (!n) return false;
+  showPlayer(n); return true;
+}
+function showPlayer(n) {
   if (!exploring()) enterExplore(false);
-  if (!isV(n)) { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
-  select(n, true); return true;
+  org = null; if (!isV(n)) showAll();
+  select(n, true);
+}
+// clears every map filter so whoever was searched for is on the map
+function showAll() { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
+
+// ================= Teams: everyone in the pool who has played for an organization =================
+// From the Liquipedia stints in careers.json (loaded the first time someone searches). An organization is a team plus
+// its academy or youth teams (Team Vitality + Vitality Academy, MOUZ + MOUZ NXT, Team Falcons + Falcons Force), grouped
+// by the name without "Team", "Esports", "Gaming" and the youth words; each team can be switched off in the panel.
+const YOUTHW = "academy|junior|junio|youth|young|nxt|next|rising|talent|force|prospects?|future";
+const isYouth = t => new RegExp(`\\b(${YOUTHW})\\b`, "i").test(t);
+const orgCore = t => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(new RegExp(`\\b(${YOUTHW}|team|e-?sports?|gaming|gg|cs|cs2|csgo)\\b`, "g"), " ").replace(/[^a-z0-9]+/g, " ").trim() || t.toLowerCase();
+// short names people type for teams whose full name is longer
+const TALIAS = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", tyloo: "tyloo"};
+let ORGS = null, org = null, TEAMS = null, teamsP = null;
+// map/teams.json: per team, everyone else (not on the map) on its Liquipedia rosters; loaded with the search
+const loadTeams = () => teamsP || (teamsP = fetch("teams.json").then(r => r.ok ? r.json() : null).then(d => (TEAMS = (d && d.t) || {})).catch(() => (TEAMS = {})));
+const loadSearch = () => Promise.all([loadCareers(), loadTeams()]).then(() => buildOrgs());   // org: the team shown on the map {o, on: Set of team names, M: Map node → stints, E: Set of lit lines}
+function buildOrgs() {
+  if (ORGS || !CAR) return ORGS;
+  const byTeam = new Map();
+  for (const n of N) { const c = CAR[pKey(n)]; if (c) for (const s of c.s) { if (!byTeam.has(s[0])) byTeam.set(s[0], new Map()); const m = byTeam.get(s[0]); if (!m.has(n)) m.set(n, []); m.get(n).push(s); } }
+  const g = new Map();
+  for (const [t, m] of byTeam) { const k = orgCore(t); if (!g.has(k)) g.set(k, []); g.get(k).push({t, m, now: [...m.values()].some(ss => ss.some(s => !s[2] && s[3] === "p"))}); }
+  ORGS = [...g].map(([core, teams]) => {
+    teams.sort((a, b) => isYouth(a.t) - isYouth(b.t) || b.now - a.now || b.m.size - a.m.size);
+    const all = new Set(teams.flatMap(x => [...x.m.keys()]));
+    return {core, name: teams[0].t, teams, n: all.size, now: teams.some(x => x.now), key: (teams.map(x => x.t).join(" ") + " " + core).toLowerCase()};
+  }).sort((a, b) => b.n - a.n);
+  return ORGS;
+}
+function matchOrgs(q) {
+  q = q.trim().toLowerCase(); if (!q || !buildOrgs()) return [];
+  const qc = TALIAS[q.replace(/[^a-z0-9]/g, "")] || orgCore(q);
+  return ORGS.map(o => { const names = o.teams.map(x => x.t.toLowerCase());
+    const r = names.includes(q) || o.core === qc ? 0 : names.some(t => t.startsWith(q)) || o.core.startsWith(qc) ? 1 : o.key.includes(q) || (qc.length > 2 && o.core.includes(qc)) ? 2 : -1;
+    return [r, o]; }).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || b[1].now - a[1].now || b[1].n - a[1].n).slice(0, 6);
+}
+// put a team on the map; only: the one team typed in full (e.g. Vitality Academy), else the whole organization
+function showOrg(o, only) {
+  if (!exploring()) enterExplore(false);
+  sel = null; selE = null;
+  const one = only && o.teams.find(x => x.t.toLowerCase() === only.toLowerCase() && x !== o.teams[0]);
+  org = {o, on: new Set(one ? [one.t] : o.teams.map(x => x.t))};
+  orgSets();
+  if ([...org.M.keys()].some(n => !isV(n))) showAll();
+  renderPanel(); setOpen(true);
+  requestAnimationFrame(() => fit([...org.M.keys()].filter(isV), 600));
+}
+function orgSets() {
+  const M = new Map();
+  for (const x of org.o.teams) if (org.on.has(x.t)) for (const [n, ss] of x.m) { if (!M.has(n)) M.set(n, {ss: [], now: false, staff: false}); const a = M.get(n); for (const s of ss) a.ss.push([x.t, ...s.slice(1)]); }
+  for (const a of M.values()) { a.ss.sort((p, q) => (p[1] || "").localeCompare(q[1] || "")); a.now = a.ss.some(s => !s[2] && s[3] === "p"); a.staff = a.ss.some(s => s[3] === "s"); a.player = a.ss.some(s => s[3] === "p"); a.end = a.ss.some(s => !s[2]) ? "9999" : a.ss.map(s => s[2]).sort().at(-1); }
+  // lines lit: pairs of its players whose shared roster was one of the teams switched on (roster names can differ a little from career names)
+  const yes = new Set([...org.on].map(t => t.toLowerCase())), youth = new Set([...org.on].map(isYouth));
+  const teamOn = new Map(), on = t => { if (!teamOn.has(t)) teamOn.set(t, yes.has(t.toLowerCase()) || (orgCore(t) === org.o.core && youth.has(isYouth(t)))); return teamOn.get(t); };
+  org.M = M; org.E = new Set(E.filter(e => M.has(e.a) && M.has(e.b) && e.teams.some(x => on(x[0]))));
+}
+function toggleOrgTeam(t) {
+  if (org.on.has(t)) { if (org.on.size > 1) org.on.delete(t); } else org.on.add(t);
+  orgSets(); renderPanel(); draw();
+}
+const yy = s => s ? s.slice(0, 4) : "now";
+// where he is now: the team, or e.g. "free agent (last: BC.Game)"
+const whereNow = n => { const last = /^last:/i.test(n.now || ""); return esc(n.now && !last && (n.status === "signed" || n.status === "benched") ? n.now : ST[n.status].toLowerCase() + (n.now ? ` (${last ? "last: " + n.now.replace(/^last:\s*/i, "") : n.now})` : "")); };
+function orgView() {
+  const o = org.o, M = org.M, multi = o.teams.length > 1, rows = [...M].map(([n, a]) => ({n, a}));
+  const now = rows.filter(r => r.a.now).sort((p, q) => (p.a.ss.filter(s => !s[2]).map(s => s[1]).sort()[0] || "").localeCompare(q.a.ss.filter(s => !s[2]).map(s => s[1]).sort()[0] || ""));
+  const staff = rows.filter(r => !r.a.player && r.a.staff).sort((p, q) => q.a.end.localeCompare(p.a.end));
+  const past = rows.filter(r => !r.a.now && r.a.player).sort((p, q) => q.a.end.localeCompare(p.a.end) || q.n.tier - p.n.tier);
+  const row = ({n, a}, cur) => {
+    const ss = a.ss.filter(s => cur ? !s[2] : true), first = ss[0][1], last = ss.some(s => !s[2]) ? "" : ss.map(s => s[2]).sort().at(-1);
+    const yrs = yy(first) === yy(last) ? yy(first) : `${yy(first)}–${last ? yy(last).slice(2) : "now"}`;
+    const tags = [...new Set(ss.map(s => s[3] === "s" ? (s[4] || "staff") : s[6] === "temp" ? "stand-in" : s[6] === "loan" ? "on loan" : !s[2] && s[5] ? "benched" : "").filter(Boolean))];
+    const where = multi ? [...new Set(ss.map(s => s[0]))].join(", ") + " · " : "";
+    const when = ss.length === 1 ? `${mon(first)} – ${last ? mon(last) : "now"}` : `${ss.length} spells, ${mon(first)} – ${last ? mon(last) : "now"}`;
+    return `<button type="button" class="row trow" data-n="${n.i}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}${tags.map(t => `<span class="tg">${esc(t.toLowerCase())}</span>`).join("")}${isV(n) ? "" : ' <span class="small">(filtered out)</span>'}</span><span class="s yr">${yrs}</span><span class="d">${esc(where)}${when}${cur ? (n.roles ? ` · ${esc(roleTxt(n.roles))}` : "") : ` · now: ${whereNow(n)}`}</span></button>`;
+  };
+  // people outside the pool on the same rosters (teams.json), one row per person
+  const oth = new Map();
+  for (const t of org.on) for (const r of (TEAMS || {})[t] || []) { const k = r[2] || r[0]; if (!oth.has(k)) oth.set(k, {r, ss: []}); oth.get(k).ss.push([t, ...r.slice(3)]); }
+  const others = [...oth.values()].map(x => { x.ss.sort((p, q) => p[1].localeCompare(q[1])); x.end = x.ss.some(s => !s[2]) ? "9999" : x.ss.map(s => s[2]).sort().at(-1); return x; })
+    .sort((p, q) => q.end.localeCompare(p.end) || p.r[0].localeCompare(q.r[0]));
+  const othRow = ({r, ss, end}) => {
+    const first = ss[0][1], last = end === "9999" ? "" : end, yrs = yy(first) === yy(last) ? yy(first) : `${yy(first)}–${last ? yy(last).slice(2) : "now"}`;
+    const tags = [...new Set(ss.map(s => s[3] === "s" ? (s[4] || "staff") : s[5] === "temp" ? "stand-in" : s[5] === "loan" ? "on loan" : "").filter(Boolean))];
+    const where = multi ? [...new Set(ss.map(s => s[0]))].join(", ") + " · " : "";
+    return `<a class="row trow" href="${lpUrl(r[2] || r[0].replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>${r[1] ? `<span class="fl">${flag(r[1])}</span> ` : ""}${esc(r[0])}${tags.map(t => `<span class="tg">${esc(t.toLowerCase())}</span>`).join("")}</span><span class="s yr">${yrs}</span><span class="d">${esc(where)}${mon(first)} – ${last ? mon(last) : "now"} · Liquipedia ↗</span></a>`;
+  };
+  const nc = new Set(rows.map(r => r.n.cc)).size, sec = (h, list, cur) => list.length ? `<h3>${h} <span class="small">(${list.length})</span></h3>${list.map(r => row(r, cur)).join("")}` : "";
+  panel.innerHTML = `<button type="button" class="back" data-back="t">← All players</button>
+  <h2>${esc(org.on.size === 1 ? [...org.on][0] : o.name)}</h2><p class="meta">Everyone who has played for ${multi && org.on.size > 1 ? "the organization" : "the team"}, from Liquipedia rosters.${multi ? " Switch its teams on or off:" : ""}</p>
+  ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tteam="${esc(x.t)}" aria-pressed="${org.on.has(x.t)}">${esc(x.t)}<small>${x.m.size}</small></button>`).join("")}</div>` : ""}
+  <div class="figs"><div><b>${past.length + now.length}</b><span>players<br>in the pool</span></div><div><b>${now.length}</b><span>on the<br>roster now</span></div><div><b>${nc}</b><span>${nc === 1 ? "country" : "countries"}</span></div></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-orgcopy="1">Copy link</button></p>
+  ${sec("On the roster now", now, true)}${sec("Coaches and staff", staff, false)}${sec("Played for it before", past, false)}
+  ${rows.length ? "" : `<p class="meta">No one in the pool with these teams switched on.</p>`}
+  ${others.length ? `<details class="others"><summary>Others on its rosters, not in the pool (${others.length})</summary><p class="small">Older and lower-tier players, coaches and staff. Not on the map; each links to Liquipedia.</p>${others.map(othRow).join("")}</details>` : TEAMS ? "" : `<p class="small">Loading the rest of its rosters…</p>`}
+  <p class="small" style="margin-top:12px">Lit lines on the map: pairs who played together there. Ringed: the roster now. The lists above are players in the pool (the Valve pro pool and active free agents); academy and youth teams are grouped by name. Data: <a href="https://liquipedia.net/counterstrike/" target="_blank" rel="noopener">Liquipedia</a> (CC-BY-SA 3.0).</p>`;
+}
+function openOrgByName(name) {
+  return loadSearch().then(() => { const o = (matchOrgs(name)[0] || [])[1]; if (o) showOrg(o, name); return !!o; });
+}
+
+// ================= The search on the landing page and on the map: players and teams in one list =================
+function searchHTML(q) {
+  const v = q.trim(); if (!v) return "";
+  const ps = N.map(n => { const s = n.nick.toLowerCase(), l = v.toLowerCase(); return [s === l ? 0 : s.startsWith(l) ? 1 : s.includes(l) ? 2 : n.name.toLowerCase().includes(l) ? 3 : -1, n]; })
+    .filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].best - b[1].best).slice(0, 6);
+  // teams first when they match better than the best player (a whole team name against a player's real name, say)
+  const om = matchOrgs(v), os = om.map(x => x[1]), teamsFirst = om.length && (!ps.length || om[0][0] < ps[0][0] || (om[0][0] === 0 && ps[0][0] > 0));
+  const pH = ps.length ? `<p class="sgh">Players</p>` + ps.map(([, n]) => `<button type="button" role="option" data-sp="${n.i}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b> <small>${esc(n.now || ST[n.status])}</small></span><small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small></button>`).join("") : "";
+  const tH = os.length ? `<p class="sgh">Teams</p>` + os.map(o => { const one = o.teams.find(x => x.t.toLowerCase() === v.toLowerCase() && x !== o.teams[0]); return `<button type="button" role="option" data-so="${esc(o.core)}" data-only="${one ? esc(one.t) : ""}"><span class="tic" aria-hidden="true">${esc((one ? one.t : o.name).replace(/^team /i, "").slice(0, 2).toUpperCase())}</span><span><b>${esc(one ? one.t : o.name)}</b>${!one && o.teams.length > 1 ? ` <small>+ ${esc(o.teams.slice(1).map(x => x.t).join(", "))}</small>` : ""}</span><small>${(one ? one.m.size : o.n)} in the pool</small></button>`; }).join("")
+    : ORGS ? "" : `<p class="sgh">Teams</p><p>Loading teams…</p>`;
+  const html = teamsFirst ? tH + pH : pH + tH;
+  return html || `<p>No player or team by that name on the map</p>`;
+}
+function searchBox(inp, box) {
+  const open = o => { box.hidden = !o; inp.setAttribute("aria-expanded", o); };
+  const place = () => { if (box.classList.contains("msres")) box.style.left = inp.offsetLeft + "px"; };
+  const show = () => { const h = searchHTML(inp.value); if (!h) return open(false); box.innerHTML = h; place(); open(true); };
+  const go = b => {
+    open(false); inp.blur();
+    if (b.dataset.sp != null) { const n = N[+b.dataset.sp]; inp.value = n.nick; showPlayer(n); }
+    else { const o = ORGS.find(x => x.core === b.dataset.so); inp.value = b.dataset.only || o.name; showOrg(o, b.dataset.only); }
+  };
+  inp.addEventListener("focus", () => loadSearch().then(() => { if (document.activeElement === inp && inp.value.trim()) show(); }));
+  inp.addEventListener("input", () => { inp.setCustomValidity(""); show(); });
+  inp.addEventListener("keydown", ev => {
+    const bs = [...box.querySelectorAll("button")], cur = bs.findIndex(b => b.classList.contains("on"));
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !box.hidden && bs.length) { ev.preventDefault(); bs.forEach(b => b.classList.remove("on")); const n = bs[(cur + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]; n.classList.add("on"); n.scrollIntoView({block: "nearest"}); }
+    else if (ev.key === "Enter") { ev.preventDefault(); submit(); }
+    else if (ev.key === "Escape") open(false);
+  });
+  // Enter or the button: the highlighted row, else the first one; teams load first if they haven't yet
+  const submit = () => {
+    if (!inp.value.trim()) return;
+    const pickIt = () => { const h = searchHTML(inp.value); box.innerHTML = h; const bs = [...box.querySelectorAll("button")], b = bs.find(x => x.classList.contains("on")) || bs[0];
+      if (b) go(b); else { open(false); inp.setCustomValidity("No player or team by that name on the map"); inp.reportValidity(); } };
+    if (box.querySelector("button.on")) return go(box.querySelector("button.on"));
+    if (ORGS) pickIt(); else loadSearch().then(pickIt);
+  };
+  box.addEventListener("pointerdown", ev => ev.preventDefault());
+  box.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) go(b); });
+  inp.addEventListener("blur", () => setTimeout(() => open(false), 120));
+  return submit;
 }
 
 // ================= The landing page: the map behind an intro, a player in the spotlight =================
@@ -1273,7 +1438,7 @@ function enterExplore(refit) {
   if (refit) requestAnimationFrame(() => fit(vN, 700));
 }
 function goHome() {
-  setView("map"); stopSpot(); sel = null; selE = null; setOpen(false); renderPanel();
+  setView("map"); stopSpot(); sel = null; selE = null; org = null; setOpen(false); renderPanel();
   document.body.classList.remove("explore"); window.scrollTo({top: 0});
   requestAnimationFrame(() => { fit(vN, 600); startSpot(); });
 }
@@ -1307,9 +1472,8 @@ function updHome() {
 }
 $("#brand").addEventListener("click", goHome);
 $("#explore").addEventListener("click", () => enterExplore(true));
-$("#hsearch").addEventListener("submit", ev => { ev.preventDefault(); if (!findOnMap($("#hq").value)) { $("#hq").setCustomValidity("No player by that name on the map"); $("#hq").reportValidity(); } });
-$("#hq").addEventListener("input", ev => ev.target.setCustomValidity(""));
-$("#hq").addEventListener("change", ev => { if (N.some(n => n.nick.toLowerCase() === ev.target.value.trim().toLowerCase())) findOnMap(ev.target.value); });
+const heroGo = searchBox($("#hq"), $("#hqres")); searchBox($("#q"), $("#qres"));
+$("#hsearch").addEventListener("submit", ev => { ev.preventDefault(); heroGo(); });
 $("#scrollcue").addEventListener("click", () => $("#home").scrollIntoView({behavior: reduced() ? "auto" : "smooth"}));
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-go-view]"); if (b) setView(b.dataset.goView); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && spotT) spotNext(); });
@@ -1366,6 +1530,7 @@ function route(push) {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
   if (q.get("view") === "map") { setView("map", false); enterExplore(true); return true; }
+  if (q.has("org")) { setView("map", false); openOrgByName(q.get("org")); return true; }
   if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
   return false;
 }
