@@ -158,6 +158,61 @@ def read_stints(squad: list[dict], P: dict, today: date) -> dict[str, list[dict]
     return stints_by_player
 
 
+def profile_stints(stints_by_player: dict, P: dict, squad: list[dict], transfers: list[dict], today: date) -> list[str]:
+    """Some team pages don't store their roster (e.g. WhiteBIT Academy), so their players
+    have no current stint and the team is missing from careers, team search and team
+    profiles. When an active player's profile names such a team as his team now, add an
+    open stint on it, starting at his latest move there (transfer table, or the roster
+    row that sent him there). A move within the team to "Inactive" benches him."""
+    stored = {s["pagename"] for s in squad
+              if s.get("pagename") and not parse_date(s.get("leavedate"))
+              and (s.get("status") or "").lower() in ("active", "inactive", "")}
+    key = lambda t: team_name(t).strip().lower()
+    arrive, bench = defaultdict(list), defaultdict(list)    # (player, team) -> dates
+    for t in transfers:
+        if t.get("namespace", 0) != 0 or not t.get("player"):
+            continue
+        d = parse_date(t.get("date"))
+        if not d or d > today:
+            continue
+        who, frm, to = t["player"].replace(" ", "_"), key(t.get("fromteam")), key(t.get("toteam"))
+        if not to:
+            continue
+        if frm != to:
+            arrive[(who, to)].append(d)
+        elif re.search(r"inactive|bench", str(t.get("role2") or ""), re.I):
+            bench[(who, to)].append(d)
+    for s in squad:
+        d = parse_date(s.get("leavedate"))
+        if d and s.get("newteam") and s.get("link") and d <= today:
+            arrive[(s["link"].replace(" ", "_"), key(s["newteam"]))].append(d)
+    added = []
+    for page, p in P.items():
+        team = p.get("teampagename") or ""
+        if (not team or team in NOT_TEAMS or team in stored
+                or (p.get("status") or "").lower() != "active" or (p.get("type") or "").lower() != "player"):
+            continue
+        sts = stints_by_player.get(page, [])
+        if any(s["current"] for s in sts):
+            continue
+        k = (page, key(team))
+        start = max(arrive.get(k, []), default=None)
+        if not start:
+            continue    # no date for the move: leave him as the profile says, without a stint
+        inactive = max((d for d in bench.get(k, []) if d >= start), default=None)
+        stints_by_player[page].append({
+            "team": team, "type": "player",
+            "start": start, "end": today, "play_end": inactive or today,
+            "status": "inactive" if inactive else "active",
+            "current": True, "benched": inactive is not None,
+            "role": "", "id": p.get("id") or page.split("_(")[0],
+            "inactive": inactive, "loanedto": "", "leave": None,
+            "nat": p.get("nationality") or "", "rough": False, "profile": True,
+        })
+        added.append(f"{page} → {team_name(team)} since {start}" + (f", benched {inactive}" if inactive else ""))
+    return added
+
+
 # --------------------------------------------------------------- countries
 
 COUNTRY_OVERRIDES = {
@@ -274,6 +329,10 @@ def main() -> None:
     P = {p["pagename"]: p for p in lp_players}
     P_ROSTER: dict[str, dict] = {}
     stints_by_player = read_stints(squad, P, today)
+    transfers = load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else []
+    from_profiles = profile_stints(stints_by_player, P, squad, transfers, today)
+    print(f"Open stints added from player profiles (team page stores no roster): {len(from_profiles)}")
+    (BUILD_DIR / "profile_stints.txt").write_text("\n".join(sorted(from_profiles)) + "\n", encoding="utf-8")
 
     # Liquipedia only fills the player table for pages with the newer profile box.
     # Older and lower-tier players exist only in roster rows, which still carry the
@@ -445,7 +504,6 @@ def main() -> None:
     for s in squad:
         if s.get("newteamtemplate") and s.get("newteam"):
             tmpl.setdefault(s["newteamtemplate"].lower(), s["newteam"])
-    transfers = load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else []
     tidx = transfer_index(transfers, norm, norm_team, parse_date)
 
     # ---- FACEIT (data/faceit/, from scripts/fetch_faceit.py)
