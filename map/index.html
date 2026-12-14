@@ -409,6 +409,24 @@ details.ask[open]>summary{margin-bottom:10px}
 .ask .row{grid-template-columns:minmax(0,1fr) auto}
 textarea.note{width:100%;min-height:110px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
 textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+/* team profile */
+.tlnk{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.tlnk:hover{color:var(--acc);text-decoration-color:currentColor}
+.ptable td.tn .tlnk{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.tprof .tchips{margin:-6px 0 14px}
+.trost h4{font:700 13.5px "Archivo",sans-serif;color:var(--mut);margin:16px 0 2px}
+.trh,.trr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.05fr) minmax(0,1fr) minmax(0,.9fr) 40px;gap:4px 12px;align-items:center}
+.trh{font:600 12.5px "Archivo",sans-serif;color:var(--mut);padding:0 0 6px;border-bottom:1px solid var(--line)}
+.trr{padding:7px 0;border-bottom:1px solid var(--line)}
+.trr.st{grid-template-columns:minmax(0,1fr)}
+.trn .lnk{padding:0}.trn small,.trx small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
+.trn .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.trm,.trv{font-size:14px;font-variant-numeric:tabular-nums}
+.trx{display:block;padding:7px 0;border-bottom:1px dashed var(--line);text-decoration:none;color:inherit;font-weight:600}.trx:hover{color:var(--acc)}
+.tprof .pcard h4{font:700 13.5px "Archivo",sans-serif;color:var(--mut);margin:14px 0 4px}.tprof .pcard h4:first-child{margin-top:0}
+.mvl{font-size:14px;margin:0 0 6px}.mvl .lnk{font-size:14px;padding:0}.mvl>.small:first-child{display:inline-block;min-width:5.2em}
+@media(max-width:600px){.trh{display:none}.trr{grid-template-columns:minmax(0,1fr) 40px;gap:2px 10px}.trr .trn{grid-column:1}.trr .star{grid-column:2;grid-row:1}
+  .trr .tra,.trr .trm,.trr .trv{grid-column:1;font-size:13.5px}.trr [data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px}}
 /* market */
 .mgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px;align-items:start}
 .mgrid2 h2{font:800 22px "Archivo",sans-serif;font-stretch:110%;margin:4px 0 12px}
@@ -713,6 +731,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="tablewrap"><table class="ptable"><thead><tr id="shr"></tr></thead><tbody id="sbody"></tbody></table></div>
 </section>
 <section class="band profile" id="profile" hidden aria-label="Player profile"></section>
+<section class="band profile tprof" id="teamprof" hidden aria-label="Team profile"></section>
 <section class="band builder" id="builder" hidden aria-label="Team Builder">
   <div class="vhead">
     <div><h2>Team Builder</h2><p>Click an empty slot and pick from ranked candidates: strong players first, in the role you need, who know the rest of your five. <b>Replace</b> swaps a player out.</p></div>
@@ -853,13 +872,13 @@ function availHTML(n, big) {
   const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
   let line;
   if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.${idleFree(n) ? ` No Valve-ranked match ${n.last ? "since " + mon(n.last) : "on record"}${R ? " and no recent FACEIT match" : ""}, so he may not be looking.` : ""}`;
-  else if (n.status === "staff") line = `Coach or staff${n.now ? ` at ${esc(n.now)}` : ""}.`;
+  else if (n.status === "staff") line = `Coach or staff${n.now ? ` at ${teamBtn(n.now)}` : ""}.`;
   else if (n.status === "retired") line = "Inactive or retired, going by Liquipedia.";
   else if (n.status === "unknown") line = `Status unclear${n.now ? `: ${esc(n.now)}` : ""}.`;
-  else if (c[1] === "loan") line = `On loan from ${esc(c[5])}${c[0] ? `, playing for ${esc(n.now)} since ${mon(c[0])}` : c[6] ? ` to ${esc(c[6])}` : ""}.`;
-  else if (c[1] === "trial") line = `On trial or standing in at ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
-  else if (c[1] === "benched" || n.status === "benched") line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}, benched${c[7] ? ` since ${mon(c[7])}` : ""}.`;
-  else line = `On ${esc(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
+  else if (c[1] === "loan") line = `On loan from ${teamBtn(c[5])}${c[0] ? `, playing for ${teamBtn(n.now)} since ${mon(c[0])}` : c[6] ? ` to ${esc(c[6])}` : ""}.`;
+  else if (c[1] === "trial") line = `On trial or standing in at ${teamBtn(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
+  else if (c[1] === "benched" || n.status === "benched") line = `On ${teamBtn(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}, benched${c[7] ? ` since ${mon(c[7])}` : ""}.`;
+  else line = `On ${teamBtn(n.now)}${c[0] ? ` since ${mon(c[0])}` : ""}.`;
   let more = "";
   if (n.rep && ["signed", "benched"].includes(n.status)) {
     more += `<p>Contract ${n.rep.slice(0, 7) < thisMonth() ? "reportedly ended" : "until"} <b>${mon(n.rep)}</b>${n.repSrc ? ` · <a href="${esc(n.repSrc)}" target="_blank" rel="noopener">${repLow(n) ? "source" : "reported"} ↗</a>` : " (reported)"}${repTag(n)}</p>`;
@@ -1218,7 +1237,7 @@ function playerView(n) {
   panel.innerHTML = `<button type="button" class="back" data-back="1">← ${org ? esc(org.o.name) : "All players"}</button>
   <h2>${esc(n.nick)}</h2>${n.name ? `<p class="meta">${esc(n.name)}${n.birth ? `, ${age(n.birth)}` : ""}</p>` : ""}<p class="nat"><span class="fl">${flag(n.cc)}</span> ${natTxt(n)}</p>
   <p><button type="button" class="btn pri" data-prof="${esc(pKey(n))}">Open full profile →</button></p>
-  <p class="meta">${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
+  <p class="meta">${esc(ST[n.status])}${n.now ? ": " + nowTeam(n) : ""}${n.roles ? `<br>Role: ${esc(roleTxt(n.roles))}` : ""}</p>
   ${availHTML(n, false)}${faceitHTML(n)}
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${starBtn(pKey(n), n.nick)}${team.p.includes(n.i) ? `<button type="button" class="back" style="margin:0" data-view="team">In your team · open the team builder →</button>` : `<button type="button" class="back" style="margin:0" data-addteam="${n.i}">+ Add to my team</button>`}</div>
   <div class="figs"><div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `<br>${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div><div><b>${n.m}</b><span>ranked matches<br>since ${D.valve && D.valve.from ? mon(D.valve.from) : "Apr 2024"}</span></div><div><b>${es.length}</b><span>teammates<br>on the map</span></div></div>
@@ -1299,7 +1318,7 @@ const orgCore = t => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLower
 const TALIAS = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", tyloo: "tyloo"};
 let ORGS = null, org = null, TEAMS = null, teamsP = null;
 // map/teams.json: per team, everyone else (not on the map) on its Liquipedia rosters; loaded with the search
-const loadTeams = () => teamsP || (teamsP = fetch("teams.json").then(r => r.ok ? r.json() : null).then(d => (TEAMS = (d && d.t) || {})).catch(() => (TEAMS = {})));
+const loadTeams = () => teamsP || (teamsP = fetch(dataUrl("teams.json")).then(r => r.ok ? r.json() : null).then(d => (TEAMS = (d && d.t) || {})).catch(() => (TEAMS = {})));
 const loadSearch = () => Promise.all([loadCareers(), loadTeams()]).then(() => buildOrgs());   // org: the team shown on the map {o, on: Set of team names, M: Map node → stints, E: Set of lit lines}
 function buildOrgs() {
   if (ORGS || !CAR) return ORGS;
@@ -1377,7 +1396,7 @@ function orgView() {
   <h2>${esc(org.on.size === 1 ? [...org.on][0] : o.name)}</h2><p class="meta">Everyone who has played for ${multi && org.on.size > 1 ? "the organization" : "the team"}, from Liquipedia rosters.${multi ? " Switch its teams on or off:" : ""}</p>
   ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tteam="${esc(x.t)}" aria-pressed="${org.on.has(x.t)}">${esc(x.t)}<small>${x.m.size}</small></button>`).join("")}</div>` : ""}
   <div class="figs"><div><b>${past.length + now.length}</b><span>players<br>in the pool</span></div><div><b>${now.length}</b><span>on the<br>roster now</span></div><div><b>${nc}</b><span>${nc === 1 ? "country" : "countries"}</span></div></div>
-  <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-orgcopy="1">Copy link</button></p>
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-tprof="${esc(org.on.size === 1 ? [...org.on][0] : o.teams[0].t)}">Open team profile →</button><button type="button" class="btn" data-orgcopy="1">Copy link</button></p>
   ${sec("On the roster now", now, true)}${sec("Coaches and staff", staff, false)}${sec("Played for it before", past, false)}
   ${rows.length ? "" : `<p class="meta">No one in the pool with these teams switched on.</p>`}
   ${others.length ? `<details class="others"><summary>Others on its rosters, not in the pool (${others.length})</summary><p class="small">Older and lower-tier players, coaches and staff. Not on the map; each links to Liquipedia.</p>${others.map(othRow).join("")}</details>` : TEAMS ? "" : `<p class="small">Loading the rest of its rosters…</p>`}
@@ -1386,6 +1405,175 @@ function orgView() {
 function openOrgByName(name) {
   return loadSearch().then(() => { const o = (matchOrgs(name)[0] || [])[1]; if (o) showOrg(o, name); return !!o; });
 }
+
+// ================= Team profile: one team on one page, with its own address (#teampage=…) =================
+// Like a player's profile (14 Dec 2026, Tim: "teams should have a profile as well so you can press a team"): the roster
+// now with availability, leave chances and value; the team's Valve rank over time; rumours, fees and moves around it;
+// everyone who has played for it. A team sits in its organization (Team Vitality + Vitality Academy), switchable on top.
+let tprof = null, tpAll = {hist: false, rum: false};   // tprof: {o: organization, t: the team in focus} or {miss: name}
+const teamBtn = (t, html) => t ? `<button type="button" class="tlnk" data-tprof="${esc(t)}" title="Team profile: ${esc(t)}">${html ?? esc(t)}</button>` : "";
+const TEAMST = ["signed", "benched", "staff"];
+const nowTeam = n => n.now && TEAMST.includes(n.status) && !/^last:/i.test(n.now) ? teamBtn(n.now) : esc(n.now || "");
+// a team name (as Liquipedia writes it) to its organization and the team in it
+function orgOfTeam(name) {
+  if (!name || !buildOrgs()) return null;
+  const l = name.trim().toLowerCase();
+  for (const o of ORGS) { const x = o.teams.find(y => y.t.toLowerCase() === l); if (x) return {o, t: x.t}; }
+  const m = matchOrgs(name)[0];
+  if (!m || m[0] > 1) return null;
+  const o = m[1], x = o.teams.find(y => isYouth(y.t) === isYouth(name)) || o.teams[0];
+  return {o, t: x.t};
+}
+const sameTeam = (t, s) => !!s && (s.toLowerCase() === t.toLowerCase() || (orgCore(s) === orgCore(t) && isYouth(s) === isYouth(t)));
+const inOrg = (o, s) => !!s && (o.teams.some(x => x.t.toLowerCase() === s.toLowerCase()) || orgCore(s) === o.core);
+function openTeam(name, push) {
+  if (push) history.pushState({pp: 1}, "", location.href.split("#")[0] + "#teampage=" + encodeURIComponent(name));
+  setView("teamprof", false); window.scrollTo({top: 0});
+  if (!ORGS) $("#teamprof").innerHTML = `<button type="button" class="back" data-tpback="1">← Back</button><p class="meta">Loading the team…</p>`;
+  if (!MK) loadMarket();
+  return loadSearch().then(() => {
+    const f = orgOfTeam(name);
+    if (!tprof || !f || tprof.o !== f.o || tprof.t !== f.t) tpAll = {hist: false, rum: false};
+    tprof = f || {miss: name};
+    // the address carries the team's own name, so a link to "navi" becomes Natus Vincere
+    if (f && f.t !== name && new URLSearchParams(location.hash.slice(1)).has("teampage")) history.replaceState(history.state, "", location.href.split("#")[0] + "#teampage=" + encodeURIComponent(f.t));
+    if (document.body.dataset.view === "teamprof") { renderTeamProf(); window.scrollTo({top: 0}); }
+  });
+}
+// the roster now: Liquipedia stints with no end on this team, checked against each player's current team
+const COMPST = /coach|analyst|manager|psycholog|trainer|performance|strateg/i;
+function teamNow(o, t) {
+  const x = o.teams.find(y => y.t === t);
+  const there = n => TEAMST.includes(n.status) && (!n.now || sameTeam(t, n.now));
+  const rows = [];
+  if (x) for (const [n, ss] of x.m) { const s = ss.filter(s => !s[2]).at(-1); if (s && there(n)) rows.push({n, s}); }
+  for (const n of N) if (n.now === t && TEAMST.includes(n.status) && !rows.some(r => r.n === n)) rows.push({n, s: null});
+  const isStaff = r => r.s ? r.s[3] === "s" : r.n.status === "staff";
+  const benched = r => r.n.status === "benched" || r.n.ct[1] === "benched" || !!(r.s && r.s[5]);
+  const temp = r => (r.s && r.s[6] === "temp") || r.n.ct[1] === "trial";
+  const pl = rows.filter(r => !isStaff(r));
+  const active = pl.filter(r => !benched(r) && !temp(r)).sort((a, b) => (b.n.res[4] || 0) - (a.n.res[4] || 0) || a.n.nick.localeCompare(b.n.nick));
+  const others = ((TEAMS || {})[t] || []).filter(r => !r[4]);
+  return {active, bench: pl.filter(r => benched(r) && !temp(r)), temp: pl.filter(temp), staff: rows.filter(isStaff),
+    loaned: N.filter(n => n.ct[1] === "loan" && n.ct[5] && sameTeam(t, n.ct[5]) && !sameTeam(t, n.now || "")),
+    oStaff: others.filter(r => r[5] === "s" && COMPST.test(r[6] || "")), oPlay: others.filter(r => r[5] === "p")};
+}
+// the team's place in Valve's monthly rankings, from the careers of everyone who played for it (the most common rank that month)
+function teamRanks(t) {
+  const by = new Map();
+  for (const n of N) { const c = CAR[pKey(n)]; if (!c) continue;
+    for (const r of c.r) { if (!sameTeam(t, c.t[r[2]] || "")) continue; if (!by.has(r[0])) by.set(r[0], new Map()); const m = by.get(r[0]); m.set(r[1], (m.get(r[1]) || 0) + 1); } }
+  return {t: [t], r: [...by.keys()].sort().map(m => [m, [...by.get(m)].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0], 0])};
+}
+function trRow(n, s, tag) {
+  const a = age(n.birth), av = n.status === "free" && idleFree(n) ? null : avail(n), since = s ? s[1] : n.ct[0];
+  const role = roleTxt(n.roles) || (s && s[4]) || "";
+  return `<div class="trr"><div class="trn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${tag ? `<span class="tg">${esc(tag)}</span>` : ""}<small>${[role, a !== "" ? `${a} years` : "", since ? "since " + mon(since) : ""].filter(Boolean).map(esc).join(" · ")}</small></div>`
+    + `<div class="tra" data-l="Availability">${av ? `<span class="av ${av.k}">${esc(AVK[av.k])}</span>` : `<span class="small">–</span>`}</div>`
+    + `<div class="trm" data-l="Leave 6 · 12 mo">${moveCell(n) || `<span class="small">–</span>`}</div>`
+    + `<div class="trv" data-l="Est. value">${esc(valShort(n)) || `<span class="small">–</span>`}</div>${starBtn(pKey(n), n.nick)}</div>`;
+}
+const lpRow = r => `<a class="trx" href="${lpUrl(r[2] || r[0].replace(/ /g, "_"))}" target="_blank" rel="noopener">${r[1] ? `<span class="fl">${flag(r[1])}</span> ` : ""}${esc(r[0])}<small>${[r[6] || "", r[3] ? "since " + mon(r[3]) : ""].filter(Boolean).map(esc).join(" · ")} · Liquipedia ↗</small></a>`;
+function rosterHTML(t, R0) {
+  const head = `<div class="trh"><span>Player</span><span>Availability</span><span>Leave 6 · 12 mo</span><span>Est. value</span><span></span></div>`;
+  const sub = (h, list) => list.length ? `<h4>${h}</h4>${list.join("")}` : "";
+  const staff = [...R0.staff.map(({n, s}) => `<div class="trr st"><div class="trn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<small>${esc((s && s[4]) || "Coach or staff")}${s && s[1] ? " · since " + mon(s[1]) : ""}</small></div></div>`), ...R0.oStaff.map(lpRow)];
+  let h = R0.active.length ? head + R0.active.map(({n, s}) => trRow(n, s, s && s[6] === "loan" ? "on loan" : "")).join("") : `<p class="meta">No players on ${esc(t)}'s roster in Player Pool right now.</p>`;
+  h += sub("Benched", R0.bench.map(({n, s}) => trRow(n, s, "")));
+  h += sub("Stand-ins and trials", R0.temp.map(({n, s}) => trRow(n, s, "")));
+  h += sub(`On loan from ${esc(t)}`, R0.loaned.map(n => trRow(n, null, `at ${n.now}`)));
+  h += sub("Coaches and staff", staff);
+  if (R0.oPlay.length) h += `<h4>Also on the roster, not in the pool</h4><p class="small" style="margin:0 0 4px">Not in the Valve pro pool, so no estimates here.</p>` + R0.oPlay.map(lpRow).join("");
+  return `<div class="trost">${h}</div>`;
+}
+function teamNewsHTML(o) {
+  if (!MK) return `<p class="small">Loading…</p>`;
+  const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  const rs = (MK.rumours || []).filter(r => (inOrg(o, r.fr) || inOrg(o, r.to)) && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
+  const ts = (MK.transfers || []).filter(x => inOrg(o, x[4]) || inOrg(o, x[5])).sort((a, b) => a[0] < b[0] ? 1 : -1);
+  const fs = (MK.fees || []).filter(m => inOrg(o, m.fr) || inOrg(o, m.to)).sort((a, b) => a.d < b.d ? 1 : -1);
+  const nr = tpAll.rum ? rs.length : 6;
+  let h = "";
+  if (rs.length) h += `<h4>Rumours <span class="small">· open, and the last 12 months</span></h4>` + rs.slice(0, nr).map(r => `<p class="rumr">${nameOf(r)} ${rumTxt(r)} ${rumState(r)} ${certTag(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("")
+    + (rs.length > 6 ? `<p><button type="button" class="btn" data-tpall="rum">${tpAll.rum ? "Show fewer" : `Show all ${rs.length}`}</button></p>` : "");
+  if (ts.length) h += `<h4>Moves <span class="small">· since ${esc(mon(MK.since || ts.at(-1)[0]))}</span></h4>` + ts.map(x => `<p class="mvl"><span class="small">${esc(day(x[0]))}</span> ${nameOf({key: x[1], nick: x[2], cc: x[3]})} ${esc(moveTxt(x))}</p>`).join("");
+  if (fs.length) h += `<h4>Reported fees</h4>` + fs.map(m => `<p class="mvl"><span class="small">${esc(mon(m.d))}</span> ${nameOf(m)}${feeFor(m, m.nick)}: ${esc(m.fr || "–")} → ${esc(m.to || "–")} ${feeTag(m)}</p>`).join("");
+  return h || `<p class="small">No rumours, reported fees or roster moves around this team lately.</p>`;
+}
+// everyone in the pool who played for the organization before (not on one of its rosters now), newest first
+function teamHistHTML(o, t, cur) {
+  const multi = o.teams.length > 1, M = new Map();
+  for (const x of o.teams) for (const [n, ss] of x.m) { if (cur.has(n)) continue; if (!M.has(n)) M.set(n, []); for (const s of ss) M.get(n).push([x.t, ...s.slice(1)]); }
+  const rows = [...M].map(([n, ss]) => { ss.sort((p, q) => (p[1] || "").localeCompare(q[1] || "")); return {n, ss, end: ss.some(s => !s[2]) ? "9999" : ss.map(s => s[2]).sort().at(-1)}; })
+    .sort((p, q) => q.end.localeCompare(p.end) || q.n.tier - p.n.tier);
+  const row = ({n, ss, end}) => {
+    const first = ss[0][1], last = end === "9999" ? "" : end, yrs = yy(first) === yy(last) ? yy(first) : `${yy(first)}–${last ? yy(last).slice(2) : "now"}`;
+    const tags = [...new Set(ss.map(s => s[3] === "s" ? (s[4] || "staff") : s[6] === "temp" ? "stand-in" : s[6] === "loan" ? "on loan" : "").filter(Boolean))];
+    const where = multi ? [...new Set(ss.map(s => s[0]))].join(", ") + " · " : "";
+    return `<button type="button" class="row trow" data-prof="${esc(pKey(n))}"><span><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}${tags.map(x => `<span class="tg">${esc(x.toLowerCase())}</span>`).join("")}</span><span class="s yr">${yrs}</span><span class="d">${esc(where)}${ss.length === 1 ? "" : ss.length + " spells · "}now: ${whereNow(n)}</span></button>`;
+  };
+  const oth = new Map();
+  for (const x of o.teams) for (const r of (TEAMS || {})[x.t] || []) { if (!r[4] || (r[5] === "s" && !COMPST.test(r[6] || ""))) continue; const k = r[2] || r[0]; if (!oth.has(k)) oth.set(k, {r, ss: []}); oth.get(k).ss.push([x.t, ...r.slice(3)]); }
+  const others = [...oth.values()].map(x => { x.end = x.ss.map(s => s[1]).sort().at(-1); return x; }).sort((p, q) => q.end.localeCompare(p.end) || p.r[0].localeCompare(q.r[0]));
+  const othRow = ({r, ss, end}) => `<a class="row trow" href="${lpUrl(r[2] || r[0].replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>${r[1] ? `<span class="fl">${flag(r[1])}</span> ` : ""}${esc(r[0])}${r[5] === "s" ? `<span class="tg">${esc((r[6] || "staff").toLowerCase())}</span>` : ""}</span><span class="s yr">${yy(ss[0][1]) === yy(end) ? yy(end) : `${yy(ss[0][1])}–${yy(end).slice(2)}`}</span><span class="d">${multi ? esc([...new Set(ss.map(s => s[0]))].join(", ")) + " · " : ""}Liquipedia ↗</span></a>`;
+  const nh = tpAll.hist ? rows.length : 10;
+  return (rows.length ? rows.slice(0, nh).map(row).join("") + (rows.length > 10 ? `<p style="margin-top:10px"><button type="button" class="btn" data-tpall="hist">${tpAll.hist ? "Show the last 10" : `Show all ${rows.length}`}</button></p>` : "") : `<p class="meta">No one else in the pool has played here.</p>`)
+    + (others.length ? `<details class="others"><summary>Others on its rosters before, not in the pool (${others.length})</summary><p class="small">Older and lower-tier players, coaches and analysts. Each links to Liquipedia.</p>${others.map(othRow).join("")}</details>` : "");
+}
+function renderTeamProf() {
+  const el = $("#teamprof"), backB = `<button type="button" class="back" data-tpback="1">← Back</button>`;
+  if (!tprof) return;
+  if (tprof.miss) { el.innerHTML = backB + `<p class="meta">No team called “${esc(tprof.miss)}” in Player Pool. A team is here when someone in the pro pool has played for it.</p>`; document.title = "Player Pool"; return; }
+  const {o, t} = tprof, R0 = teamNow(o, t), five = R0.active.slice(0, 5).map(r => r.n), multi = o.teams.length > 1;
+  // facts about the five who play now
+  const rk = five.filter(n => n.rank).map(n => n.rank), rank = rk.length ? d3.rollups(rk, v => v.length, x => x).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] : null;
+  const vt = (five.find(n => n.rank === rank) || {}).vteam || t;
+  const hist = CAR ? teamRanks(t) : {t: [t], r: []}, best = hist.r.length ? hist.r.reduce((m, r) => r[1] < m[1] ? r : m) : null;
+  let fam = null; if (five.length >= 2) { let s = 0, c = 0; for (let i = 0; i < five.length; i++) for (let j = i + 1; j < five.length; j++) { s += pairFam(five[i].i, five[j].i); c++; } fam = Math.round(s / c); }
+  const ages = five.map(n => age(n.birth)).filter(a => a !== ""), avgAge = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1).replace(/\.0$/, "") : null;
+  const reg = five.length ? vrsRegion(five.map(n => n.cc)) : null;
+  const vals = five.filter(n => Array.isArray(n.val)), vlo = vals.reduce((a, n) => a + n.val[0], 0), vhi = vals.reduce((a, n) => a + n.val[1], 0);
+  // linked with a move: an open rumour that he leaves this organization, a 50%+ chance of leaving within 6 months, or a contract ending
+  const rumoured = new Set(((MK && MK.rumours) || []).filter(r => rumOpen(r) && r.kind !== "contract" && inOrg(o, r.fr)).map(r => r.key));
+  const moving = R0.active.filter(r => { const a = avail(r.n); return rumoured.has(pKey(r.n)) || (a && ["ending", "likely"].includes(a.k)); }).length;
+  const loadable = findTeam(t) === t;
+  const cur = new Set(o.teams.flatMap(x => teamNow(o, x.t)).flatMap(z => [...z.active, ...z.bench, ...z.temp, ...z.staff].map(r => r.n)));
+  const nowCount = x => { const z = teamNow(o, x.t); return z.active.length + z.bench.length; };
+  el.innerHTML = backB + `<div class="pfhead"><div><h2>${esc(t)}</h2>
+      <p class="meta">${[reg ? `${esc(reg.name)} (Valve region)` : "", five.length >= 3 ? `${new Set(five.map(n => n.cc)).size === 1 ? `<span class="fl">${flag(five[0].cc)}</span> ${esc(NAME[five[0].cc] || "")} roster` : `${new Set(five.map(n => n.cc)).size} nationalities`}` : "", multi ? `part of ${esc(o.name === t ? "an organization with " + o.teams.filter(x => x.t !== t).map(x => x.t).join(", ") : o.name + "'s organization")}` : ""].filter(Boolean).join(" · ")}</p></div>
+    <div class="pfacts"><button type="button" class="btn" data-tmap="1">Show on map</button>${loadable ? `<button type="button" class="btn" data-tload="1">Open in Team Builder</button>` : ""}<button type="button" class="btn" data-tcopy="1">Copy link</button></div></div>
+    <div class="pflinks"><a class="btn pri" href="${hltvUrl(t)}" target="_blank" rel="noopener">Team stats on HLTV ↗</a><a class="btn" href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a><span class="small">Player Pool is about the roster: who could move, what they might cost and who has played here. For results and match stats, HLTV is the place.</span></div>
+    ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tfocus="${esc(x.t)}" aria-pressed="${x.t === t}">${esc(x.t)}${nowCount(x) ? `<small>${nowCount(x)} now</small>` : ""}</button>`).join("")}</div>` : ""}
+    <p class="small" id="tpmsg" aria-live="polite"></p>
+    <div class="pfgrid"><div>
+      <section class="pcard"><div class="facts">
+        <div><b>${rank ? "#" + rank : "–"}</b><span>${rank ? `${esc(vt)} in Valve's ranking now (${esc(day(X.vrs_date))})` : "not in Valve's ranking now"}</span></div>
+        <div><b>${best ? "#" + best[1] : "–"}</b><span>${best ? `best in Valve's ranking, ${esc(mon(best[0]))}` : CAR ? "never in Valve's ranking since 2024" : "best rank: loading…"}</span></div>
+        <div title="${esc(FAMNOTE)}"><b>${fam == null ? "–" : fam}</b><span>how well the five know each other, 0–100 ⓘ</span></div>
+        <div><b>${avgAge ?? "–"}</b><span>average age of the five</span></div>
+        <div><b>${moving}</b><span>of the roster linked with a move: open rumour, 50%+ leave chance or contract ending</span></div>
+        <div title="Adds up the players' estimated value ranges (a rough concept). Free agents and players without an estimate count as nothing."><b>${vals.length ? vTxt(vlo, vhi) : "–"}</b><span>est. value of the five (concept) ⓘ</span></div>
+      </div></section>
+      <section class="pcard"><h3>Roster now${R0.active.length ? ` <small>· ${R0.active.length} playing</small>` : ""}</h3>${rosterHTML(t, R0)}
+        <p class="small" style="margin-top:10px">${esc(ESTNOTE())} Rosters from Liquipedia; the five are the players with the most ranked matches in the last 12 months.</p></section>
+      <section class="pcard"><h3>Team rank</h3>${!CAR ? `<p class="small">Loading…</p>` : hist.r.length > 1 ? rankChart(hist, {h: "Place in Valve's ranking by month", p: `Best #${best[1]} (${mon(best[0])}), latest #${hist.r.at(-1)[1]} (${mon(hist.r.at(-1)[0])}). From the careers of its players; hover a dot.`}) : `<p class="small">${hist.r.length ? `In Valve's ranking once: #${hist.r[0][1]}, ${mon(hist.r[0][0])}.` : "Not in Valve's monthly rankings since they started (2024)."}</p>`}</section>
+      <section class="pcard"><h3>Played for ${multi ? "the organization" : "it"} before <small>· in the pool</small></h3>${teamHistHTML(o, t, cur)}</section>
+    </div><div>
+      <section class="pcard"><h3>Market news</h3>${teamNewsHTML(o)}</section>
+      <section class="pcard"><h3>Your notes <small>· only in this browser</small></h3><textarea class="note" data-note="team:${esc(t)}" placeholder="Your notes on this team: only saved in this browser" aria-label="Your notes on this team">${esc(NOTES["team:" + t] || "")}</textarea></section>
+    </div></div>
+    <p class="small" style="margin-top:6px">Rosters, roles and transfers from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; fees and rumours from news reports, each linked. Leave chances and values are estimates.</p>`;
+  document.title = `${t} · Player Pool`;
+}
+$("#teamprof").addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b || !tprof || (tprof.miss && !b.dataset.tpback)) return;
+  if (b.dataset.tpback) { if (history.state && history.state.pp) history.back(); else setView(lastView); }
+  else if (b.dataset.tfocus) { tprof = {o: tprof.o, t: b.dataset.tfocus}; tpAll = {hist: false, rum: false}; history.replaceState(history.state, "", location.href.split("#")[0] + "#teampage=" + encodeURIComponent(tprof.t)); renderTeamProf(); }
+  else if (b.dataset.tpall) { tpAll[b.dataset.tpall] = !tpAll[b.dataset.tpall]; renderTeamProf(); }
+  else if (b.dataset.tmap) { const {o, t} = tprof; setView("map"); showOrg(o, t); }
+  else if (b.dataset.tload) { setView("team"); loadLineup(tprof.t); }
+  else if (b.dataset.tcopy) { try { await navigator.clipboard.writeText(location.href); $("#tpmsg").textContent = "Link copied."; } catch (e) { $("#tpmsg").textContent = "Copy this link: " + location.href; } }
+});
 
 // ================= The search on the landing page and on the map: players and teams in one list =================
 function searchHTML(q) {
@@ -1505,30 +1693,31 @@ function setView(v, url) {
   v = VALIAS[v] || v;
   if (v !== "map") stopSpot();
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
-  if (v !== "profile") { lastView = v; document.title = "Player Pool"; }
+  if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = "Player Pool"; }
   document.body.dataset.view = v;
   builder.hidden = v !== "team"; $("#players").hidden = v !== "pro"; $("#radar").hidden = v !== "upcoming";
-  $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile";
+  $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof";
   $("#findnav").hidden = !FINDV.includes(v);
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
   if (FINDV.includes(v)) $("#findtip").textContent = FINDTIP[v];
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
   // leaving a profile drops its address, so Back and shared links stay right
-  if (url !== false && v !== "profile" && /(^|[#&])(player|view)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
+  if (url !== false && v !== "profile" && v !== "teamprof" && /(^|[#&])(player|view|teampage)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
   else if (v === "pro") renderTable();
   else if (v === "upcoming") { loadRadar(); renderRadar(); }
   else if (v === "market") { loadMarket(); renderMarket(); }
   else if (v === "scouting") renderShortlist();
   else if (v === "map") { ctrlH(); size(); draw(); if (!exploring()) startSpot(); }
-  if (v !== "map" && v !== "profile") window.scrollTo({top: 0});
+  if (v !== "map" && v !== "profile" && v !== "teamprof") window.scrollTo({top: 0});
 }
 document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => { compact(); setView(b.dataset.view); }));
 document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListener("click", () => setView(b.dataset.find)));
-// #player=key opens a profile, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
+// #player=key opens a profile, #teampage=name a team's profile, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
 function route(push) {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.has("player")) { compact(); openProfile(q.get("player"), push); return true; }
+  if (q.has("teampage")) { compact(); openTeam(q.get("teampage"), push); return true; }
   if (q.get("view") === "map") { setView("map", false); enterExplore(true); return true; }
   if (q.has("org")) { setView("map", false); openOrgByName(q.get("org")); return true; }
   if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
@@ -1939,7 +2128,8 @@ function toggleStar(k) {
 }
 document.addEventListener("click", ev => {
   const s = ev.target.closest("[data-star]"); if (s) { ev.preventDefault(); toggleStar(s.dataset.star); return; }
-  const p = ev.target.closest("[data-prof]"); if (p) { ev.preventDefault(); compact(); openProfile(p.dataset.prof, true); }
+  const p = ev.target.closest("[data-prof]"); if (p) { ev.preventDefault(); compact(); openProfile(p.dataset.prof, true); return; }
+  const tp = ev.target.closest("[data-tprof]"); if (tp) { ev.preventDefault(); compact(); openTeam(tp.dataset.tprof, true); }
 });
 const profLink = (k, html) => `<button type="button" class="lnk" data-prof="${esc(k)}">${html}</button>`;
 
@@ -1977,7 +2167,7 @@ function careerHTML(n) {
       const bench = s[5] ? ym2i(s[5]) : null;
       const role = s[3] === "s" ? (s[4] || "Staff") : s[6] === "loan" ? "Loan" : s[6] === "temp" ? (s[4] || "Stand-in") : s[4];
       const fee = feeOf(s);
-      return `<div class="r"><div>${esc(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}${fee ? ` · fee ${esc(feeShort(fee))}` : ""}</small></div>`
+      return `<div class="r"><div>${teamBtn(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}${fee ? ` · fee ${esc(feeShort(fee))}` : ""}</small></div>`
         + `<div class="tr" title="${esc(s[0])}: ${esc(mon(s[1]))} – ${s[2] ? esc(mon(s[2])) : "now"}"><i class="${cls}" style="left:${pos(a)}%;width:${((b - a) / span * 100).toFixed(2)}%"></i>${bench != null && bench < b ? `<i class="b" style="left:${pos(bench)}%;width:${((b - bench) / span * 100).toFixed(2)}%"></i>` : ""}</div></div>`;
     }).join("") + `<div class="ax"><div></div><div>${ticks}</div></div></div>`
       + `<div class="tlkey"><span><i></i>Player</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
@@ -1991,7 +2181,7 @@ function careerHTML(n) {
   return html;
 }
 // the team's place in Valve's monthly rankings while the player was in its lineup
-function rankChart(c) {
+function rankChart(c, head) {
   const narrow = matchMedia("(max-width:600px)").matches, W = narrow ? 340 : 640, H = narrow ? 180 : 170, L = 38, Rr = 10, T = 12, B = 26;
   const ms = c.r.map(r => ym2i(r[0])), a = Math.min(...ms), b = Math.max(...ms);
   const worst = Math.max(...c.r.map(r => r[1])), top = worst <= 10 ? 10 : worst <= 30 ? 30 : worst <= 100 ? 100 : Math.max(200, worst);
@@ -2006,8 +2196,8 @@ function rankChart(c) {
   svg += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
   const best = c.r.reduce((m, r) => r[1] < m[1] ? r : m), last = c.r[c.r.length - 1];
   svg += c.r.map(r => `<circle cx="${x(ym2i(r[0])).toFixed(1)}" cy="${y(r[1]).toFixed(1)}" r="${r === best ? 5 : 3.5}" fill="${r === best ? "var(--acc)" : "var(--ink)"}"><title>${esc(c.t[r[2]])} #${r[1]}, ${esc(mon(r[0]))}</title></circle>`).join("");
-  return `<div class="rk"><h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 0">Team rank with him in the lineup</h3>
-    <p class="small" style="margin:2px 0 0">From Valve's monthly rankings: best ${esc(c.t[best[2]])} #${best[1]} (${mon(best[0])}), latest ${esc(c.t[last[2]])} #${last[1]} (${mon(last[0])}). Hover a dot for the team.</p>
+  return `<div class="rk">${head ? `<p class="small" style="margin:0">${head.p}</p>` : `<h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 0">Team rank with him in the lineup</h3>
+    <p class="small" style="margin:2px 0 0">From Valve's monthly rankings: best ${esc(c.t[best[2]])} #${best[1]} (${mon(best[0])}), latest ${esc(c.t[last[2]])} #${last[1]} (${mon(last[0])}). Hover a dot for the team.</p>`}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Team rank by month">${svg}</svg></div>`;
 }
 function askHTML(n) {
@@ -2078,7 +2268,7 @@ function renderProfile() {
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age not on Liquipedia"}</span></div>
         <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS) for ${esc(NAME[n.cc] || "this country")}</span></div>
-        <div><b>${n.rank ? "#" + n.rank : "–"}</b><span>${n.rank ? `${esc(n.vteam)}'s rank now (Valve, ${esc(day(X.vrs_date))})` : "team rank now: no ranked team"}</span></div>
+        <div><b>${n.rank ? "#" + n.rank : "–"}</b><span>${n.rank ? `${TEAMST.includes(n.status) && n.now ? teamBtn(n.now, esc(n.vteam)) : esc(n.vteam)}'s rank now (Valve, ${esc(day(X.vrs_date))})` : "team rank now: no ranked team"}</span></div>
         <div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `: ${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div>
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
@@ -2222,7 +2412,7 @@ function renderTable() {
       + `<td class="pn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
       + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : ""}</td>`
-      + `<td class="tn" title="${esc(n.now || "")}">${esc(n.now || "")}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
+      + `<td class="tn" title="${esc(n.now || "")}">${nowTeam(n)}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
       + `<td class="n"${n.res.length ? ` title="${n.res[5]} of ${n.res[4]} ranked matches won, last 12 months"` : ""}>${winPct(winR(n))}</td>`
       + `<td class="n">${n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""}</td>`
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
@@ -2258,7 +2448,7 @@ $("#players").addEventListener("click", ev => {
 
 // ================= Market: who's available and who's moving =================
 let MK = null, mP = null;
-const loadMarket = () => mP || (mP = fetch(dataUrl("market.json")).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; const v = document.body.dataset.view; if (v === "market") renderMarket(); else if (v === "profile") renderProfile(); updHome(); }));
+const loadMarket = () => mP || (mP = fetch(dataUrl("market.json")).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { MK = d || {transfers: []}; const v = document.body.dataset.view; if (v === "market") renderMarket(); else if (v === "profile") renderProfile(); else if (v === "teamprof") renderTeamProf(); updHome(); }));
 const STAFFR = /coach|analyst|manager|staff|director|trainer|psycholog|content|caster/i;
 // a transfer row: [date, player key, nickname, country, from, to, role at old team, role at new team, source, old team rank, new team rank]
 function moveTxt(t) {
@@ -2378,7 +2568,7 @@ function feeCard(it) {
   const lab = m.k === "free" ? "free transfer" : !c ? `${esc(m.c[0].amt)} was denied` : c.lo == null ? "fee not disclosed" : `${FST[c.st]} fee${others > 1 ? ` for ${others === 2 ? "both" : others === 3 ? "all three" : "all " + others}` : ""}`;
   const by = [c0.who, c0.out].filter(Boolean).map(esc).join(", ");
   return `<article class="ncard nfee"><div><p class="nmeta"><span class="ntype">Fee</span><time datetime="${m.d}">${esc(mon(m.d))}</time>${certTag(c0)}</p>`
-    + `<h3 class="nhead">${ms.map(nameOf).join(", ")}${ms.length === 1 ? feeFor(m, m.nick) : ""}</h3><p class="nwho"><span>${esc(m.fr)} → ${esc(m.to)}</span></p>`
+    + `<h3 class="nhead">${ms.map(nameOf).join(", ")}${ms.length === 1 ? feeFor(m, m.nick) : ""}</h3><p class="nwho"><span>${m.fr ? teamBtn(m.fr) : "–"} → ${m.to ? teamBtn(m.to) : "–"}</span></p>`
     + `${c0.note ? `<p class="nnote">${esc(c0.note)}</p>` : ""}<p class="nsrc">${by} · <a href="${esc(c0.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
     + `<div class="nside"><span class="big">${esc(big)}</span><span class="lab">${lab}</span></div>`
     + (m.c.length > 1 || den ? `<details class="cl"><summary>All ${m.c.length} claims${den ? `, ${den === 1 ? "one denial" : den + " denials"}` : ""}</summary>${feeClaims(m)}</details>` : "") + `</article>`;
@@ -2445,7 +2635,7 @@ function renderShortlist() {
     + `<td class="pn">${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}${it.name ? `<small>${esc(it.name)}</small>` : !it.n ? `<small>up and coming</small>` : ""}</td>`
     + `<td class="lb">${labelSel(it.k)}</td>`
     + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
-    + `<td class="tn" title="${esc(it.team)}">${esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
+    + `<td class="tn" title="${esc(it.team)}">${it.n ? nowTeam(it.n) : esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
     + `<td class="nt">${noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
     || `<tr><td class="none" colspan="9"><div class="empty">Your scouting list is empty. Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it. They're kept in this browser, with your notes.</div></td></tr>`;
   renderCompare();
