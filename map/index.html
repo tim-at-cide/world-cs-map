@@ -302,7 +302,10 @@ body:not([data-view=map]) :is(.stage,#home){display:none}
   .views::-webkit-scrollbar{display:none}.views button{flex:none;min-height:38px;padding:7px 13px}}
 /* landing: the map is the hero; exploring hides the intro and brings out the map's tools */
 .veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 25%,color-mix(in srgb,var(--bg) 72%,transparent) 39%,transparent 56%);transition:opacity .45s ease}
-.hero{position:absolute;z-index:3;left:max(4vw,16px);top:50%;transform:translateY(-50%);width:min(530px,40vw);transition:opacity .35s ease,transform .45s ease}
+/* the intro fills the map's height and centres its content between two flexible spacers, so a tall intro starts at the top instead of sliding under the header; fitHero() steps it down (data-fit 1–3) when the window is too short */
+.hero{position:absolute;z-index:3;left:max(4vw,16px);top:0;bottom:0;width:min(530px,40vw);display:flex;flex-direction:column;padding:28px 0 60px;box-sizing:border-box;pointer-events:none;transition:opacity .35s ease,transform .45s ease}
+.hero>*{pointer-events:auto;flex:none}
+.hero::before,.hero::after{content:"";flex:1 1 0}
 .hero .eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:700 13px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .hero .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
@@ -316,7 +319,7 @@ body:not([data-view=map]) :is(.stage,#home){display:none}
 .hstats dd{margin:0;font:800 28px/1.05 "Archivo",sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums}
 .hstats dd.acc{color:var(--acc)}
 .hstats dt{font-size:13.5px;color:var(--mut)}
-.spot{margin-top:22px;min-height:70px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);font-size:14.5px;color:var(--mut);transition:opacity .3s ease}
+.spot{margin-top:22px;min-height:calc(3 * 1.5em + 46px);padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);font-size:14.5px;color:var(--mut);transition:opacity .3s ease}
 .spot:empty{visibility:hidden}
 .spot.fade{opacity:0}
 .spot small{display:block;font:700 11.5px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
@@ -327,12 +330,15 @@ body:not(.explore) :is(.controls,.mkey,.hint,.drawer){display:none}
 body:not(.explore) .map{touch-action:pan-y}
 body:not(.explore) .map canvas{cursor:pointer}
 body.explore :is(.hero,.veil,.scrollcue){opacity:0;pointer-events:none;visibility:hidden}
-body.explore .hero{transform:translate(-30px,-50%)}
+body.explore .hero{transform:translateX(-30px)}
 body.explore .mkey{display:flex}
+.hero[data-fit] .eyebrow{margin-bottom:10px}.hero[data-fit] h1{font-size:clamp(30px,3.5vw,46px)}.hero[data-fit] .lede{font-size:16px;margin-top:10px}
+.hero[data-fit] .hsearch{margin-top:16px}.hero[data-fit] .hstats{margin-top:16px}.hero[data-fit] .hstats dd{font-size:24px}.hero[data-fit] .spot{margin-top:14px}
+.hero[data-fit="2"] .spot,.hero[data-fit="3"] :is(.spot,.lede,.hstats){display:none}
 @media(prefers-reduced-motion:reduce){.hero,.veil,.map canvas{transition:none}.hero .eyebrow i{animation:none}}
 @media(max-width:900px){
   .veil{background:linear-gradient(0deg,var(--bg) 0,var(--bg) 48%,color-mix(in srgb,var(--bg) 60%,transparent) 64%,transparent 80%)}
-  .hero{top:auto;bottom:18px;right:max(4vw,16px);width:auto;transform:none}
+  .hero{top:auto;bottom:18px;right:max(4vw,16px);width:auto;padding:0;transform:none}
   body.explore .hero{transform:translateY(20px)}
   .hero .lede{font-size:15.5px;margin-top:10px}.hsearch{margin-top:14px}.hstats{margin-top:14px;gap:6px 22px}.hstats dd{font-size:22px}
   .spot,.scrollcue{display:none}}
@@ -1680,6 +1686,14 @@ function spotNext() {
   if (reduced() || !el.innerHTML) el.innerHTML = html;
   else { el.classList.add("fade"); setTimeout(() => { el.innerHTML = html; el.classList.remove("fade"); }, 300); }
 }
+// step the intro down until it fits the map's height (computer screens only; phones put it at the bottom)
+function fitHero() {
+  const h = $("#hero"); delete h.dataset.fit;
+  if (!map.clientHeight || matchMedia("(max-width:900px)").matches) return;
+  for (let f = 1; f <= 3 && h.scrollHeight > h.clientHeight + 1; f++) h.dataset.fit = f;
+}
+new ResizeObserver(fitHero).observe(map);
+document.fonts?.ready.then(fitHero);
 function startSpot() { if (spotT || exploring()) return; spotNext(); spotT = setInterval(spotNext, 4800); }
 function stopSpot() { clearInterval(spotT); spotT = null; if (spotN && sel === spotN) { sel = null; selE = null; draw(); } spotN = null; }
 function updHome() {
@@ -1688,6 +1702,7 @@ function updHome() {
   $("#hlede").innerHTML = `Find who's available, who fits your five and who can vouch for them.`;
   $("#hstats").innerHTML = [[N.length.toLocaleString("en"), "pro players"], [nc, "countries"], [E.length.toLocaleString("en"), "shared rosters"], [fa, "free agents now", "acc"], ...(open != null ? [[open, "open rumours"]] : [])]
     .map(([v, l, c]) => `<div><dt>${l}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd></div>`).join("");
+  fitHero();
 }
 $("#brand").addEventListener("click", goHome);
 $("#explore").addEventListener("click", () => enterExplore(true));
