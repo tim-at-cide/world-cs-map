@@ -7,6 +7,7 @@ Abby → Lotus since 2026-12-11
 Abiraju → PsychoFace since 2026-04-07
 AdrieN → Nordic Partners Gaming since 2026-10-30
 Aelor → Iowa Stormboar since 2026-05-12, benched 2026-05-19
+Aidy → Turritos since 2025-02-02
 Aliot → Young27 since 2026-09-01
 Alisson → BARCA esports since 2026-10-20
 Anber → Spectre Esports since 2026-11-29
@@ -15,13 +16,12 @@ AntoN → Feather since 2024-01-18
 Askan → Esport BERG since 2026-02-08
 Austin → Elusive (American team) since 2026-07-25
 Awks → Al Ahli Esports since 2026-06-27
-Ayaneuu → EMPIRE (American team) since 2026-09-15
 Ayteel → Phantom Esports Academy since 2025-11-18
 Bekker → Spectre Esports since 2026-11-29
 Berzerk_(Norwegian_player) → FOKUS REALITY since 2026-01-13
 Biuckmt → Not A Squad Esports since 2026-04-20
 Bokor → Atrix Esports since 2025-07-13
-BotirshoT → WINNERS Esports since 2025-04-12
+BotirshoT → WINNERS Esports since 2025-05-20
 Boye → ASTRAL Esports since 2026-11-27
 Brillo → Glitch Agency since 2026-09-30
 Brutmonster → Hype Tech since 2026-11-13
@@ -45,12 +45,13 @@ Dottie → Sökerorg since 2026-10-15
 Dr3nquu → Phantom Esports Academy since 2026-10-18
 Dragon → Hype Tech since 2026-11-13
 DropShot → HighBorn since 2026-05-11
-DrqkoN → All Or Nothing Esport since 2022-01-01
+DrqkoN → All Or Nothing Esport since 2025-02-02
 ERSIN → Aimclub (Romanian team) since 2026-12-13
 Edv → QUINTESSÊNCIA since 2026-07-18
 Efire → 100RA since 2026-11-09
 Eightz → PsychoFace since 2026-04-07
 El1an → Ex-INOX Division since 2026-10-21
+EleveN → Atrix Esports since 2025-07-13
 Evan → NorthForge Esports since 2026-12-04
 F1n3tw → TrafficPills Esports since 2026-05-13
 Facecrack → PsychoFace since 2026-04-07
@@ -77,8 +78,11 @@ Happ → BARCA esports since 2026-10-20
 HenX → 100RA since 2026-11-09
 IDISBALANCE → Bebop since 2026-01-25
 Ihatejess → Nixuh Female since 2026-03-21
-Jenkon → Hindsight since 2025-06-03
+Intra → Ex-Overtake Sector since 2026-12-14
+Jason → Ex-Overtake Sector since 2026-12-14
+Jenkon → Hindsight since 2025-08-02
 JeyN → Ryvex since 2026-07-31
+JkXy → Diamant Esports since 2023-12-13
 Jonji → Elusive (American team) since 2026-07-25
 K0s → Ex-INOX Division since 2026-10-21
 K1slll → Ex-INOX Division since 2026-10-21
@@ -95,21 +99,25 @@ Kind0 → Hype Tech since 2026-11-13
 Kmrn → EMPIRE (American team) since 2026-09-15
 Krad → ASTRAL Esports since 2026-11-27
 Kyojin → Clutchain since 2026-04-08
+LEARSI → Ex-Overtake Sector since 2026-12-14
 Lambdacore → Al Ahli Esports since 2026-06-27
 Lan → Avengers (Chinese team) since 2026-12-02
 Lash → Axorfy Gaming since 2026-09-30
 LoWel → Izarra Esports since 2026-11-12
+Luken → WINDINGO since 2022-03-11
 LyttleZ → Atrix Esports since 2025-07-13
 M1KA → SAW Youngsters since 2026-07-03
 M3gzz → Nixuh Female since 2026-03-21
 Marat2k → WhiteBIT Academy since 2026-09-01
 Marix → Nordic Partners Gaming since 2026-07-27
 Marro → Club 333 since 2026-05-05
+Mawth → Vasco eSports since 2025-09-01
 Mds_(American_player) → Iowa Stormboar since 2026-11-06
 MhN1 → Aimclub (Romanian team) since 2026-09-01, benched 2026-12-12
 Minor → TrafficPills Esports since 2026-10-01
 Mirror → Not A Squad Esports since 2026-04-20
 MoWeL → TrafficPills Esports since 2026-10-01
+Momo → Desi Boyz since 2023-04-03
 Monkey_D._Julie → NoKami since 2026-04-28
 Mride → Locura Gatos since 2026-07-08
 Mwlky → PURE since 2026-10-29
@@ -119,22 +127,29 @@ Natural → HighBorn since 2026-05-11
 Neiter → LFO UKRAINE since 2026-07-17
 Niko_(Danish_player) → Millennium Esports since 2026-05-22
 NxStep → WhiteBIT Academy since 2026-09-01
+OxygeN_(Kazakhstani_player) → Spray Jutsu since 2025-06-27
 Oz1k → Color since 2026-08-11
 P5p → Not A Squad Esports since 2026-08-08
 Pancc → BARCA esports since 2026-10-20
 Paranormal → QuantumX since 2025-08-10
+Peeping → Ex-Overtake Sector since 2026-12-14
 Peterr → Þór since 2018-07-01
 Ping → S.E.A. Dragons since 2026-07-09
 Pleynnn → LUNTIKI since 2026-11-10
 Plushax → GamePoint (Uzbek team) since 2026-05-28
+Pluto → Desi Boyz since 2024-07-07
 Polbandana → PURE since 2026-08-27
 Prime → Privateer Gaming since 2026-07-10
 ProKiller → Avengers (Chinese team) since 2026-12-02
 ProSHOW → Alka Esports since 2025-07-24
 PsychoDoctor → PsychoFace since 2026-04-07
-Pullox → Hindsight since 2025-07-19
+Pullox → Hindsight since 2025-08-02
+Purely → Just Swing (Chinese team) since 2025-07-30
 Python → Clutchain since 2026-04-08
+QqGOD_(Russian_player) → Just Swing (Chinese team) since 2025-07-30
 REGIANE → Atrix Esports since 2025-07-13
+RIPablo → RAVENS (Japanese team) since 2025-08-12
+RaY5ive → ASTRAL Esports since 2025-07-18, benched 2026-11-18
 RafaxF → FC Famalicão Esports since 2026-08-11
 Raizo → Al Ahli Esports since 2026-06-27
 RamziiN → MASONIC NexGen since 2026-04-16
@@ -147,12 +162,13 @@ RubeN_(Chinese_player) → TEAM XDM since 2026-08-20
 Rud → Glitch Agency since 2026-09-30
 SSen → Spectre Esports since 2026-11-29
 Sapec → Sökerorg since 2026-10-15
+Saveeey → Diamant Esports since 2025-04-01
 ScreaM_(Belgian_player) → Clutchain since 2026-04-08
-Seabraez → FC Famalicão Esports since 2025-08-25
+Seabraez → FC Famalicão Esports since 2025-09-23
 SecretAgent → Club 333 since 2026-05-05
 Sh1nejezzz → PRIVATE since 2026-09-25
 ShaiK → Glitch Agency since 2026-09-30
-Skrr → Just Swing (Chinese team) since 2025-11-13
+Skrr → Just Swing (Chinese team) since 2025-12-14
 Sm3t → XMETA since 2026-11-20
 Smekk → Glitch Agency since 2026-09-30
 Snapy → FC Famalicão Esports since 2026-08-11
@@ -169,6 +185,7 @@ SwerzieN → Chaos Enforcers since 2026-10-05
 Swiz → ASTRAL Esports since 2026-03-16
 Synyx → LUNTIKI since 2026-11-10
 Szejn → Glitch Agency since 2026-09-30
+Tatazin → Vasco eSports since 2025-09-01
 Tein → PURE since 2026-08-27
 Thamlike → Linx Legacy Esport since 2026-08-20
 Tired73 → WhiteBIT Academy since 2026-09-01
@@ -177,6 +194,7 @@ Tw1sterzaza → LUNTIKI since 2026-11-10
 Twenty3 → Clutchain Female since 2026-04-02
 Twinkey → Megoshort since 2024-11-04
 TyRa → KODEX Esports since 2026-10-18
+Umar → Ex-Overtake Sector since 2026-12-14
 VLDN → Hype Tech since 2026-11-13
 Vicu → Clutchain Female since 2026-04-02
 VinaabEAST → Alka Esports since 2025-08-14
@@ -187,11 +205,15 @@ Wipeout → HighBorn since 2026-05-11
 X1ron → OxinGame Esport since 2026-07-01
 X9 → Wept Xyloid Melancholy since 2026-07-30
 XELLOW → Aimclub (Romanian team) since 2026-11-04
-XReal → Hermine Esports Club since 2025-04-07
+XReal → Hermine Esports Club since 2025-08-05
 Xia → NoKami since 2026-04-28
 Xm1nd → Lunacy Team since 2026-11-01
+Xns → Players (Brazilian team) since 2024-09-06
 YAmi → 100RA since 2026-11-09
+Ykis → ROUNDS since 2025-07-08
+Z3ndy → Young TigeRES since 2025-11-05
 ZAAz → Clutchain Female since 2026-04-02
 Zeak → Hermine Esports Club since 2026-10-07
+Zewts → Aimclub (Romanian team) since 2025-06-22
 Zmb → BARCA esports since 2026-10-20
 Zockie → Alianza Lima Esports since 2026-11-07
