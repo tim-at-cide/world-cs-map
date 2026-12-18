@@ -1915,7 +1915,7 @@ slotsEl.addEventListener("click", ev => {
 });
 document.addEventListener("click", ev => { if (!ev.target.closest(".slot")) slotsEl.querySelectorAll(".sres").forEach(x => x.hidden = true); });
 // how to weigh the candidates (see candidates() below): team level and role, or chemistry with the picks
-const RANKW = {bal: {lv: 45, role: 35, fam: 10, reg: 10}, fit: {lv: 30, role: 25, fam: 35, reg: 10}};
+const RANKW = {bal: {lv: 45, role: 35, fam: 10, reg: 10}, fit: {lv: 20, role: 15, fam: 60, reg: 5}};
 let rankBy = "bal";
 try { const v = localStorage.getItem("pp-rankby"); if (RANKW[v]) rankBy = v; } catch (e) {}
 // undo the last change made from the candidate list or the × buttons
@@ -1996,7 +1996,8 @@ function slotHTML(kind, k, x) {
 }
 // ---- candidates for one slot: someone to replace a pick, or to fill an empty slot (the one clicked, else the first).
 // Score out of 100 = team level (how close his team is to the five's) + role fit + how well he knows the other picks +
-// keeping the five's Valve region, weighted by the "Rank by" choice: Team level and role 45/35/10/10, Chemistry 30/25/35/10.
+// keeping the five's Valve region, weighted by the "Rank by" choice: Team level and role 45/35/10/10, Chemistry 20/15/60/5
+// (there, anyone who has shared a roster with a pick comes before those who haven't).
 let replK = null;
 const target = () => replK != null ? replK : team.p.indexOf(null) >= 0 ? team.p.indexOf(null) : null;
 const CORE = ["AWPer", "In-game leader"], rifle = R => [...R].some(r => !CORE.includes(r));
@@ -2043,7 +2044,8 @@ function candidates(k) {
   }
   // level on points: the one who is easier to get
   const ease = n => n.status === "free" ? 101 : n.p6 ?? 0;
-  res.sort((x, y) => Math.round(y.score) - Math.round(x.score) || ease(y.n) - ease(x.n) || y.score - x.score);
+  const mates = c => rankBy === "fit" && c.fam.length ? 1 : 0;
+  res.sort((x, y) => mates(y) - mates(x) || Math.round(y.score) - Math.round(x.score) || ease(y.n) - ease(x.n) || y.score - x.score);
   return {k, out, keep, need, oR, have, curReg, ref, list: res.slice(0, 15)};
 }
 const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
@@ -2140,7 +2142,7 @@ function renderCands() {
     $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Players you could sign" : `Candidates for slot ${k + 1}`;
     const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
     $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your five's team level and roles."
-      : (rankBy === "fit" ? `Players with the best chemistry with your picks first, then team level, ${slot} and your Valve region.` : `Players from teams around your five's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
+      : (rankBy === "fit" ? `Players who have played with your picks first, ranked by chemistry, then team level, ${slot} and your Valve region.` : `Players from teams around your five's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
         + ` Click one to put him ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
     $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
       || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
