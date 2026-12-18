@@ -2373,7 +2373,7 @@ function renderProfile() {
 // a talent-radar player who isn't on the map: what the radar knows
 function formCard(r) {
   const f = r.f, sg = v => v == null ? "–" : `${v > 0 ? "+" : ""}${v}`;
-  const cells = f ? [[f.n30, `matches in 30 days`], [`${f.wr}%`, "wins"], [`${f.adr ?? "–"}${bandHTML(f)}`, "ADR, typical"],
+  const cells = f ? [[n30Txt(f), `matches in 30 days`], [`${f.wr}%`, "wins"], [`${f.adr ?? "–"}${bandHTML(f)}`, "ADR, typical"],
     [`${f.lo ?? "–"} – ${f.hi ?? "–"}`, "ADR, worst to best 10%"], [f.adrl ?? "–", "ADR in losses"], [sg(f.tr), "ADR, last 20 vs before"],
     [f.kr ?? "–", "kills per round"], [f.mk ?? "–", "multi-kill rounds per 100"], [f.maps ?? "–", "maps played 5+ times"]] : [];
   const d = r.d, imp = d ? [[esc(d.role || "–"), "role (guess)"], [d.op ?? "–", "opening duels per 100 rounds"], [d.opw != null ? d.opw + "%" : "–", "opening duels won"],
@@ -2873,6 +2873,8 @@ const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "h
 const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
 let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "imp" : "form"; } catch (e) { return "form"; } })();
 const fv = x => x ?? "";
+// all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
+const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 && f.n >= 100 ? "100+" : String(f.n30);
 const newTag = r => r.flags.includes("new") ? `<span class="gems"><span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span></span>` : "";
 const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in his worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
@@ -2885,7 +2887,7 @@ const RCOLS = [
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1},
   {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
   {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "Change in FACEIT Elo over about 30 days"},
-  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.n30) : "", tip: "FACEIT matches in the last 30 days"},
+  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT matches in the last 30 days"},
   {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Win % over his last 100 matches"},
   {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Typical ADR (median) over his last 100 matches; the bar runs from his worst 10% of matches to his best 10%"},
   {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches: a high floor"},
