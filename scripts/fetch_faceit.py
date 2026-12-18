@@ -10,7 +10,8 @@ What it collects
   rankings  the top of FACEIT's ranking for each region and each country: the pool
             the talent radar looks for players outside the pro pool in
   details   lifetime stats and the date of the last match, for radar players first
-  elo       one Elo reading per account per day it was seen, to show who is rising
+  elo       one Elo reading per account per day it was seen, to show who is rising;
+            readings older than ELO_KEEP_DAYS are deleted on every run
   form      summary figures from the last 100 matches of hidden-gem candidates (level 10,
             outside the pro pool, active in the last 45 days): win %, ADR and its spread,
             ADR in losses, recent trend, kills and multi-kills per round, activity. Only
@@ -77,6 +78,7 @@ MAX_REQUESTS = _int_env("MAX_REQUESTS", 11000)
 GEM_MAX = _int_env("GEM_MAX", 1500)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 300)   # talents a run who get single-match details
 DETAIL_N = _int_env("DETAIL_N", 10)        # ... of their last this many matches (one call each)
+ELO_KEEP_DAYS = 35   # the 30-day climb needs a reading 21+ days old; weekly runs leave one at 28 and 35
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
 COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
@@ -395,6 +397,10 @@ def run_full(client: Client) -> dict:
     form = load("form", {})            # pid -> summary of the last 100 matches (talents' form)
     detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
     done = Counter()
+    # No long Elo history (18 Dec 2026, Tim; FACEIT's terms don't allow a lasting database). Every account
+    # is trimmed here, also those that dropped out of the rankings and aren't read again.
+    elo_from = date.fromordinal(date.today().toordinal() - ELO_KEEP_DAYS).isoformat()
+    elo = {pid: kept for pid, hist in elo.items() if (kept := [h for h in hist if h[0] >= elo_from])}
 
     def note_elo(pid, value):
         if value is None:
@@ -404,8 +410,6 @@ def run_full(client: Client) -> dict:
             hist[-1][1] = value
         else:
             hist.append([TODAY, value])
-        cutoff = date.fromordinal(date.today().toordinal() - 400).isoformat()
-        elo[pid] = [h for h in hist if h[0] >= cutoff]
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
