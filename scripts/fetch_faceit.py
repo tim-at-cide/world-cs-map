@@ -279,6 +279,15 @@ def parse_form(o: dict | None) -> dict:
     maps = Counter(m["map"] for m in ms if m["map"])
     mean = lambda xs: sum(xs) / len(xs) if xs else None
     trend = round(mean(recent) - mean(before), 1) if len(recent) >= 15 and len(before) >= 20 else None
+
+    def cv(xs):   # how much a stat swings between matches: standard deviation / mean
+        xs = [x for x in xs if x is not None]
+        if len(xs) < 10 or not mean(xs):
+            return None
+        mu = mean(xs)
+        return (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 / mu
+    cvs = [c for c in (cv(adr), cv([m["k"] / m["r"] for m in ms]), cv([m["k"] / max(m["de"], 1) for m in ms]),
+                       cv([m["mk"] / m["r"] for m in ms])) if c is not None]
     return {
         "n": len(ms),                                            # 5v5 matches looked at (up to 100)
         "n30": sum(1 for m in ms if m["d"] >= since30),          # of them in the last 30 days
@@ -291,6 +300,9 @@ def parse_form(o: dict | None) -> dict:
         "mk": round(100 * sum(m["mk"] for m in ms) / rounds, 1) if rounds else None,   # multi-kill rounds per 100
         "hs": round(100 * sum(m["hs"] for m in ms) / kills) if kills else None,
         "maps": sum(1 for c in maps.values() if c >= 5),         # maps played 5+ times
+        # consistency (18 Dec 2026): average swing (stdev / mean) of ADR, K/R, K/D and
+        # multi-kill rounds between matches; lower = steadier
+        "cv": round(sum(cvs) / len(cvs), 3) if len(cvs) == 4 else None,
         "first": ms[-1]["d"], "t": TODAY,
         "ids": [m["id"] for m in ms if m["id"]][:DETAIL_N],      # for the detail step; not shown
     }
@@ -565,9 +577,9 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None else 0
 
-        def form_due(pid):   # also when the figures are from before K/D was kept (18 Dec 2026)
+        def form_due(pid):   # also when the figures are from before K/D or consistency was kept (18 Dec 2026)
             f = form.get(pid) or {}
-            return stale(f.get("t")) or bool(f.get("n") and "kd" not in f)
+            return stale(f.get("t")) or bool(f.get("n") and ("kd" not in f or "cv" not in f))
 
         cands = []
         for pid, rk_elo in ranked.items():

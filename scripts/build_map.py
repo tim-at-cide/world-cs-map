@@ -44,7 +44,7 @@ from pathlib import Path
 import pycountry
 
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          guess_roles, load_faceit, pack_contract, pack_detail, pack_form, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 from build_fees import contract_rumours
@@ -950,6 +950,7 @@ def main() -> None:
     # only FACEIT level 10 players are worth scouting here (Tim, 1 Dec 2026)
     rows = [r for r in rows if r[12] == 10]
     radar_flags(rows, today)
+    add_consistency(rows)
     guess_roles(rows)
     radar_cc = {}
     for r in rows:
@@ -973,7 +974,8 @@ def main() -> None:
         # 23 how the FACEIT account was linked, 24 form from the last 100 FACEIT 5v5 matches
         # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
         # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
-        # headshot %, maps played 5+ times, K/D] or [] (under 20 such matches), 25 flags
+        # headshot %, maps played 5+ times, K/D, swing between matches (cv), consistency 0-100
+        # (share of talents who swing more)] or [] (under 20 such matches), 25 flags
         # ("new" = FACEIT account under 6 months old and not on Liquipedia), 26 from single
         # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,

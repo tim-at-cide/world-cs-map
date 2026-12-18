@@ -190,7 +190,7 @@ def elo_change(hist: list, today: date, days: int = 30):
 
 # Radar row fields 24-25 (18 Dec 2026): form from the last 100 FACEIT 5v5 matches, flags.
 # Tim (18 Dec): no combined score; sort on the stats instead to find high-impact players.
-FORM_KEYS = ("n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd")
+FORM_KEYS = ("n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd", "cv")
 FORM_MIN_MATCHES = 20   # fewer recent 5v5 matches than this: too few to show
 
 
@@ -225,6 +225,21 @@ def guess_roles(rows: list) -> None:
         role = ("AWP" if (d["awp"] or 0) >= 25 else "Entry" if op[id(r)] >= 0.7
                 else "Support" if ut[id(r)] >= 0.7 and op[id(r)] < 0.5 else "Rifler")
         r[26].append(role)
+
+
+def add_consistency(rows: list) -> None:
+    """Appends a consistency score to field 24 (when it has figures): 0-100, the share of
+    talents outside the pool whose stats swing more between matches (cv) than his;
+    100 = steadiest. None when the swing isn't known yet."""
+    cvi = FORM_KEYS.index("cv")
+    have = [r for r in rows if r[24] and r[3] != "pool" and r[24][cvi] is not None]
+    vals = sorted(r[24][cvi] for r in have)
+    from bisect import bisect_right
+    for r in rows:
+        if not r[24]:
+            continue
+        v = r[24][cvi]
+        r[24].append(None if v is None or len(vals) < 20 else round(100 * (len(vals) - bisect_right(vals, v)) / len(vals)))
 
 
 def radar_flags(rows: list, today: date) -> None:
