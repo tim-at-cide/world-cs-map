@@ -205,7 +205,6 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot .who .lnk{font-size:17.5px;padding:0}
 .sfig{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.9fr);gap:4px 10px}
-.lvp{display:inline-block;font:700 12px "Archivo",sans-serif;color:var(--bg);background:var(--ink);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-variant-numeric:tabular-nums}
 .sfig b{display:block;font:800 16px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .sfig span{display:block;font-size:12px;line-height:1.25;color:var(--mut)}
 .sact{display:flex;gap:6px;align-items:center}
@@ -278,7 +277,7 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 .cbar{font-size:11.5px;color:var(--mut);white-space:nowrap;min-width:0}
 .cbar i{display:block;height:5px;border-radius:3px;background:var(--land);margin-top:3px;overflow:hidden}
 .cbar i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc);border-radius:3px}
-.cbar.lv i::after{background:var(--ink)}
+.cbar.tl i::after{background:var(--ink)}
 .cmain .put{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--acc);display:none}
 .cmain:hover .put,.cmain:focus-visible .put{display:block}
 .cand .star{width:34px;height:34px;font-size:17px;margin-top:8px}
@@ -701,7 +700,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="hcards">
     <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
-    <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a five from scratch and get candidates for each slot, ranked by level, role, who they know and region.</span><i>Build a team →</i></button>
+    <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a five from scratch and get candidates for each slot, ranked by team level, role, chemistry and region.</span><i>Build a team →</i></button>
     <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Players you're tracking, labelled by why they're on your list, with your notes and a side-by-side compare.</span><i>Open scouting →</i></button>
   </div>
 </section>
@@ -775,7 +774,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <section class="band profile tprof" id="teamprof" hidden aria-label="Team profile"></section>
 <section class="band builder" id="builder" hidden aria-label="Team Builder">
   <div class="vhead">
-    <div><h2>Team Builder</h2><p>Click an empty slot and pick from ranked candidates: strong players first, in the role you need, who know the rest of your five. <b>Replace</b> swaps a player out.</p></div>
+    <div><h2>Team Builder</h2><p>Click an empty slot and pick from ranked candidates: players from teams around your five's level, in the role you need. <b>Replace</b> swaps a player out.</p></div>
     <div class="acts2"><button type="button" id="cplink">Copy link to this five</button><button type="button" id="dl">Download as picture</button><button type="button" id="tclear">Clear</button></div>
   </div>
   <div class="btool">
@@ -798,7 +797,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <div class="cands">
       <h3 id="shead">Candidates</h3>
       <p class="small" id="ssub"></p>
-      <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="skill" aria-pressed="false">Best player</button><button type="button" data-rk="bal" aria-pressed="true">Balanced</button><button type="button" data-rk="fit" aria-pressed="false">Best fit</button></div></div>
+      <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="bal" aria-pressed="true">Team level and role</button><button type="button" data-rk="fit" aria-pressed="false">Chemistry</button></div></div>
       <div class="cfil pfilters">
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
         <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option>Anchor</option></select>
@@ -814,7 +813,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
   <details class="about"><summary>How it works and where the data comes from</summary>
     <div class="cols">
-    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, familiarity (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
+    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
     <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, everyone on the current roster of a team those players have played for (academies included), and active free agents who left one of those teams in the last 12 months. Team ranks, ranked matches and team results come from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
     <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
     <p><b>Team results.</b> Valve lists every ranked match with the five players who played it. For each player, the site counts how the team did with them in the lineup: share of matches won, the record against teams in Valve's global top 30 at the time, and where the team ranked before and after their time there. These are team results, so they also depend on the other four players. Individual stats (rating, ADR, opening duels) aren't in any free data that covers all teams.</p>
@@ -978,33 +977,35 @@ const winR = (n, k = 4) => n.res.length && n.res[k] >= MINM ? n.res[k + 1] / n.r
 const topR = (n, k = 6) => n.res.length && n.res[k] >= 5 ? n.res[k + 1] / n.res[k] : null;
 const winPct = v => v == null ? "" : Math.round(v * 100) + "%";
 const wl = (w, m) => `${w}–${m - w}`;
-// Player level, 0 to 100: a stand-in for how good a player is, since there are no free individual stats for pros.
-// 60% how strong the teams he has played ranked matches for lately were (Valve rank, between the spell's best and where
-// it ended; spells over 6 months old count less, fading to 35% at 2.5 years; under 20 matches a little less),
-// 30% his record vs top 30 in the last 12 months (how many such matches, and how many won, pulled towards 40% when few),
-// 10% FACEIT Elo when known (2,000 = 0, 4,500 = top). Without ranked spells: his team's rank now, else his best ever, faded by age.
-const rankS = r => r > 0 ? Math.max(0, 1 - Math.log(r) / Math.log(300)) : 0;
-const LVNOTE = "Player level, 0 to 100: how strong the teams he has played for lately were (Valve's ranking, older spells count less), how his teams did against the top 30 with him in the last 12 months, and his FACEIT Elo when known. A rough stand-in: there are no free individual stats for pros.";
-const LVC = new Map();
-function lvOf(n) {
-  if (LVC.has(n.i)) return LVC.get(n.i);
-  const ref = refDay(), sp = (n.res && n.res[8]) || [];
-  let team = 0, src = null;
-  for (const s of sp) {
-    if (!s || (s[3] || 0) < 5) continue;
-    const r = s[9] > 0 && s[8] > 0 ? Math.sqrt(s[9] * s[8]) : s[9] || s[8]; if (!(r > 0)) continue;
-    const mo = (ref - dayN(s[2])) / 30.4, f = Math.max(0.35, Math.min(1, 1 - Math.max(0, mo - 6) / 30));
-    const v = rankS(r) * f * (0.6 + 0.4 * Math.min(1, s[3] / 20));
-    if (v > team) { team = v; src = {t: s[0], r: Math.round(r), mo, now: !!s[10] && ["signed", "benched"].includes(n.status)}; }
+// Team level (Team Builder): the Valve rank of the team he plays for, or for a free agent of the last ranked team he left.
+// Says nothing about how good he is himself (there are no free individual stats for pros), so it is always shown as a team's rank.
+const TLNOTE = "Team level: the Valve rank of the team he plays for now, or the last ranked team he left if he's a free agent. It says nothing about his own performance.";
+const UNR = 300;   // what an unranked team counts as
+const TLC = new Map();
+// {r: rank (0 = unranked), t: team, now: still there, mo: months since his last ranked match there}
+function teamLv(n) {
+  if (TLC.has(n.i)) return TLC.get(n.i);
+  let o;
+  if (n.rank) o = {r: n.rank, t: n.vteam || n.now, now: true, mo: 0};
+  else if (["signed", "benched"].includes(n.status)) o = {r: 0, t: n.now, now: true, mo: 0};
+  else {
+    const s = ((n.res && n.res[8]) || []).filter(s => s && (s[3] || 0) >= 5 && (s[8] > 0 || s[9] > 0)).sort((x, y) => dayN(y[2]) - dayN(x[2]))[0];
+    o = s ? {r: s[8] > 0 ? s[8] : s[9], t: s[0], now: false, mo: Math.max(0, (refDay() - dayN(s[2])) / 30.4)} : {r: 0, t: "", now: false, mo: 0};
   }
-  if (!src && n.rank) { team = rankS(n.rank) * 0.85; src = {t: n.vteam || n.now, r: n.rank, mo: 0, now: true}; }
-  if (!src && n.best < 999) { const mo = n.bdate ? (ref - dayN(n.bdate)) / 30.4 : 60; team = rankS(n.best) * Math.max(0.3, Math.min(0.8, 1 - mo / 48)); src = {t: n.bteam, r: n.best, mo, old: true}; }
-  const m = (n.res && n.res[6]) || 0, w = (n.res && n.res[7]) || 0, rate = (w + 3.2) / (m + 8);
-  const res = Math.min(1, m / 25) * 0.5 + Math.max(0, Math.min(1, (rate - 0.25) / 0.4)) * 0.5 * Math.min(1, m / 8);
-  const elo = n.fc && n.fc[2] ? Math.max(0, Math.min(1, (n.fc[2] - 2000) / 2500)) : null;
-  const o = {v: (elo == null ? 0.65 * team + 0.35 * res : 0.6 * team + 0.3 * res + 0.1 * elo), src, m, w};
-  o.n = Math.round(o.v * 100); LVC.set(n.i, o); return o;
+  TLC.set(n.i, o); return o;
 }
+// the level of a group of players: the middle one of their team ranks
+function midRank(ps) {
+  const r = ps.map(n => teamLv(n).r || UNR).sort((a, b) => a - b), h = r.length >> 1;
+  return !r.length ? null : Math.round(r.length % 2 ? r[h] : Math.sqrt(r[h - 1] * r[h]));
+}
+// 0 to 1: how close a candidate's team is to that level. A weaker team loses points about twice as fast as a stronger one;
+// a free agent's counts less once his last ranked match is over 6 months ago.
+function levelFit(L, ref) {
+  const d = Math.log((ref + 5) / ((L.r || UNR) + 5)), f = 1 - (d > 0 ? d / Math.log(16) : -d / Math.log(4));
+  return Math.max(0, f) * Math.max(0.4, Math.min(1, 1 - Math.max(0, L.mo - 6) / 30));
+}
+const tlRank = r => r > 0 && r < UNR ? "#" + r : "unranked";
 const rkTxt = v => v > 0 ? "#" + v : "unranked";
 const RESNOTE = "How the team did in Valve-ranked matches with this player in the lineup. These are team results, not personal stats.";
 const spellWhen = s => s[10] ? `${mon(s[1])} – now` : mon(s[1]) === mon(s[2]) ? mon(s[1]) : `${mon(s[1])} – ${mon(s[2])}`;
@@ -1913,8 +1914,8 @@ slotsEl.addEventListener("click", ev => {
   else if (b.dataset.repl != null) { const k = +b.dataset.repl; replK = replK === k ? null : k; renderBuilder(); if (replK != null && matchMedia("(max-width:1100px)").matches) $(".cands").scrollIntoView({behavior: "smooth", block: "start"}); }
 });
 document.addEventListener("click", ev => { if (!ev.target.closest(".slot")) slotsEl.querySelectorAll(".sres").forEach(x => x.hidden = true); });
-// how to weigh the candidates (see candidates() below): Best player, Balanced or Best fit
-const RANKW = {skill: {lv: 70, role: 20, fam: 0, reg: 10}, bal: {lv: 50, role: 25, fam: 15, reg: 10}, fit: {lv: 30, role: 25, fam: 35, reg: 10}};
+// how to weigh the candidates (see candidates() below): team level and role, or chemistry with the picks
+const RANKW = {bal: {lv: 45, role: 35, fam: 10, reg: 10}, fit: {lv: 30, role: 25, fam: 35, reg: 10}};
 let rankBy = "bal";
 try { const v = localStorage.getItem("pp-rankby"); if (RANKW[v]) rankBy = v; } catch (e) {}
 // undo the last change made from the candidate list or the × buttons
@@ -1952,7 +1953,7 @@ $("#tname").addEventListener("input", ev => { team.name = ev.target.value; saveT
 
 // ---- what the team adds up to
 const famPair = sc => Math.min(100, Math.round(sc * 100 / 66));
-const FAMNOTE = "How well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
+const FAMNOTE = "Chemistry, how well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
 const pairFam = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? famPair(e.score) : 0; };
 // how well one pick knows the rest of the five: average familiarity with each of the others
 const knowsFive = i => { const o = team.p.filter(j => j != null && j !== i); return o.length ? Math.round(o.reduce((t, j) => t + pairFam(i, j), 0) / o.length) : null; };
@@ -1973,7 +1974,7 @@ function teamStats() {
   const buy = picks.filter(newSigning); let lo = 0, hi = 0, unk = 0;
   for (const n of buy) { if (n.val === "free") continue; if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
   return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
-    lv: picks.length ? Math.round(picks.reduce((t, n) => t + lvOf(n).n, 0) / picks.length) : 0,
+    lv: midRank(picks),
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, buy: buy.length, lo, hi, unk,
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
 }
@@ -1989,21 +1990,25 @@ function slotHTML(kind, k, x) {
   const sub = [role, where, g !== "" ? g + " y" : ""].filter(Boolean).map(esc).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = !newSigning(n) ? "yours" : valShort(n) || "–";
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
-    + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<span class="lvp" title="${esc(LVNOTE)}">Lv ${lvOf(n).n}</span></b><span>${sub}</span></div>`
-    + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)${team.base && !newSigning(n) ? `: already on ${esc(team.base)}` : ""}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>knows the five</span></div></div>`
+    + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span></div>`
+    + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)${team.base && !newSigning(n) ? `: already on ${esc(team.base)}` : ""}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div></div>`
     + `<div class="sact"><button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Replacing" : "Replace"}</button><button type="button" class="x" data-rm="p${k}" aria-label="Remove ${esc(n.nick)}">×</button></div></div>`;
 }
 // ---- candidates for one slot: someone to replace a pick, or to fill an empty slot (the one clicked, else the first).
-// Score out of 100 = player level + role fit + how well he knows the other picks + keeping the five's Valve region,
-// weighted by the "Rank by" choice: Best player 70/20/0/10, Balanced 50/25/15/10, Best fit 30/25/35/10.
+// Score out of 100 = team level (how close his team is to the five's) + role fit + how well he knows the other picks +
+// keeping the five's Valve region, weighted by the "Rank by" choice: Team level and role 45/35/10/10, Chemistry 30/25/35/10.
 let replK = null;
 const target = () => replK != null ? replK : team.p.indexOf(null) >= 0 ? team.p.indexOf(null) : null;
 const CORE = ["AWPer", "In-game leader"], rifle = R => [...R].some(r => !CORE.includes(r));
+// the AWPer / IGL role that would be missing if he left: many AWPers are also listed as riflers, so a rifler isn't a like-for-like swap
+const coreLost = (need, have) => CORE.filter(r => need.has(r) && !have.has(r));
 // 0 to 1: the role the slot needs. A second AWPer (or IGL) next to one the five already has fits badly.
 function roleFit(nR, need, have, out) {
   if (!nR.size) return 0.4;
   const dup = CORE.filter(r => nR.has(r) && have.has(r));
   if (out && need.size) {
+    const lost = coreLost(need, have);
+    if (lost.length) return lost.some(r => nR.has(r)) ? 1 : dup.length ? 0.1 : 0.25;
     if ([...need].some(r => nR.has(r))) return 1;
     if (dup.length) return dup.includes("AWPer") ? 0.1 : rifle(nR) ? 0.5 : 0.25;
     return rifle(need) && rifle(nR) ? 0.8 : 0.45;
@@ -2018,6 +2023,7 @@ function candidates(k) {
   const oR = out ? roleSet(out) : new Set(), have = new Set(keep.flatMap(n => [...roleSet(n)]));
   const need = out ? oR : new Set(keep.length >= 2 ? CORE.filter(r => !have.has(r)) : []);
   const curReg = keep.length ? vrsRegion((out ? [...keep, out] : keep).map(n => n.cc)) : null;
+  const ref = midRank(out ? [...keep, out] : keep);   // the five's level, with the player being replaced
   const fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, W = RANKW[rankBy];
   const res = [];
   for (const n of N) {
@@ -2027,16 +2033,18 @@ function candidates(k) {
     const g = age(n.birth); if (fAge && (g === "" || g > fAge)) continue;
     const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
     if (fReg === "keep" && !keeps) continue;
-    const same = [...need].filter(r => nR.has(r)), role = keep.length ? roleFit(nR, need, have, out) : 0.5;
+    const same = [...need].filter(r => nR.has(r)).sort((a, b) => CORE.includes(b) - CORE.includes(a)), role = keep.length ? roleFit(nR, need, have, out) : 0.5;
     const fam = keep.map(p => { const e = pairOf.get(eKey(p.i, n.i)); return e ? {p, f: famPair(e.score), e} : null; }).filter(Boolean).sort((x, y) => y.f - x.f);
-    const famAvg = keep.length ? fam.reduce((t, x) => t + x.f, 0) / keep.length : 0, L = lvOf(n);
-    const part = {lv: L.v, role, fam: famAvg / 100, reg: keeps ? 1 : 0};
-    // with no picks yet there is nothing to fit: rank by level alone
-    const score = keep.length ? W.lv * part.lv + W.role * part.role + W.fam * part.fam + W.reg * part.reg : 100 * part.lv;
+    const famAvg = keep.length ? fam.reduce((t, x) => t + x.f, 0) / keep.length : 0, L = teamLv(n);
+    const part = {lv: ref ? levelFit(L, ref) : 0, role, fam: famAvg / 100, reg: keeps ? 1 : 0};
+    // with no picks yet there is nothing to fit: the highest-ranked teams first
+    const score = keep.length ? W.lv * part.lv + W.role * part.role + W.fam * part.fam + W.reg * part.reg : -(L.r || UNR) - Math.max(0, L.mo - 6) * 5;
     res.push({n, a, g, score, part, L, same, nR, fam, reg, keeps});
   }
-  res.sort((x, y) => y.score - x.score || y.L.v - x.L.v);
-  return {k, out, keep, need, oR, have, curReg, list: res.slice(0, 15)};
+  // level on points: the one who is easier to get
+  const ease = n => n.status === "free" ? 101 : n.p6 ?? 0;
+  res.sort((x, y) => Math.round(y.score) - Math.round(x.score) || ease(y.n) - ease(x.n) || y.score - x.score);
+  return {k, out, keep, need, oR, have, curReg, ref, list: res.slice(0, 15)};
 }
 const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 function candHTML(c, ctx) {
@@ -2044,22 +2052,23 @@ function candHTML(c, ctx) {
   // role in words
   let role;
   if (!c.nR.size) role = "role not on Liquipedia";
+  else if (out && coreLost(need, have).length && !coreLost(need, have).some(r => c.nR.has(r))) role = `${[...c.nR].slice(0, 2).join(", ")}, not an ${coreLost(need, have)[0] === "AWPer" ? "AWPer" : "IGL"} like ${out.nick}`;
   else if (out && c.same.length) role = `${c.same[0]} like ${out.nick}`;
   else if (!out && need.size && c.same.length) role = `the ${c.same[0]} you're missing`;
   else { const dup = CORE.filter(r => c.nR.has(r) && have.has(r)); role = [...c.nR].slice(0, 2).join(", ") + (keep.length && dup.length ? ` (you have ${dup[0] === "AWPer" ? "an AWPer" : "an IGL"})` : out && oR.size ? ` for ${out.nick}'s ${[...oR][0]}` : ""); }
   const av = c.a ? (c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `${pctTxt(n.p6)} chance of leaving ${n.now}` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`)
     : `on ${n.now}${n.p6 != null ? `, ${pctTxt(n.p6)} to leave in 6 mo` : ""}`;
   const v = valShort(n), key = [role, av, c.g !== "" ? `${c.g} y` : "", v ? (v === "free" ? "no buyout" : `est. ${v}`) : ""].filter(Boolean);
-  // why the level is what it is
-  const s = L.src, lvWhy = !s ? "no ranked team" : s.old ? `best team ${s.t} #${s.r} (${mon(n.bdate)})` : `${s.t}, around #${s.r}${s.now ? " now" : s.mo > 2 ? `, ${durTxt(s.mo)} ago` : ""}`;
-  const why = [`level ${L.n}: ${lvWhy}`, L.m ? `${wl(L.w, L.m)} vs top 30 in 12 mo` : "no top-30 matches in 12 mo"];
+  // where his team stands next to the five, and its results with him
+  const tl = L.t ? `${L.now ? "" : "last on "}${L.t} ${tlRank(L.r)}${!L.now && L.mo > 2 ? `, ${durTxt(L.mo)} ago` : ""}` : "no ranked team";
+  const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your five: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with him in 12 mo` : "no top-30 matches in 12 mo"];
   if (c.fam.length) why.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
   else if (keep.length) why.push("new to your picks");
   if (curReg && !c.keeps) why.push(`would make the five ${c.reg.name}`);
-  const bars = keep.length ? `<span class="cbars">${pctBar("lv", `Level ${L.n}`, c.part.lv, LVNOTE)}${pctBar("", "Role", c.part.role, "How well his Liquipedia role fits the slot")}${pctBar("", "Knows picks", c.part.fam, "Average familiarity with your other picks")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
-  const tip = keep.length ? `Score out of 100: level ${W.lv}, role ${W.role}, knows your picks ${W.fam}, keeps your Valve region ${W.reg}` : "Player level, 0 to 100";
+  const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close his team is to your five's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well his Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well he knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
+  const tip = keep.length ? `Score out of 100: team level ${W.lv}, role ${W.role}, chemistry ${W.fam}, keeps your Valve region ${W.reg}` : TLNOTE;
   return `<div class="cand"><button type="button" class="cmain" data-replpick="${n.i}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
-    + `<span class="cs" title="${esc(tip)}">${Math.round(c.score)}<small>${keep.length ? "match" : "level"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
+    + `<span class="cs" title="${esc(tip)}">${keep.length ? Math.round(c.score) : L.r ? "#" + L.r : "–"}<small>${keep.length ? "match" : L.now ? "team rank" : "last team"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
     + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${starBtn(pKey(n), n.nick)}</div>`;
 }
 function famGrid() {
@@ -2067,7 +2076,7 @@ function famGrid() {
   if (ps.length < 2) return "";
   const tip = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? `${N[i].nick} and ${N[j].nick}: ${durTxt(e.months)} together on ${teamList(e)}${e.now ? ", together now" : ""}` : `${N[i].nick} and ${N[j].nick} have never shared a roster`; };
   const cell = (i, j) => { if (i === j) return `<td class="me"></td>`; const f = pairFam(i, j); return `<td class="${f ? "on" : ""}${f >= 55 ? " hi" : ""}" style="${f ? `background:color-mix(in srgb,var(--acc) ${Math.round(12 + f * 0.8)}%,var(--land))` : ""}" title="${esc(tip(i, j))}">${f || "–"}</td>`; };
-  return `<div class="famx"><h3>Who has played with whom</h3><p class="small" style="margin:0 0 8px">Familiarity of each pair, 0 to 100: about three years together, and still together, makes 90. Hover a square for the teams.</p>`
+  return `<div class="famx"><h3>Who has played with whom</h3><p class="small" style="margin:0 0 8px">Chemistry of each pair, 0 to 100: about three years together, and still together, makes 90. Hover a square for the teams.</p>`
     + `<table><thead><tr><th></th>${ps.map(([i]) => `<th>${esc(N[i].nick)}</th>`).join("")}</tr></thead><tbody>${ps.map(([i]) => `<tr><th>${esc(N[i].nick)}</th>${ps.map(([j]) => cell(i, j)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 // ---- start from a real team: its current lineup (no benched players or stand-ins) and its coach
@@ -2128,10 +2137,10 @@ function renderCands() {
     $$(".cands .cfil").forEach(x => x.hidden = false);
     const ctx = candidates(k);
     $(".rankby").hidden = !ctx.keep.length;
-    $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Best players you could sign" : `Candidates for slot ${k + 1}`;
+    $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Players you could sign" : `Candidates for slot ${k + 1}`;
     const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
-    $("#ssub").textContent = !ctx.keep.length ? "The strongest players you could sign, by player level. Pick a few players and the rest are ranked by fit with your five."
-      : (rankBy === "skill" ? `The best players first; ${slot} and your Valve region count a little.` : rankBy === "fit" ? `Players who already know your picks first, then level, ${slot} and your Valve region.` : `Player level first, then ${slot}, who knows your picks and your Valve region.`)
+    $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your five's team level and roles."
+      : (rankBy === "fit" ? `Players with the best chemistry with your picks first, then team level, ${slot} and your Valve region.` : `Players from teams around your five's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
         + ` Click one to put him ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
     $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
       || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
@@ -2149,8 +2158,8 @@ function renderBuilder() {
   const rl = (r, l) => `<span class="${s.roles.has(r) ? "ok" : "miss"}">${l} ${s.roles.has(r) ? "✓" : "✗"}</span>`;
   const cost = s.buy ? (s.hi ? `€${valN(s.lo)}–${valN(s.hi)}` : "free") : "–";
   $("#tstats").innerHTML = [
-    [s.picks.length ? s.lv : "–", "average player level", LVNOTE],
-    [s.pairs ? s.fam : "–", s.pairs ? `familiarity: ${s.played} of ${s.pairs} pairs have played together` : "familiarity, 0 to 100", FAMNOTE],
+    [s.lv ? tlRank(s.lv) : "–", "team level: the middle Valve rank of your picks' teams", TLNOTE],
+    [s.pairs ? s.fam : "–", s.pairs ? `chemistry: ${s.played} of ${s.pairs} pairs have played together` : "chemistry, 0 to 100", FAMNOTE],
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
