@@ -291,7 +291,7 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 @media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "cands" "more";grid-template-rows:auto}.bmore{margin-top:0}.cands{position:static;max-height:none}
   .slot .thint .rt{display:none}.slot .thint .dn{display:inline}}
 @media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .sfig{grid-column:2/-1;grid-row:2}
-  .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}.btool input{min-width:0;flex:1}}
+  .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}#tstats b{font-size:clamp(15px,4.6vw,21px)}.btool input{min-width:0;flex:1}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
   aside{border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12)}
   .ptog{top:-36px;left:50%;width:64px;height:36px;margin:0 0 0 -32px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
@@ -1959,7 +1959,6 @@ const pairFam = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? famPair
 const knowsFive = i => { const o = team.p.filter(j => j != null && j !== i); return o.length ? Math.round(o.reduce((t, j) => t + pairFam(i, j), 0) / o.length) : null; };
 const ROLEW = r => ROLE[r] || (r.charAt(0).toUpperCase() + r.slice(1));
 const roleSet = n => new Set((n.roles || "").split(", ").filter(Boolean).map(r => ROLEW(r.toLowerCase())).filter(r => !/coach|analyst|manager|caster|interviewer/i.test(r)));
-const newSigning = n => !team.base || n.now !== team.base;   // players from the team you started from cost nothing
 function teamStats() {
   const picks = team.p.filter(i => i != null).map(i => N[i]);
   const links = []; let sum = 0, pairs = 0, played = 0;
@@ -1970,12 +1969,12 @@ function teamStats() {
   const ages = picks.map(n => age(n.birth)).filter(a => a !== "");
   const coach = team.c == null ? null : C[team.c];
   const roles = new Set(picks.flatMap(n => [...roleSet(n)]));
-  // estimated cost of the new signings, from the value ranges (a concept: rough on purpose)
-  const buy = picks.filter(newSigning); let lo = 0, hi = 0, unk = 0;
-  for (const n of buy) { if (n.val === "free") continue; if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
+  // estimated team value: the picks' value ranges added up (a concept: rough on purpose); free agents have none
+  let lo = 0, hi = 0, unk = 0, fr = 0;
+  for (const n of picks) { if (n.val === "free") { fr++; continue; } if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
   return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
     lv: midRank(picks),
-    avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, buy: buy.length, lo, hi, unk,
+    avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, lo, hi, unk, fr,
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
 }
 function slotHTML(kind, k, x) {
@@ -1988,10 +1987,10 @@ function slotHTML(kind, k, x) {
   const n = x, a = avail(n), g = age(n.birth), kn = knowsFive(n.i), role = roleTxt(n.roles).split(", ")[0];
   const where = n.status === "free" ? "" : `${n.vteam || n.now || ST[n.status]}${n.rank ? " #" + n.rank : ""}`;
   const sub = [role, where, g !== "" ? g + " y" : ""].filter(Boolean).map(esc).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
-  const val = !newSigning(n) ? "yours" : valShort(n) || "–";
+  const val = valShort(n) || "–";
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
     + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span></div>`
-    + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)${team.base && !newSigning(n) ? `: already on ${esc(team.base)}` : ""}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div></div>`
+    + `<div class="sfig"><div title="Chance of leaving their team within 6 months (estimate)"><b>${n.status === "free" ? "free" : pctTxt(n.p6) || "–"}</b><span>leave, 6 mo</span></div><div title="Estimated value (concept)"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div></div>`
     + `<div class="sact"><button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Replacing" : "Replace"}</button><button type="button" class="x" data-rm="p${k}" aria-label="Remove ${esc(n.nick)}">×</button></div></div>`;
 }
 // ---- candidates for one slot: someone to replace a pick, or to fill an empty slot (the one clicked, else the first).
@@ -2158,14 +2157,14 @@ function renderBuilder() {
   else if (lastVRS && vr && vr !== lastVRS) vrsMsg = `This five now counts as ${vr} for Valve's rankings (VRS), not ${lastVRS}: Valve goes by where most of the players are from, which decides the invites and qualifiers it plays.`;
   if (vr) lastVRS = vr;
   const rl = (r, l) => `<span class="${s.roles.has(r) ? "ok" : "miss"}">${l} ${s.roles.has(r) ? "✓" : "✗"}</span>`;
-  const cost = s.buy ? (s.hi ? `€${valN(s.lo)}–${valN(s.hi)}` : "free") : "–";
+  const left = [s.fr ? `${s.fr} free agent${s.fr > 1 ? "s" : ""}` : "", s.unk ? `${s.unk} without an estimate` : ""].filter(Boolean).join(", ");
   $("#tstats").innerHTML = [
     [s.lv ? tlRank(s.lv) : "–", "team level: the middle Valve rank of your picks' teams", TLNOTE],
     [s.pairs ? s.fam : "–", s.pairs ? `chemistry: ${s.played} of ${s.pairs} pairs have played together` : "chemistry, 0 to 100", FAMNOTE],
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
-    [cost, s.buy ? `est. cost of ${team.base ? "the new signings" : "signing all of them"}${s.unk ? ` (${s.unk} without an estimate)` : ""}` : team.base ? "no new signings yet" : "est. cost to sign them", "Adds up the estimated value ranges (a rough concept built on reported fees). Free agents cost no buyout." + (team.base ? ` Players already on ${team.base} aren't counted.` : "")],
+    [s.hi ? vTxt(s.lo, s.hi) : "–", `est. team value${left ? ` (not counting ${left})` : ""}`, "Adds up your picks' estimated value ranges (a rough concept built on reported fees). Free agents have no buyout, so they add nothing."],
   ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${esc(l)}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
   if (vrsMsg) w.push(vrsMsg);
