@@ -33,7 +33,7 @@ from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, news_layer, page_key
-from build_value import age_on, band, check, months_until
+from build_value import age_on, band, band_no, check, factors, months_until, own_fee, shift
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -252,7 +252,10 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         hit = next(((r, t) for r, _p, t, _ro in rows if strict_team(t) == nt), None)
         return hit or near_hit(nt, rows, date.fromisoformat(prev[-1]))
 
-    value, n_val = {}, 0
+    by_key = {keys[i]: n for i, n in enumerate(nodes)}
+    vcheck = check(F["fees"], by_key, rank_before)
+    fit = vcheck["fit"]
+    value, n_val, anchored = {}, 0, []
     for i, n in enumerate(nodes):
         if n["status"] == "free":
             value[keys[i]] = "free"
@@ -260,13 +263,23 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             row = extra.get(keys[i]) or []
             c = n["contract"] or []
             rep = c[12] if len(c) > 12 else ""
-            lo, hi, why = band(row[0] if row else None, age_on(n["birth"], today), n["roles"],
-                               benched=n["status"] == "benched" or (len(c) > 1 and c[1] == "benched"),
-                               months_left=months_until(rep, today) if rep else None)
+            state = dict(benched=n["status"] == "benched" or (len(c) > 1 and c[1] == "benched"),
+                         months_left=months_until(rep, today) if rep else None)
+            rank, age = row[0] if row else None, age_on(n["birth"], today)
+            lo, hi, why = band(rank, age, n["roles"], **state)
+            if fit["on"]:     # the bands as learned from reported fees
+                lo, hi = shift(lo, hi, fit["f"][band_no(rank)])
             value[keys[i]] = [lo, hi, ",".join(why)]
+            now = strict_team(n["now"])
+            own = own_fee(F["moves"].get(page_key(n["page"])) if n["page"] else None, n["birth"], n["roles"], (lo, hi),
+                          factors(age, n["roles"], **state)[0], today, lambda t: close_team(strict_team(t), now))
+            if own:           # [low, high, reasons, [fee low, fee high, month, certainty, buyer, range without it]]
+                value[keys[i]] = [own[0], own[1], ",".join(why + ["fee"]), own[2]]
+                anchored.append(f"{n['nick']} {lo:,}-{hi:,} -> {own[0]:,}-{own[1]:,}")
             n_val += 1
-    by_key = {keys[i]: n for i, n in enumerate(nodes)}
-    vcheck = check(F["fees"], by_key, rank_before)
+    print(f"Value from own fee: {len(anchored)} players ({'; '.join(anchored)})")
+    print(f"Value bands: {'learned from' if fit['on'] else 'as set by hand,'} {fit['deals']} deals (needs {fit['need']}); "
+          f"typical miss on unseen deals {fit['miss0']}x by hand, {fit['miss1']}x learned")
 
     # ---- public X accounts that Liquipedia lists, so "who to ask" can say how to reach someone
     xh = {}
@@ -292,7 +305,8 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         # which it's even odds they've left, the reported end's confidence ("" announced, "low" from news or
         # insiders)]
         "p": extra,
-        # key -> [low, high, reasons] estimated value in EUR (build_value.py), or "free" for free agents
+        # key -> [low, high, reasons, and for a player with a known fee: fee low, fee high, month, certainty,
+        # buyer, low and high without it] estimated value in EUR (build_value.py), or "free" for free agents
         "val": value,
         # the bands checked against reported fees: n deals, how many fell inside, and each deal
         "val_check": vcheck,

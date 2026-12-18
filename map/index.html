@@ -2417,8 +2417,9 @@ $("#profile").addEventListener("click", async ev => {
 document.addEventListener("input", ev => { const t = ev.target; if (t.dataset && t.dataset.note != null) { const v = t.value; if (v.trim()) NOTES[t.dataset.note] = v; else delete NOTES[t.dataset.note]; saveNotes(); if (cmpOpen && cmpSel.has(t.dataset.note) && document.body.dataset.view === "scouting") renderCompare(); } });
 
 // ================= Estimated value (concept): build_value.py =================
-// A rough buyout range from the team's Valve rank, age, role, bench and a reported contract end.
-const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months"};
+// A rough buyout range from the team's Valve rank, age, role, bench and a reported contract end, pulled towards his own
+// fee when one is known: n.val[3] = [fee low, high, month, certainty, buyer, range without the fee low, high].
+const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months", fee: "his own transfer fee"};
 // the bands snap to round numbers (1.25M, 750k), so they're shown exactly rather than rounded like fees
 const valN = v => v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "k";
 const vTxt = (lo, hi) => `€${valN(lo)}–${valN(hi)}`;
@@ -2430,9 +2431,18 @@ function valWhy(n) {
 }
 function valCheckHTML() {
   const c = X.val_check; if (!c || !c.n) return "";
-  return `<p class="small">Checked against ${c.n} reported fees from Valve's ranking era (since Aug 2024), with the band each player would have had just before the move: <b>${c.in} of ${c.n}</b> landed inside it. Fees for several players are split evenly.</p>
+  return `<p class="small">Checked against ${c.n} reported fees from Valve's ranking era (since Aug 2024), with the band each player would have had just before the move, without using that fee: <b>${c.in} of ${c.n}</b> landed inside it. Fees for several players are split evenly.</p>
     <table><thead><tr><th>Player</th><th>Move</th><th class="n">Band then</th><th class="n">Fee</th><th></th></tr></thead><tbody>${c.deals.map(d =>
       `<tr><td>${profLink(d[0], esc(d[1]))}</td><td>${esc(mon(d[2].slice(0, 7)))}, from ${esc(d[3])} (#${d[4]})</td><td class="n">${vTxt(d[5], d[6])}</td><td class="n">${eurTxt(d[7], d[8])} <span class="small">${esc(d[9])}</span></td><td>${d[10] === "in" ? "✓" : d[10] === "above" ? "higher" : "lower"}</td></tr>`).join("")}</tbody></table>`;
+}
+function ownFeeHTML([lo, hi, when, q, to, a, b], now) {
+  return `<p class="small"><b>His own fee:</b> ${eurTxt(lo, hi)} to ${esc(to)} in ${esc(mon(when))} <span class="cert ${q}">${q} certainty</span>. ${now === vTxt(a, b) ? "It doesn't move the range" : "Without it the range would be " + vTxt(a, b)}.</p>`;
+}
+// whether the bands move with the reported fees yet (build_value.learn())
+function valFitHTML() {
+  const f = (X.val_check || {}).fit; if (!f || !f.deals) return "";
+  return `<p class="small">${f.on ? `The bands are adjusted by what ${f.deals} reported deals say: on deals they hadn't seen, the typical miss is ${f.miss1}× (it was ${f.miss0}× as set by hand).`
+    : `The bands are still set by hand. They start adjusting to reported fees by themselves once there are ${f.need} separate deals and that predicts unseen deals clearly better (now ${f.deals} deals; typical miss ${f.miss1}× instead of ${f.miss0}×).`}</p>`;
 }
 function valueHTML(n) {
   if (!n.val) return "";
@@ -2441,9 +2451,10 @@ function valueHTML(n) {
     <p class="big">${vTxt(n.val[0], n.val[1])}<span class="est">rough estimate</span></p>
     <p class="small"><span class="cert low" title="A rule of thumb, not a valuation">low certainty</span>${X.val_check && X.val_check.n ? ` · ${X.val_check.in} of ${X.val_check.n} reported fees fell inside their band` : ""}</p>
     <p class="small">What buying him out of his contract might cost. Based on: ${esc(valWhy(n).join(", "))}.</p>
+    ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}
     <details class="cl"><summary>How it's worked out</summary>
-      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: €1M–2.5M, down to €10k–75k below #100), raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). Ranges are kept wide on purpose. It gets better as more fees are reported.</p>
-      ${valCheckHTML()}
+      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: €1M–2.5M, down to €10k–75k below #100), raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If he was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since he has usually moved up since. Ranges are kept wide on purpose.</p>
+      ${valFitHTML()}${valCheckHTML()}
     </details></section>`;
 }
 
@@ -2462,7 +2473,7 @@ const COLS = [
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…)."},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1, tip: "From Liquipedia's birth date."},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
-  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench and a reported contract end. A concept: see a profile for how it's worked out. Free agents: no fee."},
+  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench, a reported contract end and his own transfer fee when known. A concept: see a profile for how it's worked out. Free agents: no fee."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
 let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first

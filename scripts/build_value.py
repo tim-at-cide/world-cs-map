@@ -8,10 +8,16 @@ that the reported fees in data/transfers/ mostly land in them; `check()` scores 
 page shows the result next to the estimate, misses included.
 
 Free agents have no buyout ("free"); staff, retired and unclear players get no value.
-When there are enough reported fees, replace the bands with a fitted model and keep check().
+
+Learning from reported fees (18 Dec 2026, Tim: "can't this be trained over time based on official transfer sums"):
+  own_fee()  a player who was sold for a known amount: his range moves towards that fee
+  learn()    every deal nudges the bands near the selling team's, but only once that predicts deals it
+             hasn't seen better than the hand-set bands do (see GATE_*); until then the bands stay as they are
+At 40-50 separate deals, try a fitted model (age, role, rank) against both and keep check().
 """
 from __future__ import annotations
 
+import math
 from datetime import date
 
 # Price band (EUR) by the current team's place in Valve's global ranking
@@ -53,10 +59,21 @@ def snap_up(v: float) -> int:
     return int(min([x for x in LADDER if x >= v] or [LADDER[-1]]))
 
 
+def band_no(rank: int | None) -> int:
+    """Which band a rank falls in; an unranked team comes after the last one."""
+    return len(BANDS) if rank is None else next(i for i, b in enumerate(BANDS) if rank <= b[0])
+
+
 def band(rank: int | None, age: int | None, roles: str, benched: bool = False, months_left: int | None = None):
     """(low, high, reasons) in EUR. reasons: short codes the page puts into words."""
-    lo, hi = UNRANKED if rank is None else next((a, b) for top, a, b in BANDS if rank <= top)
-    why = ["rank"]
+    lo, hi = UNRANKED if rank is None else BANDS[band_no(rank)][1:]
+    f, why = factors(age, roles, benched, months_left)
+    return snap_down(lo * f), snap_up(hi * f), ["rank"] + why
+
+
+def factors(age: int | None, roles: str, benched: bool = False, months_left: int | None = None):
+    """(multiplier, reasons) for everything but the team."""
+    why = []
     f, tag = age_factor(age)
     if tag:
         why.append(tag)
@@ -69,7 +86,94 @@ def band(rank: int | None, age: int | None, roles: str, benched: bool = False, m
     if months_left is not None and months_left <= 12:
         f *= 0.4 if months_left <= 6 else 0.7
         why.append("end6" if months_left <= 6 else "end12")
-    return snap_down(lo * f), snap_up(hi * f), why
+    return f, why
+
+
+# ---- a player's own fee
+# How much his own fee counts against the band, by how sure the amount is, the day he's bought. Halves every
+# OWN_HALF months, halves again once he has left the team that paid it, and is dropped under OWN_MIN.
+OWN_W = {"high": 0.9, "medium": 0.6, "low": 0.35}
+OWN_HALF, OWN_MIN = 24, 0.1
+
+
+def snap_near(v: float) -> int:
+    return int(min(LADDER, key=lambda x: abs(math.log(x / v))))
+
+
+def shift(lo: float, hi: float, f: float) -> tuple[int, int]:
+    """A range moved by a factor, on the round numbers; a small factor can leave it where it is."""
+    a, b = snap_near(lo * f), snap_near(hi * f)
+    return a, b if b > a else min([x for x in map(int, LADDER) if x > a] or [a])
+
+
+def fee_of(m: dict):
+    """(low, high, certainty, players it covers) of the claim shown for a move, per player; None without an amount."""
+    c = m["c"][m["b"]] if m.get("b") is not None else None
+    if not c or c.get("lo") is None or m.get("k") != "buyout":
+        return None
+    per = 1 + len(m.get("sh") or [])
+    return round(c["lo"] / per), round((c["hi"] if c.get("hi") is not None else c["lo"]) / per), c["q"], per
+
+
+def day(s: str) -> date | None:
+    try:
+        return date.fromisoformat(s if len(s) >= 10 else s + "-15")
+    except ValueError:
+        return None
+
+
+def own_fee(moves: list[dict], birth: str, roles: str, rng: tuple, f_now: float, today: date, still):
+    """His newest known fee pulls his range towards it: (low, high, [fee low, fee high, YYYY-MM, certainty, buyer,
+    low and high without it]) or None. The fee is first brought to today's age, bench and contract with the same
+    multipliers as the band. still(team) -> whether he plays for that team now.
+    A fee under the range is left out: it is what a smaller team got before he moved up (tN1R went from
+    GUN5 for ~EUR 290k and from HEROIC for ~EUR 1.3M eight months later)."""
+    best = None
+    for m in moves or []:
+        f, d = fee_of(m), day(m.get("d") or "")
+        if f and d and d <= today and (best is None or d > best[0]):
+            best = (d, f, m)
+    if not best:
+        return None
+    d, (f_lo, f_hi, q, _), m = best
+    w = OWN_W[q] * 0.5 ** ((today - d).days / 30.4 / OWN_HALF) * (1 if still(m["to"]) else 0.5)
+    if w < OWN_MIN:
+        return None
+    worth = math.sqrt(f_lo * f_hi) * f_now / factors(age_on(birth, d), roles)[0]
+    mid = math.sqrt(rng[0] * rng[1])
+    if worth <= mid:
+        return None
+    lo, hi = shift(rng[0], rng[1], (worth / mid) ** w)
+    return lo, hi, [f_lo, f_hi, d.strftime("%Y-%m"), q, m["to"], rng[0], rng[1]]
+
+
+# ---- the bands, learned
+LEARN_W = {"high": 1.0, "medium": 0.6, "low": 0.3}   # what a deal counts for, by how sure the amount is
+LEARN_PRIOR = 4.0      # the hand-set bands count as much as this many official fees
+LEARN_NEAR = 0.5       # a deal counts half for the next band, a quarter for the one after
+LEARN_CAP = math.log(2.5)   # one odd deal can't pull more than this
+GATE_DEALS = 12        # separate deals needed (several players for one fee = one deal), and
+GATE_GAIN = 0.05       # the typical miss on unseen deals must shrink by this share
+
+
+def band_factor(i: int, obs: list[dict]) -> float:
+    """What the deals say band i should be multiplied by, pulled towards 1."""
+    ws = [(o["w"] * LEARN_NEAR ** abs(o["b"] - i), max(-LEARN_CAP, min(LEARN_CAP, o["x"]))) for o in obs]
+    return math.exp(sum(w * x for w, x in ws) / (sum(w for w, _ in ws) + LEARN_PRIOR))
+
+
+def learn(obs: list[dict]) -> dict:
+    """obs: per player sold {g: the deal, b: band, w: weight, x: log(fee / middle of the range before the move)}.
+    Each deal is predicted from the others. on: whether the bands move; miss0 / miss1: the typical miss on unseen
+    deals (1.5 = half as much again, either way) as the bands are and with the factors."""
+    n, tot = len({o["g"] for o in obs}), sum(o["w"] for o in obs)
+    if not tot:
+        return {"on": False, "deals": 0, "need": GATE_DEALS, "miss0": None, "miss1": None, "f": [1.0] * (len(BANDS) + 1)}
+    e0 = sum(o["w"] * abs(o["x"]) for o in obs) / tot
+    e1 = sum(o["w"] * abs(o["x"] - math.log(band_factor(o["b"], [z for z in obs if z["g"] != o["g"]]))) for o in obs) / tot
+    on = n >= GATE_DEALS and e1 <= e0 * (1 - GATE_GAIN)
+    return {"on": on, "deals": n, "need": GATE_DEALS, "miss0": round(math.exp(e0), 2), "miss1": round(math.exp(e1), 2),
+            "f": [round(band_factor(i, obs), 3) for i in range(len(BANDS) + 1)]}
 
 
 def age_on(birth: str, when: date) -> int | None:
@@ -89,29 +193,30 @@ def months_until(ym: str, today: date) -> int | None:
 
 
 def check(moves, nodes_by_key: dict, rank_before) -> dict:
-    """Score the bands against reported fees: for each deal with an amount, the band the
-    player would have had just before the move (selling team's Valve rank then, age then).
+    """Score the bands against reported fees: for each deal with an amount, the range the player would have had
+    just before the move (selling team's Valve rank then, age then), without his own fee and, once learn() is
+    on, without this deal in the learning.
     rank_before(team, date) -> rank or None (None when Valve's data doesn't reach back)."""
-    rows = []
+    rows, obs = [], []
     for m in moves:
-        c = m["c"][m["b"]] if m.get("b") is not None else None
-        n = nodes_by_key.get(m.get("key"))
-        if not c or c.get("lo") is None or not n or m.get("k") == "free":
-            continue
-        try:
-            d = date.fromisoformat(m["d"][:10] if len(m["d"]) >= 10 else m["d"] + "-15")
-        except ValueError:
+        n, fee, d = nodes_by_key.get(m.get("key")), fee_of(m), day(m.get("d") or "")
+        if not n or not fee or not d:
             continue
         r = rank_before(m["fr"], d)
         if r is None:
             continue
         lo, hi, _ = band(r[0], age_on(n["birth"], d), n["roles"])
-        # a fee paid for several players together is split evenly between them
-        per = 1 + len(m.get("sh") or [])
-        f_lo, f_hi = round(c["lo"] / per), round((c["hi"] if c.get("hi") is not None else c["lo"]) / per)
-        where = "in" if f_hi >= lo and f_lo <= hi else "above" if f_lo > hi else "below"
-        # [player key, nick, date, from, Valve rank then, band low, band high, fee low, fee high (per player),
+        f_lo, f_hi, q, per = fee     # a fee paid for several players together is split evenly between them
+        obs.append({"g": (m["d"], m["fr"], m["to"]), "b": band_no(r[0]), "w": LEARN_W[q] / per,
+                    "x": math.log(math.sqrt(f_lo * f_hi) / math.sqrt(lo * hi))})
+        rows.append([m["key"], n["nick"], m["d"], m["fr"], r[0], lo, hi, f_lo, f_hi, m["c"][m["b"]]["st"], ""])
+    fit = learn(obs)
+    for row, o in zip(rows, obs):
+        if fit["on"]:
+            row[5], row[6] = shift(row[5], row[6], band_factor(o["b"], [z for z in obs if z["g"] != o["g"]]))
+        lo, hi, f_lo, f_hi = row[5:9]
+        # [player key, nick, date, from, Valve rank then, range low, high, fee low, fee high (per player),
         #  status, in/above/below]
-        rows.append([m["key"], n["nick"], m["d"], m["fr"], r[0], lo, hi, f_lo, f_hi, c["st"], where])
+        row[10] = "in" if f_hi >= lo and f_lo <= hi else "above" if f_lo > hi else "below"
     rows.sort(key=lambda x: x[2], reverse=True)
-    return {"n": len(rows), "in": sum(r[-1] == "in" for r in rows), "deals": rows}
+    return {"n": len(rows), "in": sum(r[-1] == "in" for r in rows), "deals": rows, "fit": fit}
