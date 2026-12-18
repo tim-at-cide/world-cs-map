@@ -130,6 +130,14 @@ th [data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 70%,
 .fband{display:inline-block;position:relative;width:64px;height:8px;margin-left:6px;vertical-align:1px;border-radius:4px;background:color-mix(in srgb,var(--line) 70%,transparent)}
 .fband i{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
 .fband b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--acc)}
+.sfbox{flex-basis:100%;display:grid;gap:8px}
+#rsf{display:grid;gap:8px}#rsf:empty{display:none}
+.sfrow,.sfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sfrow input[type=number]{width:8.5em}
+.sfrow .x,.mixc{font:600 14px "Archivo",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer}
+.mixc{border-color:var(--acc);color:var(--acc);margin-right:2px}.mixc:hover,.sfrow .x:hover{border-color:var(--ink)}
+.sflab{font-size:14.5px;color:var(--mut);margin-left:6px}
+#rmixc:empty+select{margin-left:0}
 details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}details.gemhow summary{cursor:pointer;padding:4px 0}
 .fcell{white-space:nowrap}
 @media (max-width:700px){.fcell{white-space:normal}.fcell .fband{display:block;margin:5px 0 0}}
@@ -740,6 +748,12 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <label><input type="checkbox" id="ract"> Active last 30 days</label>
     <label><input type="checkbox" id="rgem"> Has match stats</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
+    <div class="sfbox">
+      <div id="rsf"></div>
+      <div class="sfbar"><button type="button" class="btn" id="rsfadd">+ Stat range</button>
+        <span class="sflab" data-tip="Rank players by several stats at once: each stat becomes a percentile among the talents (0 to 100), and the Mix column is their average. Players missing one of the stats are put last.">Sort by a mix:</span>
+        <span id="rmixc"></span><select id="rmixadd" class="sfk" aria-label="Add a stat to the mix"><option value="">+ Add a stat</option></select></div>
+    </div>
   </div>
   <details class="gemhow"><summary>About this list</summary>
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
@@ -2906,12 +2920,47 @@ const fv = x => x ?? "";
 // all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
 const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 && f.n >= 100 ? "100+" : String(f.n30);
 const newTag = r => r.flags.includes("new") ? `<span class="gems"><span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span></span>` : "";
+// stat ranges and the mix sort (18 Dec 2026, Tim: "filter on ranges and sort on combinations of stats, like high win % and high ADR")
+let rSF = [], rMix = [], rSortSet = false, rPctC = null;
+try { const v = JSON.parse(localStorage.getItem("pp-rsf") || "{}"); rSF = Array.isArray(v.sf) ? v.sf : []; rMix = Array.isArray(v.mix) ? v.mix : []; } catch (e) {}
+const STATK = ["elo", "chg", "n30", "wr", "adr", "lo", "cons", "adrl", "kd", "kr", "mk", "op", "opw", "cl", "ud", "ef", "awp"];
+const statCol = k => RCOLS.find(c => c.k === k);
+const statName = k => k === "elo" ? "FACEIT Elo" : k === "chg" ? "Climb (Elo, 30 days)" : k === "n30" ? "Matches (30 days)" : k === "cl" ? "Clutch %" : statCol(k).l;
+const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: rSF, mix: rMix})); } catch (e) {} };
+// each stat's values among talents outside the pool, sorted, for percentiles and medians
+function pctCache() {
+  if (rPctC) return rPctC;
+  rPctC = {};
+  for (const k of STATK) { const c = statCol(k); if (c) rPctC[k] = rAll.filter(r => r.where !== "pool").map(c.sort).filter(v => v != null).sort((a, b) => a - b); }
+  return rPctC;
+}
+function pctOf(k, v) {
+  const a = pctCache()[k]; if (v == null || !a || !a.length) return null;
+  let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; }
+  let eq = lo; while (eq < a.length && a[eq] === v) eq++;
+  return 100 * (lo + (eq - lo) / 2) / a.length;
+}
+const mixOf = r => { if (!rMix.length) return null; let t = 0; for (const k of rMix) { const p = pctOf(k, statCol(k).sort(r)); if (p == null) return null; t += p; } return Math.round(t / rMix.length); };
+const median = k => { const a = pctCache()[k]; return a && a.length ? a[a.length >> 1] : null; };
+let sfSig = "";
+function renderSF() {
+  const mc = statCol("mix"); if (mc) mc.tip = rMix.length ? `Average percentile (0 to 100) among the talents of: ${rMix.map(statName).join(", ")}. 100 = best in all of them.` : "";
+  // rebuild only when the rows or the mix change, so typing in a box keeps its focus
+  const sig = JSON.stringify([rSF.map(f => f.k), rMix, !!rPctC]); if (sig === sfSig) return; sfSig = sig;
+  const opts = sel => STATK.filter(statCol).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(statName(k))}</option>`).join("");
+  $("#rsf").innerHTML = rSF.map((f, i) => { const md = median(f.k); return `<div class="sfrow" data-sfi="${i}"><select class="sfk" data-sf="k" aria-label="Stat">${opts(f.k)}</select>`
+    + `<input type="number" step="any" data-sf="min" value="${f.min ?? ""}" placeholder="min" aria-label="At least">–<input type="number" step="any" data-sf="max" value="${f.max ?? ""}" placeholder="max" aria-label="At most">`
+    + `${md != null ? `<span class="small">median ${fmtN(md)}</span>` : ""}<button type="button" class="x" data-sfdel="${i}" aria-label="Remove this range">×</button></div>`; }).join("");
+  $("#rmixc").innerHTML = rMix.map(k => `<button type="button" class="mixc" data-mixdel="${k}" aria-label="Remove ${esc(statName(k))} from the mix">${esc(statName(k))} ×</button>`).join("");
+  $("#rmixadd").innerHTML = `<option value="">${rMix.length ? "+ Add" : "+ Add a stat"}</option>` + STATK.filter(k => statCol(k) && !rMix.includes(k)).map(k => `<option value="${k}">${esc(statName(k))}</option>`).join("");
+}
 const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in the worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
 const RC = cc => (R && R.countries[cc]) || NAME[cc] || (cc && cc !== "xx" ? cc.toUpperCase() : "");
 const day = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", d.getFullYear() === new Date().getFullYear() ? {day: "numeric", month: "short"} : {day: "numeric", month: "short", year: "numeric"}); };
 const RCOLS = [
   {k: "add", l: "Add", sort: null},
+  {k: "mix", l: "Mix", n: 1, sort: r => mixOf(r), first: -1, tip: ""},
   {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their FACEIT nickname when it differs, and their role."},
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1, tip: "Country from Liquipedia, else from FACEIT."},
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for the player."},
@@ -2955,7 +3004,7 @@ function loadRadar() {
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from the FACEIT Data API, ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
       + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
-    RBY = null;
+    RBY = null; rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
     renderRadar();
     const v = document.body.dataset.view; if (v === "pro") renderTable(); else if (v === "team") renderBuilder();
   }).catch(() => { $("#rcount").textContent = "Could not load the radar."; rP = null; });
@@ -2973,12 +3022,16 @@ function rFiltered() {
     if (gem && !r.f) return false;
     if (role && !(r.d && r.d.role === role)) return false;
     if (reg && r.region !== reg) return false;
+    for (const f of rSF) { const c = statCol(f.k); if (!c) continue; const v = c.sort(r);
+      if (f.min != null && f.min !== "" && !(v != null && v >= +f.min)) return false;
+      if (f.max != null && f.max !== "" && !(v != null && v <= +f.max)) return false; }
     if (q && !(r.nick.toLowerCase().includes(q) || (r.fnick || "").toLowerCase().includes(q) || (r.team || "").toLowerCase().includes(q))) return false;
     return true;
   });
 }
 function renderRadar() {
   if (!R) return;
+  if (rSort.k === "mix" && !rMix.length) rSort = {k: "elo", dir: -1};
   const col = RCOLS.find(c => c.k === rSort.k);
   rRows = rFiltered().sort((a, b) => {
     if (col) {
@@ -2988,7 +3041,8 @@ function renderRadar() {
     }
     return (a.age ?? 99) - (b.age ?? 99) || a.nick.localeCompare(b.nick);
   });
-  const VIS = RCOLS.filter(c => !c.g || c.g === rGrp);
+  const VIS = RCOLS.filter(c => (!c.g || c.g === rGrp) && (c.k !== "mix" || rMix.length));
+  renderSF();
   document.querySelectorAll("[data-rgrp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rgrp === rGrp));
   $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
@@ -3000,7 +3054,8 @@ function renderRadar() {
     const sub = [r.fnick && r.fnick.toLowerCase() !== r.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", roleTxt(r.roles), r.how === "name" ? "matched by nickname" : ""].filter(Boolean).join(" · ");
     const chg = r.chg == null ? "" : `<span class="${r.chg > 0 ? "up" : "down"}">${r.chg > 0 ? "+" : ""}${r.chg}</span>`;
     const stats = VIS.filter(c => c.g).map(c => `<td class="${[c.n ? "n" : "", c.cls || ""].filter(Boolean).join(" ")}">${c.cell(r)}</td>`).join("");
-    return `<tr><td class="ad">${add}</td><td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}${newTag(r)}</td>`
+    const mx = rMix.length ? mixOf(r) : null;
+    return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}${newTag(r)}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
       + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td><td class="n">${chg}</td>`
       + stats
@@ -3013,6 +3068,12 @@ function renderRadar() {
   $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
   $("#rmore").hidden = shown >= rRows.length;
 }
+$("#radar").addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.id === "rmixadd" && t.value) { rMix.push(t.value); rSort = {k: "mix", dir: -1}; saveSF(); renderRadar(); }
+  else if (t.dataset.sf === "k") { const i = +t.closest("[data-sfi]").dataset.sfi; rSF[i] = {k: t.value, min: "", max: ""}; saveSF(); renderRadar(); }
+});
+$("#radar").addEventListener("input", ev => { const t = ev.target; if (t.dataset.sf === "min" || t.dataset.sf === "max") { const i = +t.closest("[data-sfi]").dataset.sfi; rSF[i][t.dataset.sf] = t.value; saveSF(); } }, true);
 $("#radar").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { rShow = 300; clearTimeout(rTimer); rTimer = setTimeout(renderRadar, 120); } });
 $("#radar").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -3025,7 +3086,10 @@ $("#radar").addEventListener("click", ev => {
   }
   else if (b.dataset.rgrp) { rGrp = b.dataset.rgrp; try { localStorage.setItem("pp-rstats", rGrp); } catch (e) {} renderRadar(); }
   else if (b.id === "rmore") { rShow += 300; renderRadar(); }
-  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rShow = 300; renderRadar(); }
+  else if (b.id === "rsfadd") { rSF.push({k: rGrp === "imp" ? "opw" : "adr", min: "", max: ""}); saveSF(); renderRadar(); const ins = document.querySelectorAll('#rsf [data-sf="min"]'); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (b.dataset.sfdel) { rSF.splice(+b.dataset.sfdel, 1); saveSF(); renderRadar(); }
+  else if (b.dataset.mixdel) { rMix = rMix.filter(k => k !== b.dataset.mixdel); saveSF(); renderRadar(); }
+  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = 300; renderRadar(); }
   else if (b.id === "rcsv") {
     const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
@@ -3140,7 +3204,7 @@ for (const box of document.querySelectorAll("#players>.pfilters,#avail>.pfilters
   const b = document.createElement("button"); b.type = "button"; b.className = "btn ftog"; b.setAttribute("aria-expanded", "false");
   box.querySelector("input[type=search]").after(b);
   const upd = () => {
-    const n = [...box.querySelectorAll("select")].filter(x => x.selectedIndex > 0 && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length
+    const n = [...box.querySelectorAll("select")].filter(x => x.selectedIndex > 0 && !x.classList.contains("sfk") && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length + (box.querySelector("#rmixc") ? box.querySelectorAll("#rmixc .mixc").length : 0)
       + [...box.querySelectorAll("input[type=number]")].filter(x => x.value).length + [...box.querySelectorAll("input[type=checkbox]")].filter(x => x.checked).length;
     b.innerHTML = `Filters${n ? ` <b>${n}</b>` : ""}`;
   };
