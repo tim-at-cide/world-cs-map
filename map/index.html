@@ -694,15 +694,15 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <section class="band home" id="home" aria-label="What's in Player Pool">
   <h2>What's in Player Pool</h2>
   <div class="hcards">
-    <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>Everyone in the pro scene, and up-and-coming players outside it. Filter by availability, role, region and age.</span><i>See players →</i></button>
+    <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
     <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a five from scratch and get candidates for each slot, ranked by level, role, who they know and region.</span><i>Build a team →</i></button>
     <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Players you're tracking, labelled by why they're on your list, with your notes and a side-by-side compare.</span><i>Open scouting →</i></button>
   </div>
 </section>
 <nav class="band findnav" id="findnav" hidden aria-label="Players">
-  <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Players</h2><p>☆ adds a player to your scouting list, + adds him to your Team Builder, a name opens the profile.</p></div></div>
-  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pro scene</button><button type="button" data-find="upcoming" aria-pressed="false">Up and coming</button></div>
+  <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Players</h2></div></div>
+  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="upcoming" aria-pressed="false">Talents</button></div>
   <p class="small" id="findtip"></p>
 </nav>
 <section class="band plist" id="players" hidden aria-label="All players">
@@ -721,20 +721,20 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
   <p class="small" style="margin-top:10px">☆ adds a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 50% or higher chance of leaving within six months. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats). Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
 </section>
-<section class="band plist" id="radar" hidden aria-label="Up and coming">
-  <p class="rintro"><b>Players who have barely played in a team yet: the best FACEIT level 10 players outside the pro pool, young players with under a year on team rosters, and pros to compare.</b> Ages and teams come from Liquipedia. FACEIT accounts are matched to Liquipedia by the links on player profiles, Steam IDs and, as a last resort, an exact nickname in the same country. An account with no match shows as <b>not on Liquipedia</b>: a new talent, a second account or a player Liquipedia hasn't covered yet.</p>
+<section class="band plist" id="radar" hidden aria-label="Talents">
   <div class="pfilters">
     <input type="search" id="rq" placeholder="Nickname or team" autocomplete="off" aria-label="Search the radar">
     <select id="rwhere" aria-label="Where"><option value="out">Outside the pro pool</option><option value="none">Not on Liquipedia</option><option value="lp">On Liquipedia, not in the pool</option><option value="pool">In the pro pool</option><option value="all">Everyone</option></select>
     <select id="rcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="rage" aria-label="Age"><option value="">Any age</option><option value="17">17 or younger</option><option value="19">19 or younger</option><option value="21">21 or younger</option><option value="23">23 or younger</option></select>
     <select id="rlvl" aria-label="FACEIT Elo"><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000">3,000+ Elo</option><option value="3500">3,500+ Elo</option><option value="4000">4,000+ Elo</option></select>
-    <label><input type="checkbox" id="ract"> Played in the last 30 days</label>
-    <label><input type="checkbox" id="rgem"> With recent match stats</label>
+    <label><input type="checkbox" id="ract"> Active last 30 days</label>
+    <label><input type="checkbox" id="rgem"> Has match stats</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
   </div>
-  <details class="gemhow"><summary>About the match stats</summary>
-    <p>From each player's last 100 FACEIT 5v5 matches, for level 10 players outside the pro pool who played in the last 45 days (refreshed weekly, most active climbers first, so not everyone has them yet; shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> of those 100 (matchmaking pushes most players towards 50%) · <b>ADR</b> typical (median), the bar runs from his worst 10% of matches to his best 10% · <b>Bad games</b> ADR in his worst 10%: a high floor · <b>Losses</b> typical ADR in matches he lost · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100 rounds. Click a column to sort. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+  <details class="gemhow"><summary>About this list</summary>
+    <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
+    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount"></span><button type="button" class="btn" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
@@ -1742,8 +1742,8 @@ const msg = t => { $("#bmsg").textContent = t; };
 const VIEWS = ["map", "pro", "upcoming", "market", "scouting", "team"];
 const FINDV = ["pro", "upcoming"];
 const VALIAS = {list: "pro", radar: "upcoming", shortlist: "scouting", news: "market"};
-const FINDTIP = {pro: "Everyone in the pro scene now: on a Valve top-150 roster since 2024, or a free agent who recently left one.",
-  upcoming: "Players who haven't broken through yet: FACEIT level 10 players outside the pro pool, young talent and players Liquipedia hasn't covered."};
+const FINDTIP = {pro: "On a Valve top-150 roster since 2024, or recently left one.",
+  upcoming: "FACEIT level 10 and young players who haven't broken through yet."};
 let lastView = "map", lastFind = "pro";
 try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] || f)) lastFind = VALIAS[f] || f; } catch (e) {}
 const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
@@ -2846,7 +2846,7 @@ const RCOLS = [
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1},
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1},
   {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
-  {k: "chg", l: "30 days", n: 1, sort: r => r.chg ?? null, first: -1, tip: "Change in FACEIT Elo over about 30 days"},
+  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "Change in FACEIT Elo over about 30 days"},
   {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, tip: "FACEIT matches in the last 30 days"},
   {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, tip: "Win % over his last 100 matches"},
   {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, tip: "Typical ADR (median) over his last 100 matches; the bar runs from his worst 10% of matches to his best 10%"},
@@ -2871,8 +2871,8 @@ function loadRadar() {
       f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || []}));
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
-    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT numbers from the FACEIT Data API, updated ${esc(day(d.faceit_updated))}. Only level 10 accounts are listed. ` : `FACEIT numbers aren't in yet. `)
-      + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Ages are only known for players with a Liquipedia profile. FACEIT stats come from FACEIT matches, not pro matches. Player Pool isn't affiliated with FACEIT. Want your account left out? <a href="privacy.html#removal">Here's how</a>.`;
+    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from the FACEIT Data API, ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
+      + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
     RBY = null;
     renderRadar();
     const v = document.body.dataset.view; if (v === "pro") renderTable(); else if (v === "team") renderBuilder();
