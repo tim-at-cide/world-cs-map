@@ -265,7 +265,7 @@ def parse_form(o: dict | None) -> dict:
             continue
         mk = sum(num(s.get(k)) or 0 for k in ("Double Kills", "Triple Kills", "Quadro Kills", "Penta Kills"))
         ms.append({"d": _when(s.get("Match Finished At") or s.get("Created At")), "w": str(s.get("Result")) == "1",
-                   "adr": num(s.get("ADR")), "k": num(s.get("Kills")) or 0, "hs": num(s.get("Headshots")) or 0,
+                   "adr": num(s.get("ADR")), "k": num(s.get("Kills")) or 0, "de": num(s.get("Deaths")) or 0, "hs": num(s.get("Headshots")) or 0,
                    "r": rounds, "mk": mk, "map": s.get("Map") or "", "id": s.get("Match Id") or ""})
     if not ms:
         return {"n": 0, "t": TODAY}
@@ -275,7 +275,7 @@ def parse_form(o: dict | None) -> dict:
     lost = [m["adr"] for m in ms if not m["w"] and m["adr"] is not None]
     recent, before = adr[:20], adr[20:]
     rounds = sum(m["r"] for m in ms)
-    kills = sum(m["k"] for m in ms)
+    kills, deaths = sum(m["k"] for m in ms), sum(m["de"] for m in ms)
     maps = Counter(m["map"] for m in ms if m["map"])
     mean = lambda xs: sum(xs) / len(xs) if xs else None
     trend = round(mean(recent) - mean(before), 1) if len(recent) >= 15 and len(before) >= 20 else None
@@ -287,6 +287,7 @@ def parse_form(o: dict | None) -> dict:
         "adrl": _pct(lost, 0.5) if len(lost) >= 10 else None,    # median ADR in lost matches
         "tr": trend,                                             # ADR last 20 minus the matches before
         "kr": round(kills / rounds, 2) if rounds else None,      # kills per round
+        "kd": round(kills / deaths, 2) if deaths else None,      # kills per death
         "mk": round(100 * sum(m["mk"] for m in ms) / rounds, 1) if rounds else None,   # multi-kill rounds per 100
         "hs": round(100 * sum(m["hs"] for m in ms) / kills) if kills else None,
         "maps": sum(1 for c in maps.values() if c >= 5),         # maps played 5+ times
@@ -564,6 +565,10 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None else 0
 
+        def form_due(pid):   # also when the figures are from before K/D was kept (18 Dec 2026)
+            f = form.get(pid) or {}
+            return stale(f.get("t")) or bool(f.get("n") and "kd" not in f)
+
         cands = []
         for pid, rk_elo in ranked.items():
             if pid in map_pids or pid in excl or (players.get(pid, {}).get("nick") or "").lower() in excl:
@@ -571,12 +576,12 @@ def run_full(client: Client) -> dict:
             e = players.get(pid, {}).get("elo") or rk_elo
             if (e or 0) < LEVEL10 or (details.get(pid, {}).get("last") or "") < active_from:
                 continue
-            if stale((form.get(pid) or {}).get("t")):
+            if form_due(pid):
                 cands.append((-climb(pid), -(e or 0), pid))
         for page, pg in people.items():   # young Liquipedia players outside the pool
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
             if (pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"])
-                    and (players.get(pid, {}).get("lvl") or 0) >= 10 and stale((form.get(pid) or {}).get("t"))):
+                    and (players.get(pid, {}).get("lvl") or 0) >= 10 and form_due(pid)):
                 cands.append((-climb(pid), -(players[pid].get("elo") or 0), pid))
         gem_calls, seen_g = 0, set()
         for _, _, pid in sorted(cands):

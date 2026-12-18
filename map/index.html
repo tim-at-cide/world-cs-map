@@ -739,7 +739,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   </div>
   <details class="gemhow"><summary>About this list</summary>
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
-    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
     <p><b>Impact</b> comes from the detailed stats of the last 10 matches of the 300 talents with the best recent ADR, refreshed weekly. <b>Role</b> is a guess: AWP when a quarter of his kills are with a sniper, Entry when he takes more opening duels than 70% of them, Support when his utility beats 70% and he takes fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
@@ -2321,7 +2321,7 @@ function faceitCard(fc, r) {
   if (r) {
     if (r.rpos) cells.push([`#${fmtN(r.rpos)}`, `in ${esc(r.region)}`]);
     if (r.chg != null) cells.push([`${r.chg > 0 ? "+" : ""}${r.chg}`, "Elo, last 30 days"]);
-    if (r.kd != null) cells.push([r.kd, "K/D"]);
+    if (r.kd != null) cells.push([r.kd, "K/D, all time"]);
     if (r.hs != null) cells.push([`${r.hs}%`, "headshots"]);
     if (r.wr != null) cells.push([`${r.wr}%`, `wins, ${fmtN(r.m)} matches`]);
     if (r.last) cells.push([esc(day(r.last)), "last match"]);
@@ -2375,7 +2375,7 @@ function formCard(r) {
   const f = r.f, sg = v => v == null ? "–" : `${v > 0 ? "+" : ""}${v}`;
   const cells = f ? [[n30Txt(f), `matches in 30 days`], [`${f.wr}%`, "wins"], [`${f.adr ?? "–"}${bandHTML(f)}`, "ADR, typical"],
     [`${f.lo ?? "–"} – ${f.hi ?? "–"}`, "ADR, worst to best 10%"], [f.adrl ?? "–", "ADR in losses"], [sg(f.tr), "ADR, last 20 vs before"],
-    [f.kr ?? "–", "kills per round"], [f.mk ?? "–", "multi-kill rounds per 100"], [f.maps ?? "–", "maps played 5+ times"]] : [];
+    [f.kd != null ? f.kd.toFixed(2) : "–", "K/D"], [f.kr ?? "–", "kills per round"], [f.mk ?? "–", "multi-kill rounds per 100"], [f.maps ?? "–", "maps played 5+ times"]] : [];
   const d = r.d, imp = d ? [[esc(d.role || "–"), "role (guess)"], [d.op ?? "–", "opening duels per 100 rounds"], [d.opw != null ? d.opw + "%" : "–", "opening duels won"],
     [d.cl != null ? `${d.cl}%` : "–", `clutches won (${d.cln} played)`], [d.ud ?? "–", "utility damage per round"], [d.ef ?? "–", "enemies flashed per round"],
     [d.fs != null ? d.fs + "%" : "–", "flashes that blinded"], [d.awp != null ? d.awp + "%" : "–", "kills with a sniper"]] : [];
@@ -2869,7 +2869,7 @@ $("#shortlist").addEventListener("click", ev => {
 // ================= Talent radar: young players and the best FACEIT players outside the pro pool =================
 let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = 300, rTimer = null, rP = null;
 // recent form (18 Dec 2026): radar.json fields 24-25, from the last 100 FACEIT 5v5 matches; sortable stats, no combined score (Tim)
-const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps"];
+const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd"];
 const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
 let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "imp" : "form"; } catch (e) { return "form"; } })();
 const fv = x => x ?? "";
@@ -2893,6 +2893,7 @@ const RCOLS = [
   {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches: a high floor"},
   {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in matches he lost"},
   {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in his last 20 matches minus the matches before"},
+  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death, last 100 matches"},
   {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round, last 100 matches"},
   {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2+ kills, per 100 rounds"},
   {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "Role guess from his last 10 matches: see About this list"},
@@ -2992,10 +2993,10 @@ $("#radar").addEventListener("click", ev => {
   else if (b.id === "rmore") { rShow += 300; renderRadar(); }
   else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rShow = 300; renderRadar(); }
   else if (b.id === "rcsv") {
-    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kills_per_round", "recent_multikill_rounds_per100", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
+    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_kills_per_round", "recent_multikill_rounds_per100", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
-      ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kr, r.f.mk] : Array(10).fill("")),
+      ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.kr, r.f.mk] : Array(11).fill("")),
       ...(r.d ? [r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(8).fill("")), r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();

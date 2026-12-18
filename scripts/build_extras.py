@@ -190,7 +190,7 @@ def elo_change(hist: list, today: date, days: int = 30):
 
 # Radar row fields 24-25 (18 Dec 2026): form from the last 100 FACEIT 5v5 matches, flags.
 # Tim (18 Dec): no combined score; sort on the stats instead to find high-impact players.
-FORM_KEYS = ("n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps")
+FORM_KEYS = ("n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd")
 FORM_MIN_MATCHES = 20   # fewer recent 5v5 matches than this: too few to show
 
 

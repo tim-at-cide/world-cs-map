@@ -973,7 +973,7 @@ def main() -> None:
         # 23 how the FACEIT account was linked, 24 form from the last 100 FACEIT 5v5 matches
         # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
         # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
-        # headshot %, maps played 5+ times] or [] (under 20 such matches), 25 flags
+        # headshot %, maps played 5+ times, K/D] or [] (under 20 such matches), 25 flags
         # ("new" = FACEIT account under 6 months old and not on Liquipedia), 26 from single
         # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
