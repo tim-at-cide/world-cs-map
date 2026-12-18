@@ -22,6 +22,7 @@ Talent radar (map/radar.json)
 from __future__ import annotations
 
 import gzip
+from bisect import bisect_left, bisect_right
 import json
 import re
 from collections import Counter, defaultdict
@@ -159,7 +160,7 @@ def load_faceit(root: Path):
     if not (d / "players.json.gz").exists() and not (d / "rankings.json.gz").exists():
         return None
     out = {}
-    for name in ("links", "players", "rankings", "details", "elo"):
+    for name in ("links", "players", "rankings", "details", "elo", "form"):
         f = d / f"{name}.json.gz"
         out[name] = json.load(gzip.open(f, "rt", encoding="utf-8")) if f.exists() else {}
     st = d / "_state.json"
@@ -184,6 +185,92 @@ def elo_change(hist: list, today: date, days: int = 30):
         return None
     past = min(older, key=lambda h: abs(date.fromisoformat(h[0]).toordinal() - date.fromisoformat(target).toordinal()))
     return None if past[1] is None else int(now - past[1])
+
+
+# ------------------------------------------------------------- hidden gems
+
+# Radar row fields 24-27 (added 18 Dec 2026): form, gem score, reasons, flags.
+FORM_KEYS = ("n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps")
+GEM_MIN_MATCHES = 30
+GEM_WEIGHTS = {"level": 0.25, "climb": 0.20, "form": 0.35, "active": 0.10, "age": 0.10}
+
+
+def pack_form(f: dict | None) -> list:
+    return [f.get(k) for k in FORM_KEYS] if f and f.get("n") else []
+
+
+def _pct_rank(vals: list) -> list:
+    """Each value's share of the others it beats (0..1, ties count half); None stays None."""
+    have = sorted(v for v in vals if v is not None)
+    if not have:
+        return [None] * len(vals)
+    n = len(have)
+    return [None if v is None else (bisect_left(have, v) + (bisect_right(have, v) - bisect_left(have, v)) / 2) / n for v in vals]
+
+
+def _age_part(age):
+    if age is None:
+        return 0.5
+    return 1.0 if age <= 17 else 0.85 if age <= 19 else 0.65 if age <= 21 else 0.45 if age <= 23 else 0.2
+
+
+def gem_scores(rows: list, today: date) -> None:
+    """Adds fields 25 (score 0-100 or None), 26 (reasons [[code, value], ...], strongest
+    first, at most 3) and 27 (flags) to radar rows that already have field 24 (form).
+    Only level 10 players outside the pro pool with 30+ recent 5v5 matches and a match
+    in the last 45 days get a score; each part is a percentile among them."""
+    active_from = (today - timedelta(days=45)).isoformat()
+    new_from = (today - timedelta(days=183)).isoformat()[:7]
+    idx = []
+    for i, r in enumerate(rows):
+        r += [None, [], []]
+        f = dict(zip(FORM_KEYS, r[24])) if r[24] else {}
+        if r[3] == "pool" or not f or (f.get("n") or 0) < GEM_MIN_MATCHES or (r[20] or "") < active_from:
+            continue
+        if r[3] == "none" and r[22] and r[22] >= new_from:
+            r[27].append("new")     # a new account outside Liquipedia: often a second account
+            continue
+        idx.append(i)
+    if not idx:
+        return
+    F = [dict(zip(FORM_KEYS, rows[i][24])) for i in idx]
+    col = lambda vals: dict(zip(idx, _pct_rank(vals)))
+    lvl = {}
+    by_region = defaultdict(list)
+    for i in idx:
+        by_region[rows[i][13] or ""].append(i)
+    for reg, members in by_region.items():
+        group = members if len(members) >= 30 else idx
+        pr = dict(zip(group, _pct_rank([rows[j][11] for j in group])))
+        lvl.update({m: pr[m] for m in members})
+    climb = col([rows[i][21] for i in idx])
+    p = {k: col([f.get(k) for f in F]) for k in ("wr", "adr", "lo", "adrl", "tr", "mk")}
+    for i, f in zip(idx, F):
+        r = rows[i]
+        form_parts = [p[k][i] for k in ("wr", "adr", "lo", "adrl", "tr") if p[k][i] is not None]
+        parts = {"level": lvl.get(i) if lvl.get(i) is not None else 0.5,
+                 "climb": climb[i] if climb[i] is not None else 0.5,
+                 "form": sum(form_parts) / len(form_parts) if form_parts else 0.5,
+                 "active": min(1.0, (f.get("n30") or 0) / 25),
+                 "age": _age_part(r[2])}
+        r[25] = round(100 * sum(GEM_WEIGHTS[k] * v for k, v in parts.items()))
+        why = []
+        if r[21] is not None and r[21] >= 100 and (climb[i] or 0) >= 0.85:
+            why.append((climb[i], "climb", r[21]))
+        if r[15] and r[15] <= 25:
+            why.append((1 - r[15] / 60, "cty", r[15]))
+        if (f.get("wr") or 0) >= 57 and f["n"] >= 50:
+            why.append((p["wr"][i], "win", f["wr"]))
+        for k, code, cut in (("lo", "floor", 0.85), ("adrl", "loss", 0.85), ("adr", "adr", 0.9), ("mk", "mk", 0.9)):
+            if p[k][i] is not None and p[k][i] >= cut:
+                why.append((p[k][i] - 0.01, code, f[k]))
+        if f.get("tr") is not None and f["tr"] >= 6 and (p["tr"][i] or 0) >= 0.8:
+            why.append((p["tr"][i], "rise", f["tr"]))
+        if (f.get("n30") or 0) >= 40:
+            why.append((0.8, "act", f["n30"]))
+        if r[2] is not None and r[2] <= 19:
+            why.append((0.9, "young", r[2]))
+        r[26] = [[c, v] for _, c, v in sorted(why, key=lambda x: -x[0])[:3]]
 
 
 def age_on(birth: str, today: date):

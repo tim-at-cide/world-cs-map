@@ -11,6 +11,10 @@ What it collects
             the talent radar looks for players outside the pro pool in
   details   lifetime stats and the date of the last match, for radar players first
   elo       one Elo reading per account per day it was seen, to show who is rising
+  form      summary figures from the last 100 matches of hidden-gem candidates (level 10,
+            outside the pro pool, active in the last 45 days): win %, ADR and its spread,
+            ADR in losses, recent trend, kills and multi-kills per round, activity. Only
+            the figures are kept; dropped after 60 days without a refresh
 
 Modes
   sample  one call of each kind; prints the field names and what the parser reads,
@@ -22,7 +26,8 @@ Modes
 Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
-  MAX_REQUESTS     calls per run (default 6000)
+  MAX_REQUESTS     calls per run (default 8000)
+  GEM_MAX          of them at most this many for hidden-gem candidates (default 1500)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
   COUNTRY_TOP      ranking depth per country (default 100)
@@ -64,7 +69,8 @@ def _int_env(name: str, default: int) -> int:
 
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
-MAX_REQUESTS = _int_env("MAX_REQUESTS", 6000)
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 8000)
+GEM_MAX = _int_env("GEM_MAX", 1500)   # calls a run for hidden-gem candidates' last 100 matches
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
 COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
@@ -217,6 +223,69 @@ def parse_stats(o: dict | None) -> dict:
             "adr": pick("ADR", "Average ADR")}
 
 
+def _pct(xs: list, q: float):
+    """q-th percentile (0..1) of a list of numbers, linear between points."""
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    i = (len(xs) - 1) * q
+    lo, hi = int(i), min(int(i) + 1, len(xs) - 1)
+    return round(xs[lo] + (xs[hi] - xs[lo]) * (i - lo), 1)
+
+
+def _when(v) -> str:
+    """'Match Finished At' / 'Created At' (epoch seconds or ms, or ISO text) -> YYYY-MM-DD."""
+    n = num(v)
+    if n:
+        n = n / 1000 if n > 1e11 else n
+        return datetime.fromtimestamp(n, timezone.utc).date().isoformat()
+    return str(v or "")[:10]
+
+
+def parse_form(o: dict | None) -> dict:
+    """Summary figures from a player's last 100 matches (/players/{id}/games/cs2/stats).
+    Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
+    Fields confirmed by the sample run of 18 Dec 2026."""
+    ms = []
+    for it in (o or {}).get("items") or []:
+        s = it.get("stats") if isinstance(it, dict) and isinstance(it.get("stats"), dict) else {}
+        mode = str(s.get("Game Mode") or "5v5").lower()
+        if "5v5" not in mode:
+            continue
+        rounds = num(s.get("Rounds"))
+        if not rounds:
+            continue
+        mk = sum(num(s.get(k)) or 0 for k in ("Double Kills", "Triple Kills", "Quadro Kills", "Penta Kills"))
+        ms.append({"d": _when(s.get("Match Finished At") or s.get("Created At")), "w": str(s.get("Result")) == "1",
+                   "adr": num(s.get("ADR")), "k": num(s.get("Kills")) or 0, "hs": num(s.get("Headshots")) or 0,
+                   "r": rounds, "mk": mk, "map": s.get("Map") or ""})
+    if not ms:
+        return {"n": 0, "t": TODAY}
+    ms.sort(key=lambda m: m["d"], reverse=True)          # newest first
+    since30 = date.fromordinal(date.today().toordinal() - 30).isoformat()
+    adr = [m["adr"] for m in ms if m["adr"] is not None]
+    lost = [m["adr"] for m in ms if not m["w"] and m["adr"] is not None]
+    recent, before = adr[:20], adr[20:]
+    rounds = sum(m["r"] for m in ms)
+    kills = sum(m["k"] for m in ms)
+    maps = Counter(m["map"] for m in ms if m["map"])
+    mean = lambda xs: sum(xs) / len(xs) if xs else None
+    trend = round(mean(recent) - mean(before), 1) if len(recent) >= 15 and len(before) >= 20 else None
+    return {
+        "n": len(ms),                                            # 5v5 matches looked at (up to 100)
+        "n30": sum(1 for m in ms if m["d"] >= since30),          # of them in the last 30 days
+        "wr": round(100 * sum(m["w"] for m in ms) / len(ms)),    # win %
+        "adr": _pct(adr, 0.5), "lo": _pct(adr, 0.1), "hi": _pct(adr, 0.9),   # median, worst 10%, best 10%
+        "adrl": _pct(lost, 0.5) if len(lost) >= 10 else None,    # median ADR in lost matches
+        "tr": trend,                                             # ADR last 20 minus the matches before
+        "kr": round(kills / rounds, 2) if rounds else None,      # kills per round
+        "mk": round(100 * sum(m["mk"] for m in ms) / rounds, 1) if rounds else None,   # multi-kill rounds per 100
+        "hs": round(100 * sum(m["hs"] for m in ms) / kills) if kills else None,
+        "maps": sum(1 for c in maps.values() if c >= 5),         # maps played 5+ times
+        "first": ms[-1]["d"], "t": TODAY,
+    }
+
+
 def parse_last(o: dict | None) -> str:
     items = (o or {}).get("items") or []
     if not items:
@@ -282,6 +351,7 @@ def run_full(client: Client) -> dict:
     rankings = load("rankings", {"regions": {}, "countries": {}})
     details = load("details", {})      # pid -> stats + last match
     elo = load("elo", {})              # pid -> [[date, elo], ...]
+    form = load("form", {})            # pid -> summary of the last 100 matches (hidden gems)
     done = Counter()
 
     def note_elo(pid, value):
@@ -297,7 +367,7 @@ def run_full(client: Client) -> dict:
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
-        save("details", details); save("elo", elo)
+        save("details", details); save("elo", elo); save("form", form)
 
     def keep(raw):
         p = parse_player(raw)
@@ -429,14 +499,60 @@ def run_full(client: Client) -> dict:
                     flush()
         flush()
 
-        # 4. Radar details, most promising first: ranked accounts outside the map by
-        # Elo, young Liquipedia players, then map players. Only level 10 accounts: the
-        # radar shows no one else
         map_pids = {resolved(k) for k, *_ in mp} - {None}
         ranked = {}
         for block in list(rankings["regions"].values()) + list(rankings["countries"].values()):
             for it in block.get("items") or []:
                 ranked[it[1]] = max(ranked.get(it[1], 0), it[4] or 0)
+
+        # 4. Hidden gems (18 Dec 2026): the last 100 matches of level 10 players outside
+        # the pro pool who played in the last 45 days, fastest climbers first, then by
+        # Elo. One call each, at most GEM_MAX a run; only summary figures are kept.
+        excl = set()
+        ef = OUT_DIR / "exclude.txt"
+        if ef.exists():
+            excl = {x.strip().lower() for x in ef.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")}
+        active_from = date.fromordinal(date.today().toordinal() - 45).isoformat()
+
+        def climb(pid):
+            h = elo.get(pid) or []
+            old = [x for x in h if x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
+            return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None else 0
+
+        cands = []
+        for pid, rk_elo in ranked.items():
+            if pid in map_pids or pid in excl or (players.get(pid, {}).get("nick") or "").lower() in excl:
+                continue
+            e = players.get(pid, {}).get("elo") or rk_elo
+            if (e or 0) < LEVEL10 or (details.get(pid, {}).get("last") or "") < active_from:
+                continue
+            if stale((form.get(pid) or {}).get("t")):
+                cands.append((-climb(pid), -(e or 0), pid))
+        for page, pg in people.items():   # young Liquipedia players outside the pool
+            pid = pg["fid"] or (links.get(page) or {}).get("pid")
+            if (pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"])
+                    and (players.get(pid, {}).get("lvl") or 0) >= 10 and stale((form.get(pid) or {}).get("t"))):
+                cands.append((-climb(pid), -(players[pid].get("elo") or 0), pid))
+        gem_calls, seen_g = 0, set()
+        for _, _, pid in sorted(cands):
+            if pid in seen_g or gem_calls >= GEM_MAX:
+                continue
+            seen_g.add(pid)
+            gem_calls += 1
+            form[pid] = parse_form(client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100}))
+            done["gem forms"] += 1
+            if done["gem forms"] % 200 == 0:
+                flush()
+                print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
+        # forget figures for players who left the candidates long ago (no permanent copies)
+        cutoff = date.fromordinal(date.today().toordinal() - 60).isoformat()
+        for pid in [p for p, f in form.items() if (f.get("t") or "") < cutoff or p in map_pids]:
+            del form[pid]
+        flush()
+
+        # 5. Radar details, most promising first: ranked accounts outside the map by
+        # Elo, young Liquipedia players, then map players. Only level 10 accounts: the
+        # radar shows no one else
         queue = [pid for pid, elo in sorted(ranked.items(), key=lambda kv: -kv[1]) if pid not in map_pids and elo >= LEVEL10]
         for page, pg in people.items():
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
@@ -482,7 +598,7 @@ def run_full(client: Client) -> dict:
         "calls": client.calls, "stopped": stopped, "errors": dict(client.errors),
         "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
         "map_links_left_to_try": left, "ranked_accounts": len({it[1] for b in list(rankings["regions"].values()) + list(rankings["countries"].values()) for it in b.get("items") or []}),
-        "details": len(details),
+        "details": len(details), "gem_forms": len(form),
     }
     (OUT_DIR / "_state.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
@@ -527,13 +643,22 @@ def run_sample(client: Client) -> None:
         st = it.get("stats") if isinstance(it.get("stats"), dict) else it
         print(f"  match_stats_list item: fields {sorted(it.keys())}")
         print(f"  match_stats_list item stats: fields {sorted(st.keys())}")
+    f = parse_form(r)
+    got = {k: v is not None for k, v in f.items()}
+    print(f"  form summary: finds {got}")
+    # detailed stats of single matches (opening duels, utility, AWP?): up to 3 tries
+    mids = [((it.get("stats") or {}).get("Match Id")) for it in items[:3] if isinstance(it, dict)]
     h = client.get(f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1})
-    mid = next((m.get("match_id") for m in (h or {}).get("items") or [] if isinstance(m, dict)), None)
-    if not mid:
-        print("  match_stats_one: no recent match to look at")
+    mids += [m.get("match_id") for m in (h or {}).get("items") or [] if isinstance(m, dict)]
+    r = None
+    for mid in [m for m in mids if m]:
+        r = client.get(f"/matches/{mid}/stats")
+        if isinstance(r, dict):
+            break
+    print(f"  match_stats_one: tried {len([m for m in mids if m])} match ids; errors so far {dict(client.errors)}")
+    if not isinstance(r, dict):
         return
-    r = client.get(f"/matches/{mid}/stats")
-    rounds = (r or {}).get("rounds") or [] if isinstance(r, dict) else []
+    rounds = r.get("rounds") or []
     print(f"  match_stats_one: fields {sorted(r.keys()) if isinstance(r, dict) else type(r).__name__}; {len(rounds)} map(s)")
     if rounds:
         rd = rounds[0]

@@ -44,7 +44,8 @@ from pathlib import Path
 import pycountry
 
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          load_faceit, pack_contract, profile_faceit, transfer_index, womens_circuit)
+                          GEM_WEIGHTS, gem_scores, load_faceit, pack_contract, pack_form, profile_faceit, transfer_index,
+                          womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 from build_fees import contract_rumours
 from build_profiles import build_profiles
@@ -894,7 +895,8 @@ def main() -> None:
             return
         if page and page in w_players:
             return
-        rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how])
+        rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how]
+                    + [pack_form(F["form"].get(pid)) if F and pid and cat != "pool" else []])
         if pid:
             seen_pid.add(pid)
         if page:
@@ -946,6 +948,7 @@ def main() -> None:
             add_row(fnick, fcc or "xx", None, "none", -1, "", "", "", "", pid, "")
     # only FACEIT level 10 players are worth scouting here (Tim, 1 Dec 2026)
     rows = [r for r in rows if r[12] == 10]
+    gem_scores(rows, today)
     radar_cc = {}
     for r in rows:
         cc = r[1]
@@ -965,7 +968,12 @@ def main() -> None:
         # 6 status, 7 team now or "Last: team", 8 roles, 9 FACEIT id, 10 FACEIT nickname, 11 Elo,
         # 12 level, 13 FACEIT region, 14 region rank, 15 country rank, 16 matches, 17 K/D,
         # 18 headshot %, 19 win %, 20 last match, 21 Elo change over 30 days, 22 FACEIT since,
-        # 23 how the FACEIT account was linked
+        # 23 how the FACEIT account was linked, 24 form from the last 100 FACEIT 5v5 matches
+        # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
+        # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
+        # headshot %, maps played 5+ times] or [], 25 hidden-gem score 0-100 or null,
+        # 26 reasons [[code, value], ...], 27 flags ("new" = new account, no score)
+        "gem_weights": GEM_WEIGHTS,
         "rows": rows,
     }
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

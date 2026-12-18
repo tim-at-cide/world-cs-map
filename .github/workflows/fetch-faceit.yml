@@ -11,7 +11,7 @@ on:
       max_calls:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
-        default: "6000"
+        default: "8000"
   # Weekly refresh, so the talent radar can show who is rising (Elo change over 30 days).
   # Turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
   # Wednesdays 02:41 UTC (03:41 in Sweden in winter), well before the morning Liquipedia
@@ -61,7 +61,7 @@ jobs:
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.25"
-          MAX_REQUESTS: ${{ inputs.max_calls || '6000' }}
+          MAX_REQUESTS: ${{ inputs.max_calls || '8000' }}
         run: python scripts/fetch_faceit.py --mode "${{ inputs.mode || 'full' }}"
 
       - name: Keep FACEIT data in the Actions cache
