@@ -405,9 +405,14 @@ details.ask[open]>summary{margin-bottom:10px}
 .avail .big{font:700 21px/1.3 "Archivo",sans-serif;margin:0 0 6px}
 .val .big{font:700 21px/1.3 "Archivo",sans-serif;margin:0 0 4px}.val .est{font:600 12px "Archivo",sans-serif;color:var(--mut);border:1px dashed var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}
 .val table{border-collapse:collapse;font-size:13px;margin-top:6px;width:100%}.val td,.val th{padding:3px 6px 3px 0;text-align:left;border-bottom:1px solid var(--line)}.val th{color:var(--mut);font-weight:600}.val .n{text-align:right}
-.meter{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-weight:600}
-.meter i{flex:1;max-width:240px;height:8px;border-radius:99px;background:var(--land);position:relative;overflow:hidden}
-.meter i b{position:absolute;top:0;bottom:0;left:0;background:var(--acc);border-radius:99px}
+.avail .ann{font:400 13.5px "Archivo",sans-serif;white-space:nowrap}.avail .ann a{color:var(--mut)}
+.lv{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.lv h4{font:700 15px "Archivo",sans-serif;margin:0 0 8px}.lv h4 small{font-size:13.5px;font-weight:500;color:var(--mut)}
+.lvr{display:flex;align-items:center;gap:12px;margin:0 0 6px;max-width:420px}.lvr span{flex:none;width:5.2em;font-size:14px;color:var(--mut)}
+.lvr i{flex:1;height:8px;border-radius:99px;background:var(--land);overflow:hidden}.lvr i b{display:block;height:100%;background:var(--acc);border-radius:99px}
+.lvr strong{flex:none;width:2.8em;text-align:right;font:800 17px "Archivo",sans-serif}
+.lv .lvr+p{margin-top:10px}.lv p.small{margin-bottom:3px}.lv details.cl p{font-size:13.5px;color:var(--mut);margin:4px 0 6px;max-width:62ch}
+.prum+.prum{margin-top:14px}.prum p:first-child{margin-bottom:2px}.prum .small{max-width:62ch}.lv .small a{white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
 .facts b{display:block;font:800 21px/1.2 "Archivo",sans-serif;overflow-wrap:anywhere}
 .facts span{font-size:13px;color:var(--mut)}
@@ -903,6 +908,20 @@ function moveCell(n) {
   return ch + rp || (["signed", "benched"].includes(n.status) ? `<span class="small" title="No join date on Liquipedia, so no estimate">–</span>` : "");
 }
 const moveSort = n => n.p12 ?? null;
+const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+// the profile's chance of leaving (18 Dec 2026, Tim: "a bit messy and hard to read"): two bars, what moved them, the method folded
+function leaveHTML(n, signs, odds) {
+  const bar = (l, v) => `<div class="lvr"><span>${l}</span><i><b style="width:${Math.max(1, v)}%"></b></i><strong>${pctTxt(v)}</strong></div>`;
+  let why = "", how = `<p>${esc(ESTNOTE())} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p>`;
+  if (n.nw) {
+    const shown = MK && (MK.rumours || []).some(r => r.key === pKey(n) && rumOpen(r) && r.src === n.nw.src);     // listed under "Rumours" just below
+    why = `${n.p6 > n.p6m ? "Up from" : "Was"} ${pctTxt(n.p6m)} and ${pctTxt(n.p12m)} ${n.p6 > n.p6m ? "because of" : "before counting"} ` + (shown ? "a rumour, see below." : `${NWK[n.nw.kind] || "a rumour"} <span class="cert ${esc(n.nw.q)}" title="${esc(CERTNOTE)}">${esc(n.nw.q)} certainty</span> ${esc(nwBy(n))}, ${esc(day(n.nw.said))} · <a href="${esc(n.nw.src)}" target="_blank" rel="noopener">source ↗</a>`);
+    how += `<p>An open rumour changes the estimate. ${n.nw.q === "low" ? "Low-certainty rumours count for less than reports from outlets with their own sources." : "Players in stories like this mostly left within weeks."} <a href="${NEWSTEST}" target="_blank" rel="noopener">How the news part is tested ↗</a></p>`;
+  }
+  const notes = [why, signs.length ? esc(capFirst(signs.join("; "))) + "." : "", odds.trim()].filter(Boolean);
+  return `<div class="lv"><h4>${n.ct[1] === "loan" ? "Chance that the loan ends" : `Chance of leaving ${esc(n.now) || "the team"}`} <small>· estimate</small></h4>${bar("6 months", n.p6)}${bar("12 months", n.p12)}
+    ${notes.map(x => `<p class="small">${x}</p>`).join("")}<details class="cl"><summary>How it's worked out</summary>${how}</details></div>`;
+}
 // where the player stands, in words: team, since when, loans and benchings, and the chance of moving
 function availHTML(n, big) {
   const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
@@ -922,12 +941,10 @@ function availHTML(n, big) {
   if (n.p6 != null && ["signed", "benched"].includes(n.status)) {
     const what = c[1] === "loan" ? "that the loan ends" : `of leaving ${esc(n.now) || "the team"}`, signs = signTxt(n);
     const odds = n.even && !n.nw ? ` Even odds they've left by ${mon(n.even)}.` : "";     // the timing is the estimate's own
-    const nwl = n.nw ? `<p class="nwline">Raised by the news: ${NWK[n.nw.kind] || "a rumour"} <span class="cert ${esc(n.nw.q)}" title="${esc(CERTNOTE)}">${esc(n.nw.q)} certainty</span> <small>${esc(nwBy(n))}, ${esc(day(n.nw.said))} · <a href="${esc(n.nw.src)}" target="_blank" rel="noopener">source ↗</a></small><span class="small">The estimate alone: ${pctTxt(n.p6m)} within 6 months, ${pctTxt(n.p12m)} within 12. ${n.nw.q === "low" ? "Low-certainty rumours count for less than reports from outlets with their own sources." : "Players in stories like this mostly left within weeks."} <a href="${NEWSTEST}" target="_blank" rel="noopener">How it's tested ↗</a></span></p>` : "";
-    more += big ? `<div class="meter"><i><b style="width:${Math.max(1, n.p6)}%"></b></i><span>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12${n.nw ? ", with the news" : ""}</span></div>` + nwl
-        + (signs.length ? `<p>Signs: ${esc(signs.join("; "))}.</p>` : "") + `<p class="small">${esc(ESTNOTE())}${odds} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p>`
+    more += big ? leaveHTML(n, signs, odds)
       : `<p>${pctTxt(n.p6)} chance ${what} within 6 months, ${pctTxt(n.p12)} within 12${n.nw ? ` <span class="tag nwt${n.nw.q === "low" ? " low" : ""}" title="${esc(nwTip(n))}">with the news</span>` : ""}.${odds}${signs.length ? ` Signs: ${esc(signs.join("; "))}.` : ""} <span class="small" title="${esc(ESTNOTE())}">(estimate ⓘ)</span></p>`;
   }
-  return big ? `<p class="big">${line}</p>${src ? `<p class="small">${src.trim()}</p>` : ""}${more}` : `<p class="meta">${line}${src}</p>${more ? `<div class="meta">${more}</div>` : ""}`;
+  return big ? `<p class="big">${line}${src ? ` <span class="ann">${src.trim()}</span>` : ""}</p>${more}` : `<p class="meta">${line}${src}</p>${more ? `<div class="meta">${more}</div>` : ""}`;
 }
 function faceitHTML(n) {
   const f = n.fc; if (!f.length) return "";
@@ -2669,7 +2686,9 @@ function rumoursHTML(k) {
   if (!MK) return "";
   const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
   const rs = (MK.rumours || []).filter(r => r.key === k && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
-  return rs.map(r => `<p class="rumr">${r.kind === "contract" ? "Contract end" : r.state === "open" ? "Rumour" : "Earlier rumour"}: ${rumTxt(r)} ${rumState(r)} ${certTag(r)}<small>${rumBy(r)}, ${esc(day(r.said))}${rumFee(r)}${r.note ? ` · ${esc(r.note)}` : ""} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></small></p>`).join("");
+  if (!rs.length) return "";
+  // the plain "rumour" pill would only repeat the heading
+  return `<div class="lv"><h4>${rs.length > 1 ? "Rumours" : "Rumour"}</h4>` + rs.map(r => `<div class="prum"><p><b>${capFirst(rumTxt(r))}</b> ${r.state === "open" && r.kind !== "contract" && !["agreed", "reported"].includes(r.stage) ? "" : rumState(r)} ${certTag(r)}</p><p class="small">${rumBy(r)} · ${esc(day(r.said))}${rumFee(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></p>${r.note ? `<p class="small">${esc(r.note)}${/[.!?]$/.test(r.note) ? "" : "."}</p>` : ""}</div>`).join("") + `</div>`;
 }
 function availDetail(n, a) {
   const c = n.ct;
