@@ -15,6 +15,8 @@ What it collects
             outside the pro pool, active in the last 45 days): win %, ADR and its spread,
             ADR in losses, recent trend, kills and multi-kills per round, activity. Only
             the figures are kept; dropped after 60 days without a refresh
+  detail    for the top DETAIL_TOP of them by typical ADR: opening duels, clutches,
+            utility and AWP share from their last DETAIL_N matches, one call per match
 
 Modes
   sample  one call of each kind; prints the field names and what the parser reads,
@@ -26,8 +28,10 @@ Modes
 Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
-  MAX_REQUESTS     calls per run (default 8000)
-  GEM_MAX          of them at most this many for hidden-gem candidates (default 1500)
+  MAX_REQUESTS     calls per run (default 11000)
+  GEM_MAX          of them at most this many for talents' last 100 matches (default 1500)
+  DETAIL_TOP       talents who get single-match details (default 300)
+  DETAIL_N         ... from this many of their latest matches (default 10)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
   COUNTRY_TOP      ranking depth per country (default 100)
@@ -69,8 +73,10 @@ def _int_env(name: str, default: int) -> int:
 
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
-MAX_REQUESTS = _int_env("MAX_REQUESTS", 8000)
-GEM_MAX = _int_env("GEM_MAX", 1500)   # calls a run for hidden-gem candidates' last 100 matches
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 11000)
+GEM_MAX = _int_env("GEM_MAX", 1500)   # calls a run for talents' last 100 matches (form)
+DETAIL_TOP = _int_env("DETAIL_TOP", 300)   # talents a run who get single-match details
+DETAIL_N = _int_env("DETAIL_N", 10)        # ... of their last this many matches (one call each)
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
 COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
@@ -258,7 +264,7 @@ def parse_form(o: dict | None) -> dict:
         mk = sum(num(s.get(k)) or 0 for k in ("Double Kills", "Triple Kills", "Quadro Kills", "Penta Kills"))
         ms.append({"d": _when(s.get("Match Finished At") or s.get("Created At")), "w": str(s.get("Result")) == "1",
                    "adr": num(s.get("ADR")), "k": num(s.get("Kills")) or 0, "hs": num(s.get("Headshots")) or 0,
-                   "r": rounds, "mk": mk, "map": s.get("Map") or ""})
+                   "r": rounds, "mk": mk, "map": s.get("Map") or "", "id": s.get("Match Id") or ""})
     if not ms:
         return {"n": 0, "t": TODAY}
     ms.sort(key=lambda m: m["d"], reverse=True)          # newest first
@@ -283,6 +289,41 @@ def parse_form(o: dict | None) -> dict:
         "hs": round(100 * sum(m["hs"] for m in ms) / kills) if kills else None,
         "maps": sum(1 for c in maps.values() if c >= 5),         # maps played 5+ times
         "first": ms[-1]["d"], "t": TODAY,
+        "ids": [m["id"] for m in ms if m["id"]][:DETAIL_N],      # for the detail step; not shown
+    }
+
+
+def parse_detail(pid: str, matches: list) -> dict:
+    """Opening duels, clutches, utility and AWP from single-match stats
+    (/matches/{id}/stats, one call per match; fields confirmed 18 Dec 2026).
+    Only these sums are kept, never the matches."""
+    t = Counter()
+    for m in matches:
+        for rd in (m or {}).get("rounds") or []:
+            for tm in rd.get("teams") or []:
+                for pl in tm.get("players") or []:
+                    if pl.get("player_id") != pid:
+                        continue
+                    st = pl.get("player_stats") or {}
+                    t["maps"] += 1
+                    t["rounds"] += num((rd.get("round_stats") or {}).get("Rounds")) or 0
+                    for k in ("Kills", "Entry Count", "Entry Wins", "1v1Count", "1v1Wins", "1v2Count", "1v2Wins",
+                              "Utility Damage", "Enemies Flashed", "Flash Count", "Flash Successes", "Sniper Kills"):
+                        t[k] += num(st.get(k)) or 0
+    r, pct = t["rounds"], lambda a, b: round(100 * a / b) if b else None
+    if not t["maps"] or not r:
+        return {"maps": 0, "t": TODAY}
+    cn = t["1v1Count"] + t["1v2Count"]
+    return {
+        "maps": t["maps"], "rounds": r,
+        "op": round(100 * t["Entry Count"] / r, 1),               # opening duels taken per 100 rounds
+        "opw": pct(t["Entry Wins"], t["Entry Count"]),             # opening duels won %
+        "cl": pct(t["1v1Wins"] + t["1v2Wins"], cn), "cln": cn,     # 1v1 + 1v2 clutches won %, how many
+        "ud": round(t["Utility Damage"] / r, 1),                   # utility damage per round
+        "ef": round(t["Enemies Flashed"] / r, 2),                  # enemies flashed per round
+        "fs": pct(t["Flash Successes"], t["Flash Count"]),         # flashes that blinded someone %
+        "awp": pct(t["Sniper Kills"], t["Kills"]),                 # share of kills with a sniper %
+        "t": TODAY,
     }
 
 
@@ -351,7 +392,8 @@ def run_full(client: Client) -> dict:
     rankings = load("rankings", {"regions": {}, "countries": {}})
     details = load("details", {})      # pid -> stats + last match
     elo = load("elo", {})              # pid -> [[date, elo], ...]
-    form = load("form", {})            # pid -> summary of the last 100 matches (hidden gems)
+    form = load("form", {})            # pid -> summary of the last 100 matches (talents' form)
+    detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
     done = Counter()
 
     def note_elo(pid, value):
@@ -367,7 +409,7 @@ def run_full(client: Client) -> dict:
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
-        save("details", details); save("elo", elo); save("form", form)
+        save("details", details); save("elo", elo); save("form", form); save("detail", detail)
 
     def keep(raw):
         p = parse_player(raw)
@@ -550,6 +592,30 @@ def run_full(client: Client) -> dict:
             del form[pid]
         flush()
 
+        # 4b. Single-match details (18 Dec 2026, Tim: last 10 matches, top 300 talents): the
+        # talents with the best recent form (typical ADR, 20+ matches, 5+ in the last 30
+        # days), one call per match. A match two of them played is fetched once.
+        top = sorted((p for p, f in form.items() if (f.get("n") or 0) >= 20 and (f.get("n30") or 0) >= 5 and f.get("ids")),
+                     key=lambda p: -(form[p].get("adr") or 0))[:DETAIL_TOP]
+        got = {}
+        for pid in top:
+            if not stale((detail.get(pid) or {}).get("t")):
+                continue
+            ms = []
+            for mid in form[pid]["ids"][:DETAIL_N]:
+                if mid not in got:
+                    got[mid] = client.get(f"/matches/{mid}/stats")
+                ms.append(got[mid])
+            detail[pid] = parse_detail(pid, ms)
+            done["talent details"] += 1
+            if done["talent details"] % 50 == 0:
+                flush()
+                print(f"  {done['talent details']} talent details so far ({client.calls} calls)", flush=True)
+        got.clear()
+        for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff or p in map_pids]:
+            del detail[pid]
+        flush()
+
         # 5. Radar details, most promising first: ranked accounts outside the map by
         # Elo, young Liquipedia players, then map players. Only level 10 accounts: the
         # radar shows no one else
@@ -598,7 +664,7 @@ def run_full(client: Client) -> dict:
         "calls": client.calls, "stopped": stopped, "errors": dict(client.errors),
         "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
         "map_links_left_to_try": left, "ranked_accounts": len({it[1] for b in list(rankings["regions"].values()) + list(rankings["countries"].values()) for it in b.get("items") or []}),
-        "details": len(details), "gem_forms": len(form),
+        "details": len(details), "gem_forms": len(form), "talent_details": len(detail),
     }
     (OUT_DIR / "_state.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

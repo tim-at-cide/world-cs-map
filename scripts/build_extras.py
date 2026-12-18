@@ -159,7 +159,7 @@ def load_faceit(root: Path):
     if not (d / "players.json.gz").exists() and not (d / "rankings.json.gz").exists():
         return None
     out = {}
-    for name in ("links", "players", "rankings", "details", "elo", "form"):
+    for name in ("links", "players", "rankings", "details", "elo", "form", "detail"):
         f = d / f"{name}.json.gz"
         out[name] = json.load(gzip.open(f, "rt", encoding="utf-8")) if f.exists() else {}
     st = d / "_state.json"
@@ -198,12 +198,41 @@ def pack_form(f: dict | None) -> list:
     return [f.get(k) for k in FORM_KEYS] if f and (f.get("n") or 0) >= FORM_MIN_MATCHES else []
 
 
+# Field 26 (18 Dec 2026): from single-match stats of the last 10 matches, top 300 talents.
+DETAIL_KEYS = ("maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp")
+DETAIL_MIN_MAPS = 5
+
+
+def pack_detail(d: dict | None) -> list:
+    return [d.get(k) for k in DETAIL_KEYS] if d and (d.get("maps") or 0) >= DETAIL_MIN_MAPS else []
+
+
+def guess_roles(rows: list) -> None:
+    """Appends a role guess to field 26 (when it has figures): AWP when 25%+ of his kills
+    are with a sniper; else Entry when he takes opening duels more often than 70% of the
+    others; else Support when his utility (damage and enemies flashed) beats 70% of the
+    others and he takes fewer opening duels than most; else Rifler."""
+    have = [r for r in rows if r[26]]
+    if len(have) < 20:
+        for r in have:
+            r[26].append("")
+        return
+    rank = lambda vals: {id(r): sum(1 for v in vals if v < x) / len(vals) for r, x in zip(have, vals)}
+    op = rank([dict(zip(DETAIL_KEYS, r[26]))["op"] or 0 for r in have])
+    ut = rank([(dict(zip(DETAIL_KEYS, r[26]))["ud"] or 0) / 10 + (dict(zip(DETAIL_KEYS, r[26]))["ef"] or 0) for r in have])
+    for r in have:
+        d = dict(zip(DETAIL_KEYS, r[26]))
+        role = ("AWP" if (d["awp"] or 0) >= 25 else "Entry" if op[id(r)] >= 0.7
+                else "Support" if ut[id(r)] >= 0.7 and op[id(r)] < 0.5 else "Rifler")
+        r[26].append(role)
+
+
 def radar_flags(rows: list, today: date) -> None:
     """Adds field 25 (flags) to radar rows: "new" = a FACEIT account created in the last
     6 months with no Liquipedia page, which is often a second account."""
     new_from = (today - timedelta(days=183)).isoformat()[:7]
     for r in rows:
-        r.append(["new"] if r[3] == "none" and r[22] and r[22] >= new_from else [])
+        r[25] = ["new"] if r[3] == "none" and r[22] and r[22] >= new_from else []
 
 
 def age_on(birth: str, today: date):

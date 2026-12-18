@@ -44,7 +44,7 @@ from pathlib import Path
 import pycountry
 
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          load_faceit, pack_contract, pack_form, profile_faceit, radar_flags, transfer_index,
+                          guess_roles, load_faceit, pack_contract, pack_detail, pack_form, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 from build_fees import contract_rumours
@@ -897,6 +897,7 @@ def main() -> None:
             return
         rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how]
                     + [pack_form(F["form"].get(pid)) if F and pid and cat != "pool" else []])
+        rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid and cat != "pool" else []]   # 25 flags (filled later), 26 detail
         if pid:
             seen_pid.add(pid)
         if page:
@@ -949,6 +950,7 @@ def main() -> None:
     # only FACEIT level 10 players are worth scouting here (Tim, 1 Dec 2026)
     rows = [r for r in rows if r[12] == 10]
     radar_flags(rows, today)
+    guess_roles(rows)
     radar_cc = {}
     for r in rows:
         cc = r[1]
@@ -972,7 +974,11 @@ def main() -> None:
         # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
         # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
         # headshot %, maps played 5+ times] or [] (under 20 such matches), 25 flags
-        # ("new" = FACEIT account under 6 months old and not on Liquipedia)
+        # ("new" = FACEIT account under 6 months old and not on Liquipedia), 26 from single
+        # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
+        # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
+        # enemies flashed per round, flashes that blinded %, sniper share of kills %, role guess]
+        # or []
         "rows": rows,
     }
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -728,15 +728,17 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <select id="rcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="rage" aria-label="Age"><option value="">Any age</option><option value="17">17 or younger</option><option value="19">19 or younger</option><option value="21">21 or younger</option><option value="23">23 or younger</option></select>
     <select id="rlvl" aria-label="FACEIT Elo"><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000">3,000+ Elo</option><option value="3500">3,500+ Elo</option><option value="4000">4,000+ Elo</option></select>
+    <select id="rrole" aria-label="Role (guess)"><option value="">Any role</option><option value="AWP">AWP</option><option value="Entry">Entry</option><option value="Support">Support</option><option value="Rifler">Rifler</option></select>
     <label><input type="checkbox" id="ract"> Active last 30 days</label>
     <label><input type="checkbox" id="rgem"> Has match stats</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
   </div>
   <details class="gemhow"><summary>About this list</summary>
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
-    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+    <p><b>Impact</b> comes from the detailed stats of the last 10 matches of the 300 talents with the best recent ADR, refreshed weekly. <b>Role</b> is a guess: AWP when a quarter of his kills are with a sniper, Entry when he takes more opening duels than 70% of them, Support when his utility beats 70% and he takes fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
-  <div class="phead"><span id="rcount"></span><button type="button" class="btn" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
+  <div class="phead"><span id="rcount"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
   <div class="more2"><button type="button" class="btn" id="rmore" hidden>Show more</button></div>
   <p class="small" id="rnote" style="margin-top:10px"></p>
@@ -2347,9 +2349,13 @@ function formCard(r) {
   const cells = f ? [[f.n30, `matches in 30 days`], [`${f.wr}%`, "wins"], [`${f.adr ?? "–"}${bandHTML(f)}`, "ADR, typical"],
     [`${f.lo ?? "–"} – ${f.hi ?? "–"}`, "ADR, worst to best 10%"], [f.adrl ?? "–", "ADR in losses"], [sg(f.tr), "ADR, last 20 vs before"],
     [f.kr ?? "–", "kills per round"], [f.mk ?? "–", "multi-kill rounds per 100"], [f.maps ?? "–", "maps played 5+ times"]] : [];
+  const d = r.d, imp = d ? [[esc(d.role || "–"), "role (guess)"], [d.op ?? "–", "opening duels per 100 rounds"], [d.opw != null ? d.opw + "%" : "–", "opening duels won"],
+    [d.cl != null ? `${d.cl}%` : "–", `clutches won (${d.cln} played)`], [d.ud ?? "–", "utility damage per round"], [d.ef ?? "–", "enemies flashed per round"],
+    [d.fs != null ? d.fs + "%" : "–", "flashes that blinded"], [d.awp != null ? d.awp + "%" : "–", "kills with a sniper"]] : [];
   const note = r.flags.includes("new") ? `<p class="meta">A new FACEIT account with no Liquipedia page: often a second account.</p>` : "";
   return `<section class="pcard gemcard"><h3>Recent form</h3>${note}${cells.length ? `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-    <p class="small" style="margin-top:12px">From his last ${f.n} FACEIT 5v5 matches. FACEIT matches aren't team play.</p>` : `<p class="meta">No recent match stats yet.</p>`}</section>`;
+    <p class="small" style="margin-top:12px">From his last ${f.n} FACEIT 5v5 matches. FACEIT matches aren't team play.</p>` : `<p class="meta">No recent match stats yet.</p>`}
+    ${imp.length ? `<h3 style="margin-top:18px">Impact</h3><div class="facts">${imp.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><p class="small" style="margin-top:12px">From ${d.maps} maps (${fmtN(d.rounds)} rounds) in his last 10 matches. The role is a guess from these numbers.</p>` : ""}</section>`;
 }
 function radarProfile(k, sn, r, backB) {
   const lp = sn.where === "lp", st = sn.status;
@@ -2362,7 +2368,7 @@ function radarProfile(k, sn, r, backB) {
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here${lp ? "; see Liquipedia for the career" : ""}.</p></section>
-      <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || "–"}</b><span>role</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
+      <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r && (r.f || r.flags.length) ? formCard(r) : ""}
     </div><div><section class="pcard"><h3>Your notes <small>· only in this browser</small></h3>${noteBox(k)}</section></div></div>` + pfFoot;
@@ -2835,6 +2841,9 @@ $("#shortlist").addEventListener("click", ev => {
 let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = 300, rTimer = null, rP = null;
 // recent form (18 Dec 2026): radar.json fields 24-25, from the last 100 FACEIT 5v5 matches; sortable stats, no combined score (Tim)
 const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps"];
+const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
+let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "imp" : "form"; } catch (e) { return "form"; } })();
+const fv = x => x ?? "";
 const newTag = r => r.flags.includes("new") ? `<span class="gems"><span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span></span>` : "";
 const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in his worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
@@ -2847,14 +2856,21 @@ const RCOLS = [
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1},
   {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
   {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "Change in FACEIT Elo over about 30 days"},
-  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, tip: "FACEIT matches in the last 30 days"},
-  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, tip: "Win % over his last 100 matches"},
-  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, tip: "Typical ADR (median) over his last 100 matches; the bar runs from his worst 10% of matches to his best 10%"},
-  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, tip: "ADR in his worst 10% of matches: a high floor"},
-  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, tip: "Typical ADR in matches he lost"},
-  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, tip: "ADR in his last 20 matches minus the matches before"},
-  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, tip: "Kills per round, last 100 matches"},
-  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, tip: "Rounds with 2+ kills, per 100 rounds"},
+  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.n30) : "", tip: "FACEIT matches in the last 30 days"},
+  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Win % over his last 100 matches"},
+  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Typical ADR (median) over his last 100 matches; the bar runs from his worst 10% of matches to his best 10%"},
+  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches: a high floor"},
+  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in matches he lost"},
+  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in his last 20 matches minus the matches before"},
+  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round, last 100 matches"},
+  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2+ kills, per 100 rounds"},
+  {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "Role guess from his last 10 matches: see About this list"},
+  {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels taken per 100 rounds"},
+  {k: "opw", l: "Won", n: 1, sort: r => r.d ? r.d.opw ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.opw != null ? r.d.opw + "%" : "", tip: "Share of his opening duels he won"},
+  {k: "cl", l: "Clutch", n: 1, sort: r => r.d ? r.d.cl ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.cl != null ? `${r.d.cl}% <span class="lvl">${r.d.cln}</span>` : "", tip: "1v1 and 1v2 clutches won, with how many he played"},
+  {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Utility damage per round"},
+  {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies flashed per round"},
+  {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of his kills with a sniper"},
   {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "Place in FACEIT's ranking for the region", hm: 1},
   {k: "where", l: "Where", sort: r => ["none", "lp", "pool"].indexOf(r.where), first: 1},
   {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1},
@@ -2868,7 +2884,8 @@ function loadRadar() {
     R = d;
     rAll = d.rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
-      f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || []}));
+      f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
+      d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, a[26][i]])) : null}));
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from the FACEIT Data API, ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
@@ -2879,7 +2896,7 @@ function loadRadar() {
   }).catch(() => { $("#rcount").textContent = "Could not load the radar."; rP = null; });
 }
 function rFiltered() {
-  const q = $("#rq").value.trim().toLowerCase(), wh = $("#rwhere").value, cc = $("#rcc").value, amax = +$("#rage").value || 0, lv = +$("#rlvl").value || 0, act = $("#ract").checked, gem = $("#rgem").checked;
+  const q = $("#rq").value.trim().toLowerCase(), wh = $("#rwhere").value, cc = $("#rcc").value, amax = +$("#rage").value || 0, lv = +$("#rlvl").value || 0, act = $("#ract").checked, gem = $("#rgem").checked, role = $("#rrole").value;
   const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   return rAll.filter(r => {
     if (wh === "out" && r.where === "pool") return false;
@@ -2889,6 +2906,7 @@ function rFiltered() {
     if (lv && !(r.elo >= lv)) return false;
     if (act && !(r.last && r.last >= since)) return false;
     if (gem && !r.f) return false;
+    if (role && !(r.d && r.d.role === role)) return false;
     if (q && !(r.nick.toLowerCase().includes(q) || (r.fnick || "").toLowerCase().includes(q) || (r.team || "").toLowerCase().includes(q))) return false;
     return true;
   });
@@ -2904,7 +2922,9 @@ function renderRadar() {
     }
     return (a.age ?? 99) - (b.age ?? 99) || a.nick.localeCompare(b.nick);
   });
-  $("#rhr").innerHTML = RCOLS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
+  const VIS = RCOLS.filter(c => !c.g || c.g === rGrp);
+  document.querySelectorAll("[data-rgrp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rgrp === rGrp));
+  $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#rbody").innerHTML = rRows.slice(0, rShow).map(r => {
     const inT = r.ni >= 0 && team.p.includes(r.ni), k = r.ni >= 0 ? pKey(N[r.ni]) : r.pid ? "fc:" + r.pid : "";
@@ -2913,9 +2933,7 @@ function renderRadar() {
     const who = k ? profLink(k, name) : r.page ? `<a class="lnk" href="${lpUrl(r.page)}" target="_blank" rel="noopener">${name}</a>` : `<span class="lnk">${name}</span>`;
     const sub = [r.fnick && r.fnick.toLowerCase() !== r.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", roleTxt(r.roles), r.how === "name" ? "matched by nickname" : ""].filter(Boolean).join(" · ");
     const chg = r.chg == null ? "" : `<span class="${r.chg > 0 ? "up" : "down"}">${r.chg > 0 ? "+" : ""}${r.chg}</span>`;
-    const f = r.f, v = x => x ?? "", sg = x => x == null ? "" : `${x > 0 ? "+" : ""}${x}`;
-    const stats = f ? `<td class="n">${v(f.n30)}</td><td class="n">${f.wr != null ? f.wr + "%" : ""}</td><td class="n fcell">${v(f.adr)}${bandHTML(f)}</td><td class="n">${v(f.lo)}</td><td class="n">${v(f.adrl)}</td>`
-      + `<td class="n"><span class="${f.tr > 0 ? "up" : "down"}">${sg(f.tr)}</span></td><td class="n">${v(f.kr)}</td><td class="n">${v(f.mk)}</td>` : `<td class="n"></td>`.repeat(8);
+    const stats = VIS.filter(c => c.g).map(c => `<td class="${[c.n ? "n" : "", c.cls || ""].filter(Boolean).join(" ")}">${c.cell(r)}</td>`).join("");
     return `<tr><td class="ad">${add}</td><td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}${newTag(r)}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
       + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td><td class="n">${chg}</td>`
@@ -2924,7 +2942,7 @@ function renderRadar() {
       + `<td><span class="where ${r.where}">${WHERE[r.where]}</span></td>`
       + `<td class="tn" title="${esc(r.team || ST[r.status] || "")}">${esc(r.team || (r.status ? ST[r.status] : ""))}</td>`
       + `<td class="hm">${esc(day(r.last))}</td></tr>`;
-  }).join("") || `<tr><td class="none" colspan="${RCOLS.length}">No players match these filters. <button type="button" class="btn" data-rclear="1">Clear filters</button></td></tr>`;
+  }).join("") || `<tr><td class="none" colspan="${VIS.length}">No players match these filters. <button type="button" class="btn" data-rclear="1">Clear filters</button></td></tr>`;
   const shown = Math.min(rShow, rRows.length);
   $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
   $("#rmore").hidden = shown >= rRows.length;
@@ -2939,13 +2957,15 @@ $("#radar").addEventListener("click", ev => {
     else { const r = addToTeam(i); $("#rmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
     renderRadar();
   }
+  else if (b.dataset.rgrp) { rGrp = b.dataset.rgrp; try { localStorage.setItem("pp-rstats", rGrp); } catch (e) {} renderRadar(); }
   else if (b.id === "rmore") { rShow += 300; renderRadar(); }
-  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rage", "rlvl"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rShow = 300; renderRadar(); }
+  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rShow = 300; renderRadar(); }
   else if (b.id === "rcsv") {
-    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kills_per_round", "recent_multikill_rounds_per100", "liquipedia_page", "faceit_profile"];
+    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kills_per_round", "recent_multikill_rounds_per100", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
-      ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kr, r.f.mk] : Array(10).fill("")), r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
+      ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kr, r.f.mk] : Array(10).fill("")),
+      ...(r.d ? [r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(8).fill("")), r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();
     $("#rmsg").textContent = `Downloaded ${rRows.length} players. FACEIT numbers from FACEIT; player data from Liquipedia, CC-BY-SA 3.0.`;
