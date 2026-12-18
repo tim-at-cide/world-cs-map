@@ -732,6 +732,14 @@ def run_sample(client: Client) -> None:
     print(f"  match_stats_one: tried {len([m for m in mids if m])} match ids; errors so far {dict(client.errors)}")
     if not isinstance(r, dict):
         return
+    # the match itself (18 Dec 2026): does it say how strong the opponents were (Elo or level)?
+    m = client.get(f"/matches/{mid}")
+    if isinstance(m, dict):
+        fac = (m.get("teams") or {}).get("faction1") or {}
+        roster = (fac.get("roster") or [{}])[0] if isinstance(fac.get("roster"), list) else {}
+        print(f"  match: fields {sorted(m.keys())}")
+        print(f"  match team: fields {sorted(fac.keys())}; stats {sorted((fac.get('stats') or {}).keys()) if isinstance(fac.get('stats'), dict) else type(fac.get('stats')).__name__}")
+        print(f"  match player: fields {sorted(roster.keys()) if isinstance(roster, dict) else type(roster).__name__}")
     rounds = r.get("rounds") or []
     print(f"  match_stats_one: fields {sorted(r.keys()) if isinstance(r, dict) else type(r).__name__}; {len(rounds)} map(s)")
     if rounds:

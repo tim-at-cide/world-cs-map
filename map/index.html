@@ -742,8 +742,8 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   </div>
   <details class="gemhow"><summary>About this list</summary>
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
-    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from his worst 10% of matches to his best · <b>Bad games</b> ADR in his worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in his last 20 matches minus the ones before · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
-    <p><b>Impact</b> comes from the detailed stats of the last 10 matches of the 300 talents with the best recent ADR, refreshed weekly. <b>Role</b> is a guess: AWP when a quarter of his kills are with a sniper, Entry when he takes more opening duels than 70% of them, Support when his utility beats 70% and he takes fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Losses</b> typical ADR in lost matches · <b>Trend</b> ADR in the last 20 matches minus the ones before · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+    <p><b>Impact</b> comes from the detailed stats of the last 10 matches of the 300 talents with the best recent ADR, refreshed weekly. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
@@ -761,7 +761,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     </div>
   </div>
   <details class="certhelp"><summary>How sure is it? The certainty tags</summary>
-    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until he leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
+    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
   </details>
   <div class="news" id="news"></div>
 </section>
@@ -874,7 +874,7 @@ function busyMonths(by) {
   return runs.length ? `Moves bunch up in ${runs.join(" and ")}.` : "";
 }
 const ESTNOTE = () => `An estimate, not a contract date: the chance they leave their team, learned from every Liquipedia roster stint on a pro team since 2019 and checked against what really happened. Real contract dates aren't public.${busyTxt ? " " + busyTxt : ""}`;
-const NWK = {move: "a reported move", leave: "a report that he's leaving or being benched", listed: "being transfer-listed or open to offers"};
+const NWK = {move: "a reported move", leave: "a report that the player is leaving or being benched", listed: "being transfer-listed or open to offers"};
 const NEWSTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/news-backtest.md";
 const nwBy = n => [n.nw.who, n.nw.out && !(n.nw.who || "").includes(n.nw.out) ? n.nw.out : ""].filter(Boolean).join(", ");
 const nwTip = n => n.nw ? `With the news: ${n.p6}% within 6 months, ${n.p12}% within 12, because of ${NWK[n.nw.kind] || "a rumour"} (${n.nw.q} certainty: ${nwBy(n)}, ${n.nw.said}). The estimate alone said ${pctTxt(n.p6m)} and ${pctTxt(n.p12m)}. ${n.nw.q === "low" ? "Low-certainty rumours count for less." : "Tested on past news: players in such stories mostly left within weeks."}` : "";
@@ -928,7 +928,7 @@ function leaveHTML(n, signs, odds) {
 function availHTML(n, big) {
   const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
   let line;
-  if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.${idleFree(n) ? ` No Valve-ranked match ${n.last ? "since " + mon(n.last) : "on record"}${R ? " and no recent FACEIT match" : ""}, so he may not be looking.` : ""}`;
+  if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.${idleFree(n) ? ` No Valve-ranked match ${n.last ? "since " + mon(n.last) : "on record"}${R ? " and no recent FACEIT match" : ""}, so they may not be looking.` : ""}`;
   else if (n.status === "staff") line = `Coach or staff${n.now ? ` at ${teamBtn(n.now)}` : ""}.`;
   else if (n.status === "retired") line = "Inactive or retired, going by Liquipedia.";
   else if (n.status === "unknown") line = `Status unclear${n.now ? `: ${esc(n.now)}` : ""}.`;
@@ -982,7 +982,7 @@ const winPct = v => v == null ? "" : Math.round(v * 100) + "%";
 const wl = (w, m) => `${w}–${m - w}`;
 // Team level (Team Builder): the Valve rank of the team he plays for, or for a free agent of the last ranked team he left.
 // Says nothing about how good he is himself (there are no free individual stats for pros), so it is always shown as a team's rank.
-const TLNOTE = "Team level: the Valve rank of the team he plays for now, or the last ranked team he left if he's a free agent. It says nothing about his own performance.";
+const TLNOTE = "Team level: the Valve rank of the player's team now, or of the last ranked team they left if they're a free agent. It says nothing about their own performance.";
 const UNR = 300;   // what an unranked team counts as
 const TLC = new Map();
 // {r: rank (0 = unranked), t: team, now: still there, mo: months since his last ranked match there}
@@ -1014,7 +1014,7 @@ const RESNOTE = "How the team did in Valve-ranked matches with this player in th
 const spellWhen = s => s[10] ? `${mon(s[1])} – now` : mon(s[1]) === mon(s[2]) ? mon(s[1]) : `${mon(s[1])} – ${mon(s[2])}`;
 // the same team without him: its ranked matches 6 months either side of the spell that he wasn't in (s[11] = [matches, wins])
 const woR = s => s[11] && s[11][0] >= MINM ? s[11][1] / s[11][0] : null;
-const WONOTE = "Without him: the same team's Valve-ranked matches from 6 months before his first match to 6 months after his last (to now if he's still there) that he didn't play. The other players change too, so read it as a hint, not a measure of him.";
+const WONOTE = "Without the player: the same team's Valve-ranked matches from 6 months before their first match to 6 months after their last (to now if they're still there) that they didn't play. The other players change too, so read it as a hint, not a measure of the player.";
 const cv = $("#cv"), ctx = cv.getContext("2d"), map = $("#map"), tip = $("#tip"), panel = $("#panel");
 let D, N = [], E = [], CL = [], NAME = {}, adj = [], vN = [], vE = [], qt, t = d3.zoomIdentity, k0 = 1;
 let sel = null, selE = null, ptab = "countries", lvl = 9999, minS = 0;
@@ -2065,11 +2065,11 @@ function candHTML(c, ctx) {
   const v = valShort(n), key = [role, av, c.g !== "" ? `${c.g} y` : "", v ? (v === "free" ? "no buyout" : `est. ${v}`) : ""].filter(Boolean);
   // where his team stands next to the five, and its results with him
   const tl = L.t ? `${L.now ? "" : "last on "}${L.t} ${tlRank(L.r)}${!L.now && L.mo > 2 ? `, ${durTxt(L.mo)} ago` : ""}` : "no ranked team";
-  const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your five: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with him in 12 mo` : "no top-30 matches in 12 mo"];
+  const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your five: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with the player in 12 mo` : "no top-30 matches in 12 mo"];
   if (c.fam.length) why.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
   else if (keep.length) why.push("new to your picks");
   if (curReg && !c.keeps) why.push(`would make the five ${c.reg.name}`);
-  const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close his team is to your five's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well his Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well he knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
+  const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close the player's team is to your five's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well the player's Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well the player knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
   const tip = keep.length ? `Score out of 100: team level ${W.lv}, role ${W.role}, chemistry ${W.fam}, keeps your Valve region ${W.reg}` : TLNOTE;
   return `<div class="cand"><button type="button" class="cmain" data-replpick="${n.i}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
     + `<span class="cs" title="${esc(tip)}">${keep.length ? Math.round(c.score) : L.r ? "#" + L.r : "–"}<small>${keep.length ? "match" : L.now ? "team rank" : "last team"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
@@ -2107,7 +2107,7 @@ function showPicks(name) {
 function renderPicks() {
   if (!pickTeam) return;
   const ps = lineupOf(pickTeam), full = !team.p.includes(null);
-  $("#tpicks").innerHTML = `<p class="small">${esc(pickTeam)}: click a player to put him in your next empty slot.</p><div class="tpk">`
+  $("#tpicks").innerHTML = `<p class="small">${esc(pickTeam)}: click a player to put them in your next empty slot.</p><div class="tpk">`
     + ps.map(n => { const inT = team.p.includes(n.i); return `<button type="button" class="chip" data-tpick="${n.i}" aria-pressed="${inT}"${!inT && full ? " disabled" : ""}><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} <small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small>${inT ? " ✓" : ""}</button>`; }).join("")
     + `<button type="button" class="btn" data-tall="1">Use the whole lineup</button></div>`;
 }
@@ -2135,7 +2135,7 @@ function renderCands() {
   const k = target();
   if (k == null) {
     $("#shead").textContent = "Your five is full";
-    $("#ssub").textContent = "Press Replace on a player to see who could take his place.";
+    $("#ssub").textContent = "Press Replace on a player to see who could take their place.";
     $("#sugg").innerHTML = ""; $$(".cands .cfil").forEach(x => x.hidden = true);
   } else {
     $$(".cands .cfil").forEach(x => x.hidden = false);
@@ -2145,7 +2145,7 @@ function renderCands() {
     const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
     $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your five's team level and roles."
       : (rankBy === "fit" ? `Players who have played with your picks first, ranked by chemistry, then team level, ${slot} and your Valve region.` : `Players from teams around your five's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
-        + ` Click one to put him ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
+        + ` Click one to put them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
     $("#sugg").innerHTML = ctx.list.map(c => candHTML(c, ctx)).join("")
       || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
   }
@@ -2191,7 +2191,7 @@ const saveNotes = () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => 
 const slHas = k => SL.some(x => x.k === k);
 function updTabs() { const b = $(".views [data-view=scouting]"); if (b) b.innerHTML = `Scouting${SL.length ? ` <span class="cn">${SL.length}</span>` : ""}`; if (D) updHome(); }
 // why a player is on the scouting list; order = how the list is sorted
-const SLAB = [["target", "Actively looking", "You're pursuing him now: talks, trials or an offer"], ["radar", "On the radar", "Interesting, keep watching"], ["backup", "Backup option", "If the first choice falls through"], ["prospect", "Prospect", "Not ready yet; check again later"]];
+const SLAB = [["target", "Actively looking", "You're pursuing the player now: talks, trials or an offer"], ["radar", "On the radar", "Interesting, keep watching"], ["backup", "Backup option", "If the first choice falls through"], ["prospect", "Prospect", "Not ready yet; check again later"]];
 const slabOf = k => (SL.find(x => x.k === k) || {}).l || "";
 const slabName = l => (SLAB.find(x => x[0] === l) || [, "No label"])[1];
 const labelSel = k => `<select class="slab${slabOf(k) ? " " + slabOf(k) : ""}" data-slab="${esc(k)}" aria-label="Why ${esc(nickOf(k))} is on your list"><option value="">No label</option>${SLAB.map(([v, t, h]) => `<option value="${v}" title="${esc(h)}"${slabOf(k) === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
@@ -2289,7 +2289,7 @@ function rankChart(c, head) {
   svg += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
   const best = c.r.reduce((m, r) => r[1] < m[1] ? r : m), last = c.r[c.r.length - 1];
   svg += c.r.map(r => `<circle cx="${x(ym2i(r[0])).toFixed(1)}" cy="${y(r[1]).toFixed(1)}" r="${r === best ? 5 : 3.5}" fill="${r === best ? "var(--acc)" : "var(--ink)"}"><title>${esc(c.t[r[2]])} #${r[1]}, ${esc(mon(r[0]))}</title></circle>`).join("");
-  return `<div class="rk">${head ? `<p class="small" style="margin:0">${head.p}</p>` : `<h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 0">Team rank with him in the lineup</h3>
+  return `<div class="rk">${head ? `<p class="small" style="margin:0">${head.p}</p>` : `<h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 0">Team rank with the player in the lineup</h3>
     <p class="small" style="margin:2px 0 0">From Valve's monthly rankings: best ${esc(c.t[best[2]])} #${best[1]} (${mon(best[0])}), latest ${esc(c.t[last[2]])} #${last[1]} (${mon(last[0])}). Hover a dot for the team.</p>`}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Team rank by month">${svg}</svg></div>`;
 }
@@ -2304,16 +2304,16 @@ function askHTML(n) {
   const xa = k => xOf(k) ? `<a class="xl" href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="On X, as listed on Liquipedia">@${esc(xOf(k))}</a>` : "";
   const mrow = ({o, e}) => `<div class="arow"><button type="button" class="row" data-prof="${esc(pKey(o))}"><span><span class="fl">${flag(o.cc)}</span> ${esc(o.nick)} <span class="small">${esc(roleTxt(o.roles).split(", ")[0] || "")}</span></span><span class="s">${esc(nowTxt(o))}</span><span class="d">${durTxt(e.months)} together on ${esc(teamList(e))}, ${esc(yrs(e))}</span></button>${xa(pKey(o))}</div>`;
   const crow = ([ci, m]) => { const c = C[ci], k = c[2] && KEY.has(c[2]) ? c[2] : null, now = c[4] ? `coach, ${c[4]}` : c[5] ? `last: ${c[5]}` : "";
-    const inner = `<span><span class="fl">${flag(c[1])}</span> ${esc(c[0])}</span><span class="s">${esc(now)}</span><span class="d">Coached him for ${durTxt(m)}</span>`;
+    const inner = `<span><span class="fl">${flag(c[1])}</span> ${esc(c[0])}</span><span class="s">${esc(now)}</span><span class="d">Coached them for ${durTxt(m)}</span>`;
     return k ? `<div class="arow"><button type="button" class="row" data-prof="${esc(k)}">${inner}</button>${xa(k)}</div>` : c[2] ? `<a class="row" href="${lpUrl(c[2])}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>` : `<div class="row" style="cursor:default">${inner}</div>`; };
   const nf = pfAll.mates ? former.length : 4, total = coaches.length + former.length + current.length;
   if (!total) return "";
-  let html = `<p class="small" style="margin:0 0 6px">Who a GM would call for a reference: the people who have worked with him longest. Former teammates first, since current ones have a stake in him staying.</p>`;
+  let html = `<p class="small" style="margin:0 0 6px">Who a GM would call for a reference: the people who have worked with the player longest. Former teammates first, since current ones have a stake in them staying.</p>`;
   if (coaches.length) html += `<h4>Coaches</h4>` + coaches.slice(0, pfAll.mates ? 4 : 2).map(crow).join("");
   if (former.length) html += `<h4>Former teammates</h4>` + former.slice(0, nf).map(mrow).join("");
   if (current.length && pfAll.mates) html += `<h4>Teammates now</h4>` + current.slice(0, 5).map(mrow).join("");
   if (former.length > 4 || current.length || coaches.length > 2) html += `<p style="margin-top:8px"><button type="button" class="btn" data-pfall="mates">${pfAll.mates ? "Show fewer" : "Show everyone"}</button></p>`;
-  return `<details class="pcard ask"${pfAll.ask ? " open" : ""}><summary><h3>Who to ask about him <small>· ${total} ${total === 1 ? "person" : "people"}</small></h3></summary>${html}</details>`;
+  return `<details class="pcard ask"${pfAll.ask ? " open" : ""}><summary><h3>Who to ask <small>· ${total} ${total === 1 ? "person" : "people"}</small></h3></summary>${html}</details>`;
 }
 // FACEIT: level and Elo from the map; more from the talent radar once it has loaded
 function faceitCard(fc, r) {
@@ -2348,7 +2348,7 @@ function renderProfile() {
   const a = age(n.birth), av = avail(n), reg = vrsName(n.cc);
   const r = R && n.fc[0] ? rAll.find(x => x.pid === n.fc[0]) : null;
   const lp = n.page ? `<a class="btn" href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : "";
-  const xb = xOf(k) ? `<a class="btn" href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="His X account, as listed on Liquipedia">@${esc(xOf(k))} ↗</a>` : "";
+  const xb = xOf(k) ? `<a class="btn" href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="The player's X account, as listed on Liquipedia">@${esc(xOf(k))} ↗</a>` : "";
   el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
       <p class="meta">${[n.name ? esc(n.name) : "", a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(" · ")}</p></div>
     <div class="pfacts">${starBtn(k, n.nick, true)}${slHas(k) ? labelSel(k) : ""}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your five ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">+ Add to my five</button>`}<button type="button" class="btn" data-pfmap="${n.i}">Show on map</button><button type="button" class="btn" data-pfcopy="1">Copy link</button></div></div>
@@ -2357,7 +2357,7 @@ function renderProfile() {
     <div class="pfgrid"><div>
       <section class="pcard avail ${av ? av.k : ""}"><h3>Availability and contract${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${rumoursHTML(k)}</section>
       ${valueHTML(n)}
-      <section class="pcard"><h3>About him</h3><div class="facts">
+      <section class="pcard"><h3>About the player</h3><div class="facts">
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age not on Liquipedia"}</span></div>
         <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS) for ${esc(NAME[n.cc] || "this country")}</span></div>
@@ -2384,8 +2384,8 @@ function formCard(r) {
     [d.fs != null ? d.fs + "%" : "–", "flashes that blinded"], [d.awp != null ? d.awp + "%" : "–", "kills with a sniper"]] : [];
   const note = r.flags.includes("new") ? `<p class="meta">A new FACEIT account with no Liquipedia page: often a second account.</p>` : "";
   return `<section class="pcard gemcard"><h3>Recent form</h3>${note}${cells.length ? `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-    <p class="small" style="margin-top:12px">From his last ${f.n} FACEIT 5v5 matches. FACEIT matches aren't team play.</p>` : `<p class="meta">No recent match stats yet.</p>`}
-    ${imp.length ? `<h3 style="margin-top:18px">Impact</h3><div class="facts">${imp.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><p class="small" style="margin-top:12px">From ${d.maps} maps (${fmtN(d.rounds)} rounds) in his last 10 matches. The role is a guess from these numbers.</p>` : ""}</section>`;
+    <p class="small" style="margin-top:12px">From the last ${f.n} FACEIT 5v5 matches. FACEIT matches aren't team play.</p>` : `<p class="meta">No recent match stats yet.</p>`}
+    ${imp.length ? `<h3 style="margin-top:18px">Impact</h3><div class="facts">${imp.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><p class="small" style="margin-top:12px">From ${d.maps} maps (${fmtN(d.rounds)} rounds) in the last 10 matches. The role is a guess from these numbers.</p>` : ""}</section>`;
 }
 function radarProfile(k, sn, r, backB) {
   const lp = sn.where === "lp", st = sn.status;
@@ -2419,7 +2419,7 @@ document.addEventListener("input", ev => { const t = ev.target; if (t.dataset &&
 // ================= Estimated value (concept): build_value.py =================
 // A rough buyout range from the team's Valve rank, age, role, bench and a reported contract end, pulled towards his own
 // fee when one is known: n.val[3] = [fee low, high, month, certainty, buyer, range without the fee low, high].
-const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months", fee: "his own transfer fee"};
+const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months", fee: "their own transfer fee"};
 // the bands snap to round numbers (1.25M, 750k), so they're shown exactly rather than rounded like fees
 const valN = v => v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "k";
 const vTxt = (lo, hi) => `€${valN(lo)}–${valN(hi)}`;
@@ -2436,7 +2436,7 @@ function valCheckHTML() {
       `<tr><td>${profLink(d[0], esc(d[1]))}</td><td>${esc(mon(d[2].slice(0, 7)))}, from ${esc(d[3])} (#${d[4]})</td><td class="n">${vTxt(d[5], d[6])}</td><td class="n">${eurTxt(d[7], d[8])} <span class="small">${esc(d[9])}</span></td><td>${d[10] === "in" ? "✓" : d[10] === "above" ? "higher" : "lower"}</td></tr>`).join("")}</tbody></table>`;
 }
 function ownFeeHTML([lo, hi, when, q, to, a, b], now) {
-  return `<p class="small"><b>His own fee:</b> ${eurTxt(lo, hi)} to ${esc(to)} in ${esc(mon(when))} <span class="cert ${q}">${q} certainty</span>. ${now === vTxt(a, b) ? "It doesn't move the range" : "Without it the range would be " + vTxt(a, b)}.</p>`;
+  return `<p class="small"><b>The player's own fee:</b> ${eurTxt(lo, hi)} to ${esc(to)} in ${esc(mon(when))} <span class="cert ${q}">${q} certainty</span>. ${now === vTxt(a, b) ? "It doesn't move the range" : "Without it the range would be " + vTxt(a, b)}.</p>`;
 }
 // whether the bands move with the reported fees yet (build_value.learn())
 function valFitHTML() {
@@ -2450,10 +2450,10 @@ function valueHTML(n) {
   return `<section class="pcard val"><h3>Estimated value <small>· concept</small></h3>
     <p class="big">${vTxt(n.val[0], n.val[1])}<span class="est">rough estimate</span></p>
     <p class="small"><span class="cert low" title="A rule of thumb, not a valuation">low certainty</span>${X.val_check && X.val_check.n ? ` · ${X.val_check.in} of ${X.val_check.n} reported fees fell inside their band` : ""}</p>
-    <p class="small">What buying him out of his contract might cost. Based on: ${esc(valWhy(n).join(", "))}.</p>
+    <p class="small">What buying the player out of their contract might cost. Based on: ${esc(valWhy(n).join(", "))}.</p>
     ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}
     <details class="cl"><summary>How it's worked out</summary>
-      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: €1M–2.5M, down to €10k–75k below #100), raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If he was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since he has usually moved up since. Ranges are kept wide on purpose.</p>
+      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: €1M–2.5M, down to €10k–75k below #100), raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If the player was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since the player has usually moved up since. Ranges are kept wide on purpose.</p>
       ${valFitHTML()}${valCheckHTML()}
     </details></section>`;
 }
@@ -2463,17 +2463,17 @@ function valueHTML(n) {
 // first: the direction a first click sorts in (1 = A to Z / low to high)
 const COLS = [
   {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens his profile. Under it: his real name."},
+  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their real name."},
   {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1, tip: "Country from Liquipedia."},
-  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1, tip: "Signed, benched, free agent, coach or staff, retired, or unclear, from Liquipedia. Under it: how available he is."},
-  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1, tip: "His team now, from Liquipedia. A team name opens the team's profile."},
+  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1, tip: "Signed, benched, free agent, coach or staff, retired, or unclear, from Liquipedia. Under it: how available the player is."},
+  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia. A team name opens the team's profile."},
   {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
   {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
   {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…)."},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1, tip: "From Liquipedia's birth date."},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
-  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench, a reported contract end and his own transfer fee when known. A concept: see a profile for how it's worked out. Free agents: no fee."},
+  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench, a reported contract end and the player's own transfer fee when known. A concept: see a profile for how it's worked out. Free agents: no fee."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
 let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first
@@ -2788,7 +2788,7 @@ function renderSharedBanner() {
   const n = SHARED.items.length, have = SHARED.items.filter(x => slHas(x.k)).length;
   bn.innerHTML = n ? `<div><b>A scouting list shared with you</b> <span class="small">· ${n} ${n === 1 ? "player" : "players"}${have ? `, ${have} already on your list` : ""}${SHARED.notes ? ", with the sender's notes" : ""}</span>`
       + `<p class="small">Nothing is saved until you add them. ☆ adds one player at a time; the labels and notes are the sender's.</p></div>`
-      + `<div class="acts">${have < n ? `<button type="button" class="btn pri" id="sadd">Add ${have ? "the other " + (n - have) : n === 1 ? "him" : "all " + n} to my list</button>` : ""}<button type="button" class="btn" id="sback">Back to my list</button></div>`
+      + `<div class="acts">${have < n ? `<button type="button" class="btn pri" id="sadd">Add ${have ? "the other " + (n - have) : n === 1 ? "them" : "all " + n} to my list</button>` : ""}<button type="button" class="btn" id="sback">Back to my list</button></div>`
     : `<div><b>This link has no players in it.</b> <span class="small">It may have been cut off when it was pasted.</span></div><div class="acts"><button type="button" class="btn" id="sback">Back to my list</button></div>`;
 }
 let slFilter = "";
@@ -2904,37 +2904,37 @@ const fv = x => x ?? "";
 // all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
 const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 && f.n >= 100 ? "100+" : String(f.n30);
 const newTag = r => r.flags.includes("new") ? `<span class="gems"><span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span></span>` : "";
-const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in his worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
+const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in the worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
 const RC = cc => (R && R.countries[cc]) || NAME[cc] || (cc && cc !== "xx" ? cc.toUpperCase() : "");
 const day = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", d.getFullYear() === new Date().getFullYear() ? {day: "numeric", month: "short"} : {day: "numeric", month: "short", year: "numeric"}); };
 const RCOLS = [
   {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens his profile. Under it: his FACEIT nickname when it differs, and his role."},
+  {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their FACEIT nickname when it differs, and their role."},
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1, tip: "Country from Liquipedia, else from FACEIT."},
-  {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for him."},
+  {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for the player."},
   {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo now, with the level after it (level 10 starts at 2,001 Elo)."},
-  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much his FACEIT Elo changed over about 30 days. Needs weekly readings at least 3 weeks apart, so it fills in over time."},
-  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from his last 100 matches (100+ means all of them). Shows how active he is right now."},
-  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of his last 100 FACEIT matches he won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means he lifts his teams."},
-  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of his last 100. The bar runs from his worst 10% of matches to his best 10%; the line is the typical match."},
-  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches. A high number is a high floor: even his off days are decent."},
-  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in the matches he lost. Hard to pad: it shows who still does damage when his team is losing."},
-  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in his last 20 matches minus his ADR in the matches before. Positive means he's in form right now."},
-  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over his last 100 matches."},
-  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over his last 100 matches."},
-  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds. Shows how often he wins rounds on his own."},
-  {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "A guess from his last 10 matches: AWP (a quarter of his kills with a sniper), Entry (takes more opening duels than 70% of these players), Support (lots of utility, few opening duels), else Rifler."},
-  {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels (the first fight of a round) he took per 100 rounds, last 10 matches. High means he's usually the one going in first."},
-  {k: "opw", l: "Won", n: 1, sort: r => r.d ? r.d.opw ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.opw != null ? r.d.opw + "%" : "", tip: "Share of his opening duels he won. Over 50% means he puts his team a player up more often than not."},
-  {k: "cl", l: "Clutch", n: 1, sort: r => r.d ? r.d.cl ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.cl != null ? `${r.d.cl}% <span class="lvl">${r.d.cln}</span>` : "", tip: "1v1 and 1v2 situations he won, last 10 matches. The small number is how many he played: few means little to judge from."},
-  {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Damage from his HE grenades and molotovs per round, last 10 matches."},
-  {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies blinded by his flashes per round, last 10 matches."},
-  {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of his kills with a sniper rifle, last 10 matches. 25% or more and the role guess says AWP."},
-  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "His place in FACEIT's ranking for his region.", hm: 1},
+  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much the player's FACEIT Elo changed over about 30 days. Needs weekly readings at least 3 weeks apart, so it fills in over time."},
+  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from the last 100 matches (100+ means all of them). Shows how active the player is right now."},
+  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of the last 100 FACEIT matches won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means the player lifts their teams."},
+  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last 100. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
+  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of matches. A high number is a high floor: even the off days are decent."},
+  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in lost matches. Hard to pad: it shows who still does damage when their team is losing."},
+  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in the last 20 matches minus the ADR in the matches before. Positive means the player is in form right now."},
+  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over the last 100 matches."},
+  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over the last 100 matches."},
+  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds. Shows how often the player wins rounds on their own."},
+  {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "A guess from the last 10 matches: AWP (a quarter of the player's kills with a sniper), Entry (takes more opening duels than 70% of these players), Support (lots of utility, few opening duels), else Rifler."},
+  {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels (the first fight of a round) taken per 100 rounds, last 10 matches. High means the player is usually the one going in first."},
+  {k: "opw", l: "Won", n: 1, sort: r => r.d ? r.d.opw ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.opw != null ? r.d.opw + "%" : "", tip: "Share of opening duels won. Over 50% means the player puts their team a player up more often than not."},
+  {k: "cl", l: "Clutch", n: 1, sort: r => r.d ? r.d.cl ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.cl != null ? `${r.d.cl}% <span class="lvl">${r.d.cln}</span>` : "", tip: "1v1 and 1v2 situations won, last 10 matches. The small number is how many were played: few means little to judge from."},
+  {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Damage from HE grenades and molotovs per round, last 10 matches."},
+  {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies blinded by the player's flashes per round, last 10 matches."},
+  {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of kills with a sniper rifle, last 10 matches. 25% or more and the role guess says AWP."},
+  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "The player's place in FACEIT's ranking for their region.", hm: 1},
   {k: "where", l: "Where", sort: r => ["none", "lp", "pool"].indexOf(r.where), first: 1, tip: "In the pro pool, on Liquipedia but outside the pool, or not on Liquipedia (a new talent, a second account or someone Liquipedia hasn't covered)."},
-  {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "His team now, or his last team, from Liquipedia."},
-  {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of his last FACEIT match.", hm: 1},
+  {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "The player's team now, or their last team, from Liquipedia."},
+  {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of the player's last FACEIT match.", hm: 1},
 ];
 // loaded once, by the radar tab or a profile that needs FACEIT details
 function loadRadar() {
