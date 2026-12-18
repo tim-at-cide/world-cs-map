@@ -868,6 +868,12 @@ def main() -> None:
 
     rows, seen_pid, seen_page = [], set(), set()
 
+    def sane_kd(v):
+        # FACEIT's all-time K/D is an average of each match's K/D, so one broken match can
+        # blow it up (GHOST showed 7.92 over 5,577 matches on 18 Dec 2026, the next highest
+        # was under 3). Anything above 4 is left out rather than shown.
+        return v if v is not None and 0 < v <= 4 else None
+
     def faceit_cols(pid):
         if not pid or not F:
             return ["", "", None, None, "", None, None, None, None, None, None, "", None, ""]
@@ -877,7 +883,7 @@ def main() -> None:
         reg = region_pos.get(pid) or (fp.get("region") or "", None)
         elo = fp.get("elo") if fp.get("elo") is not None else rk[2]
         return [pid, fp.get("nick") or rk[0], elo, fp.get("lvl") if fp.get("lvl") is not None else rk[3],
-                reg[0], reg[1], country_pos.get(pid), dt.get("m"), dt.get("kd"), dt.get("hs"), dt.get("wr"),
+                reg[0], reg[1], country_pos.get(pid), dt.get("m"), sane_kd(dt.get("kd")), dt.get("hs"), dt.get("wr"),
                 dt.get("last") or "", elo_change(F["elo"].get(pid) or [], today), fp.get("since") or ""]
 
     def roster_days(page):
