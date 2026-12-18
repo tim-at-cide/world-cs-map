@@ -794,7 +794,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
   <div class="vhead"><div><h2>Market News</h2></div><p class="small" id="mnupd"></p></div>
-  <div class="mtabs" role="group" aria-label="Show"><button type="button" data-mn="move" aria-pressed="true"><span class="lg">Confirmed moves</span><span class="sm">Moves</span></button><button type="button" data-mn="rum" aria-pressed="false">Rumours</button><button type="button" data-mn="role" aria-pressed="false"><span class="lg">Benched / new role</span><span class="sm">Benched</span></button><button type="button" data-mn="fee" aria-pressed="false"><span class="lg">Transfer fees</span><span class="sm">Fees</span></button></div>
+  <div class="mtabs" role="group" aria-label="Show"><button type="button" data-mn="move" aria-pressed="true"><span class="lg">Confirmed moves</span><span class="sm">Moves</span></button><button type="button" data-mn="rum" aria-pressed="false">Rumours</button><button type="button" data-mn="fee" aria-pressed="false"><span class="lg">Transfer fees</span><span class="sm">Fees</span></button></div>
   <div class="mnbar pfilters">
     <input type="search" id="mnq" placeholder="Player or team" autocomplete="off" aria-label="Search the news">
     <select id="mnlvl" aria-label="Team level"><option value="">All teams</option><option value="30">Top 30 teams</option><option value="50">Top 50 teams</option><option value="100">Top 100 teams</option></select>
@@ -2682,7 +2682,7 @@ function rumState(r) {
 const rumFee = r => r.lo == null ? "" : ` · ${({asking: "asking price", offer: "offer", agreed: "fee"})[r.fk] || "fee"} ${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}${r.fx ? ` (${esc(r.amt)})` : ""}`;
 const rumBy = r => [r.who, r.out && !(r.who || "").includes(r.out) ? r.out : ""].filter(Boolean).map(esc).join(", ");
 const rumOpen = r => r.state === "open";
-// ---- Market News (18 Dec 2026): a table per kind of news, newest first: confirmed moves, rumours, benched / new role, fees
+// ---- Market News (18 Dec 2026): a table per kind of news, newest first: confirmed moves (benchings too), rumours, fees
 let mnType = "move", mnShow = 50;
 const mnOpen = new Set();   // rows with their details unfolded
 const CERTN = {low: 0, medium: 1, high: 2};
@@ -2708,19 +2708,17 @@ function mnRole(key, job) {
 const mnName = (x, job) => { const r = mnRole(x.key, job); return `<span>${nameOf(x)}${r ? ` <span class="mrole">(${esc(r)})</span>` : ""}</span>`; };
 const mnTeam = (t, rank) => !t ? `<span class="mno">No team</span>` : (/^ex-/.test(t) ? esc(t) : teamBtn(t, esc(t.replace(/ \([^)]* team\)$/, "")))) + (rank && !/^ex-/.test(t) ? ` <span class="mrk" title="Valve rank">#${rank}</span>` : "");
 const mnTag = t => t ? `<span class="mtag">${t}</span>` : "";
-// Liquipedia's moves: between teams = "move"; same team before and after = "role" (benched, back, new job)
+// Liquipedia's moves between teams, and benchings
 function moveRow(t) {
   const [d, key, nick, cc, fr, to, r1, r2, src, k1, k2, fee] = t, who = {key, nick, cc}, staff = MNJOB.test(r2 || r1);
-  const row = {d, id: [d, key || nick, fr, to, r1, r2].join("|"), who: mnName(who, MNJOB.test(r2) ? r2 : r1), src, lvl: Math.min(k1 ?? 999, k2 ?? 999), text: [nick, fr, to, r1, r2].join(" ")};
-  if (fr && fr === to) {
-    const change = /inactive/i.test(r2) ? "Benched" : /inactive/i.test(r1) ? "Back from the bench" : /loan/i.test(r1) && !r2 ? "Loan made permanent" : /trial|stand-?in/i.test(r1) && !r2 ? "Signed after " + (/trial/i.test(r1) ? "a trial" : "standing in") : r2 ? "Now " + r2.toLowerCase() : "Back as a player";
-    return {...row, t: "role", fr: mnTeam(fr, k1), to: change, skip: r1 === r2};
-  }
-  if (/retired/i.test(r2) && !to) return {...row, t: "move", fr: mnTeam(fr, k1), to: "Retired"};
+  const row = {t: "move", d, id: [d, key || nick, fr, to, r1, r2].join("|"), who: mnName(who, MNJOB.test(r2) ? r2 : r1), src, lvl: Math.min(k1 ?? 999, k2 ?? 999), text: [nick, fr, to, r1, r2].join(" ")};
+  // inside the same team only a benching is market news; returns, new jobs and loans made permanent are left out
+  if (fr && fr === to) return {...row, fr: mnTeam(fr, k1), to: "Benched", skip: !/inactive/i.test(r2) || /inactive/i.test(r1)};
+  if (/retired/i.test(r2) && !to) return {...row, fr: mnTeam(fr, k1), to: "Retired"};
   // the end of a loan, trial or stand-in spell doesn't leave the player without a team
   const spell = !to && (/stand-?in/i.test(r1) ? "Stand-in spell over" : /trial/i.test(r1) ? "Trial over" : /loan/i.test(r1) ? "Loan over" : "");
   const tag = !to || staff ? "" : /loan/i.test(r2) ? "on loan" : /trial/i.test(r2) ? "on trial" : /stand-?in/i.test(r2) ? "as a stand-in" : /inactive/i.test(r2) ? (/loan/i.test(r1) ? "back from loan, on the bench" : "on the bench") : "";
-  return {...row, t: "move", fr: mnTeam(fr, k1), to: (spell ? `<span class="mno">${spell}</span>` : mnTeam(to, k2)) + mnTag(tag) + (fee ? mnTag(feeTag(fee)) : ""), x: fee ? feeClaims(fee) : ""};
+  return {...row, fr: mnTeam(fr, k1), to: (spell ? `<span class="mno">${spell}</span>` : mnTeam(to, k2)) + mnTag(tag) + (fee ? mnTag(feeTag(fee)) : ""), x: fee ? feeClaims(fee) : ""};
 }
 // one row per player and destination, however many outlets say it; every claim is in the details
 function rumRows() {
@@ -2747,10 +2745,10 @@ function newsRows() {
   if (mnType === "rum") return rumRows();
   if (mnType === "fee") return feeRows();
   const seen = new Set();
-  return (MK.transfers || []).map(moveRow).filter(r => r.t === mnType && !r.skip && !seen.has(r.id) && seen.add(r.id));
+  return (MK.transfers || []).map(moveRow).filter(r => !r.skip && !seen.has(r.id) && seen.add(r.id));
 }
-const MNCOL = {move: ["From", "To"], rum: ["From", "To"], role: ["Team", "Change"], fee: ["From", "To"]};
-const MNNOTE = {move: "Moves in the last 120 days from Liquipedia (CC-BY-SA 3.0): players on the map, and teams in Valve's top 150. # is the team's Valve rank.", role: "Roster changes inside a team in the last 120 days, from Liquipedia (CC-BY-SA 3.0). # is the team's Valve rank.", rum: "", fee: ""};
+const MNCOL = {move: ["From", "To"], rum: ["From", "To"], fee: ["From", "To"]};
+const MNNOTE = {move: "Moves and benchings in the last 120 days from Liquipedia (CC-BY-SA 3.0): players on the map, and teams in Valve's top 150. # is the team's Valve rank.", rum: "", fee: ""};
 function newsRow(r) {
   const open = r.x && mnOpen.has(r.id), [a, b] = MNCOL[r.t];
   return `<tbody class="${open ? "open" : ""}${r.closed ? " closed" : ""}"><tr class="${r.x ? "hasx" : ""}${r.fee ? " hasfee" : r.c ? " hasc" : ""}"><td class="md"><time datetime="${r.d}">${esc(r.month ? mon(r.d) : day(r.d))}</time></td><td class="mp">${r.who}</td>`
