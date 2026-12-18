@@ -516,35 +516,62 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .feeb{padding:9px 0;border-bottom:1px solid var(--line)}.feeb:last-child{border-bottom:0}.feeb p{margin:0}
 .rumr{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.rumr small{display:block;color:var(--mut);font-size:13px}
 .post{width:100%;min-height:150px;font:15px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--land);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin-top:8px}
-/* market news */
-.mnbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:8px}
-.certhelp{margin:4px 0 6px;color:var(--mut);font-size:14px}
+/* market news: one table per kind of news (18 Dec 2026) */
+.mtabs{display:flex;gap:4px clamp(14px,2.4vw,34px);border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs button{flex:none;font:650 16.5px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px;min-height:46px;cursor:pointer;white-space:nowrap}
+.mtabs button:hover{color:var(--ink)}
+.mtabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.mnbar{margin-bottom:14px}.mnbar [hidden]{display:none!important}
+.certhelp{margin:10px 0 0;color:var(--mut);font-size:14px}
 .certhelp summary{cursor:pointer;font-weight:600;padding:6px 0}
 .certhelp p{margin:4px 0 8px;max-width:70em;line-height:1.7}
-.news{max-width:980px}
-.nper{font:800 14px "Archivo",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.ncard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:16px 18px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.ncard.closed{opacity:.68}
-.nmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:13px;color:var(--mut)}
-.ntype{font:800 11.5px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--land);color:var(--ink)}
-.ncard.nrum .ntype{background:color-mix(in srgb,var(--acc) 14%,var(--bg));color:var(--acc)}
-.nhead{font:750 19px/1.3 "Archivo",sans-serif;margin:6px 0 2px}
-.nhead .lnk{font-size:19px;padding:0}
-.nwho{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:15px}
-.nwho .lnk{font-size:15px;padding:0}
-.nwho small{color:var(--mut);font-size:13px}
-.nnote{margin:6px 0 0;color:var(--mut);font-size:14.5px}
-.nsrc{margin:8px 0 0;font-size:13.5px;color:var(--mut)}
-.nsrc a{color:var(--ink);font-weight:600}
-.nside{text-align:right;min-width:7em}
-.nside .big{display:block;font:800 26px/1.05 "Archivo",sans-serif;font-stretch:108%;white-space:nowrap}
-.nside .lab{display:block;font-size:13px;color:var(--mut);margin-top:2px}
-.nstate{display:inline-block;font:700 13px "Archivo",sans-serif;border-radius:99px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap}
-.nstate.open{border-color:var(--acc);color:var(--acc)}
-.ncard details.cl{grid-column:1/-1}
-.ncard details.cl summary{font-size:13.5px;padding:4px 0}
-.nempty{padding:30px 0;color:var(--mut)}
-@media(max-width:560px){.ncard{grid-template-columns:minmax(0,1fr)}.nside{text-align:left;grid-row:2}.nside .big{display:inline;margin-right:8px}.nside .lab{display:inline}}
+.news{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mt{font-size:15px;table-layout:fixed}
+.mt th{background:light-dark(#121417,#262b31);color:#fff;font:700 13.5px "Archivo",sans-serif;padding:12px 14px;border:0;white-space:nowrap}
+.mt td{padding:10px 14px;vertical-align:middle;overflow-wrap:anywhere}
+.mt tbody:nth-of-type(even) td{background:color-mix(in srgb,var(--land) 45%,var(--bg))}
+.mt tbody:hover td{background:var(--land)}
+.mt tbody:last-child tr:last-child td{border-bottom:0}
+.mt tbody.open tr:first-child td{border-bottom:0}
+.mt .md{width:6.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mt .mc{width:8em}.mt .mf{width:11em}.mt .ms{width:6.6em;text-align:right;white-space:nowrap}
+.mt td.md{color:var(--mut)}
+.mt .lnk{font-size:15.5px;padding:0}
+.mt .mp>span{display:block}.mt .mp>span+span{margin-top:3px}
+.mt .mrole,.mt .mrk{color:var(--mut);font-size:13px;white-space:nowrap}
+.mt .mno{color:var(--mut)}
+.mt .mtag{display:block;color:var(--mut);font-size:13px}
+.mt td.mf b{font:800 17px "Archivo",sans-serif;white-space:nowrap}
+.mt tbody.closed td:not(.ms){opacity:.62}
+.mt .mc .cert{text-transform:capitalize;font-size:13px;padding:1px 9px}
+.mic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;vertical-align:middle}
+.mic:hover,.mic[aria-expanded=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.mic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt td.mx{padding:0 14px 14px}.mt td.mx ul.claims{margin:0;max-width:72em}.mt td.mx li:first-child{border-top:0;padding-top:0}
+.nempty{padding:30px 14px;margin:0;color:var(--mut)}
+@media(max-width:1000px){.mt th,.mt td{padding-left:9px;padding-right:9px}.mt .mf{width:8.2em}.mt .mc{width:6.4em}.mt .ms{width:5.8em}}
+@media(max-width:700px){
+  .mtabs{justify-content:space-between;gap:8px;margin-bottom:10px}.mtabs button{font-size:15.5px;padding:8px 2px}.mtabs .lg{display:none}
+  .mnbar.pfilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.mnbar input[type=search]{width:100%}.mnbar select{max-width:11em;font-size:14.5px;padding-left:12px;padding-right:32px}.mnbar label{grid-column:1/-1;font-size:14px}
+  .news{border-width:1px 0 0;border-radius:0;overflow:visible}#market .vhead{flex-wrap:nowrap}#market #mnupd{font-size:13px;white-space:nowrap}
+  .mt,.mt tbody{display:block}.mt thead{display:none}
+  /* two lines a row: player and date, then "from → to" and the certainty; the button sits at the end of both */
+  .mt tr:first-child{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr) auto auto;gap:2px 7px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+  .mt tbody.open tr:first-child{border-bottom:0}
+  .mt td,.mt tbody:nth-of-type(even) td,.mt tbody:hover td{display:block;width:auto!important;padding:0;border:0;background:none}
+  .mt .mp{grid-area:1/1/2/3}.mt .md{grid-area:1/3/2/4;font-size:13px;text-align:right}
+  .mt .mfr,.mt .mto{font-size:14.5px;line-height:1.35}.mt .mfr{grid-area:2/1/3/2}.mt .mto{grid-area:2/2/3/4}.mt tr.hasc .mto{grid-area:2/2/3/3}
+  .mt .mto::before{content:"→ ";color:var(--mut)}
+  .mt .mc{grid-area:2/3/3/4;text-align:right}.mt .mc .cert{font-size:12px;padding:0 7px}
+  .mt .ms{grid-area:1/4/3/5;align-self:center}
+  .mic{width:40px;height:44px;margin-right:-8px}.mt td[data-x] a.mic{display:none}   /* the details have the source links */
+  .mt .mf{grid-area:1/3/2/4;text-align:right}.mt td.mf b{font-size:16px}.mt tr.hasfee .mto{grid-area:2/2/3/4}.mt .mf~.mc{grid-area:3/3/4/4}
+  .mt .mf .mtag{font-size:12.5px}.mt tr.hasfee .md{grid-area:3/1/4/3;text-align:left}.mt tr.hasfee .ms{grid-row:1/4}
+  .mt tr.hasx{cursor:pointer}
+  .mt tr.mxr{display:block;padding:0 0 12px;border-bottom:1px solid var(--line)}
+  .mt td.mx,.mt tbody:nth-of-type(even) td.mx{background:var(--land);border-radius:10px;padding:10px 12px}
+}
 /* shortlist and compare */
 .ptable td.nt textarea{width:18em;min-height:42px;height:42px;font:14px/1.35 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 9px;resize:vertical;vertical-align:middle}
 .cmp{margin:6px 0 22px;overflow:auto;border:1px solid var(--line);border-radius:12px}
@@ -556,7 +583,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .empty{padding:28px 4px;color:var(--mut);max-width:44em}
 /* phones: compact header that hides on scroll, filters folded away, tables as cards */
 .views .cn{font-size:.82em;opacity:.8}
-.seg2 .sm,.mfil,.ftog,.msel{display:none}
+.seg2 .sm,.mtabs .sm,.mfil,.ftog,.msel{display:none}
 .top{transition:transform .25s ease}
 @media(max-width:700px){.brand{align-self:flex-start}}
 @media(max-width:700px){
@@ -565,7 +592,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   .brand{font-size:19px;padding:4px 0}.brand svg{width:22px;height:22px}
   .views{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px;margin:0 -8px;padding:0;width:auto;overflow:visible}
   .views button{font-size:14.5px;padding:7px 10px;min-height:38px;white-space:nowrap}
-  .views .lg,.seg2 .lg{display:none}.seg2 .sm{display:inline}
+  .views .lg,.seg2 .lg{display:none}.seg2 .sm,.mtabs .sm{display:inline}
   .band{padding-left:14px;padding-right:14px}
   .vhead{margin:2px 0 12px}.vhead p{font-size:15px}
   .findnav .vhead p{display:none}.findnav{padding-top:10px}.findnav .vhead{margin-bottom:0!important}
@@ -640,7 +667,6 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   .pfacts{gap:6px}.pfacts .btn{min-height:36px;padding:6px 12px;font-size:14px}
   .pcard{padding:14px}
   .pfhead{margin-bottom:14px}
-  .ncard{padding:14px}
   .ask .row{grid-template-columns:minmax(0,1fr);padding-right:0}.ask .row .s{text-align:left;font-size:12.5px}
   .arow{position:relative}.arow .xl{position:absolute;right:2px;top:11px;max-width:42%;overflow:hidden;text-overflow:ellipsis}
   .arow>.row>span:first-child{padding-right:44%}
@@ -767,19 +793,20 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <p class="small" id="rnote" style="margin-top:10px"></p>
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
-  <div class="vhead"><div><h2>Market News</h2><p>Transfer rumours and reported fees, newest first. Every item links to where it was said and says how sure it is. New items every morning.</p></div><p class="small" id="mnupd"></p></div>
-  <div class="mnbar">
-    <div class="seg2" role="group" aria-label="Show"><button type="button" data-mn="all" aria-pressed="true">Everything</button><button type="button" data-mn="rum" aria-pressed="false">Rumours</button><button type="button" data-mn="fee" aria-pressed="false">Fees</button></div>
-    <div class="pfilters">
-      <input type="search" id="mnq" placeholder="Player or team" autocomplete="off" aria-label="Search the news">
-      <select id="mncert" aria-label="Certainty"><option value="">Any certainty</option><option value="medium">Medium or high</option><option value="high">High only</option></select>
-      <label><input type="checkbox" id="mnclosed"> Show closed rumours</label>
-    </div>
+  <div class="vhead"><div><h2>Market News</h2></div><p class="small" id="mnupd"></p></div>
+  <div class="mtabs" role="group" aria-label="Show"><button type="button" data-mn="move" aria-pressed="true"><span class="lg">Confirmed moves</span><span class="sm">Moves</span></button><button type="button" data-mn="rum" aria-pressed="false">Rumours</button><button type="button" data-mn="role" aria-pressed="false"><span class="lg">Benched / new role</span><span class="sm">Benched</span></button><button type="button" data-mn="fee" aria-pressed="false"><span class="lg">Transfer fees</span><span class="sm">Fees</span></button></div>
+  <div class="mnbar pfilters">
+    <input type="search" id="mnq" placeholder="Player or team" autocomplete="off" aria-label="Search the news">
+    <select id="mnlvl" aria-label="Team level"><option value="">All teams</option><option value="30">Top 30 teams</option><option value="50">Top 50 teams</option><option value="100">Top 100 teams</option></select>
+    <select id="mncert" aria-label="Certainty" hidden><option value="">Any certainty</option><option value="medium">Medium or high</option><option value="high">High only</option></select>
+    <label id="mnclosedl" hidden><input type="checkbox" id="mnclosed"> Show closed rumours</label>
   </div>
-  <details class="certhelp"><summary>How sure is it? The certainty tags</summary>
+  <div class="news" id="news"></div>
+  <div class="more2"><button type="button" class="btn" id="mnmore" hidden>Show more</button></div>
+  <p class="small" id="mnnote" style="margin-top:10px"></p>
+  <details class="certhelp" id="mnhelp" hidden><summary>How sure is it? The certainty tags</summary>
     <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
   </details>
-  <div class="news" id="news"></div>
 </section>
 <section class="band slist" id="shortlist" hidden aria-label="Scouting">
   <div class="vhead"><div><h2>Scouting</h2><p>Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. Saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it or share it as a link.</p></div></div>
@@ -2655,8 +2682,9 @@ function rumState(r) {
 const rumFee = r => r.lo == null ? "" : ` · ${({asking: "asking price", offer: "offer", agreed: "fee"})[r.fk] || "fee"} ${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}${r.fx ? ` (${esc(r.amt)})` : ""}`;
 const rumBy = r => [r.who, r.out && !(r.who || "").includes(r.out) ? r.out : ""].filter(Boolean).map(esc).join(", ");
 const rumOpen = r => r.state === "open";
-// ---- Market News: rumours and reported fees in one feed, newest first, grouped by period
-let mnType = "all";
+// ---- Market News (18 Dec 2026): a table per kind of news, newest first: confirmed moves, rumours, benched / new role, fees
+let mnType = "move", mnShow = 50;
+const mnOpen = new Set();   // rows with their details unfolded
 const CERTN = {low: 0, medium: 1, high: 2};
 const nameOf = x => { const h = `<span class="fl">${flag(x.cc || "xx")}</span> ${esc(x.nick)}`; return x.key && KEY.has(x.key) ? profLink(x.key, h) : `<b>${h}</b>`; };
 function feeDeals() {   // one entry per deal: players bought together for one fee share it
@@ -2667,60 +2695,95 @@ function feeDeals() {   // one entry per deal: players bought together for one f
   }
   return [...groups.values()];
 }
-function newsItems() {
-  const items = [], g = new Map();
-  // rumours: one card per story (same day, source, kind and teams), e.g. a team letting its five go
-  for (const r of (MK && MK.rumours) || []) { const k = [r.said, r.src, r.kind, r.fr, r.to, r.state].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
-  for (const rs of g.values()) items.push({t: "rum", d: rs[0].said, rs, q: rs[0].q});
-  for (const ms of feeDeals()) { const c = feeBest(ms[0]) || ms[0].c[0]; items.push({t: "fee", d: ms[0].d, ms, q: c.q}); }
-  return items.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+const MIC = {
+  info: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>`,
+  out: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4H20v6.5M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`};
+// a role next to the name: the job at the team for staff, else the player's first role on Liquipedia
+const MNJOB = /coach|analyst|manager|scout|creator|streamer|head of/i;
+function mnRole(key, job) {
+  if (MNJOB.test(job || "")) return job.replace(/^(Inactive|Loan|Inactive Loan)\s+/i, "").toLowerCase();
+  const n = key && KEY.get(key), rs = n ? roleTxt(n.roles).split(", ") : [];
+  return rs[0] === "In-game leader" ? "IGL" : rs[0] || "";
 }
-const ageDays = d => (Date.now() - Date.parse(d.slice(0, 10) + (d.length > 7 ? "" : "-01") + "T00:00:00")) / 864e5;
-function period(d) {
-  if (d.length > 7 && ageDays(d) <= 7) return "This week";
-  if (d.slice(0, 4) === String(new Date().getFullYear())) return new Date(d.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month: "long", year: "numeric"});
-  return d.slice(0, 4);
+const mnName = (x, job) => { const r = mnRole(x.key, job); return `<span>${nameOf(x)}${r ? ` <span class="mrole">(${esc(r)})</span>` : ""}</span>`; };
+const mnTeam = (t, rank) => !t ? `<span class="mno">No team</span>` : (/^ex-/.test(t) ? esc(t) : teamBtn(t, esc(t.replace(/ \([^)]* team\)$/, "")))) + (rank && !/^ex-/.test(t) ? ` <span class="mrk" title="Valve rank">#${rank}</span>` : "");
+const mnTag = t => t ? `<span class="mtag">${t}</span>` : "";
+// Liquipedia's moves: between teams = "move"; same team before and after = "role" (benched, back, new job)
+function moveRow(t) {
+  const [d, key, nick, cc, fr, to, r1, r2, src, k1, k2, fee] = t, who = {key, nick, cc}, staff = MNJOB.test(r2 || r1);
+  const row = {d, id: [d, key || nick, fr, to, r1, r2].join("|"), who: mnName(who, MNJOB.test(r2) ? r2 : r1), src, lvl: Math.min(k1 ?? 999, k2 ?? 999), text: [nick, fr, to, r1, r2].join(" ")};
+  if (fr && fr === to) {
+    const change = /inactive/i.test(r2) ? "Benched" : /inactive/i.test(r1) ? "Back from the bench" : /loan/i.test(r1) && !r2 ? "Loan made permanent" : /trial|stand-?in/i.test(r1) && !r2 ? "Signed after " + (/trial/i.test(r1) ? "a trial" : "standing in") : r2 ? "Now " + r2.toLowerCase() : "Back as a player";
+    return {...row, t: "role", fr: mnTeam(fr, k1), to: change, skip: r1 === r2};
+  }
+  if (/retired/i.test(r2) && !to) return {...row, t: "move", fr: mnTeam(fr, k1), to: "Retired"};
+  // the end of a loan, trial or stand-in spell doesn't leave the player without a team
+  const spell = !to && (/stand-?in/i.test(r1) ? "Stand-in spell over" : /trial/i.test(r1) ? "Trial over" : /loan/i.test(r1) ? "Loan over" : "");
+  const tag = !to || staff ? "" : /loan/i.test(r2) ? "on loan" : /trial/i.test(r2) ? "on trial" : /stand-?in/i.test(r2) ? "as a stand-in" : /inactive/i.test(r2) ? (/loan/i.test(r1) ? "back from loan, on the bench" : "on the bench") : "";
+  return {...row, t: "move", fr: mnTeam(fr, k1), to: (spell ? `<span class="mno">${spell}</span>` : mnTeam(to, k2)) + mnTag(tag) + (fee ? mnTag(feeTag(fee)) : ""), x: fee ? feeClaims(fee) : ""};
 }
-function rumCard(it) {
-  const rs = it.rs, r = rs[0], many = rs.length > 1, open = rumOpen(r);
-  const head = !many ? `${nameOf(r)} ${rumTxt(r)}` : ({leave: `${rs.length} players to leave ${esc(r.fr)}`, bench: `${rs.length} players to the bench at ${esc(r.fr)}`, loan: `${rs.length} players on loan to ${esc(r.to)}`, listed: `${rs.length} players on the transfer list at ${esc(r.fr)}`, contract: `${rs.length} players under contract with ${esc(r.fr)} until ${esc(mon(r.ends))}`})[r.kind] || `${rs.length} players linked with ${esc(r.to)}`;
-  // the note most of them share goes under the headline; anything different goes next to the player
-  const notes = d3.rollups(rs, v => v.length, x => x.note || "").sort((a, b) => b[1] - a[1]), main = notes[0][0];
-  const who = many ? `<p class="nwho">${rs.map(x => `<span>${nameOf(x)}${x.note && x.note !== main ? ` <small>(${esc(x.note.split(";")[0])})</small>` : ""}</span>`).join("")}</p>` : "";
-  const st = open ? (r.kind === "contract" ? "Contract end" : ({agreed: "Said to be agreed", reported: "Reported", rumour: "Rumour"})[r.stage] || "Rumour") : rumState(r).replace(/<[^>]+>/g, "");
-  const fee = r.lo != null ? `<span class="big">${r.fx ? "≈" : ""}${eurTxt(r.lo, r.hi, r.plus)}</span><span class="lab">${({asking: "asking price", offer: "offer", agreed: "agreed fee"})[r.fk] || "fee"}${r.fx ? ` (${esc(r.amt)})` : ""}</span>` : "";
-  return `<article class="ncard nrum${open ? "" : " closed"}"><div><p class="nmeta"><span class="ntype">${r.kind === "contract" ? "Contract" : "Rumour"}</span><time datetime="${r.said}">${esc(day(r.said))}</time>${certTag(r)}</p>`
-    + `<h3 class="nhead">${head}</h3>${who}${main ? `<p class="nnote">${esc(main)}</p>` : ""}`
-    + `<p class="nsrc">${rumBy(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
-    + `<div class="nside"><span class="nstate${open ? " open" : ""}">${esc(st)}</span>${fee ? `<div style="margin-top:10px">${fee}</div>` : ""}</div></article>`;
+// one row per player and destination, however many outlets say it; every claim is in the details
+function rumRows() {
+  const g = new Map();
+  for (const r of MK.rumours || []) { const k = [r.key || r.nick, r.kind, r.fr, r.to].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
+  return [...g].map(([id, rs]) => {
+    rs.sort((a, b) => a.said < b.said ? 1 : a.said > b.said ? -1 : CERTN[b.q] - CERTN[a.q]);
+    const r = rs[0], open = rumOpen(r), same = rs.filter(x => x.state === r.state);   // the newest word decides where it stands
+    const c = same.reduce((a, b) => CERTN[b.q] > CERTN[a.q] ? b : a), fee = same.find(x => x.lo != null);
+    const to = r.kind === "leave" ? `<span class="mno">Unknown</span>` : r.kind === "bench" ? "To the bench" : r.kind === "listed" ? "Open to offers" : r.kind === "contract" ? `Contract ends ${esc(mon(r.ends))}` : mnTeam(r.to);
+    const tag = [r.kind === "loan" ? "on loan" : "", open && r.stage === "agreed" ? "said to be agreed" : "", !open ? rumState(r).replace(/<[^>]+>/g, "") : "", fee ? rumFee(fee).replace(/^ · /, "") : ""].filter(Boolean).join(" · ");
+    const x = `<ul class="claims">${rs.map(y => `<li><b>${capFirst(rumTxt(y))}</b> ${rumOpen(y) && y.kind !== "contract" && !["agreed", "reported"].includes(y.stage) ? "" : rumState(y)} ${certTag(y)}<small>${rumBy(y)}, ${esc(day(y.said))}${rumFee(y)} · <a href="${esc(y.src)}" target="_blank" rel="noopener">source ↗</a>${y.note ? ` · ${esc(y.note)}` : ""}</small></li>`).join("")}</ul>`;
+    return {t: "rum", id, d: r.said, who: mnName(r), fr: r.fr ? mnTeam(r.fr) : `<span class="mno">–</span>`, to: to + mnTag(tag), c, closed: !open, src: r.src, x, n: rs.length, text: rs.flatMap(y => [y.nick, y.fr, y.to, y.note, y.who, y.out]).join(" ")};
+  });
 }
-function feeCard(it) {
-  const ms = it.ms, m = ms[0], c = feeBest(m), c0 = c || m.c[0];
-  const others = ms.length === 1 && m.sh && m.sh.length ? m.sh.length + 1 : ms.length;
-  const den = m.c.filter(x => x.st === "denied").length;
-  const big = m.k === "free" ? "free" : c ? feeShort(m) : "unknown";
-  const lab = m.k === "free" ? "free transfer" : !c ? `${esc(m.c[0].amt)} was denied` : c.lo == null ? "fee not disclosed" : `${FST[c.st]} fee${others > 1 ? ` for ${others === 2 ? "both" : others === 3 ? "all three" : "all " + others}` : ""}`;
-  const by = [c0.who, c0.out].filter(Boolean).map(esc).join(", ");
-  return `<article class="ncard nfee"><div><p class="nmeta"><span class="ntype">Fee</span><time datetime="${m.d}">${esc(mon(m.d))}</time>${certTag(c0)}</p>`
-    + `<h3 class="nhead">${ms.map(nameOf).join(", ")}${ms.length === 1 ? feeFor(m, m.nick) : ""}</h3><p class="nwho"><span>${m.fr ? teamBtn(m.fr) : "–"} → ${m.to ? teamBtn(m.to) : "–"}</span></p>`
-    + `${c0.note ? `<p class="nnote">${esc(c0.note)}</p>` : ""}<p class="nsrc">${by} · <a href="${esc(c0.src)}" target="_blank" rel="noopener">Read the source ↗</a></p></div>`
-    + `<div class="nside"><span class="big">${esc(big)}</span><span class="lab">${lab}</span></div>`
-    + (m.c.length > 1 || den ? `<details class="cl"><summary>All ${m.c.length} claims${den ? `, ${den === 1 ? "one denial" : den + " denials"}` : ""}</summary>${feeClaims(m)}</details>` : "") + `</article>`;
+function feeRows() {
+  return feeDeals().map(ms => {
+    const m = ms[0], c = feeBest(m), c0 = c || m.c[0], all = ms.length === 1 && m.sh && m.sh.length ? m.sh.length + 1 : ms.length;
+    const note = m.k === "free" ? "" : !c ? `${esc(m.c[0].amt)} was denied` : all > 1 ? `for ${all === 2 ? "both" : all === 3 ? "all three" : "all " + all}` : "";
+    return {t: "fee", id: [m.d, m.nick, m.to].join("|"), d: m.d, month: true, who: ms.map(x => mnName(x)).join(""), fr: mnTeam(m.fr), to: mnTeam(m.to), fee: `<b>${esc(m.k === "free" ? "Free" : c ? capFirst(feeShort(m)) : "Unknown")}</b>${mnTag(note)}`, c: c0, src: c0.src, x: feeClaims(m), n: m.c.length, text: ms.flatMap(x => [x.nick, x.fr, x.to, ...(x.sh || [])]).join(" ")};
+  });
+}
+function newsRows() {
+  if (mnType === "rum") return rumRows();
+  if (mnType === "fee") return feeRows();
+  const seen = new Set();
+  return (MK.transfers || []).map(moveRow).filter(r => r.t === mnType && !r.skip && !seen.has(r.id) && seen.add(r.id));
+}
+const MNCOL = {move: ["From", "To"], rum: ["From", "To"], role: ["Team", "Change"], fee: ["From", "To"]};
+const MNNOTE = {move: "Moves in the last 120 days from Liquipedia (CC-BY-SA 3.0): players on the map, and teams in Valve's top 150. # is the team's Valve rank.", role: "Roster changes inside a team in the last 120 days, from Liquipedia (CC-BY-SA 3.0). # is the team's Valve rank.", rum: "", fee: ""};
+function newsRow(r) {
+  const open = r.x && mnOpen.has(r.id), [a, b] = MNCOL[r.t];
+  return `<tbody class="${open ? "open" : ""}${r.closed ? " closed" : ""}"><tr class="${r.x ? "hasx" : ""}${r.fee ? " hasfee" : r.c ? " hasc" : ""}"><td class="md"><time datetime="${r.d}">${esc(r.month ? mon(r.d) : day(r.d))}</time></td><td class="mp">${r.who}</td>`
+    + `<td class="mfr" data-l="${a}">${r.fr}</td><td class="mto" data-l="${b}">${r.to}</td>`
+    + (r.fee ? `<td class="mf" data-l="Fee">${r.fee}</td>` : "")
+    + (r.c ? `<td class="mc"><span class="cert ${r.c.q}" title="${esc(CERTNOTE)}">${r.c.q}</span></td>` : "")
+    + `<td class="ms"${r.x ? " data-x" : ""}>${r.x ? `<button type="button" class="mic" data-mx="${esc(r.id)}" aria-expanded="${!!open}" aria-label="Details" title="${r.n > 1 ? `Details, ${r.n} sources` : "Details"}">${MIC.info}</button>` : ""}`
+    + `${r.src ? `<a class="mic" href="${esc(r.src)}" target="_blank" rel="noopener" aria-label="Source" title="Source: ${esc(r.src.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}">${MIC.out}</a>` : ""}</td></tr>`
+    + (open ? `<tr class="mxr"><td class="mx" colspan="${5 + (r.fee ? 1 : 0) + (r.c ? 1 : 0)}">${r.x}</td></tr>` : "") + `</tbody>`;
 }
 function renderMarket() {
   if (!MK) { $("#news").innerHTML = `<p class="nempty">Loading…</p>`; return; }
-  const all = newsItems(), q = $("#mnq").value.trim().toLowerCase(), cert = $("#mncert").value, closed = $("#mnclosed").checked;
-  const text = it => (it.t === "rum" ? it.rs.flatMap(r => [r.nick, r.fr, r.to, r.note, r.who, r.out]) : it.ms.flatMap(m => [m.nick, m.fr, m.to, ...(m.sh || [])])).join(" ").toLowerCase();
-  const items = all.filter(it => (mnType === "all" || it.t === mnType) && (closed || it.t !== "rum" || rumOpen(it.rs[0]))
-    && (!cert || CERTN[it.q] >= CERTN[cert]) && (!q || text(it).includes(q)));
-  $("#mnupd").textContent = `Data of ${MK.updated}.`;
-  let html = "", last = "";
-  for (const it of items) { const p = period(it.d); if (p !== last) { html += `<h3 class="nper">${esc(p)}</h3>`; last = p; } html += it.t === "rum" ? rumCard(it) : feeCard(it); }
-  const hidden = all.filter(it => it.t === "rum" && !rumOpen(it.rs[0])).length;
-  $("#news").innerHTML = html || `<p class="nempty">Nothing matches.${!closed && hidden ? " Tick “Show closed rumours” to see older ones." : ""}</p>`;
+  const claims = mnType === "rum" || mnType === "fee";
+  $("#mnlvl").hidden = claims; $("#mncert").hidden = $("#mnhelp").hidden = !claims; $("#mnclosedl").hidden = mnType !== "rum";
+  const q = $("#mnq").value.trim().toLowerCase(), cert = claims ? $("#mncert").value : "", lvl = claims ? 0 : +$("#mnlvl").value, closed = $("#mnclosed").checked;
+  const all = newsRows(), rows = all.filter(r => (closed || !r.closed) && (!cert || CERTN[r.c.q] >= CERTN[cert]) && (!lvl || r.lvl <= lvl) && (!q || r.text.toLowerCase().includes(q)))
+    .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  $("#mnupd").textContent = MK.updated ? `Updated ${MK.updated}` : "";
+  const [a, b] = MNCOL[mnType];
+  $("#news").innerHTML = rows.length ? `<table class="mt"><thead><tr><th class="md">Date</th><th class="mp">Player</th><th>${a}</th><th>${b}</th>${mnType === "fee" ? `<th class="mf">Fee</th>` : ""}${claims ? `<th class="mc">Certainty</th>` : ""}<th class="ms">Source</th></tr></thead>${rows.slice(0, mnShow).map(newsRow).join("")}</table>`
+    : `<p class="nempty">Nothing matches.${!closed && all.some(r => r.closed) ? " Tick “Show closed rumours” to see older ones." : ""}</p>`;
+  $("#mnmore").hidden = rows.length <= mnShow; $("#mnnote").textContent = MNNOTE[mnType];
 }
-document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { mnType = b.dataset.mn; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMarket(); }));
-["mnq", "mncert", "mnclosed"].forEach(id => $("#" + id).addEventListener("input", renderMarket));
+document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { mnType = b.dataset.mn; mnShow = 50; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMarket(); }));
+["mnq", "mncert", "mnclosed", "mnlvl"].forEach(id => $("#" + id).addEventListener("input", () => { mnShow = 50; renderMarket(); }));
+$("#mnmore").addEventListener("click", () => { mnShow += 100; renderMarket(); });
+$("#news").addEventListener("click", ev => {
+  // phones: a tap anywhere on the row unfolds it
+  const row = !ev.target.closest("a,button") && matchMedia("(max-width:700px)").matches && ev.target.closest("tr.hasx");
+  const b = ev.target.closest("[data-mx]") || (row && row.querySelector("[data-mx]")); if (!b) return;
+  const id = b.dataset.mx; mnOpen.has(id) ? mnOpen.delete(id) : mnOpen.add(id); renderMarket();
+  const again = [...document.querySelectorAll("[data-mx]")].find(x => x.dataset.mx === id); if (again) again.focus({preventScroll: true});
+});
 // the profile: rumours about this player in the last 12 months, open ones first
 function rumoursHTML(k) {
   if (!MK) return "";
