@@ -121,6 +121,9 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .rintro{max-width:62em;margin:0 0 14px;font-size:15.5px;color:var(--mut)}.rintro b{color:var(--ink)}
 .where{font-size:13px;font-weight:600;white-space:nowrap}.where.none{color:var(--acc)}.where.lp{color:var(--ink)}.where.pool{color:var(--mut)}
 .up{color:var(--acc)}.down{color:var(--mut)}
+th [data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 70%,transparent);text-decoration-thickness:1px;text-underline-offset:4px}
+#tip{position:fixed;z-index:200;max-width:300px;padding:8px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 "Archivo",sans-serif;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
 .gems{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .gch{font-size:12px;font-weight:600;line-height:1.5;border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap;color:var(--ink)}
 .gch.new{color:var(--mut);border-style:dashed}
@@ -2449,15 +2452,15 @@ function valueHTML(n) {
 // first: the direction a first click sorts in (1 = A to Z / low to high)
 const COLS = [
   {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1},
-  {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1},
-  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1},
-  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1},
+  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens his profile. Under it: his real name."},
+  {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1, tip: "Country from Liquipedia."},
+  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1, tip: "Signed, benched, free agent, coach or staff, retired, or unclear, from Liquipedia. Under it: how available he is."},
+  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1, tip: "His team now, from Liquipedia. A team name opens the team's profile."},
   {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
   {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
   {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
-  {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1},
-  {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1},
+  {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…)."},
+  {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1, tip: "From Liquipedia's birth date."},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
   {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench and a reported contract end. A concept: see a profile for how it's worked out. Free agents: no fee."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
@@ -2508,7 +2511,7 @@ function renderTable() {
     }
     return (a.rank ?? 999) - (b.rank ?? 999) || (a.best - b.best) || a.nick.localeCompare(b.nick);
   });
-  $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
+  $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#pbody").innerHTML = pRows.map(n => {
     const inT = team.p.includes(n.i), a = age(n.birth), av = n.status === "free" && idleFree(n) ? {k: "idle"} : ["free", "benched"].includes(n.status) ? null : avail(n);
@@ -2866,6 +2869,20 @@ $("#shortlist").addEventListener("click", ev => {
   }
 });
 
+// header explanations (18 Dec 2026, Tim: "an explanation of each metric when hovering over the title"): [data-tip] shows a tooltip on hover or keyboard focus
+const tipEl = Object.assign(document.createElement("div"), {id: "tip", role: "tooltip"}); document.body.append(tipEl);
+let tipT = null, tipFor = null;
+function showTip(el) {
+  tipFor = el; tipEl.textContent = el.dataset.tip; tipEl.style.left = "0px"; tipEl.style.top = "0px"; tipEl.classList.add("on");
+  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.bottom + 8;
+  if (y + h > innerHeight - 8) y = r.top - h - 8;
+  tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+}
+const hideTip = () => { clearTimeout(tipT); tipFor = null; tipEl.classList.remove("on"); };
+document.addEventListener("mouseover", ev => { const el = ev.target.closest("[data-tip]"); if (el === tipFor) return; clearTimeout(tipT); if (!el) { hideTip(); return; } tipT = setTimeout(() => showTip(el), 120); });
+document.addEventListener("focusin", ev => { const el = ev.target.closest("[data-tip]"); if (el) showTip(el); else hideTip(); });
+document.addEventListener("scroll", hideTip, true); document.addEventListener("click", hideTip);
 // ================= Talent radar: young players and the best FACEIT players outside the pro pool =================
 let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = 300, rTimer = null, rP = null;
 // recent form (18 Dec 2026): radar.json fields 24-25, from the last 100 FACEIT 5v5 matches; sortable stats, no combined score (Tim)
@@ -2882,31 +2899,31 @@ const RC = cc => (R && R.countries[cc]) || NAME[cc] || (cc && cc !== "xx" ? cc.t
 const day = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", d.getFullYear() === new Date().getFullYear() ? {day: "numeric", month: "short"} : {day: "numeric", month: "short", year: "numeric"}); };
 const RCOLS = [
   {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1},
-  {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1},
-  {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1},
-  {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
-  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "Change in FACEIT Elo over about 30 days"},
-  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT matches in the last 30 days"},
-  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Win % over his last 100 matches"},
-  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Typical ADR (median) over his last 100 matches; the bar runs from his worst 10% of matches to his best 10%"},
-  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches: a high floor"},
-  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in matches he lost"},
-  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in his last 20 matches minus the matches before"},
-  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death, last 100 matches"},
-  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round, last 100 matches"},
-  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2+ kills, per 100 rounds"},
-  {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "Role guess from his last 10 matches: see About this list"},
-  {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels taken per 100 rounds"},
-  {k: "opw", l: "Won", n: 1, sort: r => r.d ? r.d.opw ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.opw != null ? r.d.opw + "%" : "", tip: "Share of his opening duels he won"},
-  {k: "cl", l: "Clutch", n: 1, sort: r => r.d ? r.d.cl ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.cl != null ? `${r.d.cl}% <span class="lvl">${r.d.cln}</span>` : "", tip: "1v1 and 1v2 clutches won, with how many he played"},
-  {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Utility damage per round"},
-  {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies flashed per round"},
-  {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of his kills with a sniper"},
-  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "Place in FACEIT's ranking for the region", hm: 1},
-  {k: "where", l: "Where", sort: r => ["none", "lp", "pool"].indexOf(r.where), first: 1},
-  {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1},
-  {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Last FACEIT match", hm: 1},
+  {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens his profile. Under it: his FACEIT nickname when it differs, and his role."},
+  {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1, tip: "Country from Liquipedia, else from FACEIT."},
+  {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for him."},
+  {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo now, with the level after it (level 10 starts at 2,001 Elo)."},
+  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much his FACEIT Elo changed over about 30 days. Needs weekly readings at least 3 weeks apart, so it fills in over time."},
+  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from his last 100 matches (100+ means all of them). Shows how active he is right now."},
+  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of his last 100 FACEIT matches he won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means he lifts his teams."},
+  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of his last 100. The bar runs from his worst 10% of matches to his best 10%; the line is the typical match."},
+  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in his worst 10% of matches. A high number is a high floor: even his off days are decent."},
+  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in the matches he lost. Hard to pad: it shows who still does damage when his team is losing."},
+  {k: "tr", l: "Trend", n: 1, sort: r => r.f ? r.f.tr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.tr == null ? "" : `<span class="${r.f.tr > 0 ? "up" : "down"}">${r.f.tr > 0 ? "+" : ""}${r.f.tr}</span>` : "", tip: "ADR in his last 20 matches minus his ADR in the matches before. Positive means he's in form right now."},
+  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over his last 100 matches."},
+  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over his last 100 matches."},
+  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds. Shows how often he wins rounds on his own."},
+  {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "A guess from his last 10 matches: AWP (a quarter of his kills with a sniper), Entry (takes more opening duels than 70% of these players), Support (lots of utility, few opening duels), else Rifler."},
+  {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels (the first fight of a round) he took per 100 rounds, last 10 matches. High means he's usually the one going in first."},
+  {k: "opw", l: "Won", n: 1, sort: r => r.d ? r.d.opw ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.opw != null ? r.d.opw + "%" : "", tip: "Share of his opening duels he won. Over 50% means he puts his team a player up more often than not."},
+  {k: "cl", l: "Clutch", n: 1, sort: r => r.d ? r.d.cl ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.cl != null ? `${r.d.cl}% <span class="lvl">${r.d.cln}</span>` : "", tip: "1v1 and 1v2 situations he won, last 10 matches. The small number is how many he played: few means little to judge from."},
+  {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Damage from his HE grenades and molotovs per round, last 10 matches."},
+  {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies blinded by his flashes per round, last 10 matches."},
+  {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of his kills with a sniper rifle, last 10 matches. 25% or more and the role guess says AWP."},
+  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "His place in FACEIT's ranking for his region.", hm: 1},
+  {k: "where", l: "Where", sort: r => ["none", "lp", "pool"].indexOf(r.where), first: 1, tip: "In the pro pool, on Liquipedia but outside the pool, or not on Liquipedia (a new talent, a second account or someone Liquipedia hasn't covered)."},
+  {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "His team now, or his last team, from Liquipedia."},
+  {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of his last FACEIT match.", hm: 1},
 ];
 // loaded once, by the radar tab or a profile that needs FACEIT details
 function loadRadar() {
@@ -2956,7 +2973,7 @@ function renderRadar() {
   });
   const VIS = RCOLS.filter(c => !c.g || c.g === rGrp);
   document.querySelectorAll("[data-rgrp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rgrp === rGrp));
-  $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
+  $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
   $("#rbody").innerHTML = rRows.slice(0, rShow).map(r => {
     const inT = r.ni >= 0 && team.p.includes(r.ni), k = r.ni >= 0 ? pKey(N[r.ni]) : r.pid ? "fc:" + r.pid : "";
