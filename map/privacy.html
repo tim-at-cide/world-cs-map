@@ -15,7 +15,7 @@ a{color:inherit}
 h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:8px 0 6px}
 h2{font-size:21px;margin:34px 0 6px}
 p,li{margin:0 0 10px}
-ul{padding-left:1.2em}
+ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 .mut{color:var(--mut)}
 .box{background:var(--land);border-radius:14px;padding:16px 18px;margin:16px 0}
 .box p:last-child{margin:0}
@@ -30,23 +30,30 @@ ul{padding-left:1.2em}
 <p>Player Pool is a free, non-commercial fan project about professional Counter-Strike, run by Tim Fors Elington as a private person. It has no ads, no accounts and no paid features. Questions about this page: message <a href="https://x.com/tforselington">@tforselington on X</a>, or open an issue on <a href="https://github.com/tim-at-cide/world-cs-map/issues">GitHub</a> (issues there are public).</p>
 
 <h2>What Player Pool shows about players</h2>
-<p>Only information about players' public professional careers, the same information their public profiles already show:</p>
+<p>Public information about players' careers and their FACEIT matches, and estimates Player Pool works out from it:</p>
 <ul>
-  <li><b>From <a href="https://liquipedia.net/counterstrike/">Liquipedia</a></b> (licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>): nickname, real name, nationality, birth date, roles, teams with join and leave dates, transfers, status and prize money.</li>
+  <li><b>From <a href="https://liquipedia.net/counterstrike/">Liquipedia</a></b> (licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>): nickname, real name, nationality, birth date, roles, teams with join and leave dates, transfers, status, prize money, and a link to the X account listed there.</li>
   <li><b>From <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a></b>: team ranks, lineups in ranked matches, and the region Valve places each country in.</li>
   <li><b>From the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a></b>: public FACEIT information for players whose account is linked on their Liquipedia profile or found by their Steam ID or nickname, and for the top of FACEIT's public rankings: FACEIT nickname, level, Elo, ranking position, lifetime matches, K/D, headshot and win percentages, and the date of the last match.</li>
-  <li><b>Worked out by Player Pool</b>: links between players who shared a roster, a familiarity score, the current team's rank, and an estimated chance that a player moves within six months. These are estimates from public roster history and are always labelled as such. They are not contract information.</li>
-  <li><b>Reported contract ends</b>: only when a news site or the team has published the date, always with a link to the source.</li>
+  <li><b>Recent FACEIT match stats, for talents outside the pro pool</b>: figures summed up from a player's last 100 matches (matches played in the last 30 days, win percentage, ADR in typical, good, bad and lost matches and how it is trending, kills and multi-kills per round, maps played). For up to 300 of them, also from their last 10 matches: opening duels, clutches, utility damage, flashes and the share of kills with a sniper rifle. Single matches are not shown.</li>
+  <li><b>Worked out by Player Pool</b>, with estimates labelled as such:
+    <ul>
+      <li>links between players who shared a roster, a familiarity score, the current team's rank, and a player level based mostly on team results</li>
+      <li>the chance that a player leaves his team within 6 and 12 months, from public roster history. An open rumour can change it, and the profile then says so and links to the source. It is not contract information</li>
+      <li>a market value, as a rough range from the team's rank, the player's age and role, whether he is benched, and any reported contract end</li>
+      <li>a role for some talents, guessed from their FACEIT match stats</li>
+    </ul></li>
+  <li><b>Reported contract ends</b>: from the team, the player, a news site or an insider, always with a link to the source. Those that come from rumours or insiders are marked as low confidence.</li>
   <li><b>Reported transfer fees and rumoured moves</b>: only what a team, player or news site has published, always with who said it and a link to the source, and always labelled as official, reported, rumour or denied. Dollar amounts are shown in euros at the European Central Bank's rate for the month.</li>
 </ul>
-<p>Player Pool shows no photos, no contact details and nothing about players' private lives.</p>
+<p>Player Pool shows no photos, no contact details other than the public X account above, and nothing about players' private lives.</p>
 
 <h2>FACEIT data</h2>
-<p>Player Pool is not affiliated with, endorsed by or a partner of FACEIT. FACEIT data is fetched about once a week. The raw results are kept only in a temporary cache that is deleted after seven days without use, and they are never published or shared. Only the values the pages show are published, as part of the site's files. FACEIT stats come from FACEIT matches, not professional matches.</p>
+<p>Player Pool is not affiliated with, endorsed by or a partner of FACEIT. FACEIT data is fetched about once a week. What is fetched is kept in a cache that is not public, carries over from one update to the next and is deleted after seven days without use. It also holds Elo readings from the last 400 days, to show who is climbing. The recent match stats are kept there only as summed-up figures, and dropped after 60 days without an update. Only what the site shows, and the few fields it needs to show it, is published, as part of the site's files. FACEIT stats come from FACEIT matches, not professional matches.</p>
 
 <h2 id="removal">Being left out, or getting something corrected</h2>
 <div class="box">
-<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT numbers come off Player Pool and your account leaves the talent radar, at the next data update (usually within a week). No reason needed.</p>
+<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT numbers come off Player Pool and your account leaves the Talents list, at the next data update (usually within a week). No reason needed.</p>
 <p>Send a direct message to <a href="https://x.com/tforselington">@tforselington on X</a> with your nickname and, if you have one, your FACEIT nickname or Liquipedia page. If you don't mind it being public, you can also <a href="https://github.com/tim-at-cide/world-cs-map/issues/new">open an issue on GitHub</a>.</p>
 <p>A transfer fee or rumour that is wrong, or that you'd rather not have on your profile, comes off at the next update if you ask the same way. Tell us if a team or player has denied a figure, so the denial can be shown next to it.</p>
 <p>Career information (teams, dates, roles, nationality) comes from Liquipedia. If it's wrong there, it's best corrected on Liquipedia itself, and Player Pool picks up the fix at the next update. Tell us too if you'd like us to check sooner.</p>
@@ -58,7 +65,6 @@ ul{padding-left:1.2em}
   <li><b>Your shortlist, notes and team are saved in your own browser</b> (local storage) and never sent anywhere. They stay on that device and in that browser. To remove them, clear the site data for this website in your browser.</li>
   <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
   <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
-  <li><b>Posting on X.</b> The "Post on X" buttons open X with text filled in. Nothing is posted unless you post it, and X's own terms apply there.</li>
 </ul>
 
 <h2>Changes</h2>
