@@ -515,6 +515,36 @@ def run_sample(client: Client) -> None:
             got = bool(got)
         print(f"  {name}: fields {keys}; parser finds {got}")
 
+    # Per-match stats, for the hidden-gems plan (18 Dec 2026): which numbers FACEIT
+    # gives per match (ADR, opening duels, utility, sniper kills...). Field names and
+    # how many matches came back only, never values.
+    r = client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
+    items = (r or {}).get("items") or [] if isinstance(r, dict) else []
+    print(f"  match_stats_list: fields {sorted(r.keys()) if isinstance(r, dict) else type(r).__name__}; "
+          f"{len(items)} matches back (asked for 100)")
+    if items:
+        it = items[0] if isinstance(items[0], dict) else {}
+        st = it.get("stats") if isinstance(it.get("stats"), dict) else it
+        print(f"  match_stats_list item: fields {sorted(it.keys())}")
+        print(f"  match_stats_list item stats: fields {sorted(st.keys())}")
+    h = client.get(f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1})
+    mid = next((m.get("match_id") for m in (h or {}).get("items") or [] if isinstance(m, dict)), None)
+    if not mid:
+        print("  match_stats_one: no recent match to look at")
+        return
+    r = client.get(f"/matches/{mid}/stats")
+    rounds = (r or {}).get("rounds") or [] if isinstance(r, dict) else []
+    print(f"  match_stats_one: fields {sorted(r.keys()) if isinstance(r, dict) else type(r).__name__}; {len(rounds)} map(s)")
+    if rounds:
+        rd = rounds[0]
+        print(f"  match_stats_one round: fields {sorted(rd.keys())}; round_stats {sorted((rd.get('round_stats') or {}).keys())}")
+        teams = rd.get("teams") or []
+        if teams:
+            print(f"  match_stats_one team: fields {sorted(teams[0].keys())}; team_stats {sorted((teams[0].get('team_stats') or {}).keys())}")
+            pl = (teams[0].get("players") or [{}])[0]
+            print(f"  match_stats_one player: fields {sorted(pl.keys())}")
+            print(f"  match_stats_one player_stats: fields {sorted((pl.get('player_stats') or {}).keys())}")
+
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
