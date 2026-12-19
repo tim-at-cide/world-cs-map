@@ -48,6 +48,14 @@ try:
     check("name from Discord", act(anna, "select display_name from profiles"), "anna")
     check("email never used as a name", act(bo, "select display_name ~ '^Scout ' from profiles"), "t")
 
+    P = act(anna, "select id from teams where personal_of is not null")[1]
+    check("everyone gets a private workspace", (True, str(len(P))), "36")
+    check("nobody else sees it", act(bo, f"select count(*) from teams where id = '{P}'"), "0")
+    check("it can't be shared", act(anna, f"select create_invite('{P}')"), denied)
+    check("nor left", act(anna, f"with d as (delete from team_members where team_id = '{P}' returning 1) select count(*) from d"), "0")
+    check("nor deleted or renamed", act(anna, f"with d as (delete from teams where id = '{P}' returning 1), u as (update teams set name = 'x' where id = '{P}' returning 1) select (select count(*) from d) + (select count(*) from u)"), "0")
+    check("a shared one can't be made private", act(anna, "update teams set personal_of = null"), denied)
+
     A = act(anna, "select create_team(' Alpha ')")[1]
     E = act(eve, "select create_team('Evil')")[1]
     inv = act(anna, f"select create_invite('{A}')")[1]
@@ -76,12 +84,21 @@ try:
     check("can't sign as someone else", act(bo, f"insert into player_notes (team_id, player_key, body, author_id) values ('{A}', 'k', 'b', '{anna}')"), denied)
     check("note too long", act(bo, note(A, "k", "x" * 2001)), refused)
 
-    for t in "teams team_members tracked_players player_notes team_invites profiles".split():
+    five = """'{"p": ["ZywOo", "", "", "", ""], "c": "", "b": ""}'"""
+    line = lambda t, d=five: f"insert into lineups (team_id, name, data) values ('{t}', 'v1', {d})"
+    check("save a lineup", act(anna, line(A)), "")
+    check("teammate sees and changes it", act(bo, "update lineups set name = 'v2' returning name"), "v2")
+    check("teammate can't delete it", act(bo, "with d as (delete from lineups returning 1) select count(*) from d"), "0")
+    check("lineup must look like one", act(anna, line(A, "'[1]'")), refused)
+    check("lineup has a size limit", act(anna, line(A, "'{\"p\": [\"" + "x" * 2100 + "\"]}'")), refused)
+    check("outsider can't save one", act(eve, line(A)), denied)
+
+    for t in "teams team_members tracked_players player_notes team_invites profiles lineups".split():
         check(f"a visitor can't read {t}", act(None, f"select 1 from {t}"), denied)
-    for t in "tracked_players player_notes".split():
+    for t in "tracked_players player_notes lineups".split():
         check(f"another team sees nothing in {t}", act(eve, f"select count(*) from {t}"), "0")
         check(f"another team can't change {t}", act(eve, f"with d as (delete from {t} returning 1) select count(*) from d"), "0")
-    check("another team isn't visible", act(eve, "select string_agg(name, ',') from teams"), "Evil")
+    check("another team isn't visible", act(eve, "select string_agg(name, ',') from teams where personal_of is null"), "Evil")
     check("nor its people", act(eve, "select string_agg(display_name, ',') from profiles"), "eve")
     check("can't add to another team", act(eve, add(A, "x")), denied)
     check("can't write notes in another team", act(eve, note(A, "x", "hi")), denied)
@@ -107,19 +124,20 @@ try:
 
     check("owner deletes their account", act(anna, "select delete_my_account()"), "")
     check("the account is gone", psql(f"select count(*) from auth.users where id = '{anna}'"), "0")
-    check("the longest member takes over", act(bo, "select role from team_members"), "owner")
+    check("the longest member takes over", act(bo, f"select role from team_members where team_id = '{A}'"), "owner")
     check("the note stays without a name", act(bo, "select body, author_id is null from player_notes"), "calm caller|t")
-    check("last one leaves", act(bo, f"delete from team_members where user_id = '{bo}'"), "")
+    check("last one leaves", act(bo, f"delete from team_members where user_id = '{bo}' and team_id = '{A}'"), "")
     check("the empty team is deleted with its list", psql(f"select (select count(*) from teams where id = '{A}') + (select count(*) from tracked_players)"), "0")
     act(eve, note(E, "k", "b"))
     check("owner deletes the team", act(eve, "delete from teams"), "")
-    check("nothing is left", psql("select (select count(*) from teams) + (select count(*) from team_members) + (select count(*) from player_notes)"), "0")
+    check("nothing is left", psql("select (select count(*) from teams where personal_of is null) + (select count(*) from team_members m join teams t on t.id = m.team_id where t.personal_of is null) + (select count(*) from player_notes)"), "0")
     act(cia, "select create_team('Solo')")
     check("solo owner deletes their account", act(cia, "select delete_my_account()"), "")
-    check("their team goes too", psql("select count(*) from teams"), "0")
+    check("their workspaces go too", psql("select (select count(*) from teams where personal_of is null) + (select count(*) from teams where personal_of not in (select id from profiles))"), "0")
+    check("and nobody else's", psql("select count(*) from teams where personal_of is not null"), "2")
     for i in range(11):
         last = act(bo, f"select create_team('t{i}')")
-    check("no more than 10 teams each", last, refused)
+    check("no more than 10 shared workspaces each", last, refused)
     check("every table has row security", psql("select count(*) from pg_class c where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"), "0")
 finally:
     psql(f"drop database {DB} with (force)", "postgres")
