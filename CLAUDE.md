@@ -97,4 +97,5 @@ Tim Fors Elington (GitHub: tim-at-cide, X: @tforselington).
   - Reports: fixed template, verdict sign / follow / pass (`reportsHTML()`), shown on profiles, as tags in the Scouting list, in Compare and the CSV.
   - Discord: a channel webhook per workspace (`team_hooks`, set through `set_discord()`, the link can't be read back). Only public news and need matches are posted, never notes or reports.
   - A copy of the workspaces a day in `private.backups`, kept 7 days. It's in the same database, so it helps against mistakes, not against losing the project.
+  - AI connection (MCP): the edge function `supabase/functions/mcp/index.ts`, public and read-only, at `https://izgxecebxoflmlitnmgh.supabase.co/functions/v1/mcp`. Tools: `search_players`, `get_player`, `get_team`, `market_news`. It reads the site's files, has its own copy of the availability rule (`read()`), gives no FACEIT figures and nothing from workspaces. `node supabase/tests/mcp.mjs` checks it; deploy without JWT checks.
   - Not built yet: email sign-in (needs an email provider), player-claimed profiles and Leetify (need keys).
