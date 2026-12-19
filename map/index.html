@@ -492,6 +492,10 @@ select.slab,span.slab{-webkit-appearance:none;appearance:none;font:600 13.5px "A
 select.slab option{color:var(--ink);background:var(--bg)}
 span.slab{display:inline-block;cursor:default;white-space:nowrap}
 .sshare{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 14px}.sshare[hidden]{display:none}.sshare p{margin:3px 0 0}.sshare .acts{display:flex;flex-wrap:wrap;gap:8px}
+.acct{margin-left:auto;font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 13px;min-height:36px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.acct:hover{background:var(--land)}@media(min-width:1000px){.acct{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%)}}@media(max-width:700px){.acct{min-height:30px;padding:3px 11px;font-size:13.5px}}
+.sscope{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px}.sscope p{flex-basis:100%;margin:0}.ptable small.by{display:block;margin-top:4px;color:var(--mut)}
+.tn1{margin:0 0 10px}.tn1 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.4}.tn1 small{color:var(--mut);font-size:13px}.tnotes .btn{margin-top:6px}.ptable .tnotes{width:20em;max-width:100%;white-space:normal}.ptable .tn1 p{font-size:14px}
+.accd{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",sans-serif}.accd::backdrop{background:#0008}.accd h2{margin:0 40px 10px 0;font:800 24px/1.2 "Archivo",sans-serif}.accd h3{margin:0 0 8px;overflow-wrap:anywhere}.accd p{margin:0 0 12px}.accd a{color:inherit}.accd .x{position:absolute;top:12px;right:12px;width:40px;height:40px;font-size:26px;line-height:1;color:var(--mut);background:none;border:0;cursor:pointer}.accd .ppl{list-style:none;margin:0 0 12px;padding:0}.accd .ppl li{display:flex;gap:8px;align-items:baseline;padding:4px 0}.accd .ppl small{color:var(--mut)}.accd .ppl .lnk{margin-left:auto}.accd .acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.accd input{width:100%;font:16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px}.accf{display:flex;gap:8px;align-items:end;margin:0 0 14px}.accf label{flex:1;font-size:14px;color:var(--mut)}.accd button.lnk,.tn1 .lnk{text-align:left;color:var(--mut);font-size:13.5px;font-weight:600;padding:0}
 .snl{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.snl[hidden]{display:none}.snote{white-space:pre-wrap;font-size:14px;line-height:1.35;max-width:22em}
 .arow{display:flex;align-items:center;gap:10px}.arow>.row{flex:1;min-width:0}.arow .xl{font-size:13px;white-space:nowrap}
 .mgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:8px 36px;align-items:start}
@@ -682,7 +686,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <header class="band top" id="top">
   <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Player Pool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Player Pool</button>
   <!-- the game this page is about; becomes a game menu once a second game is added (see GAMES in the script) -->
-  <span class="game" id="game" title="Counter-Strike 2">CS2</span></div>
+  <span class="game" id="game" title="Counter-Strike 2">CS2</span><button type="button" class="acct" id="acct" data-acc="open">Sign in</button></div>
   <nav class="views" role="group" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button></nav>
 </header>
 <main class="stage">
@@ -809,10 +813,11 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   </details>
 </section>
 <section class="band slist" id="shortlist" hidden aria-label="Scouting">
-  <div class="vhead"><div><h2>Scouting</h2><p>Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. Saved in this browser only: nothing is sent anywhere, so it won't follow you to another device unless you export it or share it as a link.</p></div></div>
+  <div class="vhead"><div><h2>Scouting</h2><p id="sintro">Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. This list is saved in this browser only and isn't sent anywhere unless you share it.</p></div></div>
+  <div class="sscope" id="sscope"></div>
   <div class="sshare" id="sshared" hidden aria-live="polite"></div>
   <div class="seg2 slabs" id="slabs" role="group" aria-label="Show"></div>
-  <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="sshare">Copy link to this list</button><label class="small snl" id="snl" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> with my notes</label><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear list</button><span id="smsg" aria-live="polite"></span></div>
+  <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="sshare">Copy link to this list</button><label class="small snl" id="snl" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> <span id="snotest">with my notes</span></label><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear list</button><span id="smsg" aria-live="polite"></span></div>
   <div id="cmp"></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="shr"></tr></thead><tbody id="sbody"></tbody></table></div>
 </section>
@@ -2224,11 +2229,12 @@ function renderBuilder() {
 // ================= Scouting list (was Shortlist) and notes: saved in this browser only, never sent anywhere =================
 // Kept under the old storage key pp-shortlist so earlier lists carry over. Each entry: k key, t date added, s radar snapshot, l label.
 // Saved rosters wait for accounts (see CLAUDE.md). A list can be shared as a link, like a team: see scoutLink().
-let SL = [], NOTES = {};
+let SL = [], NOTES = {}, ACC = null;   // ACC: accounts and teams, at the end of the script; while a team's list is open (ACC.team), SL is that list
+const inTeam = () => !!(ACC && ACC.team);
 try { SL = JSON.parse(localStorage.getItem("pp-shortlist") || "[]"); NOTES = JSON.parse(localStorage.getItem("pp-notes") || "{}"); } catch (e) {}
 if (!Array.isArray(SL)) SL = [];
 if (!NOTES || typeof NOTES !== "object") NOTES = {};
-const saveSL = () => { try { localStorage.setItem("pp-shortlist", JSON.stringify(SL)); } catch (e) {} updTabs(); };
+const saveSL = () => { if (inTeam()) { ACC.sync(); updTabs(); return; } try { localStorage.setItem("pp-shortlist", JSON.stringify(SL)); } catch (e) {} updTabs(); };
 let noteTimer = null;
 const saveNotes = () => { clearTimeout(noteTimer); noteTimer = setTimeout(() => { try { localStorage.setItem("pp-notes", JSON.stringify(NOTES)); } catch (e) {} }, 250); };
 const slHas = k => SL.some(x => x.k === k);
@@ -2240,8 +2246,8 @@ const slabName = l => (SLAB.find(x => x[0] === l) || [, "No label"])[1];
 const labelSel = k => `<select class="slab${slabOf(k) ? " " + slabOf(k) : ""}" data-slab="${esc(k)}" aria-label="Why ${esc(nickOf(k))} is on your list"><option value="">No label</option>${SLAB.map(([v, t, h]) => `<option value="${v}" title="${esc(h)}"${slabOf(k) === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 function setLabel(k, l) { const x = SL.find(y => y.k === k); if (!x) return; if (l) x.l = l; else delete x.l; saveSL(); }
 document.addEventListener("change", ev => { const t = ev.target; if (!t.dataset || t.dataset.slab == null) return; setLabel(t.dataset.slab, t.value); t.className = "slab" + (t.value ? " " + t.value : ""); if (document.body.dataset.view === "scouting") renderShortlist(); });
-const starLabel = (on, wide) => wide ? (on ? "★ On your scouting list" : "☆ Add to scouting") : (on ? "★" : "☆");
-const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${on ? "Remove " + esc(nick) + " from" : "Add " + esc(nick) + " to"} your scouting list" title="${on ? "On your scouting list: click to remove" : "Add to your scouting list"}">${starLabel(on, wide)}</button>`; };
+const starLabel = (on, wide) => wide ? (on ? `★ On ${inTeam() ? ACC.listName() : "your scouting list"}` : inTeam() ? `☆ Add to ${ACC.listName()}` : "☆ Add to scouting") : (on ? "★" : "☆");
+const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${on ? "Remove " + esc(nick) + " from" : "Add " + esc(nick) + " to"} your scouting list" title="${on ? "On your scouting list: click to remove" : "Add to your scouting list"}">${esc(starLabel(on, wide))}</button>`; };
 // a talent-radar player outside the map is kept with what the radar showed when starred
 const radarRow = k => k.startsWith("fc:") && R ? rAll.find(x => "fc:" + x.pid === k) || null : null;
 function snapOf(k) {
@@ -2375,7 +2381,9 @@ function faceitCard(fc, r) {
   return `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small" style="margin-top:12px">${nick ? `<a href="${fcUrl(nick)}" target="_blank" rel="noopener">${esc(nick)} on FACEIT ↗</a> · ` : ""}${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
 }
-const noteBox = k => `<textarea class="note" data-note="${esc(k)}" placeholder="Your notes on this player: only saved in this browser" aria-label="Your notes">${esc(NOTES[k] || "")}</textarea>`;
+const noteText = k => inTeam() ? ACC.noteText(k) : (NOTES[k] || "").trim();
+const noteHead = () => ACC ? ACC.noteHead() : `Your notes <small>· only in this browser</small>`;
+const noteBox = k => inTeam() ? ACC.noteHTML(k) : `<textarea class="note" data-note="${esc(k)}" placeholder="Your notes on this player: only saved in this browser" aria-label="Your notes">${esc(NOTES[k] || "")}</textarea>`;
 const pfFoot = `<p class="small" style="margin-top:6px">Rosters, roles, transfers and status from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; FACEIT numbers from the FACEIT Data API; fees and rumours from news reports, each linked. Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
 // FACEIT matters for players still breaking through, not for established pros:
 // hidden for anyone with 10+ Valve-ranked matches in the last 12 months or on a top-30 team now
@@ -2411,7 +2419,7 @@ function renderProfile() {
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
       ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>` : ""}
     </div><div>
-      <section class="pcard"><h3>Your notes <small>· only in this browser</small></h3>${noteBox(k)}</section>
+      <section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section>
       ${askHTML(n)}
     </div></div>` + pfFoot;
   document.title = `${n.nick} · Player Pool`;
@@ -2444,7 +2452,7 @@ function radarProfile(k, sn, r, backB) {
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r && (r.f || r.flags.length) ? formCard(r) : ""}
-    </div><div><section class="pcard"><h3>Your notes <small>· only in this browser</small></h3>${noteBox(k)}</section></div></div>` + pfFoot;
+    </div><div><section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section></div></div>` + pfFoot;
   document.title = `${sn.nick} · Player Pool`;
 }
 $("#profile").addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ask")) pfAll.ask = ev.target.open; }, true);
@@ -2808,9 +2816,9 @@ let cmpOpen = false, clearArmed = false;
 function slItem(x) {
   const n = KEY.get(x.k);
   if (n) { const r = R && n.fc[0] ? rAll.find(y => y.pid === n.fc[0]) : null;
-    return {k: x.k, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r, t: x.t, l: x.l, note: x.note}; }
+    return {k: x.k, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r, t: x.t, l: x.l, by: x.by, note: x.note}; }
   const r = radarRow(x.k), s = r || x.s || {nick: x.k};
-  return {k: x.k, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, t: x.t, l: x.l, note: x.note, where: s.where};
+  return {k: x.k, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, t: x.t, l: x.l, by: x.by, note: x.note, where: s.where};
 }
 const availWord = it => { if (!it.n) return it.where === "none" ? "Not on Liquipedia" : it.status ? ST[it.status] || it.status : "Outside the pro pool"; const a = avail(it.n); return a ? AVK[a.k] : ST[it.status]; };
 // ---- sharing a list: everything is in the link, like the Team Builder's; nothing is stored on a server
@@ -2819,7 +2827,7 @@ let SHARED = null;   // a list opened from a link: {items: [{k, l, note}], notes
 const curList = () => SHARED ? SHARED.items : SL;
 const SLC = {target: "t", radar: "r", backup: "b", prospect: "p"};
 const scoutLink = (list, withNotes) => location.href.split("#")[0] + "#scout=1&s="
-  + list.map(x => (SLC[x.l] || "-") + encodeURIComponent(x.k) + (withNotes && (NOTES[x.k] || "").trim() ? ":" + encodeURIComponent(NOTES[x.k].trim().slice(0, 600)) : "")).join(",");
+  + list.map(x => (SLC[x.l] || "-") + encodeURIComponent(x.k) + (withNotes && noteText(x.k) ? ":" + encodeURIComponent(noteText(x.k).slice(0, 600)) : "")).join(",");
 function readScout(hash) {   // read by hand: URLSearchParams would decode the commas inside keys
   const raw = (hash.slice(1).split("&").find(p => p.startsWith("s=")) || "").slice(2);
   const back = Object.fromEntries(Object.entries(SLC).map(([l, c]) => [c, l]));
@@ -2853,10 +2861,10 @@ async function addShared() {
     const mine = SL.find(y => y.k === x.k);
     if (!mine) { SL.push({k: x.k, t: today, s: snapOf(x.k), ...(x.l ? {l: x.l} : {})}); add++; }
     else if (!mine.l && x.l) { mine.l = x.l; lab++; }
-    if (x.note && !(NOTES[x.k] || "").trim()) { NOTES[x.k] = x.note; nt++; }
+    if (x.note && !inTeam() && !(NOTES[x.k] || "").trim()) { NOTES[x.k] = x.note; nt++; }
   }
   saveSL(); if (nt) saveNotes();
-  closeScout(`${add ? `Added ${add} ${add === 1 ? "player" : "players"} to your scouting list` : "They were all on your list already"}${lab ? `; labelled ${lab} you already had` : ""}${nt ? `; their notes copied to ${nt} ${nt === 1 ? "player" : "players"} you had no notes on` : ""}.`);
+  closeScout(`${add ? `Added ${add} ${add === 1 ? "player" : "players"} to ${inTeam() ? ACC.listName() : "your scouting list"}` : `They were all on ${inTeam() ? ACC.listName() : "your list"} already`}${lab ? `; labelled ${lab} you already had` : ""}${nt ? `; their notes copied to ${nt} ${nt === 1 ? "player" : "players"} you had no notes on` : ""}${inTeam() && SHARED.notes ? "; the sender's notes weren't copied" : ""}.`);
 }
 function renderSharedBanner() {
   const bn = $("#sshared"); bn.hidden = !SHARED;
@@ -2870,7 +2878,7 @@ function renderSharedBanner() {
 }
 let slFilter = "";
 function renderShortlist() {
-  const L = curList(); renderSharedBanner();
+  const L = curList(); renderSharedBanner(); if (ACC) ACC.drawScope();
   for (const k of [...cmpSel]) if (!L.some(x => x.k === k)) cmpSel.delete(k);
   const ord = l => { const i = SLAB.findIndex(x => x[0] === l); return i < 0 ? SLAB.length : i; };
   const cnt = {}; for (const x of L) cnt[x.l || ""] = (cnt[x.l || ""] || 0) + 1;
@@ -2886,11 +2894,11 @@ function renderShortlist() {
   $("#sbody").innerHTML = items.map(it => `<tr class="sl"><td class="cb"><input type="checkbox" data-cmp="${esc(it.k)}" ${cmpSel.has(it.k) ? "checked" : ""} ${!cmpSel.has(it.k) && cmpSel.size >= 4 ? "disabled" : ""} aria-label="Compare ${esc(it.nick)}"></td>`
     + `<td class="ad">${starBtn(it.k, it.nick)}</td>`
     + `<td class="pn">${profLink(it.k, `<span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}`)}${it.name ? `<small>${esc(it.name)}</small>` : !it.n ? `<small>up and coming</small>` : ""}</td>`
-    + `<td class="lb">${!SHARED ? labelSel(it.k) : it.l ? `<span class="slab ${it.l}">${esc(slabName(it.l))}</span>` : `<span class="small">No label</span>`}</td>`
+    + `<td class="lb">${!SHARED ? labelSel(it.k) + (inTeam() && it.by !== undefined ? `<small class="by">added by ${esc(ACC.who(it.by))}</small>` : "") : it.l ? `<span class="slab ${it.l}">${esc(slabName(it.l))}</span>` : `<span class="small">No label</span>`}</td>`
     + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
     + `<td class="tn" title="${esc(it.team)}">${it.n ? nowTeam(it.n) : esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
     + `<td class="nt">${SHARED ? (it.note ? `<div class="snote">${esc(it.note)}</div>` : "") : noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
-    || (SHARED ? `<tr><td class="none" colspan="9"><div class="empty">No players to show.</div></td></tr>` : "") || `<tr><td class="none" colspan="9"><div class="empty">Your scouting list is empty. Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it. They're kept in this browser, with your notes.</div></td></tr>`;
+    || (SHARED ? `<tr><td class="none" colspan="9"><div class="empty">No players to show.</div></td></tr>` : "") || `<tr><td class="none" colspan="9"><div class="empty">${inTeam() ? "The team's list is empty." : "Your scouting list is empty."} Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it.${inTeam() ? "" : " They're kept in this browser, with your notes."}</div></td></tr>`;
   renderCompare();
 }
 function renderCompare() {
@@ -2918,7 +2926,7 @@ function renderCompare() {
     + row("Team won, 12 mo", it => n_(it, n => n.res.length && n.res[4] ? `${winR(n) == null ? "" : winPct(winR(n)) + " "}<span class="small">${wl(n.res[5], n.res[4])} in ranked matches</span>` : ""))
     + row("Vs top 30, 12 mo", it => n_(it, n => n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""))
     + row("Played with the others", it => its.filter(o => o !== it).map(o => { const e = pair(it, o); return e ? `${esc(o.nick)}: ${durTxt(e.months)} on ${esc(teamList(e))}` : ""; }).filter(Boolean).join("<br>"))
-    + row(SHARED ? "Their notes" : "Your notes", it => esc(SHARED ? it.note || "" : NOTES[it.k] || "").replace(/\n/g, "<br>"))
+    + row(SHARED ? "Their notes" : inTeam() ? "Notes" : "Your notes", it => esc(SHARED ? it.note || "" : noteText(it.k)).replace(/\n/g, "<br>"))
     + `</tbody></table></div>`;
 }
 $("#shortlist").addEventListener("change", ev => {
@@ -2935,7 +2943,7 @@ $("#shortlist").addEventListener("click", ev => {
   else if (b.id === "sshare") {   // the players shown (a label filter shares just those), with labels; notes only if ticked
     const L = SL.filter(x => !slFilter || (slFilter === "none" ? !x.l : x.l === slFilter)), withN = $("#snotes").checked;
     const url = scoutLink(L, withN);
-    const what = `${L.length} ${L.length === 1 ? "player" : "players"}${slFilter ? ` labelled ${slFilter === "none" ? "No label" : slabName(slFilter)}` : ""}${withN ? ", with your notes" : ""}`;
+    const what = `${L.length} ${L.length === 1 ? "player" : "players"}${slFilter ? ` labelled ${slFilter === "none" ? "No label" : slabName(slFilter)}` : ""}${withN ? `, with ${inTeam() ? "the team's" : "your"} notes` : ""}`;
     const done = () => { $("#smsg").textContent = `Link copied: ${what}. Whoever opens it sees the list and can add it to theirs.${url.length > 4000 ? " It's a long link; some apps cut long links, so check that it opens." : ""}`; };
     navigator.clipboard.writeText(url).then(done).catch(() => { $("#smsg").textContent = "Copy this link: " + url; });
   }
@@ -2950,10 +2958,10 @@ $("#shortlist").addEventListener("click", ev => {
     const base = location.href.split("#")[0];
     const lines = [head.join(",")].concat(SL.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (SL.find(x => x.k === it.k).s || {}).page || "";
       return [it.nick, it.name, it.l ? slabName(it.l) : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
-        n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", NOTES[it.k] || "", page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
+        n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-scouting.csv"; document.body.append(a); a.click(); a.remove();
-    $("#smsg").textContent = `Exported ${SL.length} players with your notes.`;
+    $("#smsg").textContent = `Exported ${SL.length} players with ${inTeam() ? "the team's" : "your"} notes.`;
   }
 });
 
@@ -3300,6 +3308,229 @@ $("#cplink").addEventListener("click", async () => {
   catch (e) { msg("Copy this link: " + url); }
 });
 $("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0]); renderBuilder(); msg("Team cleared."); });
+
+// ================= Accounts and team lists (Supabase) =================
+// The database and its rules: supabase/. What a team can see is decided there, never here.
+//
+// Visitors who don't sign in never contact Supabase: its library loads when someone opens the account window, follows
+// an invite, comes back from signing in, or is already signed in.
+ACC = (() => {
+  const URL_ = "https://izgxecebxoflmlitnmgh.supabase.co", KEY_ = "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-";   // public by design
+  const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js", LIBHASH = "sha256-zWssIBVNVpoGsY8+c0k9sOLVmyrkTdgxegRqhhPKUkY=";
+  const STORE = "pp-auth";
+  const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
+  const ss = {get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }};
+  let sb = null, libP = null, me = null, name = "", teams = [], notes = new Map(), drafts = {}, mine = null, synced = new Map();
+  let queue = Promise.resolve(), pending = 0, loaded = 0, invite = "", inviteTeam = null, note = "", armed = "", links = {}, listErr = "", seq = 0, radarP = false, back = false;
+
+  const dlg = document.createElement("dialog"); dlg.className = "accd"; dlg.setAttribute("aria-label", "Account and teams"); document.body.append(dlg);
+  const A = {team: null};   // the team whose list is open in Scouting; null = your own list in this browser
+
+  function lib() {
+    return libP || (libP = new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = LIB; s.crossOrigin = "anonymous"; if (LIBHASH) s.integrity = LIBHASH;
+      s.onload = ok; s.onerror = () => { libP = null; s.remove(); no(new Error("Couldn't load sign-in. Check your connection, or whether a blocker stops cdn.jsdelivr.net.")); };
+      document.head.append(s);
+    }).then(() => {
+      // PKCE: the sign-in comes back as ?code=…, because the part after # is the page's own address
+      sb = window.supabase.createClient(URL_, KEY_, {auth: {flowType: "pkce", detectSessionInUrl: true, storageKey: STORE, persistSession: true, autoRefreshToken: true}});
+      sb.auth.onAuthStateChange((ev, s) => setTimeout(() => onUser(s && s.user), 0));   // not inside the callback: the library holds a lock there
+      return sb;
+    }));
+  }
+  const must = async q => { const {data, error} = await q; if (error) throw error; return data; };
+  const oops = e => /fetch|network/i.test(e && e.message || "") ? "No connection. Try again in a moment." : (e && e.message) || "Something went wrong. Try again.";
+
+  async function onUser(u) {
+    if ((u && u.id) === me) return;
+    me = u ? u.id : null;
+    if (!me) { openList(null); teams = []; name = ""; links = {}; draw(); rerender(); return; }
+    try { await loadTeams(); } catch (e) { note = oops(e); }
+    const last = ls.get("pp-team"); if (last && teams.some(t => t.id === last)) openList(last);
+    if (invite) await checkInvite(); else if (back && !teams.length && !dlg.open) dlg.showModal();   // just signed in: show how to make a team
+    back = false;
+    draw(); rerender();
+  }
+  async function loadTeams() {
+    const [ps, ms] = await Promise.all([must(sb.from("profiles").select("id,display_name")), must(sb.from("team_members").select("team_id,user_id,role,joined_at,teams(name)"))]);
+    const nm = new Map(ps.map(p => [p.id, p.display_name])); name = nm.get(me) || "";
+    const by = new Map();
+    for (const m of ms) { if (!by.has(m.team_id)) by.set(m.team_id, {id: m.team_id, name: (m.teams || {}).name || "Team", people: [], owner: false}); const t = by.get(m.team_id); t.people.push({id: m.user_id, name: nm.get(m.user_id) || "Someone", role: m.role, at: m.joined_at}); if (m.user_id === me && m.role === "owner") t.owner = true; }
+    teams = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+    for (const t of teams) t.people.sort((a, b) => a.at < b.at ? -1 : 1);
+    if (A.team) { const t = teams.find(x => x.id === A.team.id); if (t) A.team = t; else openList(null); }
+  }
+  const who = id => { if (id === me) return "you"; if (!id) return "a former member"; for (const t of teams) { const p = t.people.find(x => x.id === id); if (p) return p.name; } return "a former member"; };
+
+  // ---- the list that's open: the page's own SL is swapped, so stars, labels, compare and export work on the team's list
+  function openList(id) {
+    const t = id ? teams.find(x => x.id === id) : null;
+    if (!t === !A.team && (!t || t.id === A.team.id)) return;
+    if (!A.team) mine = SL;
+    seq++; A.team = t; ls.set("pp-team", t ? t.id : null); listErr = ""; loaded = 0;
+    notes = new Map(); synced = new Map(); cmpSel.clear(); cmpOpen = false; slFilter = "";
+    SL = t ? [] : mine || [];
+    updTabs(); if (t) refresh();
+  }
+  async function all(q) {   // the API returns at most 1,000 rows at a time
+    const out = []; for (let i = 0; ; i += 1000) { const r = await must(q().range(i, i + 999)); out.push(...r); if (r.length < 1000) return out; }
+  }
+  async function refresh() {
+    const t = A.team, n = seq; if (!t || pending) return;
+    try {
+      const [pl, nt] = await Promise.all([
+        all(() => sb.from("tracked_players").select("player_key,nick,label,added_by,added_at").eq("team_id", t.id).order("added_at").order("player_key")),
+        all(() => sb.from("player_notes").select("id,player_key,author_id,body,created_at").eq("team_id", t.id).order("created_at").order("id"))]);
+      if (seq !== n || pending) return;   // another list was opened, or something was changed meanwhile
+      SL = pl.map(p => ({k: p.player_key, t: p.added_at.slice(0, 10), by: p.added_by, s: {nick: p.nick}, ...(p.label ? {l: p.label} : {})}));
+      synced = new Map(SL.map(x => [x.k, x.l || ""]));
+      notes = new Map(); for (const x of nt) { if (!notes.has(x.player_key)) notes.set(x.player_key, []); notes.get(x.player_key).push(x); }
+      loaded = Date.now(); listErr = "";
+    } catch (e) { if (seq !== n) return; listErr = oops(e); }
+    updTabs(); rerender();
+  }
+  // called by saveSL(): sends what differs from what the database has
+  function sync() {
+    const t = A.team; if (!t) return false;
+    const now = new Map(SL.map(x => [x.k, x.l || ""])), add = [], lab = [], del = [];
+    for (const x of SL) { if (!synced.has(x.k)) { x.by = x.by || me; add.push({team_id: t.id, player_key: x.k, nick: String(nickOf(x.k)).slice(0, 60), label: x.l || null}); } else if (synced.get(x.k) !== (x.l || "")) lab.push([x.k, x.l || null]); }
+    for (const k of synced.keys()) if (!now.has(k)) del.push(k);
+    synced = now;
+    if (add.length || lab.length || del.length) run(async () => {
+      if (add.length) await must(sb.from("tracked_players").upsert(add, {onConflict: "team_id,player_key", ignoreDuplicates: true}));
+      for (const [k, l] of lab) await must(sb.from("tracked_players").update({label: l}).eq("team_id", t.id).eq("player_key", k));
+      for (const k of del) await must(sb.from("tracked_players").delete().eq("team_id", t.id).eq("player_key", k));
+    });
+    return true;
+  }
+  function run(f) {   // one change at a time, in order; if one fails, the list goes back to what's really saved
+    pending++; const n = seq; let err = "";
+    queue = queue.then(f).catch(e => { err = oops(e); }).then(async () => { pending--; if (!pending && seq === n) { await refresh(); if (err) { listErr = `That wasn't saved: ${err}`; rerender(); } } });
+    return queue;
+  }
+  const typing = () => { const e = document.activeElement; return e && e.dataset && e.dataset.tdraft != null; };
+  function rerender() {   // not while someone is writing a note: the draft is kept, but the cursor would be lost
+    const v = document.body.dataset.view; if (typing() || !D) { drawScope(); return; }
+    if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile();
+  }
+
+  // ---- notes: signed, one after the other
+  const when = s => day(s.slice(0, 10));
+  function noteHTML(k) {
+    const L = notes.get(k) || [];
+    return `<div class="tnotes">${L.map(x => `<div class="tn1"><p>${esc(x.body)}</p><small>${esc(who(x.author_id))}, ${esc(when(x.created_at))}${x.author_id === me || A.team.owner ? ` · <button type="button" class="lnk" data-ndel="${esc(x.id)}">${armed === x.id ? "Click again to delete" : "Delete"}</button>` : ""}</small></div>`).join("")}`
+      + `<textarea class="note" data-tdraft="${esc(k)}" maxlength="2000" placeholder="Add a note for ${esc(A.team.name)}" aria-label="Add a note for your team">${esc(drafts[A.team.id + k] || "")}</textarea><button type="button" class="btn" data-nadd="${esc(k)}"${(drafts[A.team.id + k] || "").trim() ? "" : " hidden"}>Add note</button></div>`;
+  }
+  const noteText = k => (notes.get(k) || []).map(x => `${who(x.author_id)}, ${when(x.created_at)}: ${x.body}`).join("\n");
+  document.addEventListener("input", ev => { const k = ev.target.dataset && ev.target.dataset.tdraft; if (k == null || !A.team) return; drafts[A.team.id + k] = ev.target.value; const b = ev.target.parentNode.querySelector("[data-nadd]"); if (b) b.hidden = !ev.target.value.trim(); });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-nadd],[data-ndel],[data-acc]"); if (!b) return;
+    if (b.dataset.acc) { act(b.dataset.acc, b.dataset.v || "", b); return; }
+    const t = A.team; if (!t) return;
+    if (b.dataset.nadd != null) {
+      const k = b.dataset.nadd, body = (drafts[t.id + k] || "").trim(); if (!body) return;
+      b.disabled = true; b.textContent = "Saving…";
+      run(() => must(sb.from("player_notes").insert({team_id: t.id, player_key: k, body})).then(() => { delete drafts[t.id + k]; }));
+    } else if (armed !== b.dataset.ndel) { armed = b.dataset.ndel; b.textContent = "Click again to delete"; }
+    else { const id = armed; armed = ""; run(() => must(sb.from("player_notes").delete().eq("id", id))); }
+  });
+
+  // ---- Scouting: whose list is open
+  function drawScope() {
+    const el = $("#sscope"); if (!el) return;
+    if (A.team && D && !R && !radarP && SL.some(x => x.k.startsWith("fc:"))) { radarP = true; loadRadar().then(rerender).catch(() => {}); }   // talents: only their nickname is in the database
+    const left = mine && A.team ? mine.filter(x => !slHas(x.k)).length : 0;
+    $("#sintro").textContent = A.team ? `Players ${A.team.name} is tracking. Everyone in the team sees the same list, labels and notes, and can change them. Add players with ☆ anywhere on the site.`
+      : "Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. This list is saved in this browser only and isn't sent anywhere unless you share it.";
+    el.innerHTML = (me ? `<div class="seg2" role="group" aria-label="Whose list"><button type="button" data-acc="list" aria-pressed="${!A.team}">My list</button>${teams.map(t => `<button type="button" data-acc="list" data-v="${esc(t.id)}" aria-pressed="${!!A.team && A.team.id === t.id}">${esc(t.name)}</button>`).join("")}</div><button type="button" class="btn" data-acc="open">${teams.length ? "Team and invites" : "Create a team"}</button>${A.team && left && loaded ? `<button type="button" class="btn" data-acc="copy">Copy ${left} from my list</button>` : ""}`
+      : `<button type="button" class="btn" data-acc="open">Scout together: sign in and share a list with your team</button>`)
+      + (listErr ? `<p class="warn" role="alert">${esc(listErr)}</p>` : A.team && !loaded ? `<p class="small">Loading the team's list…</p>` : "");
+    $("#snotest").textContent = A.team ? "with the team's notes" : "with my notes";
+    $("#sclear").hidden = !!A.team || !!SHARED;   // clearing would empty it for everyone
+  }
+
+  // ---- the account window
+  function draw() {
+    const b = $("#acct"); b.textContent = me ? name || "Account" : "Sign in"; b.title = me ? "Your account and teams" : "Sign in to scout together with your team";
+    if (!dlg.open) return;
+    const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`, n = `<p class="warn" role="alert"${note ? "" : " hidden"}>${esc(note)}</p>`;
+    if (!me) {
+      dlg.innerHTML = `${x}<h2>${invite ? "You're invited to a team" : "Scout together"}</h2><p>Sign in to share one scouting list with your team: the same players, labels and signed notes. Only people you invite can see it.</p>${n}
+        <p><button type="button" class="btn pri" data-acc="discord">Sign in with Discord</button></p><p class="small">Player Pool gets your Discord name, email address and picture from Discord. Teammates only see your name, which you can change. <a href="privacy.html#accounts">Privacy</a></p>`;
+      return;
+    }
+    const inv = inviteTeam ? `<div class="sshare"><div><b>Join ${esc(inviteTeam)}?</b><p class="small">Its members will see your name and the notes you write there.</p></div><div class="acts"><button type="button" class="btn pri" data-acc="join">Join</button><button type="button" class="btn" data-acc="nojoin">Not now</button></div></div>` : "";
+    dlg.innerHTML = `${x}<h2>Your teams</h2>${n}${inv}` + teams.map(t => `<section class="pcard"><h3>${esc(t.name)}</h3><ul class="ppl">${t.people.map(p => `<li>${esc(p.name)}${p.id === me ? " (you)" : ""}${p.role === "owner" ? ` <small>owner</small>` : ""}${t.owner && p.id !== me ? `<button type="button" class="lnk" data-acc="kick" data-v="${esc(t.id + " " + p.id)}">${armed === "kick" + t.id + " " + p.id ? "Click again to remove" : "Remove"}</button>` : ""}</li>`).join("")}</ul>
+        ${links[t.id] ? `<p><input readonly value="${esc(links[t.id])}" aria-label="Invite link"></p><p class="small">${links.copied === t.id ? "Copied. " : ""}Works for 7 days and up to 10 people. Anyone with the link can join, so send it only to your team.</p>` : ""}
+        <p class="acts">${t.owner ? `<button type="button" class="btn" data-acc="invite" data-v="${esc(t.id)}">${links[t.id] ? "Copy again" : "Copy an invite link"}</button>` : ""}<button type="button" class="btn" data-acc="show" data-v="${esc(t.id)}">Open the list</button><button type="button" class="lnk" data-acc="leave" data-v="${esc(t.id)}">${armed === "leave" + t.id ? (t.people.length > 1 ? "Click again to leave" : "Click again: the team and its list are deleted") : "Leave"}</button></p></section>`).join("")
+      + `<form class="accf" data-f="team"><label>New team <input name="v" maxlength="60" required placeholder="Team name" autocomplete="off"></label><button class="btn">Create</button></form>
+        <form class="accf" data-f="name"><label>Your name, as teammates see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>
+        <p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button><button type="button" class="lnk" data-acc="gone">${armed === "gone" ? "Click again: your account is deleted for good, your notes stay with the team without your name" : "Delete my account"}</button></p>`;
+  }
+  async function open() {
+    note = note && !dlg.open ? note : ""; if (!dlg.open) dlg.showModal(); draw();
+    try { await lib(); if (me) { await loadTeams(); draw(); } } catch (e) { note = oops(e); draw(); }
+  }
+  async function checkInvite() {
+    try { inviteTeam = await must(sb.rpc("invite_team_name", {token: invite})); if (!inviteTeam) { note = "This invite has expired or was cancelled. Ask for a new link."; setInvite(""); } } catch (e) { note = oops(e); }
+    if (!dlg.open) dlg.showModal();
+  }
+  function setInvite(v) { invite = v; ss.set("pp-invite", v || null); if (!v) inviteTeam = null; }
+  async function act(a, v, el) {
+    const twice = k => { if (armed === k) { armed = ""; return true; } armed = k; draw(); return false; };
+    if (a !== "invite" && a !== "open") note = "";
+    try {
+      if (a === "open") return void open();
+      if (a === "close") return void dlg.close();
+      if (a === "list") { openList(v || null); SHARED ? closeScout() : rerender(); return; }
+      if (a === "show") { dlg.close(); openList(v); SHARED = null; setView("scouting"); return; }
+      if (a === "copy") { const add = mine.filter(x => !slHas(x.k)); SL = SL.concat(add.map(x => ({...x, by: me}))); saveSL(); rerender(); $("#smsg").textContent = `Copied ${add.length} ${add.length === 1 ? "player" : "players"}. Your own notes weren't copied.`; return; }
+      if (a === "discord") { el.disabled = true; await lib(); await must(sb.auth.signInWithOAuth({provider: "discord", options: {redirectTo: location.origin + location.pathname}})); return; }
+      if (a === "out") { await must(sb.auth.signOut({scope: "local"})); dlg.close(); return; }
+      if (a === "nojoin") setInvite("");
+      if (a === "join") { const id = await must(sb.rpc("join_team", {token: invite})); setInvite(""); await loadTeams(); dlg.close(); openList(id); setView("scouting"); return; }
+      if (a === "invite") {
+        if (!links[v]) links[v] = location.href.split(/[?#]/)[0] + "#invite=" + await must(sb.rpc("create_invite", {team: v}));
+        links.copied = ""; try { await navigator.clipboard.writeText(links[v]); links.copied = v; } catch (e) {}
+      }
+      if (a === "kick") { if (!twice("kick" + v)) return; const [t, p] = v.split(" "); await must(sb.from("team_members").delete().eq("team_id", t).eq("user_id", p)); await loadTeams(); }
+      if (a === "leave") { if (!twice("leave" + v)) return; await must(sb.from("team_members").delete().eq("team_id", v).eq("user_id", me)); await loadTeams(); rerender(); }
+      if (a === "gone") { if (!twice("gone")) return; await must(sb.rpc("delete_my_account")); await sb.auth.signOut({scope: "local"}).catch(() => {}); ls.set(STORE, null); dlg.close(); await onUser(null); return; }
+    } catch (e) { note = oops(e); }
+    draw();
+  }
+  dlg.addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target, v = f.elements.v.value.trim(); if (!v) return; note = "";
+    try {
+      if (f.dataset.f === "team") { const id = await must(sb.rpc("create_team", {team_name: v})); await loadTeams(); openList(id); rerender(); }
+      else { await must(sb.from("profiles").update({display_name: v}).eq("id", me)); await loadTeams(); rerender(); }
+    } catch (e) { note = oops(e); }
+    draw();
+  });
+  dlg.addEventListener("close", () => { armed = ""; note = ""; drawScope(); });
+  dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
+
+  // an invite (#invite=…) is taken out of the address at once and kept in this tab while signing in
+  function takeInvite() {
+    const m = /[#&]invite=([0-9a-f]{64})\b/.exec(location.hash); if (!m) return false;
+    setInvite(m[1]); history.replaceState(null, "", location.pathname + location.search); return true;
+  }
+  async function boot() {
+    const fresh = takeInvite(), hq = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(hq.has("error_description") ? location.hash.slice(1) : location.search); back = q.has("code"); invite = invite || ss.get("pp-invite") || "";
+    if (q.has("error") || q.has("error_code")) {   // cancelled on Discord, or sign-in isn't set up
+      note = q.get("error") === "access_denied" ? "Sign-in was cancelled." : `Sign-in didn't work: ${(q.get("error_description") || "unknown error").slice(0, 200)}`;
+      history.replaceState(null, "", location.pathname); dlg.showModal();
+    }
+    draw();
+    if (fresh || q.has("code") || ls.get(STORE)) { try { await lib(); await sb.auth.getSession(); } catch (e) { note = oops(e); } if (fresh && !me && !dlg.open) { dlg.showModal(); } draw(); }
+  }
+  window.addEventListener("hashchange", () => { if (takeInvite()) { if (me) checkInvite().then(draw); else open(); } });
+  const again = () => { if (!document.hidden && A.team && Date.now() - loaded > 15000) refresh(); };
+  document.addEventListener("visibilitychange", again); window.addEventListener("focus", again); setInterval(again, 60000);
+  const noteHead = () => A.team ? `${esc(A.team.name)}'s notes <small>· the team can read them</small>${listErr ? `<p class="warn" role="alert">${esc(listErr)}</p>` : ""}` : `Your notes <small>· only in this browser</small>`;
+  return Object.assign(A, {boot, noteHead, sync, noteHTML, noteText, drawScope, who, listName: () => A.team ? `${A.team.name}'s list` : "your scouting list"});
+})();
+ACC.boot();
 }
 </script>
 </body>

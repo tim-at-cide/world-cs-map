@@ -1,0 +1,19 @@
+# Accounts and teams (Supabase)
+
+The database behind sign-in, team spaces, the shared scouting list and notes. The site stays on GitHub Pages and talks to Supabase from the browser.
+
+- `migrations/` – the database, in order. The row level security in here is what keeps a team's list private, since the key in the page is public.
+- `tests/run.py` – acts as teammates, outsiders and visitors and checks what each can reach. Run it after every change: `python3 supabase/tests/run.py "host=... user=postgres"` (any local Postgres, makes and drops its own database).
+
+## Rules
+
+- **Never in this repo or a page:** the `service_role` / secret key, the database password, the Discord client secret. Only the project URL and the publishable key belong in the page.
+- **No FACEIT or Leetify figures in the database**, only the site's key for a player and the nickname.
+- Sign in with the PKCE flow (`flowType: "pkce"`): the site uses the part of the address after `#` for its own pages, and the default flow puts the sign-in there.
+
+## Settings
+
+- Authentication → URL Configuration: Site URL and redirect URL `https://tim-at-cide.github.io/world-cs-map/map/`.
+- Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
+- Email sign-in waits for an email provider: Supabase's own sender is for testing only.
+- The free plan pauses a project after a week without use and has no backups.
