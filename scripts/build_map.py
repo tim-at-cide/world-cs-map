@@ -38,7 +38,7 @@ import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pycountry
@@ -1007,6 +1007,7 @@ def main() -> None:
 
     graph = {
         "updated": today.strftime("%-d %b %Y"),
+        "updated_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "lastdata": today.isoformat(),
         "countries": {cc: C.names[cc] for cc in sorted({n["cc"] for n in nodes} | {c[1] for c in coaches}) if cc in C.names},
         "old_clusters": old_clusters,

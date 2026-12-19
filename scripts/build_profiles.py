@@ -27,13 +27,13 @@ import gzip
 import json
 import re
 import unicodedata
-from collections import defaultdict
-from datetime import date, timedelta
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, news_layer, page_key
-from build_value import age_on, band, band_no, check, factors, months_until, own_fee, shift
+from build_value import CLAIM_MONTHS, age_on, band, band_no, check, claims, factors, held_rank, months_until, open_top, own_fee, shift
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -218,10 +218,31 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
     # contract field ([9] 6-month %, [10] 12-month %, [11] signs, [12] reported end, [13] source,
     # [3] month by which it's even odds they've left, [14] the reported end's confidence: "" announced, "low"
     # from news or insiders)
+    ranks = {i: current_rank(i, n) for i, n in enumerate(nodes)}
+    # Valve spells some teams too differently to find by name (FaZe Clan / FaZe, 1w Team / 1win). Then the rank most
+    # of the team's players have goes for all of them: without it benched players had none (broky, valued as if he
+    # was on an unranked team) and new signings kept their old team's.
+    mates = defaultdict(list)
+    for i, n in enumerate(nodes):
+        if n["status"] in ("signed", "benched") and n["now"]:
+            mates[n["now"]].append(i)
+    n_filled = 0
+    for name, ids in mates.items():
+        if rank_of(name):
+            continue
+        votes = Counter(ranks[i] for i in ids if ranks[i])
+        if not votes:
+            continue
+        hit, k = votes.most_common(1)[0]
+        if k >= 2 and k * 2 > sum(votes.values()):
+            for i in ids:
+                if ranks[i] != hit:
+                    ranks[i], n_filled = hit, n_filled + 1
+    print(f"Team rank from teammates: {n_filled} players")
     extra, n_rank = {}, 0
     for i, n in enumerate(nodes):
         c = n["contract"] or []
-        cr = current_rank(i, n)
+        cr = ranks[i]
         n_rank += cr is not None
         get = lambda k: c[k] if len(c) > k else None
         row = [cr[0] if cr else None, cr[1] if cr else "", get(9), get(10), get(11) or "", get(12) or "", get(13) or "", get(3) or "", get(14) or ""]
@@ -253,9 +274,15 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         return hit or near_hit(nt, rows, date.fromisoformat(prev[-1]))
 
     by_key = {keys[i]: n for i, n in enumerate(nodes)}
-    vcheck = check(F["fees"], by_key, rank_before)
+
+    def past_ranks(key: str, team: str, when: date) -> list[int]:
+        """A team's places in the monthly tables of the 12 months before a date, with the player in the lineup."""
+        t = strict_team(team)
+        first, last = f"{when.year - 1}-{when.month:02d}", f"{when.year}-{when.month:02d}"
+        return [r for m, (r, name) in series[idx[key]].items() if first < m <= last and strict_team(name) == t] if key in idx else []
+    vcheck = check(F["fees"], by_key, rank_before, past_ranks)
     fit = vcheck["fit"]
-    value, n_val, anchored = {}, 0, []
+    value, n_val, anchored, priced = {}, 0, [], []
     for i, n in enumerate(nodes):
         if n["status"] == "free":
             value[keys[i]] = "free"
@@ -266,6 +293,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             state = dict(benched=n["status"] == "benched" or (len(c) > 1 and c[1] == "benched"),
                          months_left=months_until(rep, today) if rep else None)
             rank, age = row[0] if row else None, age_on(n["birth"], today)
+            rank_now, rank = rank, held_rank(rank, past_ranks(keys[i], row[1], today) if rank else [])
             lo, hi, why = band(rank, age, n["roles"], **state)
             if fit["on"]:     # the bands as learned from reported fees
                 lo, hi = shift(lo, hi, fit["f"][band_no(rank)])
@@ -273,11 +301,27 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             now = strict_team(n["now"])
             own = own_fee(F["moves"].get(page_key(n["page"])) if n["page"] else None, n["birth"], n["roles"], (lo, hi),
                           factors(age, n["roles"], **state)[0], today, lambda t: close_team(strict_team(t), now))
-            if own:           # [low, high, reasons, [fee low, fee high, month, certainty, buyer, range without it]]
-                value[keys[i]] = [own[0], own[1], ",".join(why + ["fee"]), own[2]]
+            if own:
+                why.append("fee")
                 anchored.append(f"{n['nick']} {lo:,}-{hi:,} -> {own[0]:,}-{own[1]:,}")
+                lo, hi = own[0], own[1]
+            elif open_top(rank, why):
+                hi = None
+            said = [c for c in F["prices"].get(keys[i]) or [] if close_team(strict_team(c["team"]), now)
+                    and (today - date.fromisoformat(c["said"])).days <= CLAIM_MONTHS * 30.4]
+            counts = [c for c in said if not c["denied"]]
+            if counts:
+                lo, hi = claims(lo, hi, counts)
+                why.append("said")
+                priced.append(f"{n['nick']} {lo:,}-{hi or 0:,}")
+            v = [lo, hi, ",".join(why), own[2] if own else None, rank if rank != rank_now else None,
+                 [[c["kind"], c["lo"], c["hi"], c["amt"], c["said"], c["who"], c["out"], c["src"], int(c["denied"]), c["note"]] for c in sorted(said, key=lambda c: c["said"], reverse=True)]]
+            while len(v) > 3 and not v[-1]:
+                v.pop()
+            value[keys[i]] = v
             n_val += 1
     print(f"Value from own fee: {len(anchored)} players ({'; '.join(anchored)})")
+    print(f"Value from offers and asking prices: {'; '.join(priced) or 'none'}")
     print(f"Value bands: {'learned from' if fit['on'] else 'as set by hand,'} {fit['deals']} deals (needs {fit['need']}); "
           f"typical miss on unseen deals {fit['miss0']}x by hand, {fit['miss1']}x learned")
 
@@ -294,8 +338,10 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
                 xh[keys[i]] = m.group(1)
 
     vrs = (V or {}).get("regions") or {}
+    built = datetime.now(timezone.utc).isoformat(timespec="minutes")
     out = {
         "updated": today.strftime("%-d %b %Y"),
+        "updated_at": built,
         "vrs_date": latest,
         # Valve's region for each country: 0 Europe, 1 Americas, 2 Asia, -1 Africa (counted
         # toward the lowest-priority region on the roster)
@@ -305,8 +351,10 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         # which it's even odds they've left, the reported end's confidence ("" announced, "low" from news or
         # insiders)]
         "p": extra,
-        # key -> [low, high, reasons, and for a player with a known fee: fee low, fee high, month, certainty,
-        # buyer, low and high without it] estimated value in EUR (build_value.py), or "free" for free agents
+        # key -> [low, high (null = no upper end), reasons, own fee or null: [fee low, fee high, month, certainty,
+        # buyer, low and high without it], the team rank the band goes by when it isn't today's, or null, what has been
+        # said about the price: [offer / asking / worth, low, high, as said, date, who, outlet, source, 1 = denied, note]]
+        # estimated value in EUR (build_value.py), cut after the last one that's there; or "free" for free agents
         "val": value,
         # the bands checked against reported fees: n deals, how many fell inside, and each deal
         "val_check": vcheck,
@@ -406,7 +454,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         row = fee_out(m)
         row.update(key=m["key"], nick=m["nick"], cc=m["cc"], ranks=[(rank_of(m["fr"]) or [None])[0], (rank_of(m["to"]) or [None])[0]])
         fees.append(row)
-    market = {"updated": out["updated"], "since": cutoff.isoformat(), "vrs_date": latest,
+    market = {"updated": out["updated"], "updated_at": built, "since": cutoff.isoformat(), "vrs_date": latest,
               # [date, player key or "", nickname, country, from team, to team, role at the old
               # team, role at the new team, source link, Valve rank of the old team, of the new team,
               # the reported fee or null]
@@ -420,4 +468,4 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
     print(f"Profiles: {len(careers):,} careers, current team rank for {n_rank:,}; Market: {len(feed):,} transfers since {cutoff}")
     print(f"Value: estimate for {n_val:,} signed players; {vcheck['in']} of {vcheck['n']} reported fees inside their band")
     for d in vcheck["deals"]:
-        print(f"  value check: {d[1]} {d[2]} from {d[3]} (#{d[4]}): band {d[5]:,}-{d[6]:,}, fee {d[7]:,}-{d[8]:,} ({d[9]}) -> {d[10]}")
+        print(f"  value check: {d[1]} {d[2]} from {d[3]} (#{d[4]}): band {d[5]:,}-{d[6] or 0:,}, fee {d[7]:,}-{d[8]:,} ({d[9]}) -> {d[10]}")

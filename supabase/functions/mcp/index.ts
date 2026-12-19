@@ -7,7 +7,7 @@ const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", bench
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
 let cache = null, cachedAt = 0;
 
-// the same rule as avail() in map/index.html, without its FACEIT check (supabase/tests/avail.js compares them)
+// the same rule as avail() in map/index.html
 const days = s => s ? Date.parse(s.slice(0, 10) + "T00:00:00Z") / 864e5 : null;
 export function read(d, x, now = new Date()) {
   const ref = days((d.valve && d.valve.to) || now.toISOString()), half = new Date(now); half.setMonth(half.getMonth() + 6); const in6 = half.toISOString().slice(0, 7);
@@ -15,7 +15,7 @@ export function read(d, x, now = new Date()) {
     const key = a[14] || a[0] + "|" + a[1], e = x.p[key] || [], ct = a[21] || [], fresh = ct.length > 9, nw = (x.nw || {})[key], v = (x.val || {})[key], status = a[7];
     const rep = (e.length > 8 ? e[5] : fresh ? ct[12] : e[5]) || "", low = (e.length > 8 ? e[8] : ct[14]) === "low"; let p6 = (fresh ? ct[9] : e[2]) ?? null; if (nw && p6 != null) p6 = nw[0];
     const av = status === "free" ? (a[9] && ref - days(a[9]) <= 270) || (ct[0] && ref - days(ct[0]) <= 183) ? "free" : null : status === "benched" || ct[1] === "benched" ? "benched"
-      : status === "signed" && rep && rep.slice(0, 7) <= in6 ? "ending" : status === "signed" && ct[1] === "trial" ? "trial" : status === "signed" && p6 >= 50 ? "likely" : null;
+      : status === "signed" && rep && rep.slice(0, 7) <= in6 ? "ending" : status === "signed" && ct[1] === "trial" ? "trial" : status === "signed" && p6 >= 65 ? "likely" : null;
     const r = (x.vrs || {})[a[1]], free = status === "free" || v === "free", b = a[16] || "", had = b && (now.getUTCMonth() + 1) * 100 + now.getUTCDate() >= +b.slice(5, 7) * 100 + +b.slice(8, 10);
     return {i, key, nick: a[0], name: a[15] || "", cc: a[1], country: d.countries[a[1]] || a[1], status, team: a[8] || "", kind: ct[1] || "", since: ct[0] || "", av, p6, rep, low, rank: e[0] ?? null,
       region: r == null || r < 0 ? null : r, age: b ? now.getUTCFullYear() - +b.slice(0, 4) - (had ? 0 : 1) : null, rawRoles: a[17] || "", roles: [...new Set((a[17] || "").toLowerCase().split(", ").filter(Boolean).map(y => ROLE[y] || y))],
@@ -28,9 +28,9 @@ async function load() {
   const [d, x, m] = await Promise.all(["data.json", "extra.json", "market.json"].map(async f => { const r = await fetch(SITE + f); if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
   cache = make(d, x, m); cachedAt = Date.now(); return cache;
 }
-export const make = (d, x, m, now) => ({ps: read(d, x, now), edges: d.edges, m, updated: d.updated});
+export const make = (d, x, m, now) => ({ps: read(d, x, now), edges: d.edges, m, updated: d.updated_at || d.updated});
 
-const eur = p => p.status === "free" ? "no buyout (free agent)" : p.lo == null ? "no estimate" : `EUR ${p.lo}-${p.hi}`;
+const eur = p => p.status === "free" ? "no buyout (free agent)" : p.lo == null ? "no estimate" : p.hi == null ? `EUR ${p.lo} or more` : `EUR ${p.lo}-${p.hi}`;
 const link = k => SITE + "#player=" + encodeURIComponent(k);
 const brief = p => ({player: p.nick, real_name: p.name || undefined, country: p.country, age: p.age ?? undefined, roles: p.rawRoles || undefined, status: p.status, team: p.team || undefined, team_valve_rank: p.rank ?? undefined,
   availability: p.av ? WORD[p.av] : "not known to be available", estimated_value: eur(p), page: link(p.key)});
@@ -52,7 +52,7 @@ export const TOOLS = [
   {name: "search_players", description: "Find professional Counter-Strike 2 players by role, region, age, estimated value, team level and availability. Covers about 1,900 pros and active free agents.",
     inputSchema: {type: "object", properties: {role: {type: "string", enum: ["igl", "awp", "rifle", "entry", "lurk", "support"], description: "igl = in-game leader"}, region: {type: "string", enum: REGION, description: "Valve's competition region of the player's country"}, country: {type: "string", description: "Country name in English"},
       max_age: {type: "integer"}, min_age: {type: "integer"}, max_value_eur: {type: "integer", description: "Budget. A player fits when the low end of the rough estimate is within it; free agents count as 0"}, max_team_rank: {type: "integer", description: "Only players on a team ranked this high or better by Valve"},
-      available_only: {type: "boolean", description: "Free agents, benched, contract ending within 6 months, on trial, or 50%+ estimated chance of leaving within 6 months. Default true"}, limit: {type: "integer", description: "1 to 50, default 20"}}, additionalProperties: false}},
+      available_only: {type: "boolean", description: "Free agents, benched, contract ending within 6 months, on trial, or 65%+ estimated chance of leaving within 6 months. Default true"}, limit: {type: "integer", description: "1 to 50, default 20"}}, additionalProperties: false}},
   {name: "get_player", description: "One player: team, role, availability, chance of leaving, reported contract end, estimated value, closest former and current teammates, and open rumours with sources.",
     inputSchema: {type: "object", properties: {name: {type: "string", description: "Nickname, e.g. ZywOo"}}, required: ["name"], additionalProperties: false}},
   {name: "get_team", description: "A team's players now, with availability and estimated value, and its recent moves and rumours.",
@@ -94,7 +94,7 @@ export async function answer(q, get) {
   if (!q || q.jsonrpc !== "2.0" || typeof q.method !== "string") return no(-32600, "Invalid request");
   if (q.id === undefined) return null;     // a notification
   const p = q.params || {};
-  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "playerpool", title: "Playerpool", version: "1.0.1"},
+  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "playerpool", title: "Playerpool", version: "1.0.2"},
     instructions: "Look up professional Counter-Strike 2 players, teams, availability and transfer news. Say that values and chances of leaving are rough estimates, say who reported a rumour and how certain it is, and credit Liquipedia."});
   if (q.method === "ping") return ok({});
   if (q.method === "tools/list") return ok({tools: TOOLS});
