@@ -529,8 +529,17 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
 .npick{font:inherit;color:inherit;background:none;border:0;padding:8px 0;min-height:42px;text-align:left;cursor:pointer;overflow-wrap:anywhere}.npick:hover{color:var(--acc)}.nrow>div{overflow-wrap:anywhere;padding:8px 0}.nrow>div p{margin:0 0 3px}.nrow>small{color:var(--mut);font-size:13.5px;text-align:right}.nrow>small .lnk{display:block;margin-left:auto;font-size:13.5px;color:var(--mut);padding:2px 0}.nrow a,.nrow div small{color:var(--mut);font-size:13.5px}
 .setg .accf input,.acset .accf input{display:block;width:100%;margin-top:4px;font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:44px}.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 56px;max-width:1000px}.setg h3{margin:0 0 8px;font:700 16px "Archivo",sans-serif}.setg section>*+h3{margin-top:28px}.setg .accf{margin:16px 0 0}.setg section>p input{width:100%;font:500 14px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}.setg .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.acts.col{flex-direction:column;align-items:flex-start}.setg .lnk{font-weight:600;padding:8px 0;text-align:left}
 .pplr li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.pplr li>div{flex:1}.pplr .lnk{padding:2px 0}.pplr small{display:block;color:var(--mut);font-size:13.5px}.setg .pplr select{flex:none;width:auto}
-.spotf{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px 44px}.sfl{display:grid;gap:16px;align-content:start}.sfl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sfl .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0}.sfl .acts .lnk{font-size:14px;font-weight:600;color:var(--mut);padding:10px 6px}.fld.rng span{display:flex;justify-content:space-between}.fld.rng b{color:var(--ink);font-size:15px}.fld input[type=range]{width:100%;height:34px;margin:0}
-.sfr h3{margin:0 0 10px;font:800 20px "Archivo",sans-serif;font-stretch:108%}.sfr li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) 2em minmax(0,1.1fr) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.sfr li span:last-child{color:var(--mut)}.sfr .small{margin:12px 0 0}
+.spotf{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:28px 48px}.sfl{display:grid;gap:20px;align-content:start}.sfl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}.sfl .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}.sfl .acts .lnk{font-size:14px;font-weight:600;color:var(--mut);padding:10px 6px}
+.sfl fieldset{border:0;margin:0;padding:0}.sfl legend{padding:0;margin:0 0 7px;font-size:14px;font-weight:650;color:var(--ink)}.sfl legend small{font-weight:400;font-size:13.5px;color:var(--mut);margin-left:4px}.chps{display:flex;flex-wrap:wrap;gap:7px}.chp{font:600 14.5px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid light-dark(#cfccc4,#3a3f46);border-radius:99px;padding:8px 15px;min-height:42px;cursor:pointer}.chp:hover{border-color:var(--ink)}.chp[aria-pressed=true],.chp.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chp b{color:light-dark(#c0330f,#ff7d55);margin-left:3px}
+.ao{display:inline-flex;width:auto;margin:10px 0 0}.ao button{font-size:14px;min-height:36px;padding:6px 14px;flex:none}.ccsel{font:600 14.5px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px dashed light-dark(#b9b5ab,#4a5058);border-radius:99px;min-height:42px;padding:8px 34px 8px 15px;max-width:100%}
+.fld.rng>span{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:650;color:var(--ink)}.fld.rng b{font-size:15.5px;font-weight:700}
+.dual{position:relative;height:34px}.dual::before,.dual::after{content:"";position:absolute;top:14px;height:6px;border-radius:9px;left:0;right:0;background:light-dark(#e2e0da,#2f343a)}.dual::after{left:var(--a,0%);right:calc(100% - var(--b,100%));background:var(--acc)}
+.dual input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;z-index:1}.dual.hi input:first-child{z-index:2}.dual input::-webkit-slider-runnable-track{height:34px;background:none}.dual input::-moz-range-track{height:34px;background:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:5px;border-radius:99px;background:var(--bg);border:2.5px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:grab}.dual input::-moz-range-thumb{pointer-events:auto;width:19px;height:19px;border-radius:99px;background:var(--bg);border:2.5px solid var(--acc);cursor:grab}.dual.one input{pointer-events:auto;cursor:pointer}.dual input:focus-visible{outline:0}.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}.dual input:focus-visible::-moz-range-thumb{outline:2px solid var(--ink);outline-offset:2px}
+details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:6px 16px;font-weight:700;cursor:pointer}details.adv>summary::-webkit-details-marker{display:none}details.adv>summary::after{content:"";width:8px;height:8px;margin:-4px 3px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}details.adv[open]>summary::after{transform:rotate(225deg);margin-top:4px}.advn{font-size:13px;font-weight:700;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px}.advb{display:grid;gap:18px;padding:6px 16px 16px}.advb p{margin:0}
+.fld select,.snav select,.wsp select,.pplr select,.ccsel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}.fld select,.snav select,.wsp select,.setg .pplr select{padding-right:36px}
+@media(min-width:1000px){.sfr{position:sticky;top:18px;align-self:start;max-height:calc(100dvh - 36px);overflow:auto}}.sfr h3{margin:0 0 10px;font:800 20px "Archivo",sans-serif;font-stretch:108%}.ease{background:light-dark(#faf9f6,#15181c);border-radius:12px;padding:12px 14px;margin:0 0 10px}.ease p{margin:0 0 8px;font-size:14px;color:var(--mut)}.ease .chp{min-height:38px;padding:6px 13px;font-size:14px}
+.sfr li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.4fr) 2em minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.sfr li small{display:block;color:var(--mut);font-size:13px}.sfr li>span:last-child{color:var(--mut)}.sfr .small{margin:12px 0 0}
 .meg{display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px 48px;align-items:start;padding-top:10px}.mepage .meg h2{margin:14px 0 2px;font:800 28px/1.15 "Archivo",sans-serif;font-stretch:112%;overflow-wrap:anywhere}.mepage aside{height:auto;overflow:visible;padding:0;border:0;box-shadow:none}.mepage aside h3{margin:30px 0 4px;font:700 14px "Archivo",sans-serif;color:var(--mut)}.mepage .grp{margin-bottom:34px}.mepage .grp>h3{font-size:17px;padding:0 0 8px}.mepage .nrow{padding-left:0;padding-right:0}.mepage .empty2{margin-left:0}.mepage .gact{margin:-22px 0 34px}
 .wsl button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;text-align:left;cursor:pointer}.wsl button:hover b,.wsl button:hover>span{color:var(--acc)}.wsl small{display:block;color:var(--mut);font-size:13.5px}.wsl.pp button{justify-content:flex-start;border:0;min-height:44px;padding:6px 0}.wsl [aria-current=true]{font-weight:700}.wsl .red{flex:none;font-size:14px}.acset{padding-top:14px;max-width:460px}.acset .acts{margin:16px 0}.lnk.red{font-weight:600;font-size:14.5px;padding:8px 0;text-align:left}
 /* the workspace that's open, in the header */
@@ -549,7 +558,7 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
   .smain{padding:12px 16px 40px}.snav>*{flex:1 1 100%}.snav select{width:100%}
   .ppick{grid-template-columns:minmax(0,1fr);min-height:60px}.ppick:has(.sig:not(:empty)) small{display:none}.prow,.grp>h3{padding-left:2px;padding-right:2px}.pow{width:auto;max-width:5.5em}.vds{min-width:0}.vd{width:24px;height:24px}.grp>h3 small{display:none}
   .nrow,.nrow.m4{grid-template-columns:minmax(0,1fr) auto;padding:6px 2px}.nrow>.npick{grid-column:1;min-height:38px;padding:6px 0}.nrow.m4>.mb{grid-column:2;grid-row:1;align-self:center}.nrow>div,.nrow>small{grid-column:1/-1;text-align:left;padding:0 0 4px}.nrow.al>small{grid-column:1/-1}.nrow>small .lnk{margin:0}
-  .nrow.nw{padding-left:12px}.sfr li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sfr li span:nth-child(3){display:none}
+  .nrow.nw{padding-left:12px}.sfr li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sfr li>span:nth-child(3){display:none}.sfl .chp{padding:8px 13px}.sfl .two{gap:12px}
   .toast{left:12px;right:12px;bottom:12px;width:auto;max-width:none;transform:translateY(14px)}.toast.on{transform:none}.toast .fld{flex:1 1 40%}.toast .fld select{max-width:none}.mbox{right:auto;left:0}
 }
 .sshare{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 14px}.sshare[hidden]{display:none}.sshare p{margin:3px 0 0}.sshare .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -2891,6 +2900,7 @@ function availDetail(n, a) {
 // ================= Scouting view: spots and views to the left, the list, and one player's side to the right =================
 const cmpSel = new Set();
 let cmpOn = false;
+let sayN = 0;   // the box to write in can be on the page twice (Scouting and the profile), each with its own label
 const SC = {v: "all", sel: "", open: false, fits: false, hid: false, log: false, ed: null};   // v: all, spot:<id>, passed, new, lineups, people, edit:<id or "">
 // one shape for map players and talent-radar players, for the list, compare and CSV
 function slItem(x) {
@@ -2977,7 +2987,15 @@ const shownList = () => { if (SHARED) return SHARED.items; const sp = spotNow();
 const VROLE = {igl: "In-game leader", awp: "AWPer", entry: "Entry", rifle: "Rifler", lurk: "Lurker", support: "Support"};
 const eurS = v => v >= 1e6 ? `€${v / 1e6}M` : `€${v / 1e3}k`;
 const niceDay = s => new Date(s + "T12:00").toLocaleDateString("en-GB", {day: "numeric", month: "long", ...(s.slice(0, 4) !== String(new Date().getFullYear()) && new Date(s) - Date.now() > 3e10 ? {year: "numeric"} : {})});
-const spotBrief = n => [n.role ? VROLE[n.role] : "Any role", n.region != null ? VRSN[n.region] : "", n.max_age ? `up to ${n.max_age} years` : "", n.max_value === 0 ? "free agents only" : n.max_value ? `up to ${eurS(n.max_value)}` : "", n.max_rank ? `Valve's top ${n.max_rank}` : "", n.avail ? "" : "also not available"].filter(Boolean).join(", ") + "." + (n.decide_by ? ` Decide by ${niceDay(n.decide_by)}.` : "");
+const orL = (L, w = "or") => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + ` ${w} ` + L[L.length - 1];
+const lowF = t => /^[A-Z]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1);   // AWPer keeps its capitals
+const rolesTxt = (L, all) => orL(Object.keys(VROLE).filter(r => L.includes(r)).map((r, i) => i ? lowF(VROLE[r]) : VROLE[r]), all ? "and" : "or");
+const ageTxt = (a, b) => a && b ? a === b ? `${a} years` : `${a} to ${b} years` : a ? `${a} or older` : b ? `${b} or younger` : "Any age";
+const KINDS = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial"};
+// what a spot asks for beyond the basics, one short text each
+const spotMore = n => [n.ccs.length ? `from ${orL(n.ccs.map(c => NAME[c] || c.toUpperCase()))}` : "", n.kinds.length ? orL(n.kinds.map(k => lowF(KINDS[k]))) : "", n.max_rank ? `team in the top ${n.max_rank}` : "", n.min_rank ? `team outside the top ${n.min_rank}` : "", n.best_rank ? `has played in a top ${n.best_rank} team` : "",
+  n.min_matches ? `${n.min_matches}+ ranked matches in a year` : "", n.min_top ? `${n.min_top}+ against top 30 teams` : "", n.min_leave ? `${n.min_leave}%+ chance of leaving` : ""].filter(Boolean);
+const spotBrief = n => [n.roles.length ? rolesTxt(n.roles, n.all_roles) : "Any role", n.region != null ? VRSN[n.region] : "", n.min_age || n.max_age ? ageTxt(n.min_age, n.max_age) : "", n.max_value === 0 ? "free agents only" : n.max_value ? `up to ${eurS(n.max_value)}` : "", ...spotMore(n), n.avail ? "" : "also not available"].filter(Boolean).join(", ") + "." + (n.decide_by ? ` Decide by ${niceDay(n.decide_by)}.` : "");
 
 // ---- the left side, and the same as one menu on smaller screens
 function viewsOf() {
@@ -3039,7 +3057,7 @@ function panelHTML(k, inScout) {
   else if (!on) set = inScout && ed ? `<p class="acts">${starBtn(k, it.nick, true)}</p>` : "";
   else set = `<div class="sets">${stageSel(k)}${ownerSel(k)}${spotSel(k)}</div>`;
   const body = shared && !on ? (shared.note ? `<div class="slog"><p class="small">The sender's note</p><p>${esc(shared.note)}</p></div>` : "")
-    : t ? ACC.sideHTML(k, it) : `<div class="say"><label for="say1">Your notes</label><textarea class="note" id="say1" data-note="${esc(k)}" placeholder="What did you see?">${esc(NOTES[k] || "")}</textarea><p class="small">Saved as you type, in this browser only. <button type="button" class="lnk und" data-acc="open">Sign in</button> to give verdicts and scout with others.</p></div>`;
+    : t ? ACC.sideHTML(k, it) : `<div class="say"><label for="say${++sayN}">Your notes</label><textarea class="note" id="say${sayN}" data-note="${esc(k)}" placeholder="What did you see?">${esc(NOTES[k] || "")}</textarea><p class="small">Saved as you type, in this browser only. <button type="button" class="lnk und" data-acc="open">Sign in</button> to give verdicts and scout with others.</p></div>`;
   return head + (set ? `<div class="spset">${set}</div>` : `<div class="spset no"></div>`) + (inScout ? factsHTML(it) : "") + body + (on && ed ? `<p class="sprm"><button type="button" class="lnk" data-star="${esc(k)}">Remove from ${esc(t && !t.personal ? t.name : "your list")}</button></p>` : "");
 }
 // ---- drawing it all. What has focus (data-fk) gets it back, so the keyboard works after every change
@@ -3085,40 +3103,96 @@ const AGES = [16, 37], PAY = [0, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5, 3e5, 4e5, 5e5,
 const payTxt = i => PAY[i] === 0 ? "Free agents only" : PAY[i] == null ? "Any value" : eurS(PAY[i]);
 function edNow() {
   if (SC.ed) return SC.ed;
-  const n = inTeam() && ACC.needs.find(x => x.id === SC.v.slice(5));
-  return SC.ed = n ? {name: n.name, role: n.role, region: n.region ?? "", max_age: n.max_age ?? AGES[1], pay: n.max_value == null ? PAY.length - 1 : Math.max(0, PAY.findLastIndex(v => v != null && v <= n.max_value)), max_rank: n.max_rank ?? "", avail: n.avail, decide_by: n.decide_by || "", named: true}
-    : {name: "AWPer", role: "awp", region: 0, max_age: 23, pay: 6, max_rank: "", avail: true, decide_by: "", named: false};
+  const n = inTeam() && ACC.needs.find(x => x.id === SC.v.slice(5)); SC.fitAll = false;
+  SC.ed = n ? {name: n.name, named: n.name !== autoName(n), roles: [...n.roles], all_roles: n.all_roles, region: n.region ?? "", min_age: n.min_age ?? AGES[0], max_age: n.max_age ?? AGES[1], pay: n.max_value == null ? PAY.length - 1 : Math.max(0, PAY.findLastIndex(v => v != null && v <= n.max_value)),
+      avail: n.avail, kinds: [...n.kinds], ccs: [...n.ccs], decide_by: n.decide_by || "", ...Object.fromEntries(ADVN.map(k => [k, n[k] ?? ""]))}
+    : {name: "", named: false, roles: [], all_roles: false, region: "", min_age: AGES[0], max_age: AGES[1], pay: PAY.length - 1, avail: true, kinds: [], ccs: [], decide_by: "", ...Object.fromEntries(ADVN.map(k => [k, ""]))};
+  SC.adv = advOn(SC.ed) > 0; return SC.ed;
 }
-const edNeed = e => ({name: e.name.trim() || VROLE[e.role] || "Player", role: e.role, region: e.region === "" ? null : +e.region, max_age: +e.max_age >= AGES[1] ? null : +e.max_age, max_value: PAY[e.pay], max_rank: e.max_rank === "" ? null : +e.max_rank, avail: !!e.avail, decide_by: e.decide_by || null});
+const ADVN = ["max_rank", "min_rank", "best_rank", "min_matches", "min_top", "min_leave"];
+const autoName = e => e.roles.length ? rolesTxt(e.roles, e.all_roles).slice(0, 60) : "";
+const advOn = e => ADVN.filter(k => e[k] !== "").length + (e.ccs.length ? 1 : 0) + (e.avail && e.kinds.length ? 1 : 0);
+const edNeed = e => ({name: e.name.trim() || autoName(e) || "New spot", roles: e.roles, all_roles: e.all_roles && e.roles.length > 1, region: e.region === "" ? null : +e.region, min_age: +e.min_age <= AGES[0] ? null : +e.min_age, max_age: +e.max_age >= AGES[1] ? null : +e.max_age,
+  max_value: PAY[e.pay], avail: !!e.avail, kinds: e.avail ? e.kinds : [], ccs: e.ccs, decide_by: e.decide_by || null, ...Object.fromEntries(ADVN.map(k => [k, e[k] === "" ? null : +e[k]]))});
 // the same rule as private.fits() in the database, for the preview only
 const RKEY = {awper: "awp", rifler: "rifle", "entry fragger": "entry", entryfragger: "entry", lurker: "lurk"};
-const fitsNeed = (n, d) => ["signed", "benched", "free"].includes(n.status) && (!d.role || String(n.roles || "").toLowerCase().split(", ").some(r => (RKEY[r] || r) === d.role)) && (d.region == null || X.vrs[n.cc] === d.region)
-  && (d.max_age == null || (n.birth && age(n.birth) !== "" && age(n.birth) <= d.max_age)) && (d.max_value == null || (n.status === "free" || n.val === "free" ? 0 : n.val ? n.val[0] : Infinity) <= d.max_value) && (d.max_rank == null || n.status === "free" || (n.rank && n.rank <= d.max_rank)) && (!d.avail || !!avail(n));
+const roleKeys = n => n.rk || (n.rk = String(n.roles || "").toLowerCase().split(", ").filter(Boolean).map(r => RKEY[r] || r));
+function fitsNeed(n, d) {
+  if (!["signed", "benched", "free"].includes(n.status)) return false;
+  const free = n.status === "free", R_ = roleKeys(n), a = n.birth ? age(n.birth) : "", av = avail(n);
+  return (!d.roles.length || (d.all_roles ? d.roles.every(r => R_.includes(r)) : d.roles.some(r => R_.includes(r)))) && (d.region == null || X.vrs[n.cc] === d.region) && (!d.ccs.length || [n.cc, ...n.cc2].some(c => d.ccs.includes(c)))
+    && (d.max_age == null || (a !== "" && a <= d.max_age)) && (d.min_age == null || (a !== "" && a >= d.min_age)) && (d.max_value == null || (free || n.val === "free" ? 0 : n.val ? n.val[0] : Infinity) <= d.max_value)
+    && (d.max_rank == null || free || (n.rank != null && n.rank <= d.max_rank)) && (d.min_rank == null || free || n.rank == null || n.rank > d.min_rank) && (d.best_rank == null || n.best <= d.best_rank)
+    && (d.min_matches == null || (n.res[4] || 0) >= d.min_matches) && (d.min_top == null || (n.res[6] || 0) >= d.min_top) && (d.min_leave == null || free || (n.p6 != null && n.p6 >= d.min_leave))
+    && (!d.avail || !!av) && (!d.kinds.length || (av && d.kinds.includes(av.k)));
+}
+const chip = (f, v, l, on) => `<button type="button" class="chp" data-ef="${f}" data-v="${esc(v)}" data-fk="${f}${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
 function spotFormHTML() {
-  const e = edNow(), id = SC.v.slice(5), o = (v, l, on) => opt(v, l, String(on) === String(v));
-  return `<form class="spotf" data-f="spot" data-id="${esc(id)}"><div class="sfl"><h2>${id ? "Change the spot" : "Who do you need?"}</h2><p>Playerpool keeps looking and puts new fits in the list.</p>
-    <label class="fld">Name<input name="name" maxlength="60" required value="${esc(e.name)}" autocomplete="off"></label>
-    <div class="two"><label class="fld">Role<select name="role">${o("", "Any role", e.role)}${Object.entries(VROLE).map(([v, l]) => o(v, l, e.role)).join("")}</select></label><label class="fld">Region<select name="region">${o("", "Any region", e.region)}${VRSN.map((l, i) => o(i, l, e.region)).join("")}</select></label></div>
-    <label class="fld rng"><span>Oldest <b id="ragev"></b></span><input type="range" name="max_age" min="${AGES[0]}" max="${AGES[1]}" value="${e.max_age}"></label>
-    <label class="fld rng"><span>Most you can pay <b id="rpayv"></b></span><input type="range" name="pay" min="0" max="${PAY.length - 1}" value="${e.pay}"></label>
-    <div class="two"><label class="fld">Plays on a team in<select name="max_rank">${o("", "Any team", e.max_rank)}${[10, 20, 30, 50, 100, 150].map(a => o(a, "Valve's top " + a, e.max_rank)).join("")}</select></label><label class="fld">Decide by (optional)<input type="date" name="decide_by" value="${esc(e.decide_by)}"></label></div>
-    <label class="ck"><input type="checkbox" name="avail"${e.avail ? " checked" : ""}> Only players who could be available</label>
+  const e = edNow(), id = SC.v.slice(5), o = (v, l, on) => opt(v, l, String(on) === String(v)), n = advOn(e);
+  const sel = (k, l, any, L) => `<label class="fld">${l}<select name="${k}" data-fk="${k}">${o("", any, e[k])}${L.map(([v, t]) => o(v, t, e[k])).join("")}</select></label>`;
+  const cs = Object.keys(X.vrs).filter(c => NAME[c] && !e.ccs.includes(c)).sort((a, b) => NAME[a].localeCompare(NAME[b]));
+  return `<form class="spotf" data-f="spot" data-id="${esc(id)}"><div class="sfl"><h2>${id ? "Change the spot" : "Who do you need?"}</h2><p>Choose what matters and leave the rest. Playerpool keeps looking and puts new fits in the list.</p>
+    <fieldset><legend>Role <small>choose one or more</small></legend><div class="chps">${Object.entries(VROLE).map(([v, l]) => chip("roles", v, l, e.roles.includes(v))).join("")}</div>
+      ${e.roles.length > 1 ? `<div class="seg2 ao" role="group" aria-label="With several roles"><button type="button" data-ef="all_roles" data-v="" data-fk="ao0" aria-pressed="${!e.all_roles}">Any of them</button><button type="button" data-ef="all_roles" data-v="1" data-fk="ao1" aria-pressed="${e.all_roles}">${e.roles.length === 2 ? "Plays both" : "Plays all of them"}</button></div>` : ""}</fieldset>
+    <fieldset><legend>Region</legend><div class="chps">${chip("region", "", "Any", e.region === "")}${VRSN.map((l, i) => chip("region", i, l, String(e.region) === String(i))).join("")}</div></fieldset>
+    <div class="fld rng"><span>Age <b id="sfagev"></b></span><div class="dual" id="sfage"><input type="range" name="min_age" aria-label="Youngest" min="${AGES[0]}" max="${AGES[1]}" value="${e.min_age}"><input type="range" name="max_age" aria-label="Oldest" min="${AGES[0]}" max="${AGES[1]}" value="${e.max_age}"></div></div>
+    <label class="fld rng"><span>Most you can pay <b id="sfpayv"></b></span><div class="dual one" id="sfpay"><input type="range" name="pay" min="0" max="${PAY.length - 1}" value="${e.pay}"></div></label>
+    <label class="ck"><input type="checkbox" name="avail" data-fk="avail"${e.avail ? " checked" : ""}> Only players who could be available</label>
+    <details class="adv"${SC.adv ? " open" : ""}><summary data-fk="adv">Advanced filters${n ? ` <span class="advn">${n} on</span>` : ""}</summary><div class="advb">
+      ${e.avail ? `<fieldset><legend>Could be available because <small>leave empty for any reason</small></legend><div class="chps">${Object.entries(KINDS).map(([v, l]) => chip("kinds", v, l, e.kinds.includes(v))).join("")}</div></fieldset>` : ""}
+      <fieldset><legend>Nationality <small>one or more</small></legend><div class="chps">${e.ccs.map(c => `<button type="button" class="chp on" data-ef="ccs" data-v="${esc(c)}" data-fk="cc${esc(c)}" aria-label="Remove ${esc(NAME[c] || c)}"><span class="fl">${flag(c)}</span> ${esc(NAME[c] || c)} <span aria-hidden="true">×</span></button>`).join("")}<select class="ccsel" name="addcc" data-fk="addcc" aria-label="Add a nationality"><option value="">${e.ccs.length ? "Add another" : "Any nationality"}</option>${cs.map(c => opt(c, NAME[c])).join("")}</select></div></fieldset>
+      <div class="two">${sel("max_rank", "Team now is in", "Any team", [10, 20, 30, 50, 100, 150].map(a => [a, "Valve's top " + a]))}${sel("min_rank", "Team now isn't in", "No limit", [5, 10, 20, 30, 50, 100].map(a => [a, "The top " + a]))}</div>
+      <div class="two">${sel("best_rank", "Has played in", "Any level", [5, 10, 20, 30, 50, 100].map(a => [a, "A top " + a + " team"]))}${sel("min_leave", "Chance of leaving in 6 months", "Any", [25, 50, 75].map(a => [a, "At least " + a + "%"]))}</div>
+      <div class="two">${sel("min_matches", "Ranked matches, last 12 months", "Any", [10, 25, 50, 75, 100].map(a => [a, "At least " + a]))}${sel("min_top", "Of those, against top 30 teams", "Any", [5, 10, 20, 30, 50].map(a => [a, "At least " + a]))}</div>
+      <p class="small">Team ranks and matches come from Valve's rankings. Free agents pass the filters on their team now and their chance of leaving.</p>${n ? `<p><button type="button" class="lnk und" data-ef="clear" data-v="">Clear the advanced filters</button></p>` : ""}</div></details>
+    <div class="two"><label class="fld">Name of the spot<input name="name" maxlength="60" value="${esc(e.named ? e.name : autoName(e))}" placeholder="IGL for 2027" autocomplete="off" data-fk="spn"></label><label class="fld">Decide by (optional)<input type="date" name="decide_by" value="${esc(e.decide_by)}"></label></div>
     <p class="warn" role="alert" id="spotw" hidden></p>
     <p class="acts"><button class="btn pri">${id ? "Save" : "Add the spot"}</button><button type="button" class="btn" data-sc="go" data-v="${id ? "spot:" + esc(id) : "all"}">Cancel</button>${id ? `<button type="button" class="lnk" data-sc="delspot" data-v="${esc(id)}">Delete this spot</button>` : ""}</p></div>
-    <section class="sfr" id="sfits" aria-live="polite"></section></form>`;
+    <section class="sfr" id="sfits"></section></form>`;
+}
+// when few players fit: what one change would open up, the most first
+function easier(e, now) {
+  const O = [], next = (L, v) => { const i = L.indexOf(+v); return i >= 0 && i < L.length - 1 ? L[i + 1] : ""; }, cnt = p => { const d = edNeed({...e, ...p}); return N.reduce((c, n) => c + fitsNeed(n, d), 0); };
+  if (e.all_roles && e.roles.length > 1) O.push(["Any of the roles", {all_roles: false}]);
+  if (+e.max_age < AGES[1]) O.push([`Up to ${+e.max_age + 2 >= AGES[1] ? "any age" : +e.max_age + 2 + " years"}`, {max_age: Math.min(AGES[1], +e.max_age + 2)}]);
+  if (+e.min_age > AGES[0]) O.push(["Younger too", {min_age: AGES[0]}]);
+  if (+e.pay < PAY.length - 1) O.push([PAY[+e.pay + 1] == null ? "Any value" : `Up to ${eurS(PAY[+e.pay + 1])}`, {pay: +e.pay + 1}]);
+  if (e.region !== "") O.push(["Any region", {region: ""}]); if (e.avail) O.push(["Also players who aren't available", {avail: false}]);
+  if (e.avail && e.kinds.length) O.push(["Any reason to be available", {kinds: []}]); if (e.ccs.length) O.push(["Any nationality", {ccs: []}]);
+  if (e.max_rank !== "") { const v = next([10, 20, 30, 50, 100, 150], e.max_rank); O.push([v ? `Team in the top ${v}` : "Any team", {max_rank: v}]); }
+  if (e.min_rank !== "") O.push(["Any top team too", {min_rank: ""}]); if (e.best_rank !== "") { const v = next([5, 10, 20, 30, 50, 100], e.best_rank); O.push([v ? `Has played in a top ${v} team` : "Any earlier level", {best_rank: v}]); }
+  if (e.min_matches !== "") O.push(["Any number of matches", {min_matches: ""}]); if (e.min_top !== "") O.push(["Any number against the top 30", {min_top: ""}]); if (e.min_leave !== "") O.push(["Any chance of leaving", {min_leave: ""}]);
+  return O.map(([l, p]) => [l, p, cnt(p) - now]).filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 4);
 }
 function drawFits() {
   const e = edNow(), d = edNeed(e), el = $("#sfits"); if (!el) return;
-  $("#ragev").textContent = +e.max_age >= AGES[1] ? "Any age" : `${e.max_age} years`; $("#rpayv").textContent = payTxt(e.pay);
-  const L = N.filter(n => fitsNeed(n, d)).sort((a, b) => (a.rank || 999) - (b.rank || 999));
-  el.innerHTML = `<h3>${L.length ? `${L.length} ${L.length === 1 ? "player fits" : "players fit"} now` : "Nobody fits right now"}</h3><ul>${L.slice(0, 10).map(n => `<li><b><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</b><span>${n.status === "free" ? "No team" : esc(n.now) + (n.rank ? ` #${n.rank}` : "")}</span><span>${age(n.birth) || "–"}</span><span>${n.status === "free" ? "No buyout" : esc(valShort(n)) || "–"}</span><span>${avail(n) ? esc(AVK[avail(n).k]) : ""}</span></li>`).join("")}</ul>
-    <p class="small">${L.length > 10 ? `And ${L.length - 10} more. ` : ""}${L.length ? "They show under New fits until someone watches them or says no. " : "You'll see it under What's new when someone does. "}Pros only, not talents. The value is a rough estimate: a player fits when its low end is within what you can pay.${d.max_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
+  const pc = v => (v - AGES[0]) / (AGES[1] - AGES[0]) * 100, rg = $("#sfage"), rp = $("#sfpay");
+  $("#sfagev").textContent = ageTxt(d.min_age, d.max_age); rg.style.setProperty("--a", pc(+e.min_age) + "%"); rg.style.setProperty("--b", pc(+e.max_age) + "%"); rg.classList.toggle("hi", +e.min_age > 26);
+  $("#sfpayv").textContent = payTxt(e.pay); rp.style.setProperty("--a", "0%"); rp.style.setProperty("--b", e.pay / (PAY.length - 1) * 100 + "%");
+  const L = N.filter(n => fitsNeed(n, d)).sort((a, b) => (a.rank || 999) - (b.rank || 999) || a.best - b.best), c = L.length, sh = SC.fitAll ? L.slice(0, 200) : L.slice(0, 10), any = d.roles.length ? N.filter(n => !roleKeys(n).some(r => VROLE[r]) && fitsNeed(n, {...d, roles: []})).length : 0;
+  SC.ease = c < 12 ? easier(e, c) : [];
+  el.innerHTML = `<h3 aria-live="polite">${c ? `${c} ${c === 1 ? "player fits" : "players fit"} now` : "Nobody fits right now"}</h3>${SC.ease.length ? `<div class="ease"><p>${c ? "To see more:" : "One change that helps:"}</p><div class="chps">${SC.ease.map((x, i) => `<button type="button" class="chp" data-ef="ease" data-v="${i}">${esc(x[0])} <b>+${x[2]}</b></button>`).join("")}</div></div>` : ""}
+    <ul>${sh.map(n => `<li><span class="sfp"><b><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</b><small>${esc(roleTxt(n.roles) || "Role not known")}</small></span><span>${n.status === "free" ? "No team" : esc(n.now) + (n.rank ? ` #${n.rank}` : "")}</span><span>${age(n.birth) || "–"}</span><span>${n.status === "free" ? "No buyout" : esc(valShort(n)) || "–"}</span><span>${avail(n) ? esc(AVK[avail(n).k]) : "On a team"}</span></li>`).join("")}</ul>
+    ${c > 10 ? `<p><button type="button" class="btn sm" data-ef="fitall" data-v="">${SC.fitAll ? "Show the first 10" : `Show all ${c}`}</button></p>` : ""}
+    <p class="small">${c ? "They show under New fits until someone watches them or says no. " : "You'll see it under What's new when someone does. "}Pros only, not talents. A player fits when the low end of the rough value is within what you can pay.${any ? ` ${any} more would fit, but Liquipedia doesn't say their role.` : ""}${d.max_age != null || d.min_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
 }
+function edPick(f, v) {   // the buttons in the form
+  const e = edNow(), flip = L => L.includes(v) ? L.filter(x => x !== v) : [...L, v];
+  if (f === "fitall") { SC.fitAll = !SC.fitAll; drawFits(); return; }
+  if (f === "roles" || f === "kinds" || f === "ccs") e[f] = flip(e[f]); else if (f === "region") e.region = v; else if (f === "all_roles") e.all_roles = !!v;
+  else if (f === "clear") { for (const k of ADVN) e[k] = ""; e.kinds = []; e.ccs = []; } else if (f === "ease") Object.assign(e, (SC.ease[+v] || [])[1]);
+  renderShortlist();
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-ef]"); if (b) edPick(b.dataset.ef, b.dataset.v); });
+document.addEventListener("click", ev => { const m = ev.target.closest("details.adv>summary"); if (m) SC.adv = !m.parentNode.open; });   // at the click, so a redraw right after keeps it
 document.addEventListener("input", ev => {
   const f = ev.target.closest && ev.target.closest(".spotf"); if (!f) return;
-  const e = edNow(), n = ev.target.name; e[n] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.value;
-  if (n === "name") e.named = !!e.name.trim(); if (n === "role" && !e.named) { e.name = VROLE[e.role] || "Player"; f.elements.name.value = e.name; }
-  drawFits();
+  const e = edNow(), t = ev.target, n = t.name;
+  if (n === "addcc") { if (t.value) { e.ccs = [...e.ccs, t.value]; renderShortlist(); } return; }
+  e[n] = t.type === "checkbox" ? t.checked : t.value;
+  if (n === "name") e.named = !!e.name.trim();
+  if (n === "min_age" && +e.min_age > +e.max_age) { e.max_age = e.min_age; f.elements.max_age.value = e.max_age; } if (n === "max_age" && +e.max_age < +e.min_age) { e.min_age = e.max_age; f.elements.min_age.value = e.min_age; }
+  if (n === "avail" || ADVN.includes(n)) renderShortlist(); else drawFits();
 });
 
 function renderCompare() {
@@ -3622,7 +3696,7 @@ ACC = (() => {
         all(() => sb.from("tracked_players").select("player_key,nick,stage,spot_id,owner_id,added_by,added_at").eq("team_id", t.id).order("added_at").order("player_key")),
         all(() => sb.from("player_notes").select("id,player_key,author_id,body,verdict,based_on,only_me,created_at").eq("team_id", t.id).order("created_at").order("id")),
         all(() => sb.from("asks").select("id,player_key,nick,from_id,to_id,created_at,done_at").eq("team_id", t.id).order("created_at").order("id")),
-        must(sb.from("needs").select("id,name,role,region,max_age,max_value,max_rank,avail,decide_by,created_by,created_at").eq("team_id", t.id).order("created_at"))]);
+        must(sb.from("needs").select("id,name,roles,all_roles,region,min_age,max_age,ccs,max_value,max_rank,min_rank,best_rank,min_matches,min_top,min_leave,avail,kinds,decide_by,created_by,created_at").eq("team_id", t.id).order("created_at"))]);
       const ft = nd.length ? await all(() => sb.from("need_matches").select("need_id,player_key,nick,fresh,hidden,first_seen").in("need_id", nd.map(x => x.id)).order("need_id").order("player_key")) : [];
       if (seq !== n || pending) return;   // another list was opened, or something was changed meanwhile
       SL = pl.map(p => ({k: p.player_key, t: p.added_at.slice(0, 10), by: p.added_by, s: {nick: p.nick}, st: okStage(p.stage), sp: p.spot_id, ow: p.owner_id}));
@@ -3710,7 +3784,7 @@ ACC = (() => {
     h += `<ol class="slog">${sh.map(x => `<li>${x.news ? NEWSI : ava(nameOf(x.id))}<div><p class="lh">${x.h}, ${esc(ago(x.at))}${x.l || ""}</p>${x.b ? `<p>${esc(x.b)}</p>` : ""}${x.s ? `<p class="small">${x.s}</p>` : ""}${x.x || ""}</div></li>`).join("")}</ol>${H.length > 8 ? `<p class="slm"><button type="button" class="btn sm" data-sc="logall">${SC.log ? "Show the latest" : `Show all ${H.length}`}</button></p>` : ""}${!H.length ? `<p class="slog small">Nothing written about ${esc(it.nick)} yet.</p>` : ""}`;
     if (listErr) h += `<p class="warn in" role="alert">${esc(listErr)}</p>`;
     if (!ed) return h + `<p class="say small">You can read this workspace, but not change it.</p>`;
-    return h + `<div class="say" data-say="${esc(k)}"><label for="say1">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say1" data-cd="t" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
+    return h + `<div class="say" data-say="${esc(k)}"><label for="say${++sayN}">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say${sayN}" data-cd="t" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
       <div class="vrow" role="group" aria-label="Verdict"><span class="small">Verdict</span>${Object.entries(VERD).map(([v, l]) => `<button type="button" class="btn sm" data-cv="${v}" aria-pressed="${d.v === v}">${l}</button>`).join("")}</div>
       <label class="fld bsd"${d.v ? "" : " hidden"}>Based on<input data-cd="b" maxlength="200" value="${esc(d.b || "")}" placeholder="For example 4 demos on Nuke and Mirage" autocomplete="off"></label>
       <div class="prow2">${t.personal ? `<span class="small">Only you can see it</span>` : `<label class="fld in">Seen by<select data-cd="o">${opt("", t.name, !d.o)}${opt("1", "Only me", d.o)}</select></label>`}<button type="button" class="btn pri" data-post="${esc(k)}">Post</button></div></div>`;
