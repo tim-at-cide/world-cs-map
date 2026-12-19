@@ -18,7 +18,8 @@ What it collects
             ADR in losses, recent trend, kills and multi-kills per round, activity. Only
             the figures are kept; dropped after 60 days without a refresh
   detail    for the top DETAIL_TOP of them by typical ADR: opening duels, clutches,
-            utility and AWP share from their last DETAIL_N matches, one call per match
+            utility and AWP share from about their last DETAIL_N matches, one call per match.
+            A match is fetched once: sums of ten are kept, and only new matches are added
 
 Modes
   sample  one call of each kind; prints the field names and what the parser reads,
@@ -32,10 +33,10 @@ Modes
 Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
-  MAX_REQUESTS     calls per run (default 11000)
+  MAX_REQUESTS     calls per run (default 20000)
   GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
   DETAIL_TOP       talents who get single-match details (default 3000)
-  DETAIL_N         ... from this many of their latest matches (default 10)
+  DETAIL_N         ... from this many of their latest matches (default 50)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   DETAILS_DAYS     the same for talents' lifetime stats and for talents who don't play now (default 28)
   REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
@@ -49,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import heapq
 import json
 import os
 import re
@@ -78,10 +80,12 @@ def _int_env(name: str, default: int) -> int:
 
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
-MAX_REQUESTS = _int_env("MAX_REQUESTS", 11000)
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 20000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 3000)   # talents a run who get single-match details
-DETAIL_N = _int_env("DETAIL_N", 10)        # ... of their last this many matches (one call each)
+DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
+RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
+CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (map/privacy.html states this number)
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 DETAILS_DAYS = float(os.environ.get("DETAILS_DAYS", "28") or 28)
@@ -320,26 +324,35 @@ def parse_form(o: dict | None) -> dict:
     }
 
 
-def parse_detail(pid: str, matches: list) -> dict:
-    """Opening duels, clutches, utility and AWP from single-match stats
-    (/matches/{id}/stats, one call per match; fields confirmed 18 Dec 2026).
-    Only these sums are kept, never the matches."""
-    t = Counter()
-    for m in matches:
-        for rd in (m or {}).get("rounds") or []:
-            for tm in rd.get("teams") or []:
-                for pl in tm.get("players") or []:
-                    if pl.get("player_id") != pid:
-                        continue
-                    st = pl.get("player_stats") or {}
-                    t["maps"] += 1
-                    t["rounds"] += num((rd.get("round_stats") or {}).get("Rounds")) or 0
-                    for k in ("Kills", "Entry Count", "Entry Wins", "1v1Count", "1v1Wins", "1v2Count", "1v2Wins",
-                              "Utility Damage", "Enemies Flashed", "Flash Count", "Flash Successes", "Sniper Kills"):
-                        t[k] += num(st.get(k)) or 0
+DETAIL_SUMS = ("Kills", "Entry Count", "Entry Wins", "1v1Count", "1v1Wins", "1v2Count", "1v2Wins",
+               "Utility Damage", "Enemies Flashed", "Flash Count", "Flash Successes", "Sniper Kills")
+
+
+def match_sums(m: dict | None, pids) -> dict:
+    """What the wanted players did in one match (/matches/{id}/stats, fields confirmed
+    18 Dec 2026): {player: [maps, rounds, *DETAIL_SUMS]}. The match itself isn't kept."""
+    out = {}
+    for rd in (m or {}).get("rounds") or []:
+        for tm in rd.get("teams") or []:
+            for pl in tm.get("players") or []:
+                if pl.get("player_id") not in pids:
+                    continue
+                st = pl.get("player_stats") or {}
+                row = [1, num((rd.get("round_stats") or {}).get("Rounds")) or 0] + [num(st.get(k)) or 0 for k in DETAIL_SUMS]
+                out[pl["player_id"]] = add_up([out.get(pl["player_id"]), row])
+    return out
+
+
+def add_up(rows: list) -> list:
+    return [sum(x) for x in zip(*(r for r in rows if r))] or [0] * (2 + len(DETAIL_SUMS))
+
+
+def sum_detail(chunks: list) -> dict:
+    """The figures shown, from the sums of a player's matches. Only sums are kept, never the matches."""
+    t = dict(zip(("maps", "rounds") + DETAIL_SUMS, add_up([c["s"] for c in chunks])))
     r, pct = t["rounds"], lambda a, b: round(100 * a / b) if b else None
     if not t["maps"] or not r:
-        return {"maps": 0, "t": TODAY}
+        return {"maps": 0, "t": TODAY, "c": chunks}
     cn = t["1v1Count"] + t["1v2Count"]
     return {
         "maps": t["maps"], "rounds": r,
@@ -350,7 +363,7 @@ def parse_detail(pid: str, matches: list) -> dict:
         "ef": round(t["Enemies Flashed"] / r, 2),                  # enemies flashed per round
         "fs": pct(t["Flash Successes"], t["Flash Count"]),         # flashes that blinded someone %
         "awp": pct(t["Sniper Kills"], t["Kills"]),                 # share of kills with a sniper %
-        "t": TODAY,
+        "t": TODAY, "c": chunks,
     }
 
 
@@ -595,11 +608,11 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None else 0
 
-        def form_due(pid):   # also when the figures are from before K/D or consistency was kept (18 Dec 2026)
+        def form_due(pid):   # also when the figures are from before 19 Dec 2026, with too few match ids
             f = form.get(pid) or {}
             if f and not f.get("n"):                  # hadn't played for a while: look again now and then
                 return stale(f.get("t"), DETAILS_DAYS)
-            return stale(f.get("t")) or bool(f.get("n") and ("kd" not in f or "cv" not in f))
+            return stale(f.get("t")) or bool(f.get("n") and "last" not in f)
 
         cands = []
         for pid, rk_elo in ranked.items():
@@ -634,26 +647,43 @@ def run_full(client: Client) -> dict:
             del form[pid]
         flush()
 
-        # 4b. Single-match details (18 Dec 2026, Tim: last 10 matches; top 300 talents then, 3,000
-        # since 19 Dec): those who have never had any first, then the
-        # talents with the best recent form (typical ADR, 20+ matches, 5+ in the last 30
-        # days), one call per match. A match two of them played is fetched once.
+        # 4b. Single-match details (18 Dec 2026: last 10 matches of the top 300 talents; since 19 Dec
+        # the last 50 of the top 3,000): the talents with the best recent form (typical ADR, 20+
+        # matches, 5+ in the last 30 days), one call per match. Each match is fetched once and
+        # added to what's kept, so the long window costs no more a week than a short one. Newest
+        # first, ten at a time, and those with the fewest matches so far always go first, so
+        # everyone has ten before anyone gets twenty. A match two of them played is one call.
         top = sorted((p for p, f in form.items() if (f.get("n") or 0) >= 20 and (f.get("n30") or 0) >= 5 and f.get("ids")),
                      key=lambda p: -(form[p].get("adr") or 0))[:DETAIL_TOP]
-        got = {}
-        for pid in sorted(top, key=lambda p: p in detail):
-            if not stale((detail.get(pid) or {}).get("t")):
-                continue
-            ms = []
-            for mid in form[pid]["ids"][:DETAIL_N]:
+        want, got, todo = set(top), {}, []
+
+        def missing(pid):
+            """(matches of the last DETAIL_N already counted, the ones that aren't, newest first)"""
+            ids = form[pid]["ids"][:DETAIL_N]
+            have = {i for c in (detail.get(pid) or {}).get("c") or [] for i in c["ids"]}
+            return sum(i in have for i in ids), [i for i in ids if i not in have]
+
+        for rank, pid in enumerate(top):
+            have, new = missing(pid)
+            if new:
+                heapq.heappush(todo, (have // CHUNK, rank, pid))
+        cap = getattr(client, "max_requests", None)
+        while todo and not (cap and client.calls >= cap - RESERVE):
+            _, rank, pid = heapq.heappop(todo)
+            new = missing(pid)[1][:CHUNK]
+            for mid in new:
                 if mid not in got:
-                    got[mid] = client.get(f"/matches/{mid}/stats")
-                ms.append(got[mid])
-            detail[pid] = parse_detail(pid, ms)
+                    got[mid] = match_sums(client.get(f"/matches/{mid}/stats"), want)
+            last = set(form[pid]["ids"][:DETAIL_N])
+            chunks = [c for c in (detail.get(pid) or {}).get("c") or [] if last & set(c["ids"])]
+            detail[pid] = sum_detail(chunks + [{"ids": new, "s": add_up([got[m].get(pid) for m in new])}])
             done["talent details"] += 1
-            if done["talent details"] % 50 == 0:
+            have, new = missing(pid)
+            if new:
+                heapq.heappush(todo, (have // CHUNK, rank, pid))
+            if done["talent details"] % 300 == 0:
                 flush()
-                print(f"  {done['talent details']} talent details so far ({client.calls} calls)", flush=True)
+                print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)
         got.clear()
         for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff or p in map_pids]:
             del detail[pid]

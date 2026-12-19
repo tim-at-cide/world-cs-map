@@ -11,10 +11,10 @@ on:
       max_calls:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
-        default: "11000"
-  # Every night since 19 Dec 2026 (Tim: more FACEIT stats for talents), weekly before that. Same
-  # size per run as before (FACEIT allows 20 calls a second, this makes 4), so a full round of
-  # every talent takes a few nights, and after that a night only does what's due.
+        default: "20000"
+  # Every night since 19 Dec 2026 (Tim: more FACEIT stats for talents), weekly before that. FACEIT
+  # allows 20 calls a second, this makes 4. At most 20,000 a night (about an hour and a half);
+  # after the first week or two, when everyone has their 50 matches, only what's due.
   # First turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
   # A night run only fetches and keeps the data in the cache. The morning's Liquipedia and Valve
   # runs restore it and rebuild the map, so there's no extra commit a day.
@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 # one FACEIT run at a time. Not in the queue of the Liquipedia and Valve runs: a waiting run there
-# is dropped when another one lines up, and this one can take an hour. When started by hand it
+# is dropped when another one lines up, and this one can take an hour and a half. When started by hand it
 # pushes, and rebases first
 concurrency:
   group: faceit
@@ -34,7 +34,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       # Check out the branch as it is now: a run that waited in the data-update queue
       # would otherwise start from the commit that was current when it was triggered
@@ -64,7 +64,7 @@ jobs:
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.25"
-          MAX_REQUESTS: ${{ inputs.max_calls || '11000' }}
+          MAX_REQUESTS: ${{ inputs.max_calls || '20000' }}
         run: python scripts/fetch_faceit.py --mode "${{ inputs.mode || 'full' }}"
 
       - name: Keep FACEIT data in the Actions cache
