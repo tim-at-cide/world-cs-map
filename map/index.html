@@ -482,7 +482,7 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .cert.high{color:var(--ink);border-color:var(--ink)}.cert.medium{color:var(--ink)}.cert.low{border-style:dashed}
 .certkey{margin:-4px 0 18px;max-width:60em}
 .findnav[hidden]{display:none}
-.findnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:14px;padding-bottom:0}
+.findnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:14px;padding-bottom:12px}
 .findnav .small{margin:0}
 .seg2{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg2 button{font:600 15px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:8px 14px;min-height:38px;cursor:pointer}
@@ -529,6 +529,19 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
 .say>.small{margin:8px 0 0}.say .lnk{padding:0;font-size:inherit}.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:9px 0 0}.vrow .small{margin:0 2px 0 0}.vrow .btn{background:var(--bg)}.vrow .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.bsd{margin:9px 0 0}.say .fld[hidden]{display:none}.prow2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
 .btn.pri{background:light-dark(#cf3813,#c93a16);border-color:light-dark(#cf3813,#c93a16);color:#fff}.sprm{margin:0;padding:8px 22px 14px}.sprm .lnk{font-size:13.5px;font-weight:600;color:var(--mut);padding:8px 0}
 .warn.in,.small.in{margin:0 0 14px}.spanel .warn.in{margin:0 22px 12px}
+/* scout reports: the menu at ☆, where ☆ saves, the reports a player is in */
+.pickm{position:fixed;z-index:45;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;background:var(--pop);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.24);outline:0}.pickm[hidden]{display:none}
+.pkh{display:flex;justify-content:space-between;gap:10px;padding:14px 8px 10px 16px}.pkh p{margin:0}.pkh b{display:block;font-size:17px;overflow-wrap:anywhere}.pkh small{color:var(--mut);font-size:13.5px}.pkh .x{flex:none;width:42px;height:42px;margin:-8px 0 0;font-size:22px;color:var(--mut);background:none;border:0;cursor:pointer}
+.pickm fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 16px 14px;min-width:0}.pickm legend{float:left;width:100%;padding:0;margin:0 0 4px;font-size:13.5px;font-weight:700;color:var(--mut)}.pickm legend+*{clear:both}
+.pkl{max-height:236px;overflow:auto;margin:0 -8px}.pkl .ck{padding:4px 8px;border-radius:9px}.pkl .ck:hover{background:var(--land)}.pkl .ck span{flex:1;font-weight:600;overflow-wrap:anywhere}.pkl small{color:var(--mut);font-size:13.5px;font-variant-numeric:tabular-nums}.ck input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:light-dark(#cf3813,#e2542e)}
+.pkn{display:flex;gap:8px;margin:8px 0 0}.pkn input{flex:1;min-width:0;font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:42px}.pkn .btn{min-height:42px}
+.pkf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 16px 14px}.pkf .fld{flex:1;max-width:160px}.pkf .lnk{font-size:14px;font-weight:600;color:var(--mut);padding:11px 0;text-align:right;overflow-wrap:anywhere}
+.saveto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;font-size:14.5px;color:var(--mut)}.saveto[hidden]{display:none}.saveto label{display:flex;align-items:center;gap:8px;white-space:nowrap}.saveto select{font:650 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;max-width:17em;min-width:0;text-overflow:ellipsis}.saveto.on select{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.rbox{grid-column:1/-1}.rbox .chps{gap:6px}.rch{display:inline-flex;align-items:center;max-width:100%;border:1px solid light-dark(#cfccc4,#3a3f46);border-radius:99px}.rch button{font:600 14px/1.25 "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:8px 2px 8px 13px;min-height:38px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.rch button:hover{color:var(--acc)}.rch .x{flex:none;width:34px;padding:0;text-align:center;font-size:17px;color:var(--mut)}.rch button:only-child{padding-right:13px}.chp2{font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px dashed light-dark(#b9b5ab,#4a5058);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}.chp2:hover{border-color:var(--ink)}
+.pnm small.inr{font-size:13px;font-weight:600;color:var(--ink);opacity:.82}
+.radd{position:relative;max-width:420px;margin:0 0 18px}.radd input{width:100%;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:9px 18px;min-height:44px}
+.spotf.one{grid-template-columns:minmax(0,560px)}.sfl textarea{font:500 15.5px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;resize:vertical}.sfl .half{max-width:240px}.ck.sug{align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:13px 16px}.ck.sug b{display:block}.ck.sug small{color:var(--mut);font-size:14px}.ck.sug input{margin-top:2px}
+@media(max-width:700px){.pickm{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:82dvh;border-radius:18px 18px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}.saveto{margin:4px 0 0;flex:1 1 100%}.saveto label{flex:1 1 200px;min-width:0}.saveto select{flex:1;max-width:none}}
 /* what's new, lineups, your page */
 .nrow{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:4px 10px;border-bottom:1px solid var(--line)}.nrow.m4{grid-template-columns:minmax(0,8.5em) 6em minmax(0,1fr) auto}.nrow.on{background:var(--land)}.nrow.nw{box-shadow:inset 3px 0 0 var(--acc)}.nrow.al{grid-template-columns:minmax(0,1fr) auto;padding:11px 10px}
 .npick{font:inherit;color:inherit;background:none;border:0;padding:8px 0;min-height:42px;text-align:left;cursor:pointer;overflow-wrap:anywhere}.npick:hover{color:var(--acc)}.nrow>div{overflow-wrap:anywhere;padding:8px 0}.nrow>div p{margin:0 0 3px}.nrow>small{color:var(--mut);font-size:13.5px;text-align:right}.nrow>small .lnk{display:block;margin-left:auto;font-size:13.5px;color:var(--mut);padding:2px 0}.nrow a,.nrow div small{color:var(--mut);font-size:13.5px}
@@ -542,7 +555,7 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
 .dual input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;z-index:1}.dual.hi input:first-child{z-index:2}.dual input::-webkit-slider-runnable-track{height:34px;background:none}.dual input::-moz-range-track{height:34px;background:none}
 .dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:5px;border-radius:99px;background:var(--bg);border:2.5px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:grab}.dual input::-moz-range-thumb{pointer-events:auto;width:19px;height:19px;border-radius:99px;background:var(--bg);border:2.5px solid var(--acc);cursor:grab}.dual.one input{pointer-events:auto;cursor:pointer}.dual input:focus-visible{outline:0}.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}.dual input:focus-visible::-moz-range-thumb{outline:2px solid var(--ink);outline-offset:2px}
 details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:6px 16px;font-weight:700;cursor:pointer}details.adv>summary::-webkit-details-marker{display:none}details.adv>summary::after{content:"";width:8px;height:8px;margin:-4px 3px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}details.adv[open]>summary::after{transform:rotate(225deg);margin-top:4px}.advn{font-size:13px;font-weight:700;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px}.advb{display:grid;gap:18px;padding:6px 16px 16px}.advb p{margin:0}
-.fld select,.snav select,.wsp select,.pplr select,.ccsel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}.fld select,.snav select,.wsp select,.setg .pplr select{padding-right:36px}
+.fld select,.snav select,.wsp select,.pplr select,.saveto select,.ccsel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}.fld select,.snav select,.wsp select,.saveto select,.setg .pplr select{padding-right:36px}
 @media(min-width:1000px){.sfr{position:sticky;top:18px;align-self:start;max-height:calc(100dvh - 36px);overflow:auto}}.sfr h3{margin:0 0 10px;font:800 20px "Archivo",sans-serif;font-stretch:108%}.ease{background:light-dark(#faf9f6,#15181c);border-radius:12px;padding:12px 14px;margin:0 0 10px}.ease p{margin:0 0 8px;font-size:14px;color:var(--mut)}.ease .chp{min-height:38px;padding:6px 13px;font-size:14px}
 .sfr li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.4fr) 2em minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.sfr li small{display:block;color:var(--mut);font-size:13px}.sfr li>span:last-child{color:var(--mut)}.sfr .small{margin:12px 0 0}
 .meg{display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px 48px;align-items:start;padding-top:10px}.mepage .meg h2{margin:14px 0 2px;font:800 28px/1.15 "Archivo",sans-serif;font-stretch:112%;overflow-wrap:anywhere}.mepage aside{height:auto;overflow:visible;padding:0;border:0;box-shadow:none}.mepage aside h3{margin:30px 0 4px;font:700 14px "Archivo",sans-serif;color:var(--mut)}.mepage .grp{margin-bottom:34px}.mepage .grp>h3{font-size:17px;padding:0 0 8px}.mepage .nrow{padding-left:0;padding-right:0}.mepage .empty2{margin-left:0}.mepage .gact{margin:-22px 0 34px}
@@ -561,7 +574,7 @@ details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{
   .slist .sc.side{grid-template-columns:minmax(0,1fr)}.sc.open .smain{display:none}.sc:not(.open) .spanel{display:none}.sc .spanel{border:0}.sc .say{position:static}.sback{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--mut)}.sphd{padding-top:10px}.sphd,.spset,.sfacts,.tally,.slog,.say,.sprm{padding-left:16px;padding-right:16px}.askd,.slm{margin-left:16px;margin-right:16px}
   .sc:not(.shared) .shd h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.sc:not(.shared) .shd p{margin-top:0}   /* the menu above says it */
   .smain{padding:12px 16px 40px}.snav>*{flex:1 1 100%}.snav select{width:100%}
-  .ppick{grid-template-columns:minmax(0,1fr);min-height:60px}.ppick:has(.sig:not(:empty)) small{display:none}.prow,.grp>h3{padding-left:2px;padding-right:2px}.pow{width:auto;max-width:5.5em}.vds{min-width:0}.vd{width:24px;height:24px}.grp>h3 small{display:none}
+  .ppick{grid-template-columns:minmax(0,1fr);min-height:60px}.ppick:has(.sig:not(:empty)) small:not(.inr){display:none}.prow,.grp>h3{padding-left:2px;padding-right:2px}.pow{width:auto;max-width:5.5em}.vds{min-width:0}.vd{width:24px;height:24px}.grp>h3 small{display:none}
   .nrow,.nrow.m4{grid-template-columns:minmax(0,1fr) auto;padding:6px 2px}.nrow>.npick{grid-column:1;min-height:38px;padding:6px 0}.nrow.m4>.mb{grid-column:2;grid-row:1;align-self:center}.nrow>div,.nrow>small{grid-column:1/-1;text-align:left;padding:0 0 4px}.nrow.al>small{grid-column:1/-1}.nrow>small .lnk{margin:0}
   .nrow.nw{padding-left:12px}.sfr li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sfr li>span:nth-child(3){display:none}.sfl .chp{padding:8px 13px}.sfl .two{gap:12px}
   .toast{left:12px;right:12px;bottom:12px;width:auto;max-width:none;transform:translateY(14px)}.toast.on{transform:none}.toast .fld{flex:1 1 40%}.toast .fld select{max-width:none}.mbox{right:auto;left:0}
@@ -816,13 +829,14 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
     <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a five from scratch and get candidates for each slot, ranked by team level, role, chemistry and region.</span><i>Build a team →</i></button>
-    <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>The spots you need to fill, who fits, and how far you've got with each player. On your own or with your team.</span><i>Open scouting →</i></button>
+    <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Build scout reports, fill them with pros and talents, and keep notes and verdicts on each player. On your own or with your team.</span><i>Open scouting →</i></button>
   </div>
 </section>
 <nav class="band findnav" id="findnav" hidden aria-label="Players">
   <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Players</h2></div></div>
   <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="upcoming" aria-pressed="false">Talents</button></div>
   <p class="small" id="findtip"></p>
+  <div class="saveto" id="saveto" hidden></div>
 </nav>
 <section class="band plist" id="players" hidden aria-label="All players">
   <div class="pfilters">
@@ -839,7 +853,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
   <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button></div>
-  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats).</p></details>
+  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting, where you can put them in a scout report, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats).</p></details>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talents">
   <div class="pfilters">
@@ -1964,7 +1978,7 @@ function setView(v, url) {
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
   $("#findnav").hidden = !FINDV.includes(v);
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
-  if (FINDV.includes(v)) $("#findtip").textContent = FINDTIP[v];
+  if (FINDV.includes(v)) { $("#findtip").textContent = FINDTIP[v]; if (ACC) drawSaveTo(); } closePick();
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
   // every page has its own address, so refresh, Back and a copied link land where you were
   if (url !== false && v !== "profile" && v !== "teamprof") {
@@ -2477,7 +2491,7 @@ function renderBuilder() {
 
 // ================= Scouting: a list of players with a stage each, in this browser or in a workspace (ACC, at the end) =================
 // Signed out, the list is kept under the old storage key pp-shortlist so earlier lists carry over. Each entry: k key, t date added,
-// s radar snapshot, st stage, and in a workspace also sp spot (a row in needs), ow who's on it, by who added it.
+// s radar snapshot, st stage, and in a workspace also rp the scout reports (rows in needs), ow who's on it, by who added it.
 // The labels of 14 Dec 2026 became stages on 19 Dec 2026 (Tim). A list can be shared as a link, like a team: see scoutLink().
 let SL = [], NOTES = {}, ACC = null;   // ACC: accounts and workspaces; while a workspace is open (ACC.team), SL is its list
 const inTeam = () => !!(ACC && ACC.team);
@@ -2495,9 +2509,16 @@ const slGet = k => SL.find(x => x.k === k), slHas = k => !!slGet(k);
 function updTabs() { const b = $(".views [data-view=scouting]"), n = ACC ? ACC.unread() : 0; if (b) b.innerHTML = `Scouting${n ? ` <span class="ubadge" aria-label="${n} new">${n > 99 ? "99+" : n}</span>` : ""}`; if (D) updHome(); }
 const canEdit = () => !inTeam() || ACC.canEdit();
 const listName = () => inTeam() ? ACC.listName() : "your list";
-const starLabel = (on, wide) => wide ? (on ? "★ Saved" : `☆ Save to ${inTeam() ? (ACC.team.personal ? "your private list" : ACC.team.name) : "your list"}`) : on ? "★" : "☆";
-const starTip = (on, nick) => `${on ? "Remove" : "Save"} ${nick} ${on ? "from" : "to"} ${listName()}`;
-const starBtn = (k, nick, wide) => { const on = slHas(k); return `<button type="button" class="${wide ? "btn pri" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${esc(starTip(on, nick))}" title="${esc(starTip(on, nick))}">${esc(starLabel(on, wide))}</button>`; };
+// scout reports (19 Dec 2026, Tim: "a pool with all scouted players but also connected to a specific scout report"): a player can be in several.
+// SC_TO is the one that ☆ saves straight into while you look around, chosen over the lists under Players
+let SC_TO = "";
+const repOf = id => inTeam() ? ACC.needs.find(n => n.id === id) || null : null, repTo = () => canEdit() ? repOf(SC_TO) : null;
+const inRep = (k, id) => ((slGet(k) || {}).rp || []).includes(id), repsOf = k => inTeam() ? ACC.needs.filter(n => inRep(k, n.id)) : [];
+const repN = id => SL.reduce((c, x) => c + (x.rp || []).includes(id), 0);
+const starOn = (k, wide) => { const r = !wide && repTo(); return r ? inRep(k, r.id) : slHas(k); };
+const starLabel = (on, wide, k) => { if (!wide) return on ? "★" : "☆"; if (!inTeam()) return on ? "★ Saved" : "☆ Save to your list"; const L = on ? repsOf(k) : []; return !on ? "☆ Add to a scout report" : L.length > 1 ? `★ In ${L.length} scout reports` : L.length ? `★ In ${L[0].name}` : "★ Saved, in no report"; };
+const starTip = (on, nick, k) => { const r = repTo(); return !inTeam() ? `${on ? "Remove" : "Save"} ${nick} ${on ? "from" : "to"} your list` : on ? `${nick} is saved. Choose scout reports` : r ? `Add ${nick} to ${r.name}` : `Save ${nick} and choose a scout report`; };
+const starBtn = (k, nick, wide) => { const on = starOn(k, wide); return `<button type="button" class="${wide ? "btn pri" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${esc(starTip(on, nick, k))}" title="${esc(starTip(on, nick, k))}">${esc(starLabel(on, wide, k))}</button>`; };
 // a talent-radar player outside the map is kept with what the radar showed when starred
 const radarRow = k => k.startsWith("fc:") && R ? rAll.find(x => "fc:" + x.pid === k) || null : null;
 function snapOf(k) {
@@ -2507,16 +2528,33 @@ function snapOf(k) {
 const slSnap = k => (slGet(k) || {}).s || null;
 const nickOf = k => KEY.get(k)?.nick || radarRow(k)?.nick || slSnap(k)?.nick || OUTN.get(k)?.nick || (ACC && ACC.nick(k)) || k;
 function redrawStars(k) {
-  const on = slHas(k), nick = nickOf(k);
-  document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`).forEach(b => { b.setAttribute("aria-pressed", on); b.textContent = starLabel(on, b.dataset.wide); b.title = starTip(on, nick); b.setAttribute("aria-label", starTip(on, nick)); });
+  const nick = nickOf(k);
+  document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`).forEach(b => { const w = b.dataset.wide, on = starOn(k, w), t = starTip(on, nick, k), l = starLabel(on, w, k); if (b.closest("#toast") || (b.textContent === l && b.title === t)) return; b.setAttribute("aria-pressed", on); b.textContent = l; b.title = t; b.setAttribute("aria-label", t); });
 }
+const redrawAllStars = () => { for (const k of new Set([...document.querySelectorAll("[data-star]")].map(b => b.dataset.star))) redrawStars(k); };
 function redrawList() { const v = document.body.dataset.view; if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); }
 function addOne(k, more) {
   if (slHas(k)) return;
-  SL.push({k, t: new Date().toISOString().slice(0, 10), st: "watching", s: snapOf(k) || (KEY.has(k) ? null : {nick: nickOf(k)}), ...(inTeam() ? {by: ACC.me, sp: ACC.spotFor(k)} : {}), ...more});
+  SL.push({k, t: new Date().toISOString().slice(0, 10), st: "watching", s: snapOf(k) || (KEY.has(k) ? null : {nick: nickOf(k)}), ...(inTeam() ? {by: ACC.me, rp: []} : {}), ...more});
 }
+function putIn(k, id, more) { addOne(k, more); const x = slGet(k); if (!x.rp.includes(id)) x.rp = [...x.rp, id]; }
+function takeOut(k, id) { const x = slGet(k); if (x && x.rp) x.rp = x.rp.filter(i => i !== id); }
+const noEdit = () => toast(`<span>You can read ${esc(ACC.team.name)}, but not change it. Switch to your private workspace to save players there.</span>`);
+// ☆: straight into the report you're filling, else saved with a menu to choose reports. ★ opens the same menu
+function starClick(b, k) {
+  if (!canEdit()) return noEdit();
+  if (!inTeam() || b.closest("#toast")) return toggleStar(k);
+  const r = repTo(), w = b.dataset.wide;
+  if (r && !w && !inRep(k, r.id)) {
+    const had = slHas(k); putIn(k, r.id); saveSL(); redrawStars(k); redrawList();
+    toast(`<span><b>${esc(nickOf(k))} added to ${esc(r.name)}</b><small>${esc(nOf(repN(r.id), "player"))} in it now</small></span><button type="button" class="lnk" data-sc="unput">Undo</button>`, {k, id: r.id, had}); return;
+  }
+  const fresh = !slHas(k); if (fresh) { if (r) putIn(k, r.id); else addOne(k); saveSL(); redrawStars(k); redrawList(); }
+  openPick(k, b, fresh);
+}
+const nOf = (n, one) => `${n} ${n === 1 ? one : one + "s"}`;
 function toggleStar(k) {
-  if (!canEdit()) { toast(`<span>You can read ${esc(ACC.team.name)}, but not change it. Switch to your private workspace to save players there.</span>`); return; }
+  if (!canEdit()) return noEdit();
   const was = slGet(k);
   if (was) SL.splice(SL.indexOf(was), 1); else addOne(k);
   saveSL(); redrawStars(k); redrawList();
@@ -2529,11 +2567,10 @@ function toast(html, o = {}) { toastO = o; toastEl.innerHTML = html; toastEl.cla
 function untoast() { clearTimeout(toastT); if (toastEl.matches(":hover,:focus-within")) { toastT = setTimeout(untoast, 2500); return; } toastEl.classList.remove("on"); toastEl.innerHTML = ""; }
 function savedToast(k) {
   const t = inTeam() ? ACC.team : null;
-  toast(`<span><b>${esc(nickOf(k))} saved to ${t && !t.personal ? esc(t.name) : listName()}</b><small>${t ? t.personal ? "Only you can see it" : "Everyone in the workspace can see it" : "In this browser only. Sign in to keep it"}</small></span>${spotSel(k)}${stageSel(k)}<button type="button" class="lnk" data-star="${esc(k)}">Undo</button>`, {k});
+  toast(`<span><b>${esc(nickOf(k))} saved to ${t && !t.personal ? esc(t.name) : listName()}</b><small>${t ? t.personal ? "Only you can see it" : "Everyone in the workspace can see it" : "In this browser only. Sign in to keep it"}</small></span>${stageSel(k)}<button type="button" class="lnk" data-star="${esc(k)}">Undo</button>`, {k});
 }
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(l)}</option>`;
 const stageSel = k => { const x = slGet(k); return x ? `<label class="fld">Stage<select data-set="st" data-k="${esc(k)}" data-fk="st"${canEdit() ? "" : " disabled"}>${STAGES.map(([v, l]) => opt(v, l, x.st === v)).join("")}</select></label>` : ""; };
-const spotSel = k => { const x = slGet(k), L = inTeam() ? ACC.needs : []; return x && L.length ? `<label class="fld">Spot<select data-set="sp" data-k="${esc(k)}" data-fk="sp"${canEdit() ? "" : " disabled"}>${L.map(n => opt(n.id, n.name, x.sp === n.id)).join("")}${opt("", "No spot", !x.sp)}</select></label>` : ""; };
 const ownerSel = k => { const x = slGet(k), t = inTeam() ? ACC.team : null; return x && t && !t.personal ? `<label class="fld">Who's on it<select data-set="ow" data-k="${esc(k)}" data-fk="ow"${canEdit() ? "" : " disabled"}>${opt("", "Nobody yet", !x.ow)}${t.people.filter(p => p.role !== "reader").map(p => opt(p.id, p.id === ACC.me ? `${p.name} (you)` : p.name, x.ow === p.id)).join("")}</select></label>` : ""; };
 document.addEventListener("change", ev => {
   const d = ev.target.dataset; if (!d || !d.set) return;
@@ -2543,10 +2580,66 @@ document.addEventListener("change", ev => {
   redrawList();
 });
 document.addEventListener("click", ev => {
-  const s = ev.target.closest("[data-star]"); if (s) { ev.preventDefault(); const inToast = s.closest("#toast"); if (inToast) { toastEl.classList.remove("on"); clearTimeout(toastT); } toggleStar(s.dataset.star); return; }
+  const s = ev.target.closest("[data-star]"); if (s) { ev.preventDefault(); const inToast = s.closest("#toast"); if (inToast) { toastEl.classList.remove("on"); clearTimeout(toastT); } starClick(s, s.dataset.star); return; }
   const p = ev.target.closest("[data-prof]"); if (p) { ev.preventDefault(); compact(); openProfile(p.dataset.prof, true); return; }
   const tp = ev.target.closest("[data-tprof]"); if (tp) { ev.preventDefault(); compact(); openTeam(tp.dataset.tprof, true); }
 });
+// ---- the menu at ☆: which scout reports is this player in
+const pickEl = Object.assign(document.createElement("div"), {id: "pick", className: "pickm", tabIndex: -1, hidden: true}); pickEl.setAttribute("role", "dialog"); document.body.append(pickEl);
+let pickK = "", pickB = null, pickFresh = false;
+function openPick(k, b, fresh) {
+  if (pickK === k && !pickEl.hidden && pickB === b) return closePick();
+  pickK = k; pickB = b; pickFresh = fresh; toastEl.classList.remove("on"); clearTimeout(toastT);
+  pickEl.hidden = false; drawPick(); placePick(); pickEl.focus({preventScroll: true});
+}
+function closePick(back) {
+  if (pickEl.hidden) return; pickEl.hidden = true; const k = pickK; pickK = ""; if (!back) return;
+  const b = pickB && pickB.isConnected ? pickB : document.querySelector(`[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`); if (b) b.focus({preventScroll: true});
+}
+function placePick() {   // at the button; along the bottom on phones (in the CSS)
+  const b = pickB && pickB.isConnected ? pickB : document.querySelector(`[data-star="${CSS.escape(pickK)}"]`), q = b && b.getBoundingClientRect(); if (!q || !q.width) return;
+  const w = pickEl.offsetWidth, h = pickEl.offsetHeight, y = q.bottom + 6 + h > innerHeight - 8 ? Math.max(8, Math.min(q.top - h - 6, innerHeight - h - 8)) : q.bottom + 6;
+  pickEl.style.left = Math.max(8, Math.min(q.left, innerWidth - w - 12)) + "px"; pickEl.style.top = y + "px";
+}
+function drawPick() {
+  if (pickEl.hidden) return; const k = pickK, t = inTeam() ? ACC.team : null; if (!t || !slHas(k)) return closePick();
+  const L = ACC.needs, nm = esc(nickOf(k)), a = document.activeElement, fk = a && pickEl.contains(a) ? a.dataset.fk : "", typed = (pickEl.querySelector("input[name=v]") || {}).value || "";
+  pickEl.setAttribute("aria-label", `Scout reports for ${nickOf(k)}`);
+  pickEl.innerHTML = `<div class="pkh"><p><b>${nm}</b><small>${pickFresh ? "Saved to" : "In"} ${esc(t.personal ? "your scouted players. Only you see them" : t.name + "'s scouted players")}</small></p><button type="button" class="x" data-pk="close" aria-label="Close">×</button></div>
+    <fieldset><legend>${L.length ? "Scout reports" : "Build your first scout report"}</legend>${L.length ? `<div class="pkl">${L.map(n => `<label class="ck"><input type="checkbox" data-pkr="${esc(n.id)}" data-fk="r${esc(n.id)}"${inRep(k, n.id) ? " checked" : ""}><span>${esc(n.name)}</span><small>${ACC.fitsIn(n.id, k) ? "fits · " : ""}${repN(n.id)}</small></label>`).join("")}</div>` : ""}
+    <form class="pkn"><input name="v" maxlength="60" required placeholder="${L.length ? "New report" : "For example AWPer for 2027"}" aria-label="Name of a new scout report" autocomplete="off" data-fk="new"><button class="btn sm">${L.length ? "Create" : "Build it"}</button></form></fieldset>
+    <div class="pkf">${stageSel(k)}<button type="button" class="lnk" data-pk="rm">Remove ${nm}</button></div>`;
+  const i = pickEl.querySelector("input[name=v]"); i.value = typed; if (fk) { const b = pickEl.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (b) b.focus({preventScroll: true}); }
+}
+pickEl.addEventListener("change", ev => {
+  const id = ev.target.dataset.pkr; if (!id) return;
+  if (ev.target.checked) putIn(pickK, id); else takeOut(pickK, id);
+  saveSL(); redrawStars(pickK); redrawList(); drawPick();
+});
+pickEl.addEventListener("submit", ev => {
+  ev.preventDefault(); const f = ev.target, v = f.elements.v.value.trim(); if (!v) return;
+  const id = ACC.newReport({name: v}); f.elements.v.value = ""; putIn(pickK, id); saveSL(); redrawStars(pickK); redrawList(); drawPick(); placePick();
+});
+pickEl.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-pk]"); if (!b) return; const k = pickK;
+  if (b.dataset.pk === "close") closePick(true); else { closePick(); toggleStar(k); }
+});
+document.addEventListener("pointerdown", ev => { if (!pickEl.hidden && !pickEl.contains(ev.target) && !ev.target.closest("[data-star],[data-pickr]")) closePick(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pickEl.hidden) { ev.stopPropagation(); closePick(true); } });
+window.addEventListener("resize", () => { if (!pickEl.hidden) placePick(); });
+// over Pros and Talents: where ☆ saves. Choose a report there and every ☆ goes straight into it
+function drawSaveTo() {
+  const el = $("#saveto"); if (!el) return; const on = inTeam() && canEdit(); el.hidden = !on; if (!on || el.contains(document.activeElement)) return;
+  const r = repTo(); el.classList.toggle("on", !!r);
+  el.innerHTML = `<label>☆ adds to <select data-saveto aria-label="☆ adds to">${opt("", "Ask each time", !r)}${ACC.needs.length ? `<optgroup label="Scout reports">${ACC.needs.map(n => opt(n.id, `${n.name} (${repN(n.id)})`, r === n)).join("")}</optgroup>` : ""}${opt("+", "Build scout report…", false)}</select></label>${r ? `<button type="button" class="btn sm" data-sc="openrep" data-v="${esc(r.id)}">Open the report</button>` : ""}`;
+}
+document.addEventListener("change", ev => {
+  if (!ev.target.matches("[data-saveto]")) return; const v = ev.target.value; ev.target.blur();
+  if (v === "+") { drawSaveTo(); openReport("edit:"); return; }
+  SC_TO = v; drawSaveTo(); redrawAllStars();
+});
+function openReport(v) { SHARED = null; SC.v = v; SC.open = false; SC.sel = ""; SC.ed = null; SC.fits = SC.hid = false; setView("scouting"); }
+
 const profLink = (k, html) => `<button type="button" class="lnk" data-prof="${esc(k)}">${html}</button>`;
 
 // ================= Profile: one player on one page, with its own address (#player=…) =================
@@ -2677,7 +2770,7 @@ function drawProfile() {
   el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
       <p class="meta">${[esc(roleTxt(n.roles).split(", ")[0]), a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(", ")}${n.name ? `. ${esc(n.name)}` : ""}</p>
       <p class="pflk"><a href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>${lp}${xb}</p></div>
-    <div class="pfacts">${slHas(k) || !canEdit() ? "" : starBtn(k, n.nick, true)}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">Add to a lineup</button>`}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfmap="${n.i}">Show on the map</button><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
+    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, n.nick, true)}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">Add to a lineup</button>`}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfmap="${n.i}">Show on the map</button><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${av ? av.k : ""}"><h3>Availability and contract${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${rumoursHTML(k)}</section>
@@ -2717,7 +2810,7 @@ function radarProfile(k, sn, r, backB) {
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "On Liquipedia, outside the pro pool.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
       <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p></div>
-    <div class="pfacts">${slHas(k) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${sn.fnick ? `<a class="btn" href="${fcUrl(sn.fnick)}" target="_blank" rel="noopener">FACEIT ↗</a>` : ""}</div></div>
+    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${sn.fnick ? `<a class="btn" href="${fcUrl(sn.fnick)}" target="_blank" rel="noopener">FACEIT ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here${lp ? "; see Liquipedia for the career" : ""}.</p></section>
@@ -3111,14 +3204,14 @@ function availDetail(n, a) {
   return esc(n.now);
 }
 
-// ================= Scouting view: spots and views to the left, the list, and one player's side to the right =================
+// ================= Scouting view: scout reports and views to the left, the list, and one player's side to the right =================
 const cmpSel = new Set();
 let cmpOn = false;
 let sayN = 0;   // the box to write in can be on the page twice (Scouting and the profile), each with its own label
-const SC = {v: "all", sel: "", open: false, fits: false, hid: false, log: false, ed: null};   // v: all, spot:<id>, passed, new, lineups, people, edit:<id or "">
+const SC = {v: "all", sel: "", open: false, fits: false, hid: false, log: false, ed: null};   // v: all, report:<id>, passed, new, lineups, people, edit:<id or "">
 // one shape for map players and talent-radar players, for the list, compare and CSV
 function slItem(x) {
-  const n = KEY.get(x.k), b = {k: x.k, t: x.t, st: okStage(x.st), sp: x.sp || null, ow: x.ow || null, by: x.by, note: x.note};
+  const n = KEY.get(x.k), b = {k: x.k, t: x.t, st: okStage(x.st), rp: x.rp || [], ow: x.ow || null, by: x.by, note: x.note};
   if (n) { const r = R && n.fc[0] ? rAll.find(y => y.pid === n.fc[0]) : null;
     return {...b, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r}; }
   const r = radarRow(x.k), s = r || x.s || {nick: nickOf(x.k)};
@@ -3127,11 +3220,11 @@ function slItem(x) {
 const itemOf = k => slItem((SHARED && SHARED.items.find(x => x.k === k)) || slGet(k) || {k});
 const availWord = it => { if (!it.n) return it.where === "none" ? "Not on Liquipedia" : it.status ? ST[it.status] || it.status : "Outside the pro pool"; const a = avail(it.n); return a ? AVK[a.k] : ST[it.status]; };
 // ---- sharing a list: everything is in the link, like the Team Builder's; nothing is stored on a server
-// #scout=1&s=<entries>: entries joined by ",", each = stage letter + encodeURIComponent(key) [+ ":" + encodeURIComponent(note)]
+// #scout=1[&n=<a report's name>]&s=<entries>: entries joined by ",", each = stage letter + encodeURIComponent(key) [+ ":" + encodeURIComponent(note)]
 let SHARED = null;   // a list opened from a link: {items: [{k, st, note}], notes}
 const SLC = {watching: "w", shortlist: "s", talks: "i", signed: "g", passed: "x"};
 const SLB = {...Object.fromEntries(Object.entries(SLC).map(([l, c]) => [c, l])), t: "shortlist", b: "shortlist", r: "watching", p: "watching"};   // the last four: links from before 19 Dec 2026
-const scoutLink = (list, withNotes) => location.href.split("#")[0] + "#scout=1&s="
+const scoutLink = (list, withNotes, name) => location.href.split("#")[0] + "#scout=1" + (name ? "&n=" + encodeURIComponent(name) : "") + "&s="
   + list.map(x => SLC[okStage(x.st)] + encodeURIComponent(x.k) + (withNotes && noteText(x.k) ? ":" + encodeURIComponent(noteText(x.k).slice(0, 600)) : "")).join(",");
 function readScout(hash) {   // read by hand: URLSearchParams would decode the commas inside keys
   const raw = (hash.slice(1).split("&").find(p => p.startsWith("s=")) || "").slice(2);
@@ -3148,7 +3241,7 @@ function readScout(hash) {   // read by hand: URLSearchParams would decode the c
 }
 function openScout() {
   const items = readScout(location.hash);
-  SHARED = {items, notes: items.some(x => x.note)};
+  SHARED = {items, notes: items.some(x => x.note), name: (new URLSearchParams(location.hash.slice(1)).get("n") || "").trim().slice(0, 60)};
   cmpSel.clear(); cmpOn = false; SC.sel = ""; SC.open = false;
   setView("scouting", false);
   if (items.some(x => x.k.startsWith("fc:"))) loadRadar().then(() => { if (SHARED && document.body.dataset.view === "scouting") renderShortlist(); });
@@ -3162,11 +3255,13 @@ async function addShared() {
   if (!canEdit()) { toast(`<span>You can read ${esc(ACC.team.name)}, but not change it.</span>`); return; }
   if (SHARED.items.some(x => x.k.startsWith("fc:"))) await loadRadar().catch(() => {});
   let add = 0, nt = 0;
+  const rep = SHARED.name && inTeam() ? ACC.newReport({name: SHARED.name}) : "";
   for (const x of SHARED.items) {
     if (!slHas(x.k)) { addOne(x.k, {st: x.st}); add++; }
+    if (rep) putIn(x.k, rep);
     if (x.note && !inTeam() && !(NOTES[x.k] || "").trim()) { NOTES[x.k] = x.note; nt++; }
   }
-  saveSL(); if (nt) saveNotes(); const had = SHARED.notes;
+  saveSL(); if (nt) saveNotes(); const had = SHARED.notes; if (rep) { SC.v = "report:" + rep; return closeScout(`Saved as a scout report${had ? ". The sender's notes weren't copied" : ""}.`); }
   closeScout(`${add ? `Added ${add} ${add === 1 ? "player" : "players"} to ${listName()}` : `They were all on ${listName()} already`}${nt ? `, with their notes on ${nt}` : ""}${inTeam() && had ? ". The sender's notes weren't copied" : ""}.`);
 }
 // ---- pieces
@@ -3189,15 +3284,15 @@ function sigOf(it) {
 }
 const verdLabel = L => L.length ? ` aria-label="Verdicts: ${esc(L.map(v => `${v.name} ${VERD[v.v].toLowerCase()}`).join(", "))}" role="img"` : "";
 function rowHTML(it, o = {}) {
-  const [sig, hot] = SHARED ? [it.note ? esc(it.note.slice(0, 90)) : "", 0] : o.sig || sigOf(it), V = inTeam() && !SHARED ? ACC.verdicts(it.k) : [];
+  const [sig, hot] = SHARED ? [it.note ? esc(it.note.slice(0, 90)) : "", 0] : o.sig || sigOf(it), V = inTeam() && !SHARED ? ACC.verdicts(it.k) : [], sp = repNow(), rp = SHARED || o.fit ? [] : repsOf(it.k).filter(n => n !== sp), inR = rp.length ? `<small class="inr">${sp ? "Also in " : ""}${esc(orL(rp.map(n => n.name), "and"))}</small>` : "";
   return `<li class="prow${SC.sel === it.k ? " on" : ""}">${cmpOn && !o.fit ? `<input type="checkbox" data-cmp="${esc(it.k)}" data-fk="c${esc(it.k)}"${cmpSel.has(it.k) ? " checked" : ""}${!cmpSel.has(it.k) && cmpSel.size >= 4 ? " disabled" : ""} aria-label="Compare ${esc(it.nick)}">` : ""}`
-    + `<button type="button" class="ppick" data-sc="pick" data-v="${esc(it.k)}" data-fk="p${esc(it.k)}" aria-current="${SC.sel === it.k}"><span class="pnm"><b><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</b><small>${esc(subOf(it))}</small></span><span class="sig${hot ? " hot" : ""}">${sig}</span></button>`
-    + (o.fit ? `<span class="fita"><button type="button" class="btn sm" data-sc="watch" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>Watch</button><button type="button" class="lnk" data-sc="nofit" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>${o.hidden ? "Bring back" : "Not for us"}</button></span>`
+    + `<button type="button" class="ppick" data-sc="pick" data-v="${esc(it.k)}" data-fk="p${esc(it.k)}" aria-current="${SC.sel === it.k}"><span class="pnm"><b><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</b><small>${esc(subOf(it))}</small>${inR}</span><span class="sig${hot ? " hot" : ""}">${sig}</span></button>`
+    + (o.fit ? `<span class="fita"><button type="button" class="btn sm" data-sc="watch" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>Add</button><button type="button" class="lnk" data-sc="nofit" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>${o.hidden ? "Bring back" : "Not for us"}</button></span>`
       : inTeam() && !ACC.team.personal && !SHARED ? `<span class="pow">${it.ow ? esc(ACC.who(it.ow) === "you" ? "You" : ACC.who(it.ow)) : ""}</span><span class="vds"${verdLabel(V)}>${V.slice(-4).map(verdDot).join("")}</span>` : V.length ? `<span class="vds"${verdLabel(V)}>${V.map(verdDot).join("")}</span>` : "") + `</li>`;
 }
 const grp = (name, n, rows, hint = "") => `<section class="grp"><h3>${name} <span>${n}</span>${hint ? `<small>${hint}</small>` : ""}</h3><ul>${rows}</ul></section>`;
-const spotNow = () => SC.v.startsWith("spot:") && inTeam() ? ACC.needs.find(n => n.id === SC.v.slice(5)) : null;
-const shownList = () => { if (SHARED) return SHARED.items; const sp = spotNow(); return SC.v === "passed" ? SL.filter(x => x.st === "passed") : SL.filter(x => x.st !== "passed" && (!sp || x.sp === sp.id)); };
+const repNow = () => SC.v.startsWith("report:") && inTeam() ? ACC.needs.find(n => n.id === SC.v.slice(7)) : null;
+const shownList = () => { if (SHARED) return SHARED.items; const sp = repNow(); return SC.v === "passed" ? SL.filter(x => x.st === "passed") : SL.filter(x => sp ? (x.rp || []).includes(sp.id) : x.st !== "passed"); };
 const VROLE = {igl: "In-game leader", awp: "AWPer", entry: "Entry", rifle: "Rifler", lurk: "Lurker", support: "Support"};
 const eurS = v => v >= 1e6 ? `€${v / 1e6}M` : `€${v / 1e3}k`;
 const niceDay = s => new Date(s + "T12:00").toLocaleDateString("en-GB", {day: "numeric", month: "long", ...(s.slice(0, 4) !== String(new Date().getFullYear()) && new Date(s) - Date.now() > 3e10 ? {year: "numeric"} : {})});
@@ -3206,28 +3301,28 @@ const lowF = t => /^[A-Z]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1);   /
 const rolesTxt = (L, all) => orL(Object.keys(VROLE).filter(r => L.includes(r)).map((r, i) => i ? lowF(VROLE[r]) : VROLE[r]), all ? "and" : "or");
 const ageTxt = (a, b) => a && b ? a === b ? `${a} years` : `${a} to ${b} years` : a ? `${a} or older` : b ? `${b} or younger` : "Any age";
 const KINDS = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial"};
-// what a spot asks for beyond the basics, one short text each
-const spotMore = n => [n.ccs.length ? `from ${orL(n.ccs.map(c => NAME[c] || c.toUpperCase()))}` : "", n.kinds.length ? orL(n.kinds.map(k => lowF(KINDS[k]))) : "", n.max_rank ? `team in the top ${n.max_rank}` : "", n.min_rank ? `team outside the top ${n.min_rank}` : "", n.best_rank ? `has played in a top ${n.best_rank} team` : "",
+// what a report looks for beyond the basics, one short text each
+const repMore = n => [n.ccs.length ? `from ${orL(n.ccs.map(c => NAME[c] || c.toUpperCase()))}` : "", n.kinds.length ? orL(n.kinds.map(k => lowF(KINDS[k]))) : "", n.max_rank ? `team in the top ${n.max_rank}` : "", n.min_rank ? `team outside the top ${n.min_rank}` : "", n.best_rank ? `has played in a top ${n.best_rank} team` : "",
   n.min_matches ? `${n.min_matches}+ ranked matches in a year` : "", n.min_top ? `${n.min_top}+ against top 30 teams` : "", n.min_leave ? `${n.min_leave}%+ chance of leaving` : ""].filter(Boolean);
-const spotBrief = n => [n.roles.length ? rolesTxt(n.roles, n.all_roles) : "Any role", n.region != null ? VRSN[n.region] : "", n.min_age || n.max_age ? ageTxt(n.min_age, n.max_age) : "", n.max_value === 0 ? "free agents only" : n.max_value ? `up to ${eurS(n.max_value)}` : "", ...spotMore(n), n.avail ? "" : "also not available"].filter(Boolean).join(", ") + "." + (n.decide_by ? ` Decide by ${niceDay(n.decide_by)}.` : "");
+const repBrief = n => [n.roles.length ? rolesTxt(n.roles, n.all_roles) : "Any role", n.region != null ? VRSN[n.region] : "", n.min_age || n.max_age ? ageTxt(n.min_age, n.max_age) : "", n.max_value === 0 ? "free agents only" : n.max_value ? `up to ${eurS(n.max_value)}` : "", ...repMore(n), n.avail ? "" : "also not available"].filter(Boolean).join(", ") + ".";
 
 // ---- the left side, and the same as one menu on smaller screens
 function viewsOf() {
   const t = inTeam() ? ACC.team : null, live = SL.filter(x => x.st !== "passed").length, gone = SL.length - live;
-  return {top: [...(t ? [["new", "What's new", ACC.unread(t.id), 1]] : []), ["all", "All players", live]],
-    spots: t ? ACC.needs.map(n => ["spot:" + n.id, n.name, SL.filter(x => x.sp === n.id && x.st !== "passed").length]) : [],
+  return {top: [...(t ? [["new", "What's new", ACC.unread(t.id), 1]] : []), ["all", "All scouted players", live]],
+    reps: t ? ACC.needs.map(n => ["report:" + n.id, n.name, repN(n.id)]) : [],
     more: [...(t ? [["lineups", "Lineups", ACC.lineupsIn(t.id).length]] : []), ["passed", "Passed on", gone], ...(t && !t.personal ? [["people", "People and settings", t.people.length]] : [])]};
 }
 function railHTML() {
   const W = viewsOf(), t = inTeam() ? ACC.team : null, b = ([v, l, n, red]) => `<button type="button" data-sc="go" data-v="${esc(v)}" data-fk="g${esc(v)}" aria-current="${SC.v === v}"><span>${esc(l)}</span>${n ? `<span class="${red ? "red" : ""}">${n}</span>` : ""}</button>`;
   const oth = t ? ACC.teams.filter(x => x.id !== t.id && ACC.unread(x.id)) : [];
   return W.top.map(b).join("") + oth.map(x => `<button type="button" class="oth" data-acc="list" data-v="${esc(x.id)}"><span>New in ${esc(ACC.wsName(x))}</span><span class="red">${ACC.unread(x.id)}</span></button>`).join("")
-    + (t ? `<h3>Spots to fill</h3>${W.spots.map(b).join("")}${canEdit() ? `<button type="button" class="add2" data-sc="go" data-v="edit:" data-fk="gedit">+ Add a spot</button>` : W.spots.length ? "" : `<p class="small">None yet</p>`}` : "")
+    + `<h3>Scout reports</h3>${W.reps.map(b).join("")}${!t ? `<button type="button" class="add2" data-acc="open">+ Build scout report</button>` : canEdit() ? `<button type="button" class="add2" data-sc="go" data-v="edit:" data-fk="gedit" aria-current="${SC.v === "edit:"}">+ Build scout report</button>` : W.reps.length ? "" : `<p class="small">None yet</p>`}`
     + `<h3>${t ? "Workspace" : "Your list"}</h3>${W.more.map(b).join("")}${!t || t.personal ? `<button type="button" class="add2" data-acc="${t ? "new" : "open"}">${t ? "Scout with others" : "Sign in to scout with others"}</button>` : ""}`;
 }
 function railMenu() {
   const W = viewsOf(), o = ([v, l, n]) => opt(v, l + (n ? ` (${n})` : ""), SC.v === v);
-  return `<select data-sgo aria-label="Show" data-fk="sgo">${W.top.map(o).join("")}${W.spots.length || inTeam() ? `<optgroup label="Spots to fill">${W.spots.map(o).join("")}${inTeam() && canEdit() ? opt("edit:", "+ Add a spot", SC.v === "edit:") : ""}</optgroup>` : ""}<optgroup label="${inTeam() ? "Workspace" : "Your list"}">${W.more.map(o).join("")}</optgroup></select>`;
+  return `<select data-sgo aria-label="Show" data-fk="sgo">${W.top.map(o).join("")}<optgroup label="Scout reports">${W.reps.map(o).join("")}${canEdit() ? opt("edit:", "+ Build scout report", SC.v === "edit:") : ""}</optgroup><optgroup label="${inTeam() ? "Workspace" : "Your list"}">${W.more.map(o).join("")}</optgroup></select>`;
 }
 // ---- the middle
 function headHTML(title, text, acts = "") { return `<div class="shd"><div><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}</div>${acts ? `<div class="acts">${acts}</div>` : ""}</div>`; }
@@ -3235,41 +3330,43 @@ function listActs(L) {
   if (!L.length) return "";
   const t = inTeam() ? ACC.team : null, oth = t ? ACC.teams.filter(x => x.id !== t.id && x.mine !== "reader") : [], nts = t && !t.personal ? "with everyone's notes" : "with my notes";
   return (L.length > 1 ? `<button type="button" class="btn" data-sc="cmp" data-fk="cmp" aria-pressed="${cmpOn}">${cmpOn ? "Stop comparing" : "Compare"}</button>` : "")
-    + `<details class="menu" data-menu><summary class="btn">Share</summary><div class="mbox"><button type="button" class="btn pri" data-sc="link">Copy a link to this list</button><label class="ck" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> ${nts}</label><p class="small">Whoever has the link sees these players and their stages${t ? ", never who's in the workspace" : ""}.</p><button type="button" class="btn" data-sc="csv">Save as a spreadsheet (CSV)</button>${oth.length ? `<label class="fld">Copy these players to<select data-copyto><option value="">Choose a workspace</option>${oth.map(x => opt(x.id, ACC.wsName(x))).join("")}</select></label>` : ""}</div></details>`;
+    + `<details class="menu" data-menu><summary class="btn">Share</summary><div class="mbox"><button type="button" class="btn pri" data-sc="link">Copy a link to this ${repNow() ? "report" : "list"}</button><label class="ck" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> ${nts}</label><p class="small">Whoever has the link sees these players and their stages${t ? ", never who's in the workspace" : ""}.</p><button type="button" class="btn" data-sc="csv">Save as a spreadsheet (CSV)</button>${oth.length ? `<label class="fld">Copy these players to<select data-copyto><option value="">Choose a workspace</option>${oth.map(x => opt(x.id, ACC.wsName(x))).join("")}</select></label>` : ""}</div></details>`;
 }
 function listHTML() {
-  const sp = spotNow(), L = shownList(), items = L.map(slItem), t = inTeam() ? ACC.team : null;
-  const title = SHARED ? "A list shared with you" : sp ? esc(sp.name) : SC.v === "passed" ? "Passed on" : "All players";
-  const text = SHARED ? `${L.length} ${L.length === 1 ? "player" : "players"}${SHARED.notes ? ", with the sender's notes" : ""}. Nothing is saved until you add them.` : sp ? esc(spotBrief(sp)) : SC.v === "passed" ? "Players you said no to, with the reasons, for the next time their name comes up." : t ? t.personal ? "Only you can see this list." : `Everyone ${esc(t.name)} is following.` : "Saved in this browser only, and not sent anywhere unless you share it.";
-  const acts = SHARED ? (L.some(x => !slHas(x.k)) ? `<button type="button" class="btn pri" data-sc="addall">Add ${L.some(x => slHas(x.k)) ? "the other " + L.filter(x => !slHas(x.k)).length : L.length === 1 ? "to my list" : "all " + L.length}</button>` : "") + `<button type="button" class="btn" data-sc="backlist">Back to my list</button>` : (sp && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:${esc(sp.id)}">Change the spot</button>` : "") + listActs(L);
-  const ord = SHARED ? [...STORD, "passed"] : SC.v === "passed" ? ["passed"] : STORD, rk = x => (x.n && x.n.rank) || 999;
-  let h = headHTML(title, text, acts) + `<div id="cmp"></div>` + ord.map(s => { const G = items.filter(x => x.st === s).sort((a, b) => sigOf(b)[1] - sigOf(a)[1] || rk(a) - rk(b)); return G.length ? grp(STG[s], G.length, G.map(x => rowHTML(x)).join("")) : ""; }).join("");
-  if (sp) {
-    const F = ACC.fits(sp.id).filter(x => !slHas(x.player_key)), on = F.filter(x => !x.hidden), off = F.filter(x => x.hidden), show = SC.hid ? off : SC.fits ? on : on.slice(0, 6);
-    const line = x => { const it = slItem({k: x.player_key, s: {nick: x.nick}}); return rowHTML(it, {fit: 1, hidden: x.hidden, sig: x.fresh ? [`Fits since ${esc(day(x.first_seen.slice(0, 10)))}`, x.first_seen > ACC.seenAt()] : [it.n && avail(it.n) ? esc(AVK[avail(it.n).k]) : "", 0]}); };
-    h += on.length || off.length ? grp(SC.hid ? "Not for us" : "New fits", SC.hid ? off.length : on.length, show.map(line).join(""), SC.hid ? "" : "Found for you. Nobody has added them") + `<p class="gact">${!SC.hid && on.length > 6 ? `<button type="button" class="btn sm" data-sc="fits" data-fk="fits">${SC.fits ? "Show the first 6" : `Show all ${on.length}`}</button>` : ""}${off.length || SC.hid ? `<button type="button" class="lnk" data-sc="hid">${SC.hid ? "Back to the new fits" : `${off.length} you said no to`}</button>` : ""}</p>`
+  const sp = repNow(), L = shownList(), items = L.map(slItem), t = inTeam() ? ACC.team : null;
+  const title = SHARED ? esc(SHARED.name || "A list shared with you") : sp ? esc(sp.name) : SC.v === "passed" ? "Passed on" : "All scouted players";
+  const text = SHARED ? `${SHARED.name ? "A scout report shared with you. " : ""}${L.length} ${L.length === 1 ? "player" : "players"}${SHARED.notes ? ", with the sender's notes" : ""}. Nothing is saved until you add them.` : sp ? [esc(sp.about), sp.suggest ? `Looking for: ${esc(lowF(repBrief(sp)))}` : "", sp.decide_by ? `Decide by ${niceDay(sp.decide_by)}.` : ""].filter(Boolean).join("<br>") : SC.v === "passed" ? "Players you said no to, with the reasons, for the next time their name comes up." : t ? t.personal ? "Everyone you're scouting, whichever report they're in. Only you can see it." : `Everyone ${esc(t.name)} is scouting, whichever report they're in.` : "Saved in this browser only, and not sent anywhere unless you share it.";
+  const acts = SHARED ? (SHARED.name && inTeam() && canEdit() && L.length ? `<button type="button" class="btn pri" data-sc="addall">Save as a scout report</button>` : L.some(x => !slHas(x.k)) ? `<button type="button" class="btn pri" data-sc="addall">Add ${L.some(x => slHas(x.k)) ? "the other " + L.filter(x => !slHas(x.k)).length : L.length === 1 ? "to my list" : "all " + L.length}</button>` : "") + `<button type="button" class="btn" data-sc="backlist">Back to my list</button>` : (sp && canEdit() ? `<button type="button" class="btn${L.length ? "" : " pri"}" data-sc="fill" data-v="${esc(sp.id)}">Find players</button><button type="button" class="btn" data-sc="go" data-v="edit:${esc(sp.id)}">Edit</button>` : "") + listActs(L);
+  const ord = SHARED || sp ? [...STORD, "passed"] : SC.v === "passed" ? ["passed"] : STORD, rk = x => (x.n && x.n.rank) || 999;
+  let h = headHTML(title, text, acts) + (sp && canEdit() ? `<div class="radd"><input type="search" id="radd" placeholder="Add a player by name" aria-label="Add a player to ${esc(sp.name)}" autocomplete="off" data-fk="radd" value="${esc(SC.q || "")}"><div class="sres" id="rres" hidden></div></div>` : "") + `<div id="cmp"></div>` + ord.map(s => { const G = items.filter(x => x.st === s).sort((a, b) => sigOf(b)[1] - sigOf(a)[1] || rk(a) - rk(b)); return G.length ? grp(STG[s], G.length, G.map(x => rowHTML(x)).join("")) : ""; }).join("");
+  if (sp && sp.suggest) {
+    const F = ACC.fits(sp.id).filter(x => !inRep(x.player_key, sp.id)), on = F.filter(x => !x.hidden), off = F.filter(x => x.hidden), show = SC.hid ? off : SC.fits ? on : on.slice(0, 6);
+    const line = x => { const it = slItem({k: x.player_key, s: {nick: x.nick}}); return rowHTML(it, {fit: 1, hidden: x.hidden, sig: slHas(x.player_key) ? ["One of your scouted players", 0] : x.fresh ? [`Fits since ${esc(day(x.first_seen.slice(0, 10)))}`, x.first_seen > ACC.seenAt()] : [it.n && avail(it.n) ? esc(AVK[avail(it.n).k]) : "", 0]}); };
+    h += on.length || off.length ? grp(SC.hid ? "Not for us" : "Suggested", SC.hid ? off.length : on.length, show.map(line).join(""), SC.hid ? "" : "They fit what the report looks for") + `<p class="gact">${!SC.hid && on.length > 6 ? `<button type="button" class="btn sm" data-sc="fits" data-fk="fits">${SC.fits ? "Show the first 6" : `Show all ${on.length}`}</button>` : ""}${off.length || SC.hid ? `<button type="button" class="lnk" data-sc="hid">${SC.hid ? "Back to the suggestions" : `${off.length} you said no to`}</button>` : ""}</p>`
       : `<p class="empty2">Nobody else fits right now. You'll see it under What's new when someone does.</p>`;
   }
-  if (!L.length && !SHARED && !(sp && ACC.fits(sp.id).length)) h += SC.v === "passed" ? `<p class="empty2">Nobody yet. Set a player's stage to Passed and write why: it's here when the name comes up again.</p>`
-    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a player anywhere on the site${t ? ", or say which spot you need to fill and see who fits" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Add a spot</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
+  if (sp && !L.length) { if (!ACC.fits(sp.id).length) h += `<div class="empty2"><p><b>Nobody in it yet.</b> Press Find players: while you look through Pros and Talents, every ☆ adds to this report.${SL.length ? " Or type the name of someone you've scouted." : ""}</p></div>`; }
+  else if (!L.length && !SHARED) h += SC.v === "passed" ? `<p class="empty2">Nobody yet. Set a player's stage to Passed and write why: it's here when the name comes up again.</p>`
+    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a pro or a talent anywhere on the site${t ? ", and choose which scout report they're for" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Build scout report</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
   if (SHARED && !L.length) h += `<p class="empty2">This link has no players in it. It may have been cut off when it was pasted.</p>`;
   if (t && !t.personal && !SHARED && L.length) h += `<p class="vkey">The name is who's on the player. Circles are verdicts: <b>filled</b> is sign, <b>outlined</b> is follow, <s>crossed out</s> is pass.</p>`;
   return h;
 }
+const repBox = k => { const t = inTeam() ? ACC.team : null, L = repsOf(k), ed = canEdit(); return !t ? "" : `<div class="fld rbox"><span>Scout reports</span><div class="chps">${L.map(n => `<span class="rch"><button type="button" data-sc="openrep" data-v="${esc(n.id)}" data-fk="o${esc(n.id)}">${esc(n.name)}</button>${ed ? `<button type="button" class="x" data-sc="takeout" data-v="${esc(n.id + " " + k)}" aria-label="Take ${esc(nickOf(k))} out of ${esc(n.name)}">×</button>` : ""}</span>`).join("")}${ed ? `<button type="button" class="chp2" data-pickr="${esc(k)}" data-fk="pickr">+ ${L.length ? "Add" : "Add to a scout report"}</button>` : L.length ? "" : `<span class="small">None</span>`}</div></div>`; };
 // ---- one player's side: what the team thinks, says and has done. The same in Scouting and on the profile
 function factsHTML(it) {
   const n = it.n, f = (l, v) => `<div><dt>${l}</dt><dd>${v || "–"}</dd></div>`;
   return `<dl class="sfacts">${f("Availability", esc(availWord(it)))}${n ? f("Estimated value", esc(n.status === "free" || n.val === "free" ? "No buyout" : valShort(n))) : f("FACEIT", it.elo != null ? `${fmtN(it.elo)} Elo` : "")}${f(it.status === "free" ? "Last team" : "Team", it.status === "free" ? esc(String(it.team || "").replace(/^Last: /, "")) : n ? nowTeam(n) + (n.rank ? ` #${n.rank}` : "") : esc(it.team))}${n && n.p6 != null && ["signed", "benched"].includes(n.status) ? f("Could leave in 6 months", pctTxt(n.p6)) : f("Role", esc(roleTxt(it.roles).split(", ")[0]))}</dl>`;
 }
 function panelHTML(k, inScout) {
-  const t = inTeam() ? ACC.team : null, it = itemOf(k), on = slHas(k), shared = SHARED && SHARED.items.find(x => x.k === k), ed = canEdit(), fit = !on && inScout && spotNow() && ACC.fits(spotNow().id).some(x => x.player_key === k);
+  const t = inTeam() ? ACC.team : null, it = itemOf(k), on = slHas(k), shared = SHARED && SHARED.items.find(x => x.k === k), ed = canEdit(), rn = inScout ? repNow() : null, fit = rn && !inRep(k, rn.id) && ACC.fits(rn.id).some(x => x.player_key === k);
   const head = inScout ? `<div class="sphd"><button type="button" class="back sback" data-sc="back">← Back to the list</button><div class="spt"><h2><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</h2><button type="button" class="lnk und" data-prof="${esc(k)}">Full profile</button></div><p>${esc([NAME[it.cc] || RC(it.cc), it.age, roleTxt(it.roles).split(", ")[0]].filter(x => x !== "" && x != null).join(", "))}</p></div>`
     : `<div class="sphd"><h2>${t && !t.personal ? `${esc(t.name)} on ${esc(it.nick)}` : `Your notes on ${esc(it.nick)}`}</h2><p>${t ? t.personal ? "Only you can see this side." : "Only your workspace sees this side." : "Only in this browser."}</p></div>`;
   let set;
   if (shared && !on) set = `<p class="acts">${starBtn(k, it.nick, true)}</p>`;
-  else if (fit) set = `<p class="acts"><button type="button" class="btn pri" data-sc="watch" data-v="${esc(k)}"${ed ? "" : " disabled"}>Watch</button><button type="button" class="btn" data-sc="nofit" data-v="${esc(k)}"${ed ? "" : " disabled"}>Not for us</button></p>`;
+  else if (fit && !on) set = `<p class="acts"><button type="button" class="btn pri" data-sc="watch" data-v="${esc(k)}"${ed ? "" : " disabled"}>Add to ${esc(rn.name)}</button><button type="button" class="btn" data-sc="nofit" data-v="${esc(k)}"${ed ? "" : " disabled"}>Not for us</button></p>`;
   else if (!on) set = inScout && ed ? `<p class="acts">${starBtn(k, it.nick, true)}</p>` : "";
-  else set = `<div class="sets">${stageSel(k)}${ownerSel(k)}${spotSel(k)}</div>`;
+  else set = `<div class="sets">${stageSel(k)}${ownerSel(k)}${repBox(k)}</div>`;
   const body = shared && !on ? (shared.note ? `<div class="slog"><p class="small">The sender's note</p><p>${esc(shared.note)}</p></div>` : "")
     : t ? ACC.sideHTML(k, it) : `<div class="say"><label for="say${++sayN}">Your notes</label><textarea class="note" id="say${sayN}" data-note="${esc(k)}" placeholder="What did you see?">${esc(NOTES[k] || "")}</textarea><p class="small">Saved as you type, in this browser only. <button type="button" class="lnk und" data-acc="open">Sign in</button> to give verdicts and scout with others.</p></div>`;
   return head + (set ? `<div class="spset">${set}</div>` : `<div class="spset no"></div>`) + (inScout ? factsHTML(it) + `<p class="stadd">${inFive(k) ? `<button type="button" class="btn sm" data-view-go2="team">In your lineup ✓</button>` : `<button type="button" class="btn sm" data-tadd="${esc(k)}">Add to a lineup</button>`}</p>` : "") + body + (on && ed ? `<p class="sprm"><button type="button" class="lnk" data-star="${esc(k)}">Remove from ${esc(t && !t.personal ? t.name : "your list")}</button></p>` : "");
@@ -3286,21 +3383,40 @@ function renderShortlist() {
   if (ACC) ACC.drawScope();
   if (!MK) loadMarket(); if (!R && !renderShortlist.r && curList().some(x => x.k.startsWith("fc:"))) { renderShortlist.r = 1; loadRadar().then(redrawList).catch(() => {}); }
   const t = inTeam() ? ACC.team : null, page = SC.v;
-  if (!SHARED && ((!t && !["all", "passed"].includes(page)) || (t && t.personal && page === "people") || (page.startsWith("spot:") && t && ACC.ready && !spotNow()))) SC.v = "all";
-  const isList = SHARED || ["all", "passed"].includes(SC.v) || SC.v.startsWith("spot:"), withSide = isList || SC.v === "new";
+  if (!SHARED && !t && SC.v === "edit:" && ACC) { SC.v = "all"; ACC.signIn(); }
+  if (!SHARED && ((!t && !["all", "passed"].includes(page)) || (t && t.personal && page === "people") || (page.startsWith("report:") && t && ACC.ready && !repNow()))) SC.v = "all";
+  const isList = SHARED || ["all", "passed"].includes(SC.v) || SC.v.startsWith("report:"), withSide = isList || SC.v === "new";
   for (const k of [...cmpSel]) if (!curList().some(x => x.k === k)) cmpSel.delete(k);
   if (isList && wideSC()) {   // there's always someone to the right on a big screen: keep the choice while it's in the list
-    const L = shownList(), sp = spotNow(), F = sp ? ACC.fits(sp.id) : [];
+    const L = shownList(), sp = repNow(), F = sp ? ACC.fits(sp.id) : [];
     if (!L.some(x => x.k === SC.sel) && !F.some(x => x.player_key === SC.sel)) { const s = STORD.concat("passed").flatMap(q => L.filter(x => x.st === q)); SC.sel = s.length ? s[0].k : F.length ? (F.find(x => !x.hidden && !slHas(x.player_key)) || F[0]).player_key : ""; }
   }
   const side = withSide && SC.sel && (wideSC() || SC.open);
   keepFocus(el, () => {
     el.className = `sc${SHARED ? " shared" : ""}${side ? " side" : ""}${SC.open ? " open" : ""}`;
-    el.innerHTML = `${SHARED ? "" : `<nav class="srail" aria-label="Scouting">${railHTML()}</nav>`}<div class="smain">${SHARED ? "" : `<div class="snav">${ACC ? ACC.switcher("m") : ""}${railMenu()}</div>`}${ACC ? ACC.notice() : ""}${isList ? listHTML() : SC.v === "new" ? ACC.newsHTML() : SC.v === "lineups" ? ACC.lineupsHTML() : SC.v === "people" ? ACC.peopleHTML() : spotFormHTML()}</div>${side ? `<aside class="spanel" aria-label="${esc(nickOf(SC.sel))}">${panelHTML(SC.sel, true)}</aside>` : ""}`;
+    el.innerHTML = `${SHARED ? "" : `<nav class="srail" aria-label="Scouting">${railHTML()}</nav>`}<div class="smain">${SHARED ? "" : `<div class="snav">${ACC ? ACC.switcher("m") : ""}${railMenu()}</div>`}${ACC ? ACC.notice() : ""}${isList ? listHTML() : SC.v === "new" ? ACC.newsHTML() : SC.v === "lineups" ? ACC.lineupsHTML() : SC.v === "people" ? ACC.peopleHTML() : repFormHTML()}</div>${side ? `<aside class="spanel" aria-label="${esc(nickOf(SC.sel))}">${panelHTML(SC.sel, true)}</aside>` : ""}`;
   });
   if (isList) renderCompare();
   if (SC.v.startsWith("edit:")) drawFits();
+  if (!SHARED && SC.q && repNow()) addRes();
 }
+// ---- adding by name on a report's page: people you've scouted first, then pros and talents
+function addRes() {
+  const box = $("#rres"), sp = repNow(); if (!box || !sp) return; const q = (SC.q || "").trim().toLowerCase(); box.hidden = q.length < 2; if (box.hidden) return;
+  const hit = L => L.filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[2] - b[2]), seen = new Set();
+  const S = hit(SL.map(x => { const it = slItem(x); return [hitOf(q, it.nick, it.name), it, 0]; })), P = hit(N.filter(n => n.status !== "unknown" && !slHas(pKey(n))).map(n => [hitOf(q, n.nick, n.name), slItem({k: pKey(n)}), n.best]));
+  const T = R ? hit(rAll.filter(r => r.where !== "pool" && r.pid && !slHas("fc:" + r.pid)).map(r => [hitOf(q, r.nick, r.fnick), slItem({k: "fc:" + r.pid}), -(r.elo || 0)])) : [];
+  const part = (l, L, n) => { L = L.filter(x => !seen.has(x[1].k) && seen.add(x[1].k)).slice(0, n); return L.length ? `<p class="sgh">${l}</p>` + L.map(([, it]) => { const on = inRep(it.k, sp.id); return `<button type="button" data-sc="addby" data-v="${esc(it.k)}"${on ? " disabled" : ""}><span class="fl">${flag(it.cc)}</span><span><b>${esc(it.nick)}</b> <small>${esc(subOf(it))}</small></span><small>${on ? "In it" : "Add"}</small></button>`; }).join("") : ""; };
+  box.innerHTML = part("Scouted", S, 5) + part("Pros", P, 5) + part("Talents", T, 5) + (R ? "" : `<p>Looking through the talents…</p>`) || `<p>No player by that name</p>`;
+  if (!R) loadRadar().then(() => { if (R) addRes(); }).catch(() => {});
+}
+document.addEventListener("pointerdown", ev => { const b = $("#rres"); if (b && !b.hidden && !ev.target.closest(".radd")) b.hidden = true; });
+document.addEventListener("input", ev => { if (ev.target.id === "radd") { SC.q = ev.target.value; addRes(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.target.id !== "radd") return;
+  if (ev.key === "Enter") { ev.preventDefault(); const b = $("#rres button:not(:disabled)"); if (b && !$("#rres").hidden) b.click(); } else if (ev.key === "Escape") { SC.q = ""; ev.target.value = ""; addRes(); }
+  else if (ev.key === "ArrowDown") { const b = $("#rres button:not(:disabled)"); if (b) { ev.preventDefault(); b.focus(); } }
+});
 const curList = () => SHARED ? SHARED.items : SL;
 function pickOne(k) {
   SC.sel = k; SC.log = false;
@@ -3309,24 +3425,25 @@ function pickOne(k) {
 }
 function goSC(v) {
   if (v === "new" && SC.v !== "new" && inTeam()) ACC.readNews();
-  SC.v = v; SC.open = false; SC.fits = SC.hid = false; SC.ed = null; cmpOn = false; cmpSel.clear(); if (v === "new") SC.sel = "";
+  SC.v = v; SC.open = false; SC.fits = SC.hid = false; SC.ed = null; SC.q = ""; cmpOn = false; cmpSel.clear(); if (v === "new") SC.sel = "";
   renderShortlist(); window.scrollTo({top: 0});
 }
-// ---- a spot to fill: what you need on the left, who fits on the right while you choose
+// ---- building a scout report: a name is enough. It can also look for players: what you need on the left, who fits on the right
 const AGES = [16, 37], PAY = [0, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5, 3e5, 4e5, 5e5, 75e4, 1e6, 15e5, 2e6, 3e6, null];   // 37 and null: any
 const payTxt = i => PAY[i] === 0 ? "Free agents only" : PAY[i] == null ? "Any value" : eurS(PAY[i]);
+const newRep = () => ({name: "", named: false, about: "", suggest: false, roles: [], all_roles: false, region: "", min_age: AGES[0], max_age: AGES[1], pay: PAY.length - 1, avail: true, kinds: [], ccs: [], decide_by: "", ...Object.fromEntries(ADVN.map(k => [k, ""]))});
 function edNow() {
   if (SC.ed) return SC.ed;
   const n = inTeam() && ACC.needs.find(x => x.id === SC.v.slice(5)); SC.fitAll = false;
-  SC.ed = n ? {name: n.name, named: n.name !== autoName(n), roles: [...n.roles], all_roles: n.all_roles, region: n.region ?? "", min_age: n.min_age ?? AGES[0], max_age: n.max_age ?? AGES[1], pay: n.max_value == null ? PAY.length - 1 : Math.max(0, PAY.findLastIndex(v => v != null && v <= n.max_value)),
+  SC.ed = n ? {name: n.name, named: n.name !== autoName(n), about: n.about, suggest: n.suggest, roles: [...n.roles], all_roles: n.all_roles, region: n.region ?? "", min_age: n.min_age ?? AGES[0], max_age: n.max_age ?? AGES[1], pay: n.max_value == null ? PAY.length - 1 : Math.max(0, PAY.findLastIndex(v => v != null && v <= n.max_value)),
       avail: n.avail, kinds: [...n.kinds], ccs: [...n.ccs], decide_by: n.decide_by || "", ...Object.fromEntries(ADVN.map(k => [k, n[k] ?? ""]))}
-    : {name: "", named: false, roles: [], all_roles: false, region: "", min_age: AGES[0], max_age: AGES[1], pay: PAY.length - 1, avail: true, kinds: [], ccs: [], decide_by: "", ...Object.fromEntries(ADVN.map(k => [k, ""]))};
+    : newRep();
   SC.adv = advOn(SC.ed) > 0; return SC.ed;
 }
 const ADVN = ["max_rank", "min_rank", "best_rank", "min_matches", "min_top", "min_leave"];
 const autoName = e => e.roles.length ? rolesTxt(e.roles, e.all_roles).slice(0, 60) : "";
 const advOn = e => ADVN.filter(k => e[k] !== "").length + (e.ccs.length ? 1 : 0) + (e.avail && e.kinds.length ? 1 : 0);
-const edNeed = e => ({name: e.name.trim() || autoName(e) || "New spot", roles: e.roles, all_roles: e.all_roles && e.roles.length > 1, region: e.region === "" ? null : +e.region, min_age: +e.min_age <= AGES[0] ? null : +e.min_age, max_age: +e.max_age >= AGES[1] ? null : +e.max_age,
+const edNeed = e => ({name: e.name.trim() || autoName(e) || "Scout report", about: e.about.trim(), suggest: !!e.suggest, roles: e.roles, all_roles: e.all_roles && e.roles.length > 1, region: e.region === "" ? null : +e.region, min_age: +e.min_age <= AGES[0] ? null : +e.min_age, max_age: +e.max_age >= AGES[1] ? null : +e.max_age,
   max_value: PAY[e.pay], avail: !!e.avail, kinds: e.avail ? e.kinds : [], ccs: e.ccs, decide_by: e.decide_by || null, ...Object.fromEntries(ADVN.map(k => [k, e[k] === "" ? null : +e[k]]))});
 // the same rule as private.fits() in the database, for the preview only
 const RKEY = {awper: "awp", rifler: "rifle", "entry fragger": "entry", entryfragger: "entry", lurker: "lurk"};
@@ -3341,12 +3458,11 @@ function fitsNeed(n, d) {
     && (!d.avail || !!av) && (!d.kinds.length || (av && d.kinds.includes(av.k)));
 }
 const chip = (f, v, l, on) => `<button type="button" class="chp" data-ef="${f}" data-v="${esc(v)}" data-fk="${f}${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
-function spotFormHTML() {
+function repFormHTML() {
   const e = edNow(), id = SC.v.slice(5), o = (v, l, on) => opt(v, l, String(on) === String(v)), n = advOn(e);
   const sel = (k, l, any, L) => `<label class="fld">${l}<select name="${k}" data-fk="${k}">${o("", any, e[k])}${L.map(([v, t]) => o(v, t, e[k])).join("")}</select></label>`;
   const cs = Object.keys(X.vrs).filter(c => NAME[c] && !e.ccs.includes(c)).sort((a, b) => NAME[a].localeCompare(NAME[b]));
-  return `<form class="spotf" data-f="spot" data-id="${esc(id)}"><div class="sfl"><h2>${id ? "Change the spot" : "Who do you need?"}</h2><p>Choose what matters and leave the rest. Playerpool keeps looking and puts new fits in the list.</p>
-    <fieldset><legend>Role <small>choose one or more</small></legend><div class="chps">${Object.entries(VROLE).map(([v, l]) => chip("roles", v, l, e.roles.includes(v))).join("")}</div>
+  const FILT = !e.suggest ? "" : `<fieldset><legend>Role <small>choose one or more</small></legend><div class="chps">${Object.entries(VROLE).map(([v, l]) => chip("roles", v, l, e.roles.includes(v))).join("")}</div>
       ${e.roles.length > 1 ? `<div class="seg2 ao" role="group" aria-label="With several roles"><button type="button" data-ef="all_roles" data-v="" data-fk="ao0" aria-pressed="${!e.all_roles}">Any of them</button><button type="button" data-ef="all_roles" data-v="1" data-fk="ao1" aria-pressed="${e.all_roles}">${e.roles.length === 2 ? "Plays both" : "Plays all of them"}</button></div>` : ""}</fieldset>
     <fieldset><legend>Region</legend><div class="chps">${chip("region", "", "Any", e.region === "")}${VRSN.map((l, i) => chip("region", i, l, String(e.region) === String(i))).join("")}</div></fieldset>
     <div class="fld rng"><span>Age <b id="sfagev"></b></span><div class="dual" id="sfage"><input type="range" name="min_age" aria-label="Youngest" min="${AGES[0]}" max="${AGES[1]}" value="${e.min_age}"><input type="range" name="max_age" aria-label="Oldest" min="${AGES[0]}" max="${AGES[1]}" value="${e.max_age}"></div></div>
@@ -3358,11 +3474,16 @@ function spotFormHTML() {
       <div class="two">${sel("max_rank", "Team now is in", "Any team", [10, 20, 30, 50, 100, 150].map(a => [a, "Valve's top " + a]))}${sel("min_rank", "Team now isn't in", "No limit", [5, 10, 20, 30, 50, 100].map(a => [a, "The top " + a]))}</div>
       <div class="two">${sel("best_rank", "Has played in", "Any level", [5, 10, 20, 30, 50, 100].map(a => [a, "A top " + a + " team"]))}${sel("min_leave", "Chance of leaving in 6 months", "Any", [25, 50, 75].map(a => [a, "At least " + a + "%"]))}</div>
       <div class="two">${sel("min_matches", "Ranked matches, last 12 months", "Any", [10, 25, 50, 75, 100].map(a => [a, "At least " + a]))}${sel("min_top", "Of those, against top 30 teams", "Any", [5, 10, 20, 30, 50].map(a => [a, "At least " + a]))}</div>
-      <p class="small">Team ranks and matches come from Valve's rankings. Free agents pass the filters on their team now and their chance of leaving.</p>${n ? `<p><button type="button" class="lnk und" data-ef="clear" data-v="">Clear the advanced filters</button></p>` : ""}</div></details>
-    <div class="two"><label class="fld">Name of the spot<input name="name" maxlength="60" value="${esc(e.named ? e.name : autoName(e))}" placeholder="IGL for 2027" autocomplete="off" data-fk="spn"></label><label class="fld">Decide by (optional)<input type="date" name="decide_by" value="${esc(e.decide_by)}"></label></div>
+      <p class="small">Team ranks and matches come from Valve's rankings. Free agents pass the filters on their team now and their chance of leaving.</p>${n ? `<p><button type="button" class="lnk und" data-ef="clear" data-v="">Clear the advanced filters</button></p>` : ""}</div></details>`;
+  return `<form class="spotf${e.suggest ? "" : " one"}" data-f="spot" data-id="${esc(id)}"><div class="sfl"><h2>${id ? "Edit the report" : "Build scout report"}</h2><p>${id ? "Who's in it stays the same." : "A report is a list of players you're scouting for the same reason. A player can be in several."}</p>
+    <label class="fld">Name<input name="name" maxlength="60"${e.suggest && autoName(e) ? "" : " required"} value="${esc(e.named ? e.name : autoName(e))}" placeholder="For example AWPer for 2027" autocomplete="off" data-fk="spn"></label>
+    <label class="fld">What it's for (optional)<textarea name="about" maxlength="1000" rows="2" placeholder="For example: someone to replace our AWPer after the Major" data-fk="abt">${esc(e.about)}</textarea></label>
+    <label class="fld half">Decide by (optional)<input type="date" name="decide_by" value="${esc(e.decide_by)}" data-fk="dec"></label>
+    <label class="ck sug"><input type="checkbox" name="suggest" data-fk="sug"${e.suggest ? " checked" : ""}><span><b>Suggest players for it</b><small>Say what you're looking for, and pros who fit show up in the report, also later on.</small></span></label>
+    ${e.suggest ? FILT : ""}
     <p class="warn" role="alert" id="spotw" hidden></p>
-    <p class="acts"><button class="btn pri">${id ? "Save" : "Add the spot"}</button><button type="button" class="btn" data-sc="go" data-v="${id ? "spot:" + esc(id) : "all"}">Cancel</button>${id ? `<button type="button" class="lnk" data-sc="delspot" data-v="${esc(id)}">Delete this spot</button>` : ""}</p></div>
-    <section class="sfr" id="sfits"></section></form>`;
+    <p class="acts"><button class="btn pri">${id ? "Save" : "Build scout report"}</button><button type="button" class="btn" data-sc="go" data-v="${id ? "report:" + esc(id) : "all"}">Cancel</button>${id ? `<button type="button" class="lnk" data-sc="delrep" data-v="${esc(id)}">Delete this report</button>` : ""}</p></div>
+    ${e.suggest ? `<section class="sfr" id="sfits"></section>` : ""}</form>`;
 }
 // when few players fit: what one change would open up, the most first
 function easier(e, now) {
@@ -3388,7 +3509,7 @@ function drawFits() {
   el.innerHTML = `<h3 aria-live="polite">${c ? `${c} ${c === 1 ? "player fits" : "players fit"} now` : "Nobody fits right now"}</h3>${SC.ease.length ? `<div class="ease"><p>${c ? "To see more:" : "One change that helps:"}</p><div class="chps">${SC.ease.map((x, i) => `<button type="button" class="chp" data-ef="ease" data-v="${i}">${esc(x[0])} <b>+${x[2]}</b></button>`).join("")}</div></div>` : ""}
     <ul>${sh.map(n => `<li><span class="sfp"><b><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</b><small>${esc(roleTxt(n.roles) || "Role not known")}</small></span><span>${n.status === "free" ? "No team" : esc(n.now) + (n.rank ? ` #${n.rank}` : "")}</span><span>${age(n.birth) || "–"}</span><span>${n.status === "free" ? "No buyout" : esc(valShort(n)) || "–"}</span><span>${avail(n) ? esc(AVK[avail(n).k]) : "On a team"}</span></li>`).join("")}</ul>
     ${c > 10 ? `<p><button type="button" class="btn sm" data-ef="fitall" data-v="">${SC.fitAll ? "Show the first 10" : `Show all ${c}`}</button></p>` : ""}
-    <p class="small">${c ? "They show under New fits until someone watches them or says no. " : "You'll see it under What's new when someone does. "}Pros only, not talents. A player fits when the low end of the rough value is within what you can pay.${any ? ` ${any} more would fit, but Liquipedia doesn't say their role.` : ""}${d.max_age != null || d.min_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
+    <p class="small">${c ? "They show under Suggested in the report until someone adds them or says no. " : "You'll see it under What's new when someone does. "}Suggestions are pros only, but you can add talents yourself. A player fits when the low end of the rough value is within what you can pay.${any ? ` ${any} more would fit, but Liquipedia doesn't say their role.` : ""}${d.max_age != null || d.min_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
 }
 function edPick(f, v) {   // the buttons in the form
   const e = edNow(), flip = L => L.includes(v) ? L.filter(x => x !== v) : [...L, v];
@@ -3406,7 +3527,7 @@ document.addEventListener("input", ev => {
   e[n] = t.type === "checkbox" ? t.checked : t.value;
   if (n === "name") e.named = !!e.name.trim();
   if (n === "min_age" && +e.min_age > +e.max_age) { e.max_age = e.min_age; f.elements.max_age.value = e.max_age; } if (n === "max_age" && +e.max_age < +e.min_age) { e.min_age = e.max_age; f.elements.min_age.value = e.min_age; }
-  if (n === "avail" || ADVN.includes(n)) renderShortlist(); else drawFits();
+  if (n === "avail" || n === "suggest" || ADVN.includes(n)) renderShortlist(); else if (e.suggest) drawFits();
 });
 
 function renderCompare() {
@@ -3446,34 +3567,40 @@ document.addEventListener("change", ev => {
   else if (d.sgo != null) goSC(ev.target.value);
 });
 function listCSV() {
-  const head = ["nickname", "name", "stage", "spot", "who_is_on_it", "verdicts", "availability", "team", "team_rank_now", "best_team_rank", "estimated_value", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "playerpool_link"];
+  const head = ["nickname", "name", "stage", "scout_reports", "who_is_on_it", "verdicts", "availability", "team", "team_rank_now", "best_team_rank", "estimated_value", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "playerpool_link"];
   const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const base = location.href.split("#")[0], L = shownList(), tm = inTeam();
-  const lines = [head.join(",")].concat(L.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (slSnap(it.k) || {}).page || "", sp = tm && it.sp ? ACC.needs.find(x => x.id === it.sp) : null;
-    return [it.nick, it.name, STG[it.st], sp ? sp.name : "", tm && it.ow ? ACC.nameOf(it.ow) : "", tm ? ACC.verdicts(it.k).map(v => `${v.id === ACC.me ? ACC.nameOf(v.id) : v.name}: ${v.v}`).join("; ") : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n ? valShort(n) : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
+  const lines = [head.join(",")].concat(L.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (slSnap(it.k) || {}).page || "";
+    return [it.nick, it.name, STG[it.st], repsOf(it.k).map(x => x.name).join("; "), tm && it.ow ? ACC.nameOf(it.ow) : "", tm ? ACC.verdicts(it.k).map(v => `${v.id === ACC.me ? ACC.nameOf(v.id) : v.name}: ${v.v}`).join("; ") : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n ? valShort(n) : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
       n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
   a.download = "playerpool-scouting.csv"; document.body.append(a); a.click(); a.remove();
   toast(`<span>Saved ${L.length} ${L.length === 1 ? "player" : "players"} with ${tm && !ACC.team.personal ? "everyone's" : "your"} notes${tm && !ACC.team.personal ? ", without those only you can see" : ""}.</span>`);
 }
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-pickr]"); if (b) openPick(b.dataset.pickr, b); });
 document.addEventListener("click", ev => {
   for (const m of document.querySelectorAll("details.menu[open]")) if (!m.contains(ev.target)) m.open = false;
-  const b = ev.target.closest("[data-sc]"); if (!b) return; const v = b.dataset.v || "", sp = spotNow();
+  const b = ev.target.closest("[data-sc]"); if (!b) return; const v = b.dataset.v || "", sp = repNow();
   ({
     go: () => goSC(v), pick: () => pickOne(v), back: () => { if (history.state && history.state.sc) history.back(); else { SC.open = false; renderShortlist(); } },
     players: () => setView("players"), addall: addShared, backlist: () => closeScout(),
     cmp: () => { cmpOn = !cmpOn; cmpSel.clear(); if (cmpOn && SC.sel && shownList().some(x => x.k === SC.sel)) cmpSel.add(SC.sel); renderShortlist(); },
     fits: () => { SC.fits = !SC.fits; renderShortlist(); }, hid: () => { SC.hid = !SC.hid; renderShortlist(); },
-    watch: () => { if (!sp) return; const m = ACC.fits(sp.id).find(x => x.player_key === v); if (m && m.hidden) ACC.hideFit(sp.id, v, false); addOne(v, {sp: sp.id, ...(KEY.has(v) ? {} : {s: {nick: m && m.nick}})}); saveSL(); renderShortlist(); },
+    watch: () => { if (!sp) return; const m = ACC.fits(sp.id).find(x => x.player_key === v); if (m && m.hidden) ACC.hideFit(sp.id, v, false); putIn(v, sp.id, KEY.has(v) ? {} : {s: {nick: m && m.nick}}); saveSL(); renderShortlist(); },
+    addby: () => { if (!sp) return; putIn(v, sp.id); SC.q = ""; SC.sel = v; saveSL(); renderShortlist(); const i = $("#radd"); if (i) i.focus({preventScroll: true}); },
+    fill: () => { SC_TO = v; setView("players"); }, openrep: () => openReport("report:" + v),
+    takeout: () => { const i = v.indexOf(" "), id = v.slice(0, i), k = v.slice(i + 1), n = repOf(id); takeOut(k, id); saveSL(); redrawStars(k); redrawList(); toast(`<span><b>${esc(nickOf(k))} taken out of ${esc(n ? n.name : "the report")}</b><small>Still one of your scouted players</small></span><button type="button" class="lnk" data-sc="reput">Undo</button>`, {k, id}); },
+    reput: () => { const {k, id} = toastO; if (k && repOf(id)) { putIn(k, id); saveSL(); redrawStars(k); redrawList(); } toastEl.classList.remove("on"); },
+    unput: () => { const {k, id, had} = toastO; if (k) { if (had) takeOut(k, id); else SL = SL.filter(x => x.k !== k); saveSL(); redrawStars(k); redrawList(); } toastEl.classList.remove("on"); },
     nofit: () => { if (!sp) return; const m = ACC.fits(sp.id).find(x => x.player_key === v); if (m) { ACC.hideFit(sp.id, v, !m.hidden); if (SC.sel === v) SC.sel = ""; if (SC.open) { SC.open = false; if (history.state && history.state.sc) history.back(); } renderShortlist(); } },
     undel: () => { const x = toastO.was; if (x && !slHas(x.k)) { SL.push(x); saveSL(); redrawStars(x.k); redrawList(); } toastEl.classList.remove("on"); },
     csv: () => { listCSV(); },
     link: () => {
-      const L = shownList(), withN = $("#snotes").checked, url = scoutLink(L, withN), m = b.closest("details"); if (m) m.open = false;
+      const L = shownList(), withN = $("#snotes").checked, url = scoutLink(L, withN, sp && sp.name), m = b.closest("details"); if (m) m.open = false;
       const done = () => toast(`<span><b>Link copied: ${L.length} ${L.length === 1 ? "player" : "players"}${withN ? ", with notes" : ""}</b><small>Whoever opens it sees the list and can add it to theirs.${url.length > 4000 ? " It's long, and some apps cut long links, so check that it opens." : ""}</small></span>`);
       navigator.clipboard.writeText(url).then(done).catch(() => toast(`<span>Copy this link: <input readonly value="${esc(url)}" aria-label="Link"></span>`, {ms: 60000}));
     },
-    delspot: () => ACC.delSpot(v, b), logall: () => { SC.log = !SC.log; redrawList(); }
+    delrep: () => ACC.delReport(v, b), logall: () => { SC.log = !SC.log; redrawList(); }
   })[b.dataset.sc]?.();
 });
 const noteText = (k, all) => inTeam() ? ACC.noteText(k, all) : (NOTES[k] || "").trim();
@@ -3919,14 +4046,16 @@ ACC = (() => {
   async function refresh() {
     const t = A.team, n = seq; if (!t || pending) return;
     try {
-      const [pl, nt, qs, nd] = await Promise.all([
-        all(() => sb.from("tracked_players").select("player_key,nick,stage,spot_id,owner_id,added_by,added_at").eq("team_id", t.id).order("added_at").order("player_key")),
+      const [pl, nt, qs, rp, nd] = await Promise.all([
+        all(() => sb.from("tracked_players").select("player_key,nick,stage,owner_id,added_by,added_at").eq("team_id", t.id).order("added_at").order("player_key")),
         all(() => sb.from("player_notes").select("id,player_key,author_id,body,verdict,based_on,only_me,created_at").eq("team_id", t.id).order("created_at").order("id")),
         all(() => sb.from("asks").select("id,player_key,nick,from_id,to_id,created_at,done_at").eq("team_id", t.id).order("created_at").order("id")),
-        must(sb.from("needs").select("id,name,roles,all_roles,region,min_age,max_age,ccs,max_value,max_rank,min_rank,best_rank,min_matches,min_top,min_leave,avail,kinds,decide_by,created_by,created_at").eq("team_id", t.id).order("created_at"))]);
+        all(() => sb.from("need_players").select("need_id,player_key").eq("team_id", t.id).order("need_id").order("player_key")),
+        must(sb.from("needs").select("id,name,about,suggest,roles,all_roles,region,min_age,max_age,ccs,max_value,max_rank,min_rank,best_rank,min_matches,min_top,min_leave,avail,kinds,decide_by,created_by,created_at").eq("team_id", t.id).order("created_at"))]);
       const ft = nd.length ? await all(() => sb.from("need_matches").select("need_id,player_key,nick,fresh,hidden,first_seen").in("need_id", nd.map(x => x.id)).order("need_id").order("player_key")) : [];
       if (seq !== n || pending) return;   // another list was opened, or something was changed meanwhile
-      SL = pl.map(p => ({k: p.player_key, t: p.added_at.slice(0, 10), by: p.added_by, s: {nick: p.nick}, st: okStage(p.stage), sp: p.spot_id, ow: p.owner_id}));
+      const inR = new Map(); for (const x of rp) inR.set(x.player_key, [...(inR.get(x.player_key) || []), x.need_id]);
+      SL = pl.map(p => ({k: p.player_key, t: p.added_at.slice(0, 10), by: p.added_by, s: {nick: p.nick}, st: okStage(p.stage), rp: inR.get(p.player_key) || [], ow: p.owner_id}));
       synced = new Map(SL.map(x => [x.k, sig(x)])); asks = qs; for (const l of logs.values()) l.fresh = false;
       notes = new Map(); for (const x of nt) { if (!notes.has(x.player_key)) notes.set(x.player_key, []); notes.get(x.player_key).push(x); }
       needs = nd; fitsBy = new Map(nd.map(x => [x.id, ft.filter(y => y.need_id === x.id)]));
@@ -3937,28 +4066,39 @@ ACC = (() => {
   // called by saveSL(): sends what differs from what the database has
   function sync() {
     const t = A.team; if (!t) return false;
-    const now = new Map(SL.map(x => [x.k, sig(x)])), add = [], chg = [], del = [];
-    for (const x of SL) { const was = synced.get(x.k); if (was == null) { x.by = x.by || me; add.push({...rowOf(t, x), spot_id: x.sp || null, owner_id: x.ow || null}); } else if (was !== now.get(x.k)) { const [st, sp, ow] = JSON.parse(was); chg.push([x.k, {...(st !== x.st ? {stage: x.st} : {}), ...(sp !== (x.sp || null) ? {spot_id: x.sp || null} : {}), ...(ow !== (x.ow || null) ? {owner_id: x.ow || null} : {})}]); } }
+    const now = new Map(SL.map(x => [x.k, sig(x)])), add = [], chg = [], del = [], put = [], out = [], link = (id, k) => ({need_id: id, team_id: t.id, player_key: k});
+    for (const x of SL) {
+      const was = synced.get(x.k), rp = x.rp || [];
+      if (was == null) { x.by = x.by || me; add.push({...rowOf(t, x), owner_id: x.ow || null}); put.push(...rp.map(id => link(id, x.k))); }
+      else if (was !== now.get(x.k)) {
+        const [st, ow, had] = JSON.parse(was), o = {...(st !== x.st ? {stage: x.st} : {}), ...(ow !== (x.ow || null) ? {owner_id: x.ow || null} : {})}; if (Object.keys(o).length) chg.push([x.k, o]);
+        put.push(...rp.filter(id => !had.includes(id)).map(id => link(id, x.k))); out.push(...had.filter(id => !rp.includes(id)).map(id => [id, x.k]));
+      }
+    }
     for (const k of synced.keys()) if (!now.has(k)) del.push(k);
     synced = now;
-    if (add.length || chg.length || del.length) run(async () => {
+    if (add.length || chg.length || del.length || put.length || out.length) run(async () => {
       if (add.length) await addRows(add);
+      if (put.length) await must(sb.from("need_players").upsert(put, {onConflict: "need_id,player_key", ignoreDuplicates: true}));
+      for (const [id, k] of out) await must(sb.from("need_players").delete().eq("need_id", id).eq("player_key", k));
       for (const [k, o] of chg) await must(sb.from("tracked_players").update(o).eq("team_id", t.id).eq("player_key", k));
       for (const k of del) await must(sb.from("tracked_players").delete().eq("team_id", t.id).eq("player_key", k));
     });
     return true;
   }
-  const sig = x => JSON.stringify([x.st, x.sp || null, x.ow || null]);
+  const sig = x => JSON.stringify([x.st, x.ow || null, [...(x.rp || [])].sort()]);
   const rowOf = (t, x) => ({team_id: t.id, player_key: x.k, nick: String(nickOf(x.k) || x.k).slice(0, 60), stage: okStage(x.st)});
   const addRows = rows => must(sb.from("tracked_players").upsert(rows, {onConflict: "team_id,player_key", ignoreDuplicates: true}));
+  let runErr = "";
   function run(f) {   // one change at a time, in order; if one fails, the list goes back to what's really saved
-    pending++; home = null; const n = seq; let err = "";
-    queue = queue.then(f).catch(e => { err = oops(e); }).then(async () => { pending--; if (!pending && seq === n) { await refresh(); if (err) { listErr = `That wasn't saved: ${err}`; rerender(); } } return !err; });
+    pending++; home = null; const n = seq; let err = "";   // the first error is the one that explains the others
+    queue = queue.then(f).catch(e => { err = oops(e); runErr = runErr || err; }).then(async () => { pending--; if (!pending) { const why = runErr; runErr = ""; if (seq !== n) return !err; await refresh(); if (why) { listErr = `That wasn't saved: ${why}`; rerender(); if (!["scouting", "profile"].includes(document.body.dataset.view)) toast(`<span>${esc(listErr)}</span>`); } } return !err; });
     return queue;
   }
   const typing = () => { const e = document.activeElement; return e && ((e.dataset && e.dataset.tdraft != null) || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.closest("#me form,#sc form,[data-say]"))); };
   function rerender() {   // not while someone is writing: the text is kept, but the cursor would be lost
     const v = document.body.dataset.view; drawLineups(); if (typing() || !D) { drawScope(); return; } drawScope();
+    drawPick(); if (FINDV.includes(v)) redrawAllStars();
     if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); else if (v === "teamprof") renderTeamProf(); else if (v === "me") renderMe(); else if (v === "team") renderBuilder();
   }
 
@@ -3985,8 +4125,9 @@ ACC = (() => {
     const t = A.team, o = [], W = id => `<b>${esc(capFirst(who(id)))}</b>`, to = id => id === me ? "you" : esc(nameOf(id));
     for (const x of notes.get(k) || []) o.push({at: x.created_at, id: x.author_id, h: `${W(x.author_id)} ${x.verdict ? `said ${VERD[x.verdict].toLowerCase()}` : "wrote a note"}${x.only_me ? ` <span class="tag">only you see this</span>` : ""}`, b: x.body, s: x.based_on ? `Based on ${esc(x.based_on)}` : "",
       x: x.author_id === me || (t.owner && !x.only_me) ? `<button type="button" class="lnk" data-ndel="${esc(x.id)}">${armed === x.id ? "Click again to delete" : "Delete"}</button>` : ""});
+    const reps = i => (i.reports || []).length ? ` to ${esc(andL(i.reports))}` : "";
     for (const x of (logs.get(k) || {L: []}).L) { const i = x.info || {};
-      const h = {added: () => `added ${esc(nickOf(k))}${i.spot ? ` to ${esc(i.spot)}` : ""}${i.stage && i.stage !== "watching" ? `, ${STG[i.stage] ? STG[i.stage].toLowerCase() : ""}` : ""}`, removed: () => "removed them from the list", stage: () => i.stage === "passed" ? "passed" : `moved to ${STG[i.stage] || esc(i.stage)}`,
+      const h = {added: () => `added ${esc(nickOf(k))}${i.spot ? ` to ${esc(i.spot)}` : reps(i)}${i.stage && i.stage !== "watching" ? `, ${STG[i.stage] ? STG[i.stage].toLowerCase() : ""}` : ""}`, removed: () => "removed them from the list", report: () => `added them${reps(i)}`, unreport: () => `took them out of${reps(i).slice(3)}`, stage: () => i.stage === "passed" ? "passed" : `moved to ${STG[i.stage] || esc(i.stage)}`,
         owner: () => !i.to ? "took everyone off it" : i.to === x.who ? `${x.who === me ? "are" : "is"} on it` : `put ${to(i.to)} on it`, asked: () => `asked ${to(i.to)} for a verdict`}[x.kind];
       if (h) o.push({at: x.at, id: x.who, h: `${W(x.who)} ${h()}`}); }
     const old = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10), src = u => /^https?:/.test(u || "") ? ` <a href="${esc(u)}" target="_blank" rel="noopener">source ↗</a>` : "";
@@ -4061,20 +4202,24 @@ ACC = (() => {
     run(() => must(sb.from("asks").insert(rows)));
   }
 
-  // ---- spots: the database finds who fits (private.fits), also after each data update
+  // ---- scout reports: the database finds who fits one that looks for players (private.fits), also after each data update
   const fits = id => (fitsBy.get(id) || []).slice().sort((a, b) => b.fresh - a.fresh || ((KEY.get(a.player_key) || {}).rank ?? 999) - ((KEY.get(b.player_key) || {}).rank ?? 999));
-  const spotFor = k => { if (SC.v.startsWith("spot:") && fits(SC.v.slice(5)).some(x => x.player_key === k)) return SC.v.slice(5); const n = needs.find(x => fits(x.id).some(y => y.player_key === k && !y.hidden)); return n ? n.id : null; };
-  function hideFit(id, k, h) { const x = (fitsBy.get(id) || []).find(y => y.player_key === k); if (x) x.hidden = h; run(() => must(sb.from("need_matches").update({hidden: h}).eq("need_id", id).eq("player_key", k))); }
-  function delSpot(id, b) {
-    if (armed !== "spot" + id) { armed = "spot" + id; b.textContent = "Click again to delete. Its players stay on the list"; return; }
-    armed = ""; needs = needs.filter(x => x.id !== id); for (const x of SL) if (x.sp === id) x.sp = null; synced = new Map(SL.map(x => [x.k, sig(x)])); run(() => must(sb.from("needs").delete().eq("id", id))); goSC("all");
+  const fitsIn = (id, k) => (fitsBy.get(id) || []).some(x => x.player_key === k && !x.hidden);
+  function newReport(o) {   // from the menu at ☆, or a shared one: only a name. It's usable at once, the database follows
+    const t = A.team, id = crypto.randomUUID(), row = {...edNeed(newRep()), name: o.name.slice(0, 60)};
+    needs = [...needs, {...row, id, created_by: me, created_at: new Date().toISOString()}]; fitsBy.set(id, []); run(() => must(sb.from("needs").insert({id, team_id: t.id, ...row}))); return id;
   }
-  async function saveSpot(f) {
+  function hideFit(id, k, h) { const x = (fitsBy.get(id) || []).find(y => y.player_key === k); if (x) x.hidden = h; run(() => must(sb.from("need_matches").update({hidden: h}).eq("need_id", id).eq("player_key", k))); }
+  function delReport(id, b) {
+    if (armed !== "rep" + id) { armed = "rep" + id; b.textContent = "Click again to delete. Its players stay scouted"; return; }
+    armed = ""; needs = needs.filter(x => x.id !== id); for (const x of SL) x.rp = (x.rp || []).filter(i => i !== id); synced = new Map(SL.map(x => [x.k, sig(x)])); run(() => must(sb.from("needs").delete().eq("id", id))); goSC("all");
+  }
+  async function saveReport(f) {
     const t = A.team, id = f.dataset.id, o = edNeed(edNow()), b = f.querySelector(".pri"), w = $("#spotw"), had = new Set(needs.map(x => x.id)); if (!t || !f.reportValidity()) return;
     b.disabled = true; w.hidden = true;
     try {
       if (id) await must(sb.from("needs").update(o).eq("id", id)); else await must(sb.from("needs").insert({team_id: t.id, ...o}));
-      await queue; await refresh(); const n = id || (needs.find(x => !had.has(x.id)) || {}).id; goSC(n ? "spot:" + n : "all");
+      await queue; await refresh(); const n = id || (needs.find(x => !had.has(x.id)) || {}).id; goSC(n ? "report:" + n : "all");
     } catch (e) { b.disabled = false; w.hidden = false; w.textContent = oops(e); }
   }
 
@@ -4085,7 +4230,7 @@ ACC = (() => {
     draw(); updTabs(); if (!typing()) { const v = document.body.dataset.view; if (v === "me") renderMe(); else if (v === "scouting") { if (SC.v === "new") readNews(true); renderShortlist(); } }
   }
   let feedT = 0;
-  const QUIET = ["added"];   // told, but no reason to come and look
+  const QUIET = ["added", "report"];   // told, but no reason to come and look
   const isNew = x => !QUIET.includes(x.kind) && x.teams.every(id => x.at > seenBy_(id));   // a player on two lists: read in one place is read
   const unread = id => seenBy.size ? feed.filter(x => (!id || x.teams.includes(id)) && isNew(x)).length : 0;
   const keyNick = x => x.nick || nickOf(x.player_key);
@@ -4095,7 +4240,7 @@ ACC = (() => {
       joined: () => `Joined ${tn(i.team)}${i.as === "loan" ? " on loan" : i.as === "trial" ? " on trial" : ""}${i.from ? ` from ${tn(i.from)}` : ""}`, retired: () => `Listed as inactive or retired`, staff: () => `Moved to a coach or staff role`,
       contract: () => `Contract with ${tn(i.team)} is ${i.q === "low" ? "said to end" : "reported to end"} ${esc(mon(i.ends))}`, pro: () => `In the pro scene now${i.team ? `, at ${tn(i.team)}` : ""}`,
       rumour: () => `${i.kind === "leave" ? `Said to be leaving ${tn(i.from)}` : i.kind === "bench" ? `Said to be on the way to the bench at ${tn(i.from)}` : i.kind === "listed" ? "Said to be open to offers" : `Linked with ${i.to ? tn(i.to) : "another team"}`} <span class="cert ${esc(i.q)}" title="${esc(CERTNOTE)}">${esc(i.q)} certainty</span> <small>${esc(i.who)}</small>`,
-      rumour_off: () => `The move${i.to ? ` to ${tn(i.to)}` : ""} is off`, need: () => `New fit for ${esc(i.need)}. Watch or not?`,
+      rumour_off: () => `The move${i.to ? ` to ${tn(i.to)}` : ""} is off`, need: () => `Could fit ${esc(i.need)}. Add or not?`,
       note: () => `${by} ${VERD[i.verdict] ? `said ${VERD[i.verdict].toLowerCase()}` : "wrote a note"}${i.text ? `: ${esc(i.text)}${i.text.length >= 160 ? "…" : ""}` : ""}`,
       moved: () => i.stage === "passed" ? `${by} passed` : `${by} moved to ${STG[i.stage] || esc(i.stage || "")}`, puton: () => !i.to ? `${by} took everyone off it` : i.to === x.who ? `${by} is on it` : `${by} put ${i.to === me ? "you" : esc(nameOf(i.to))} on it`}[x.kind];
     return t ? t() + (x.src && /^https?:/.test(x.src) ? ` <a href="${esc(x.src)}" target="_blank" rel="noopener">source ↗</a>` : "") : "";
@@ -4107,16 +4252,16 @@ ACC = (() => {
     try { await must(sb.rpc("mark_team_seen", {team: t.id})); } catch (e) {}
   }
   const lineRow = (k, nick, html, at, o = {}) => { const tm = k.startsWith("team:") ? k.slice(5) : ""; return `<li class="nrow${o.nw ? " nw" : ""}${SC.sel === k && !o.page ? " on" : ""}"><button type="button" class="npick" ${tm ? `data-tprof="${esc(tm)}"` : o.page ? `data-acc="goto" data-v="${esc(o.page + " " + k)}"` : `data-sc="pick" data-v="${esc(k)}"`} data-fk="n${esc(k)}"><b>${esc(tm || nick)}</b></button><div>${html}</div><small>${o.ws ? `${esc(o.ws)}, ` : ""}${esc(ago(at))}</small></li>`; };
-  const freshFits = id => feed.filter(x => x.kind === "need" && x.teams.includes(id) && (!A.team || A.team.id !== id || (!slHas(x.player_key) && (fitsBy.get(x.info.id) || []).some(y => y.player_key === x.player_key && !y.hidden))));
+  const freshFits = id => feed.filter(x => x.kind === "need" && x.teams.includes(id) && (!A.team || A.team.id !== id || (!inRep(x.player_key, x.info.id) && (fitsBy.get(x.info.id) || []).some(y => y.player_key === x.player_key && !y.hidden))));
   function newsHTML() {
     const t = A.team; if (!t) return ""; const F = feed.filter(x => x.teams.includes(t.id)), was = seenWas.get(t.id) || seenBy_(t.id), nw = x => x.at > was, sec = (h, r) => r ? `<section class="grp"><h3>${h}</h3><ul>${r}</ul></section>` : "";
     const wait = asks.filter(x => x.to_id === me && !x.done_at).map(x => lineRow(x.player_key, x.nick, `${esc(capFirst(nameOf(x.from_id)))} asks what you think`, x.created_at, {nw: nw({at: x.created_at})})).join("") + freshFits(t.id).map(x => lineRow(x.player_key, keyNick(x), feedTxt(x), x.at, {nw: nw(x)})).join("");
-    const by = new Map(); for (const x of F) if (!["need", "added"].includes(x.kind) && feedTxt(x)) { if (!by.has(x.player_key)) by.set(x.player_key, []); by.get(x.player_key).push(x); }
+    const by = new Map(); for (const x of F) if (!["need", ...QUIET].includes(x.kind) && feedTxt(x)) { if (!by.has(x.player_key)) by.set(x.player_key, []); by.get(x.player_key).push(x); }
     const P = [...by.entries()], chg = (newsAll ? P : P.slice(0, 15)).map(([k, L]) => lineRow(k, keyNick(L[0]), L.slice(0, 3).map(x => `<p>${feedTxt(x)}</p>`).join("") + (L.length > 3 ? `<p class="small">and ${L.length - 3} more</p>` : ""), L[0].at, {nw: nw(L[0])})).join("");
-    const ad = new Map(); for (const x of F) if (x.kind === "added") { const q = (x.who || "") + x.at.slice(0, 10); if (!ad.has(q)) ad.set(q, []); ad.get(q).push(x); }
-    const also = [...ad.values()].slice(0, 8).map(L => `<li class="nrow al"><div>${esc(capFirst(who(L[0].who)))} added ${L.length > 4 ? `${L.length} players: ${esc(L.slice(0, 4).map(keyNick).join(", "))} and more` : esc(andL(L.map(keyNick)))}</div><small>${esc(ago(L[0].at))}</small></li>`).join("");
-    return headHTML("What's new", t.personal ? "About the players on your list, and new fits for your spots." : `In ${esc(t.name)}, the last 60 days.`) + (wait || chg || also ? sec("Waiting for you", wait) + sec("Changed", chg) + (P.length > 15 ? `<p class="gact"><button type="button" class="btn sm" data-acc="newsall">${newsAll ? "Show the latest" : `Show all ${P.length}`}</button></p>` : "") + sec("Also", also)
-      : `<p class="empty2">Nothing yet. When a player on the list is benched, moves, becomes a free agent or gets a rumour, it's here. So are new fits for your spots${t.personal ? "" : ", and what the others write and decide"}.</p>`);
+    const ad = new Map(); for (const x of F) if (QUIET.includes(x.kind)) { const q = (x.who || "") + x.at.slice(0, 10) + JSON.stringify((x.info || {}).reports || []); if (!ad.has(q)) ad.set(q, []); ad.get(q).push(x); }
+    const also = [...ad.values()].slice(0, 8).map(L => `<li class="nrow al"><div>${esc(capFirst(who(L[0].who)))} added ${L.length > 4 ? `${L.length} players: ${esc(L.slice(0, 4).map(keyNick).join(", "))} and more` : esc(andL(L.map(keyNick)))}${(L[0].info || {}).reports?.length ? ` to ${esc(andL(L[0].info.reports))}` : ""}</div><small>${esc(ago(L[0].at))}</small></li>`).join("");
+    return headHTML("What's new", t.personal ? "About the players you're scouting, and who could fit your scout reports." : `In ${esc(t.name)}, the last 60 days.`) + (wait || chg || also ? sec("Waiting for you", wait) + sec("Changed", chg) + (P.length > 15 ? `<p class="gact"><button type="button" class="btn sm" data-acc="newsall">${newsAll ? "Show the latest" : `Show all ${P.length}`}</button></p>` : "") + sec("Also", also)
+      : `<p class="empty2">Nothing yet. When a player on the list is benched, moves, becomes a free agent or gets a rumour, it's here. So are players who could fit a scout report${t.personal ? "" : ", and what the others write and decide"}.</p>`);
   }
 
   // ---- the other pages in Scouting: lineups, people and settings
@@ -4165,7 +4310,7 @@ ACC = (() => {
       + (!t && !SHARED && (SL.length || SC.v !== "all") ? `<div class="note1"><p>This list is only in this browser.</p><button type="button" class="btn sm" data-acc="open">Sign in to keep it and scout together</button></div>` : "");
   }
   function drawScope() {
-    const el = $("#wsw"), t = A.team, a = document.activeElement; if (el && !(a && el.contains(a) && a.matches("select"))) el.innerHTML = switcher();
+    drawSaveTo(); const el = $("#wsw"), t = A.team, a = document.activeElement; if (el && !(a && el.contains(a) && a.matches("select"))) el.innerHTML = switcher();
     if (t && D && !R && !radarP && SL.some(x => x.k.startsWith("fc:"))) { radarP = true; loadRadar().then(rerender).catch(() => {}); }   // talents: only their nickname is in the database
   }
   const LOCK = `<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>`;
@@ -4250,7 +4395,7 @@ ACC = (() => {
         <p><button type="button" class="lnk red" data-acc="gone">${armed === "gone" ? "Click again: your account and private workspace are deleted for good. What you added to shared workspaces stays there without your name" : "Delete my account"}</button></p></div></section>`;
     else if (!H) main = `<p class="small">Loading…</p>`;
     else {
-      const wait = mine_ ? H.asks.map(x => row(x.player_key, x.team_id, "", `${esc(capFirst(nameOf(x.from_id)))} asks what you think`, `${esc(ws(x.team_id))}, ${esc(ago(x.created_at))}`)).join("") + feed.filter(x => x.kind === "need" && !H.pl.some(y => y.player_key === x.player_key && x.teams.includes(y.team_id))).slice(0, 8).map(x => `<li class="nrow m4"><button type="button" class="npick" data-acc="gofit" data-v="${esc(x.teams[0] + " " + x.info.id + " " + x.player_key)}"><b>${esc(keyNick(x))}</b></button><span class="mb"></span><div>${feedTxt(x)}</div><small>${esc(ws(x.teams[0]))}, ${esc(ago(x.at))}</small></li>`).join("") : "";
+      const wait = mine_ ? H.asks.map(x => row(x.player_key, x.team_id, "", `${esc(capFirst(nameOf(x.from_id)))} asks what you think`, `${esc(ws(x.team_id))}, ${esc(ago(x.created_at))}`)).join("") + feed.filter(x => x.kind === "need" && freshFits(x.teams[0]).includes(x)).slice(0, 8).map(x => `<li class="nrow m4"><button type="button" class="npick" data-acc="gofit" data-v="${esc(x.teams[0] + " " + x.info.id + " " + x.player_key)}"><b>${esc(keyNick(x))}</b></button><span class="mb"></span><div>${feedTxt(x)}</div><small>${esc(ws(x.teams[0]))}, ${esc(ago(x.at))}</small></li>`).join("") : "";
       const on = H.pl.filter(x => x.owner_id === id && !["signed", "passed"].includes(x.stage)).sort((a, b) => STORD.indexOf(a.stage) - STORD.indexOf(b.stage)).map(x => { const it = slItem({k: x.player_key, s: {nick: x.nick}}); return row(x.player_key, x.team_id, STG[x.stage], esc(subOf(it)), esc(ws(x.team_id))); }).join("");
       const N_ = homeAll ? H.nt : H.nt.slice(0, 8), said = N_.map(x => row(x.player_key, x.team_id, x.verdict ? `<b>${VERD[x.verdict]}</b>` : "Note", esc(x.body.length > 180 ? x.body.slice(0, 178) + "…" : x.body), `${x.only_me || (T.get(x.team_id) || {}).personal ? "Only you" : esc(ws(x.team_id))}, ${esc(ago(x.created_at))}`)).join("");
       const L = lineups.filter(x => x.created_by === id), lu = L.map(x => { const p = (Array.isArray(x.data.p) ? x.data.p : []).filter(Boolean); return `<li class="nrow m4"><button type="button" class="npick" data-acc="lopen" data-v="${esc(x.id)}"><b>${esc(x.name)}</b></button><span class="mb">${p.length} of 5</span><div>${p.map(k => esc(nickOf(k))).join(", ")}</div><small>${(T.get(x.team_id) || {}).personal ? "Only you" : esc(ws(x.team_id))}, ${esc(ago(x.updated_at))}</small></li>`; }).join("");
@@ -4295,7 +4440,7 @@ ACC = (() => {
       if (a === "ask") { const i = v.lastIndexOf("\n"); askPeople(v.slice(0, i), [v.slice(i + 1)]); return; }
       if (a === "noask") { asks = asks.filter(x => x.id !== v); rerender(); run(() => must(sb.from("asks").delete().eq("id", v))); return; }
       if (a === "goto") { const i = v.indexOf(" "); openList(v.slice(0, i)); openProfile(v.slice(i + 1), true); return; }
-      if (a === "gofit") { const [t, n, ...k] = v.split(" "); openList(t); SHARED = null; if (!loaded) await refresh(); SC.v = "spot:" + n; SC.sel = k.join(" "); setView("scouting"); return; }
+      if (a === "gofit") { const [t, n, ...k] = v.split(" "); openList(t); SHARED = null; if (!loaded) await refresh(); SC.v = "report:" + n; SC.sel = k.join(" "); setView("scouting"); return; }
       if (a === "person") { mePerson = v === me ? "" : v; meAcct = homeAll = false; if (document.body.dataset.view === "me") { renderMe(); window.scrollTo({top: 0}); } else { keepPerson = true; setView("me"); } return; }
       if (a === "acctset") { meAcct = !meAcct; mePerson = ""; renderMe(); return; }
       if (a === "lfresh") { setCur(null); setView("team"); return; }
@@ -4327,7 +4472,7 @@ ACC = (() => {
     const f = ev.target; if (!f.dataset) return;
     if (!f.dataset.f) return;
     ev.preventDefault();
-    if (f.dataset.f === "spot") return void saveSpot(f);
+    if (f.dataset.f === "spot") return void saveReport(f);
     if (f.dataset.f === "title") { try { note = ""; await must(sb.from("team_members").update({title: f.elements.v.value.trim()}).eq("team_id", A.team.id).eq("user_id", me)); await loadTeams(); home = null; toast("<span>Saved.</span>"); } catch (e) { note = oops(e); } if (document.activeElement) document.activeElement.blur(); redraw(); return; }
     const v = f.elements.v.value.trim(); if (!v) return; note = ""; if (document.activeElement) document.activeElement.blur();
     try {
@@ -4365,7 +4510,7 @@ ACC = (() => {
   document.addEventListener("visibilitychange", again); window.addEventListener("focus", again); setInterval(again, 60000);
   let keepPerson = false;
   Object.defineProperties(A, {me: {get: () => me}, teams: {get: () => teams}, needs: {get: () => needs}, ready: {get: () => !!loaded}});
-  return Object.assign(A, {boot, sync, canEdit: canEditHere, noteHead, noteHTML, noteText, lastNote, askFor, verdicts, sideHTML, fits, hideFit, spotFor, delSpot, unread, seenAt: () => seenWas.get((A.team || {}).id) || seenBy_((A.team || {}).id), readNews, newsHTML, lineupsHTML, peopleHTML, lineupsIn: id => lineups.filter(x => x.team_id === id),
+  return Object.assign(A, {boot, sync, canEdit: canEditHere, noteHead, noteHTML, noteText, lastNote, askFor, verdicts, sideHTML, fits, fitsIn, hideFit, newReport, delReport, signIn: () => void open(), unread, seenAt: () => seenWas.get((A.team || {}).id) || seenBy_((A.team || {}).id), readNews, newsHTML, lineupsHTML, peopleHTML, lineupsIn: id => lineups.filter(x => x.team_id === id),
     switcher, notice, wsName, who, nameOf, nick: k => { const x = [...fitsBy.values()].flat().find(y => y.player_key === k) || asks.find(y => y.player_key === k) || feed.find(y => y.player_key === k && y.nick); return x ? x.nick : ""; },
     drawScope, drawLineups, renderMe, reload: () => { home = null; if (!keepPerson) mePerson = ""; keepPerson = false; }, listName: () => !A.team ? "your list" : A.team.personal ? "your private list" : `${A.team.name}'s list`});
 })();

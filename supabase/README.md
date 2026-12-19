@@ -1,10 +1,12 @@
 # Accounts and teams (Supabase)
 
-The database behind sign-in and workspaces (table `teams`): a private one for everyone and shared ones, each with a scouting list, notes and lineups. The site stays on GitHub Pages and talks to Supabase from the browser.
+The database behind sign-in and workspaces (table `teams`): a private one for everyone and shared ones, each with a scouting list, scout reports (table `needs`, with their players in `need_players`), notes and lineups. The site stays on GitHub Pages and talks to Supabase from the browser.
 
 - `migrations/` – the database, in order. The row level security in here is what keeps a team's list private, since the key in the page is public.
 - `tests/page.js` – the same in a real browser: signing in, inviting, saving, on computer and phone sizes.
 - `tests/run.py` – acts as teammates, outsiders and visitors and checks what each can reach. Run it after every change: `python3 supabase/tests/run.py "host=... user=postgres"` (any local Postgres, makes and drops its own database).
+
+Leftovers nothing uses any more: the table `reports` (written verdicts from the first version, not scout reports), `tracked_players.label` and `tracked_players.spot_id`, `needs.role`.
 
 ## Rules
 
