@@ -16,7 +16,7 @@ Every player has a **profile** with its own link (`map/#player=<Liquipedia page>
 
 Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
-**Estimated value** (a concept): every signed player gets a rough buyout range in euros from the team's place in Valve's ranking, age, role, being benched and a contract end that was reported publicly. It's a rule of thumb, checked against the reported fees, and shown with that check on each profile; see [`scripts/build_value.py`](scripts/build_value.py).
+**Estimated value** (a concept): every signed player gets a rough buyout range in euros from the team's place in Valve's ranking, age, role, being benched and a contract end that was reported publicly. The rank is the place the team has held in at least three of the last 12 months with the player, top-10 teams get no upper end, and offers and asking prices in `data/transfers/prices.csv` set the ends when there are any. It's a rule of thumb, checked against the reported fees, and shown with that check on each profile; see [`scripts/build_value.py`](scripts/build_value.py).
 
 **Transfer fees and rumours** are kept by hand in `data/transfers/` (`fees.csv`, `rumours.csv`), one row per claim with who said it and a link, labelled official, reported, rumour or denied. Fees rarely get confirmed in Counter-Strike and reports disagree, so the page shows the most trusted claim and lists the others, denials included. Amounts are shown in euros; dollar figures are converted at the ECB's rate for the month of the move (`usd_per_eur.csv`). `scripts/build_fees.py` matches fees to Liquipedia's transfers and closes a rumour when Liquipedia records the move.
 
@@ -44,7 +44,7 @@ Both fetch workflows run this automatically after each full run. `build_map.py` 
 - `sample` mode fetches a few rows from each table to check access.
 - `full` mode fetches whole tables. Each run makes a limited number of calls and the next run continues where it stopped.
 
-It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a catch-up run at 05:47 UTC that finishes the pull if Liquipedia's rate limit stopped the first one, and does nothing otherwise. The map is rebuilt whenever a table changed. The newest tables are kept in the GitHub Actions cache, which the Valve and FACEIT workflows also use for their rebuilds; the repo gets a copy only on Mondays (or when the workflow is started by hand), so it doesn't grow by about 6 MB a day. Local builds use that weekly copy.
+It runs every morning when the day's transfer news is pushed to `data/transfers/` (around 07:30 in Sweden): a fresh full pull of about 120 calls. If Liquipedia's rate limit stops it, it waits an hour and starts a run that finishes the pull. Scheduled runs at 04:17 and 05:47 UTC are the backup; GitHub often starts those hours late. The map is rebuilt whenever a table changed. The newest tables are kept in the GitHub Actions cache, which the Valve and FACEIT workflows also use for their rebuilds; the repo gets a copy only on Mondays (or when the workflow is started by hand), so it doesn't grow by about 6 MB a day. Local builds use that weekly copy.
 
 ## How the Valve data is fetched
 
@@ -53,6 +53,10 @@ It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a
 ## How the FACEIT data is fetched
 
 `scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`) every Wednesday at 02:41 UTC or when started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
+
+## Tests
+
+`.github/workflows/test.yml` runs them on every pull request and on pushes to `main` that touch the page, the scripts or the database: the estimated value (`scripts/test_value.py`), the database and who can reach what, the AI connection, and the page in a browser (`supabase/tests/`).
 
 ## Privacy
 

@@ -81,6 +81,7 @@ for (const c of cl) for (const [i, dx, dy] of local.get(c.cc).pos) pos.set(i, [c
 const r1 = v => Math.round(v * 10) / 10;
 const out = {
   updated: g.updated,
+  updated_at: g.updated_at,
   lastdata: g.lastdata,
   countries: g.countries,
   clusters: cl.map(c => ({ cc: c.cc, x: r1(c.x), y: r1(c.y), R: r1(c.R), n: c.n })),

@@ -13,6 +13,11 @@ Learning from reported fees (18 Dec 2026, Tim: "can't this be trained over time 
   own_fee()  a player who was sold for a known amount: his range moves towards that fee
   learn()    every deal nudges the bands near the selling team's, but only once that predicts deals it
              hasn't seen better than the hand-set bands do (see GATE_*); until then the bands stay as they are
+
+Changed 19 Dec 2026 (review: donk cost the same as PR, and Twistzz EUR 100k-500k because FaZe had dropped to #31):
+  held_rank()  the level the team has held with the player in the last 12 months, not only today's place
+  open_top()   no upper end on a top-10 team: nothing here says how good the player is, so the top can't be known
+  claims()     offers that were turned down and asking prices (data/transfers/prices.csv, and rumours.csv)
 At 40-50 separate deals, try a fitted model (age, role, rank) against both and keep check().
 """
 from __future__ import annotations
@@ -34,7 +39,7 @@ UNRANKED = (5_000, 50_000)      # a team that isn't in Valve's ranking
 
 # Rough numbers the ranges snap to, so the page never shows false precision
 LADDER = [5e3, 10e3, 25e3, 50e3, 75e3, 100e3, 150e3, 200e3, 250e3, 300e3, 400e3, 500e3, 600e3,
-          750e3, 1e6, 1.25e6, 1.5e6, 2e6, 2.5e6, 3e6, 4e6, 5e6, 6e6]
+          750e3, 1e6, 1.25e6, 1.5e6, 2e6, 2.5e6, 3e6, 4e6, 5e6, 6e6, 8e6, 10e6, 15e6]
 
 
 def age_factor(age: int | None) -> tuple[float, str]:
@@ -62,6 +67,42 @@ def snap_up(v: float) -> int:
 def band_no(rank: int | None) -> int:
     """Which band a rank falls in; an unranked team comes after the last one."""
     return len(BANDS) if rank is None else next(i for i, b in enumerate(BANDS) if rank <= b[0])
+
+
+HELD_MONTHS = 3         # a place counts once the team has had it, or better, in this many monthly tables
+OPEN_RANK = 10          # on teams this high the range has no upper end
+
+
+def held_rank(now: int | None, past: list[int]) -> int | None:
+    """The rank the price band goes by. past: the team's places in the monthly tables of the last 12 months with the
+    player in the lineup. One good month isn't enough, and one bad month doesn't make the player cheap."""
+    best = sorted(past)[HELD_MONTHS - 1] if len(past) >= HELD_MONTHS else None
+    return min((r for r in (now, best) if r is not None), default=None)
+
+
+def open_top(rank: int | None, why: list[str]) -> bool:
+    """No upper end: a top team, and nothing that pulls the price down (age, bench, contract ending)."""
+    return rank is not None and rank <= OPEN_RANK and not {"older", "bench", "end6", "end12"} & set(why)
+
+
+CLAIM_MONTHS = 24       # how long an offer or an asking price counts
+
+
+def claims(lo: int, hi: int | None, rows: list[dict]) -> tuple[int, int | None]:
+    """The range with what has been said about the price (EUR), without denied claims. An offer the team turned down
+    is the least it would take. An asking price is the most, unless it's "more than"."""
+    offers = [r["lo"] for r in rows if r["kind"] == "offer"]
+    asks = [r["hi"] or r["lo"] for r in rows if r["kind"] != "offer" and not r["plus"]]
+    if any(r["kind"] != "offer" and r["plus"] for r in rows):
+        hi = None
+    elif asks:
+        hi = snap_up(max(asks))
+        lo = min(lo, snap_down(hi / 2))
+    if offers:
+        lo = max(lo, snap_down(max(offers)))
+        if hi is not None and hi <= lo:
+            hi = None
+    return lo, hi
 
 
 def band(rank: int | None, age: int | None, roles: str, benched: bool = False, months_left: int | None = None):
@@ -192,12 +233,13 @@ def months_until(ym: str, today: date) -> int | None:
     return (y - today.year) * 12 + m - today.month
 
 
-def check(moves, nodes_by_key: dict, rank_before) -> dict:
+def check(moves, nodes_by_key: dict, rank_before, past_ranks=lambda key, team, when: []) -> dict:
     """Score the bands against reported fees: for each deal with an amount, the range the player would have had
     just before the move (selling team's Valve rank then, age then), without his own fee and, once learn() is
     on, without this deal in the learning.
-    rank_before(team, date) -> rank or None (None when Valve's data doesn't reach back)."""
-    rows, obs = [], []
+    rank_before(team, date) -> rank or None (None when Valve's data doesn't reach back).
+    past_ranks(key, Valve's team name, date) -> the places for held_rank()."""
+    rows, obs, tops = [], [], []
     for m in moves:
         n, fee, d = nodes_by_key.get(m.get("key")), fee_of(m), day(m.get("d") or "")
         if not n or not fee or not d:
@@ -205,18 +247,22 @@ def check(moves, nodes_by_key: dict, rank_before) -> dict:
         r = rank_before(m["fr"], d)
         if r is None:
             continue
-        lo, hi, _ = band(r[0], age_on(n["birth"], d), n["roles"])
+        rank = held_rank(r[0], past_ranks(m["key"], r[1], d))
+        lo, hi, why = band(rank, age_on(n["birth"], d), n["roles"])
         f_lo, f_hi, q, per = fee     # a fee paid for several players together is split evenly between them
-        obs.append({"g": (m["d"], m["fr"], m["to"]), "b": band_no(r[0]), "w": LEARN_W[q] / per,
+        obs.append({"g": (m["d"], m["fr"], m["to"]), "b": band_no(rank), "w": LEARN_W[q] / per,
                     "x": math.log(math.sqrt(f_lo * f_hi) / math.sqrt(lo * hi))})
-        rows.append([m["key"], n["nick"], m["d"], m["fr"], r[0], lo, hi, f_lo, f_hi, m["c"][m["b"]]["st"], ""])
+        rows.append([m["key"], n["nick"], m["d"], m["fr"], rank, lo, hi, f_lo, f_hi, m["c"][m["b"]]["st"], ""])
+        tops.append(open_top(rank, why))
     fit = learn(obs)
-    for row, o in zip(rows, obs):
+    for row, o, top in zip(rows, obs, tops):
         if fit["on"]:
             row[5], row[6] = shift(row[5], row[6], band_factor(o["b"], [z for z in obs if z["g"] != o["g"]]))
         lo, hi, f_lo, f_hi = row[5:9]
-        # [player key, nick, date, from, Valve rank then, range low, high, fee low, fee high (per player),
+        # [player key, nick, date, from, Valve rank held then, range low, high (null = no upper end), fee low, fee high (per player),
         #  status, in/above/below]
-        row[10] = "in" if f_hi >= lo and f_lo <= hi else "above" if f_lo > hi else "below"
+        if top:
+            hi = row[6] = None
+        row[10] = "in" if f_hi >= lo and (hi is None or f_lo <= hi) else "above" if f_lo > hi else "below"
     rows.sort(key=lambda x: x[2], reverse=True)
     return {"n": len(rows), "in": sum(r[-1] == "in" for r in rows), "deals": rows, "fit": fit}

@@ -24,7 +24,7 @@
    COLOUR white paper and warm grey land, ink dots for players on a team, vermilion for free agents and the selected player
    TYPE Archivo wide 800 for the headline, Archivo text, Noto Color Emoji for flags
    LAYOUT laptop: headline and key across the top, map left with a slim panel right; phone: headline, controls, map, panel */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--land:light-dark(#f0eee8,#1a1d21);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--off:light-dark(#a9adb2,#666c73);--pop:light-dark(#fff,#16191d)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--land:light-dark(#f0eee8,#1a1d21);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--off:light-dark(#a9adb2,#666c73);--acct:light-dark(#b8310f,#ff8a63);--pop:light-dark(#fff,#16191d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -123,8 +123,8 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .where{font-size:13px;font-weight:600;white-space:nowrap}.where.none{color:var(--acc)}.where.lp{color:var(--ink)}.where.pool{color:var(--mut)}
 .up{color:var(--acc)}.down{color:var(--mut)}
 th [data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 70%,transparent);text-decoration-thickness:1px;text-underline-offset:4px}
-#tip{position:fixed;z-index:200;max-width:300px;padding:8px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 "Archivo",sans-serif;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .12s}
-#tip.on{opacity:1}
+#htip{position:fixed;z-index:200;max-width:300px;padding:8px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 "Archivo",sans-serif;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .12s}
+#htip.on{opacity:1}
 .gems{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .gch{font-size:12px;font-weight:600;line-height:1.5;border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap;color:var(--ink)}
 .gch.new{color:var(--mut);border-style:dashed}
@@ -159,6 +159,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
 .ptable{min-width:940px}
 .ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:701px) and (max-width:1500px){#players .ptable td.rl{max-width:7.5em}#players .ptable td.tn{max-width:8.5em}#players .ptable .pn small{max-width:11em}#players .ptable td,#players .ptable th button{padding-left:5px;padding-right:5px}}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
 .ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
@@ -175,7 +176,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .add:hover{border-color:var(--acc);color:var(--acc)}
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .add.full{opacity:.4}
-.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}.tag.nwt{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.nwline{margin:6px 0 0}.nwline small{display:block;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}.tag.nwt{color:var(--acct);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.nwline{margin:6px 0 0}.nwline small{display:block;color:var(--mut)}
 .lvl{display:inline-block;min-width:1.7em;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
 .ptable td.ce{white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -183,7 +184,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 @media(max-width:600px){.pfilters input[type=search]{width:100%}
   .lede{font-size:15.5px;margin-top:8px}
   .controls #q{order:1}.controls #cbtn{order:2}.controls details.more{order:3}.controls .seg{order:4}.controls #cnt{order:5}.controls .chips{order:6}
-  .ptable{min-width:600px}.ptable th:nth-child(3),.ptable td.ctry{display:none}
+  .ptable{min-width:600px}.rtable th.hm,.ptable td.ctry{display:none}
   .rtable th.hm,.rtable td.hm{display:none}}
 .builder{border-top:0}
 .builder[hidden]{display:none}
@@ -220,7 +221,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .sfig b{display:block;font:800 16px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .sfig span{display:block;font-size:12px;line-height:1.25;color:var(--mut)}
 .sact{display:flex;gap:6px;align-items:center}
-.slot input.sq{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;width:100%;min-height:42px}
+.slot input.sq{font:500 16px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-radius:0;padding:8px 2px;width:100%;min-height:42px}
 .x{font:700 20px "Archivo",sans-serif;color:var(--mut);background:none;border:0;width:38px;height:38px;border-radius:99px;cursor:pointer}
 .x:hover{background:var(--land);color:var(--ink)}
 .slot .rp{font:700 13.5px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:7px 13px;min-height:38px;cursor:pointer;white-space:nowrap}
@@ -479,7 +480,6 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media(max-width:1000px){.mgrid2{grid-template-columns:minmax(0,1fr)}}
 .cert{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 7px;white-space:nowrap;vertical-align:1px;border:1px solid var(--line);color:var(--mut)}
 .cert.high{color:var(--ink);border-color:var(--ink)}.cert.medium{color:var(--ink)}.cert.low{border-style:dashed}
-.cert .nc{font-weight:700;color:var(--acc)}
 .certkey{margin:-4px 0 18px;max-width:60em}
 .findnav[hidden]{display:none}
 .findnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:14px;padding-bottom:0}
@@ -628,6 +628,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .mt .mtag{display:block;color:var(--mut);font-size:13px}
 .mt td.mf b{font:800 17px "Archivo",sans-serif;white-space:nowrap}
 .mt tbody.closed td:not(.ms){opacity:.62}
+.mt .mto2{display:block;margin-top:3px;font-size:14px;color:var(--mut)}
 .mt .mc .cert{text-transform:capitalize;font-size:13px;padding:1px 9px}
 .mic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;vertical-align:middle}
 .mic:hover,.mic[aria-expanded=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
@@ -705,7 +706,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   .ptable tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:12px 2px;border-bottom:1px solid var(--line)}
   .ptable tbody tr:hover{background:none}
   .ptable td,.ptable td:first-child{display:block;padding:0;border:0;white-space:normal;max-width:none!important;width:auto;text-align:left;overflow:visible}
-  .ptable td.n{text-align:left}
+  .ptable td.n{text-align:left}.ptable td.ce{white-space:normal}
   .ptable td:empty{display:none}
   .ptable td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ptable td.pn{grid-column:1/3;grid-row:1;align-self:center}.ptable td.pn::before,.ptable td.ad::before,.ptable td.cb::before,.ptable td.none::before{display:none}
@@ -794,7 +795,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <div id="clist"></div>
   </div>
 </div>
-    <ul class="mkey" aria-label="Key"><li><i class="k on"></i>On a team</li><li><i class="k fa"></i>Free agent</li><li><i class="k off"></i>Benched, coaching or inactive</li><li><i class="k sz"></i>Bigger: higher-ranked team</li></ul><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p>
+    <ul class="mkey" aria-label="Key"><li><i class="k on"></i>On a team</li><li><i class="k fa"></i>Free agent</li><li><i class="k off"></i>Benched, coaching or inactive</li><li><i class="k sz"></i>Bigger: higher-ranked team</li></ul><canvas id="cv" role="img" aria-label="Map of Counter-Strike players grouped by nationality and linked by shared rosters"></canvas><div class="tip" id="tip" aria-hidden="true"></div><p class="hint">Click a dot for who they played with, a line for the pair, empty space to go back. Scroll or pinch to zoom. The arrow on the right opens the lists.</p>
     <div class="veil" aria-hidden="true"></div>
     <div class="hero" id="hero">
       <p class="eyebrow"><i></i>Counter-Strike 2 · the pro scene on one map</p>
@@ -829,7 +830,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
     <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="pst" aria-label="Status"><option value="">Playing: on a team, benched or free</option><option value="any">Any status but unclear</option><option value="all">Any status, unclear too</option></select>
     <select id="prole" aria-label="Role"><option value="">Any role</option></select>
-    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now: free, benched, ending or likely to move</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported, within 6 months)</option><option value="likely">Likely to move (50%+ in 6 months)</option><option value="trial">On trial or standing in</option><option value="idle">Free agents with no recent matches</option><option value="12">Likely to leave within 12 months</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
+    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now: free, benched, ending or likely to move</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported, within 6 months)</option><option value="likely">Likely to move (65%+ in 6 months)</option><option value="trial">On trial or standing in</option><option value="idle">Free agents with no recent ranked matches</option><option value="12">Likely to leave within 12 months (80%+)</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
     <select id="preg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
     <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
     <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
@@ -837,7 +838,8 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 50% or higher chance of leaving within six months. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats).</p></details>
+  <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button></div>
+  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats).</p></details>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talents">
   <div class="pfilters">
@@ -882,7 +884,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <div class="more2"><button type="button" class="btn" id="mnmore" hidden>Show more</button></div>
   <p class="small" id="mnnote" style="margin-top:10px"></p>
   <details class="certhelp" id="mnhelp" hidden><summary>How sure is it? The certainty tags</summary>
-    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post · <b>not checked</b>: found by the daily search and not yet looked at by a person. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
+    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post. Rumours are found by a daily search. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
   </details>
 </section>
 <section class="slist" id="shortlist" hidden aria-label="Scouting"><div class="sc" id="sc"></div></section>
@@ -963,6 +965,8 @@ const ROLE = {igl:"In-game leader", awp:"AWPer", awper:"AWPer", rifle:"Rifler", 
 const roleTxt = s => s ? s.split(", ").map(r => ROLE[r.toLowerCase()] || (r.charAt(0).toUpperCase() + r.slice(1))).filter((v, i, a) => v && a.indexOf(v) === i).join(", ") : "";
 const age = s => { if (!s) return ""; const b = new Date(s + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
 const lpUrl = p => "https://liquipedia.net/counterstrike/" + encodeURIComponent(p).replace(/%2F/g, "/");
+// when the data was built, in the reader's own time zone; older files only have the date
+const updTxt = d => { const t = d.updated_at && new Date(d.updated_at); return t && !isNaN(t) ? `${t.toLocaleDateString("en-GB", {day: "numeric", month: "short", ...(t.getFullYear() === new Date().getFullYear() ? {} : {year: "numeric"})})}, ${t.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}` : d.updated; };
 const mon = s => s ? new Date(s.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(nick);
 // HLTV has no free data feed, so the profile links to a search for the nickname
@@ -1001,26 +1005,27 @@ const nwTip = n => n.nw ? `With the news: ${n.p6}% within 6 months, ${n.p12}% wi
 const pctTxt = v => v == null ? "" : v < 1 ? "<1%" : v > 99 ? ">99%" : v + "%";
 const BACKTEST = "https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md";
 // A free agent counts as available only with signs of play: a Valve-ranked match in the last 9 months, leaving a team
-// in the last 6 months, or a FACEIT match in the last 60 days (once the radar has loaded). The rest are "idle".
+// in the last 6 months. The rest are "idle". FACEIT doesn't count: spots, news and the AI connection can't use it, and
+// two rules gave two different numbers of free agents (19 Dec 2026).
 const dayN = s => s ? Date.parse(s.slice(0, 10) + "T00:00:00") / 864e5 : null;
 const refDay = () => dayN((D && D.valve && D.valve.to) || new Date().toISOString());
-let RBY = null;            // FACEIT id -> radar row, once the radar has loaded
-function fcLast(n) { if (!R || !n.fc[0]) return ""; if (!RBY) RBY = new Map(rAll.map(r => [r.pid, r])); const r = RBY.get(n.fc[0]); return (r && r.last) || ""; }
 function idleFree(n) {
   if (n.status !== "free") return false;
   const ref = refDay();
   if (n.last && ref - dayN(n.last) <= 270) return false;
   if (n.ct[0] && ref - dayN(n.ct[0]) <= 183) return false;
-  const f = fcLast(n); if (f && dayN(R.faceit_updated || new Date().toISOString()) - dayN(f) <= 60) return false;
   return true;
 }
-// Who could be had: active free agents, benched players, reported ends within 6 months, trials, 50%+ chance of moving
+// Who could be had: active free agents, benched players, reported ends within 6 months, trials, LIKELY%+ chance of moving.
+// 65 since 19 Dec 2026: about half of all pros leave within 6 months, so 50% was just average and tagged 4 in 10 of them.
+// The same number is in private.take_data() and supabase/functions/mcp/index.ts (supabase/tests/avail.js checks the first).
+const LIKELY = 65, LIKELY12 = 80;
 function avail(n) {
   if (n.status === "free") return idleFree(n) ? null : {k: "free", t: "Free agent"};
   if (n.status === "benched" || n.ct[1] === "benched") return {k: "benched", t: "Benched"};
   if (n.status === "signed" && n.rep && in6(n.rep)) return {k: "ending", t: `${n.rep.slice(0, 7) < thisMonth() ? "Contract ended" : repLow(n) ? "Contract said to end" : "Contract ends"} ${mon(n.rep)}`};
   if (n.status === "signed" && n.ct[1] === "trial") return {k: "trial", t: "On trial or standing in"};
-  if (n.status === "signed" && n.p6 >= 50) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months${n.nw ? " (with the news)" : ""}`};
+  if (n.status === "signed" && n.p6 >= LIKELY) return {k: "likely", t: `${pctTxt(n.p6)} chance of leaving in 6 months${n.nw ? " (with the news)" : ""}`};
   return null;
 }
 const AVK = {free: "Free agent", benched: "Benched", ending: "Contract ending", likely: "Likely to move", trial: "On trial", idle: "Free, no recent matches"};
@@ -1048,7 +1053,7 @@ function leaveHTML(n, signs, odds) {
 function availHTML(n, big) {
   const c = n.ct, src = c[8] ? ` <a href="${esc(c[8])}" target="_blank" rel="noopener">announcement ↗</a>` : "";
   let line;
-  if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.${idleFree(n) ? ` No Valve-ranked match ${n.last ? "since " + mon(n.last) : "on record"}${R ? " and no recent FACEIT match" : ""}, so they may not be looking.` : ""}`;
+  if (n.status === "free") line = `Free agent${c[0] ? ` since ${mon(c[0])}` : ""}${n.now ? ` (${esc(n.now.replace("Last: ", "last team: "))})` : ""}.${idleFree(n) ? ` No Valve-ranked match ${n.last ? "since " + mon(n.last) : "on record"}, so they may not be looking.` : ""}`;
   else if (n.status === "staff") line = `Coach or staff${n.now ? ` at ${teamBtn(n.now)}` : ""}.`;
   else if (n.status === "retired") line = "Inactive or retired, going by Liquipedia.";
   else if (n.status === "unknown") line = `Status unclear${n.now ? `: ${esc(n.now)}` : ""}.`;
@@ -1174,7 +1179,7 @@ function boot(d, x) {
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
     KEY.set(pKey(n), n);
   }
-  $("#upd").textContent = `Updated ${d.updated}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
+  $("#upd").textContent = `Updated ${updTxt(d)}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
   busyTxt = busyMonths(d.stats && d.stats.contracts && d.stats.contracts.by_month);
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
@@ -1349,15 +1354,15 @@ function hitE(ev) {
   }
   return best;
 }
-function showTip(ev, html) { tip.innerHTML = html; const [mx, my] = d3.pointer(ev, map); tip.style.left = Math.min(mx + 14, map.clientWidth - 270) + "px"; tip.style.top = (my + 14) + "px"; tip.style.opacity = 1; }
+function mapTip(ev, html) { tip.innerHTML = html; const [mx, my] = d3.pointer(ev, map); tip.style.left = Math.min(mx + 14, map.clientWidth - 270) + "px"; tip.style.top = (my + 14) + "px"; tip.style.opacity = 1; }
 let moved = false, hovE = null, hovXY = [0, 0];
 cv.addEventListener("pointerdown", () => moved = false);
 cv.addEventListener("pointermove", ev => {
   moved = true; if (!D) return; const n = hit(ev);
   if (!exploring() && !n) { cv.style.cursor = ""; tip.style.opacity = 0; return; }
-  if (n) { cv.style.cursor = "pointer"; return showTip(ev, `<b>${esc(n.nick)}</b> <span class="fl">${flag(n.cc)}</span><br>${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}`); }
+  if (n) { cv.style.cursor = "pointer"; return mapTip(ev, `<b>${esc(n.nick)}</b> <span class="fl">${flag(n.cc)}</span><br>${esc(ST[n.status])}${n.now ? ": " + esc(n.now) : ""}`); }
   const e = hitE(ev); hovE = e; hovXY = d3.pointer(ev, cv);
-  if (e) { cv.style.cursor = "pointer"; return showTip(ev, `<span class="fl">${flag(e.a.cc)}</span> <b>${esc(e.a.nick)}</b> + <span class="fl">${flag(e.b.cc)}</span> <b>${esc(e.b.nick)}</b><br>Score ${e.score} · ${esc(teamList(e))} · ${span(e)}`); }
+  if (e) { cv.style.cursor = "pointer"; return mapTip(ev, `<span class="fl">${flag(e.a.cc)}</span> <b>${esc(e.a.nick)}</b> + <span class="fl">${flag(e.b.cc)}</span> <b>${esc(e.b.nick)}</b><br>Score ${e.score} · ${esc(teamList(e))} · ${span(e)}`); }
   cv.style.cursor = "grab"; tip.style.opacity = 0;
 });
 cv.addEventListener("pointerleave", () => { tip.style.opacity = 0; hovE = null; });
@@ -1684,7 +1689,9 @@ function rosterHTML(t, R0) {
 function teamNewsHTML(o) {
   if (!MK) return `<p class="small">Loading…</p>`;
   const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-  const rs = (MK.rumours || []).filter(r => (inOrg(o, r.fr) || inOrg(o, r.to)) && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
+  // one line per player and destination, the newest report; the player's profile has them all
+  const seen = new Set(), rs = (MK.rumours || []).filter(r => (inOrg(o, r.fr) || inOrg(o, r.to)) && (rumOpen(r) || r.said >= cut)).sort((a, b) => a.said < b.said ? 1 : a.said > b.said ? -1 : CERTN[b.q] - CERTN[a.q])
+    .filter(r => { const k = [r.key || r.nick, r.kind, r.fr, r.to].join("|"); return !seen.has(k) && seen.add(k); }).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
   const ts = (MK.transfers || []).filter(x => inOrg(o, x[4]) || inOrg(o, x[5])).sort((a, b) => a[0] < b[0] ? 1 : -1);
   const fs = (MK.fees || []).filter(m => inOrg(o, m.fr) || inOrg(o, m.to)).sort((a, b) => a.d < b.d ? 1 : -1);
   const nr = tpAll.rum ? rs.length : 6;
@@ -1727,8 +1734,8 @@ function renderTeamProf() {
   let fam = null; if (five.length >= 2) { let s = 0, c = 0; for (let i = 0; i < five.length; i++) for (let j = i + 1; j < five.length; j++) { s += pairFam(five[i].i, five[j].i); c++; } fam = Math.round(s / c); }
   const ages = five.map(n => age(n.birth)).filter(a => a !== ""), avgAge = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1).replace(/\.0$/, "") : null;
   const reg = five.length ? vrsRegion(five.map(n => n.cc)) : null;
-  const vals = five.filter(n => Array.isArray(n.val)), vlo = vals.reduce((a, n) => a + n.val[0], 0), vhi = vals.reduce((a, n) => a + n.val[1], 0);
-  // linked with a move: an open rumour that he leaves this organization, a 50%+ chance of leaving within 6 months, or a contract ending
+  const vals = five.filter(n => Array.isArray(n.val)), [vlo, vhi] = valSum(five);
+  // linked with a move: an open rumour that he leaves this organization, a high chance of leaving within 6 months, or a contract ending
   const rumoured = new Set(((MK && MK.rumours) || []).filter(r => rumOpen(r) && r.kind !== "contract" && inOrg(o, r.fr)).map(r => r.key));
   const moving = R0.active.filter(r => { const a = avail(r.n); return rumoured.has(pKey(r.n)) || (a && ["ending", "likely"].includes(a.k)); }).length;
   const loadable = findTeam(t) === t;
@@ -1746,7 +1753,7 @@ function renderTeamProf() {
         <div><b>${best ? "#" + best[1] : "–"}</b><span>${best ? `best in Valve's ranking, ${esc(mon(best[0]))}` : CAR ? "never in Valve's ranking since 2024" : "best rank: loading…"}</span></div>
         <div title="${esc(FAMNOTE)}"><b>${fam == null ? "–" : fam}</b><span>how well the five know each other, 0–100 ⓘ</span></div>
         <div><b>${avgAge ?? "–"}</b><span>average age of the five</span></div>
-        <div><b>${moving}</b><span>of the roster linked with a move: open rumour, 50%+ leave chance or contract ending</span></div>
+        <div><b>${moving}</b><span>of the roster linked with a move: open rumour, ${LIKELY}%+ leave chance or contract ending</span></div>
         <div title="Adds up the players' estimated value ranges (a rough concept). Free agents and players without an estimate count as nothing."><b>${vals.length ? vTxt(vlo, vhi) : "–"}</b><span>est. value of the five (concept) ⓘ</span></div>
       </div></section>
       <section class="pcard"><h3>Roster now${R0.active.length ? ` <small>· ${R0.active.length} playing</small>` : ""}</h3>${rosterHTML(t, R0)}
@@ -1856,9 +1863,9 @@ function startSpot() { if (spotT || exploring()) return; spotNext(); spotT = set
 function stopSpot() { clearInterval(spotT); spotT = null; if (spotN && sel === spotN) { sel = null; selE = null; draw(); } spotN = null; }
 function updHome() {
   const nc = new Set(N.map(n => n.cc)).size, fa = N.filter(n => n.status === "free" && avail(n)).length;
-  const open = MK ? (MK.rumours || []).filter(r => r.state === "open" && r.kind !== "contract").length : null;
+  const open = MK ? rumRows().filter(r => !r.closed).length : null;   // the rows the Rumours list shows
   $("#hlede").innerHTML = `Find who's available, who fits your five and who can vouch for them.`;
-  $("#hstats").innerHTML = [[N.length.toLocaleString("en"), "pro players"], [nc, "countries"], [E.length.toLocaleString("en"), "shared rosters"], [fa, "free agents now", "acc"], ...(open != null ? [[open, "open rumours"]] : [])]
+  $("#hstats").innerHTML = [[N.length.toLocaleString("en"), "pro players"], [nc, "countries"], [E.length.toLocaleString("en"), "shared rosters"], [fa, "free agents now", "acc"], ...(open != null ? [[open, "players in rumours"]] : [])]
     .map(([v, l, c]) => `<div><dt>${l}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd></div>`).join("");
   fitHero();
 }
@@ -1911,6 +1918,37 @@ const FINDV = ["pro", "upcoming"];
 const VALIAS = {list: "pro", radar: "upcoming", shortlist: "scouting", news: "market"};
 const FINDTIP = {pro: "On a Valve top-150 roster since 2024, or recently left one.",
   upcoming: "FACEIT level 10 and young players who haven't broken through yet."};
+const TITLES = {pro: "Players", upcoming: "Talents", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
+// the filters that go in the address: name there -> field, with the fields' values when nothing is chosen
+const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", available: "pend", region: "preg", level: "plvl", from: "pamin", to: "pamax"},
+  upcoming: {q: "rq", where: "rwhere", country: "rcc", region: "rreg", age: "rage", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem"}};
+const FNONE = {plvl: "9999", rwhere: "out"};
+const wantF = {upcoming: null};   // filters from the address, waiting for the talents to load
+const sortOf = v => v === "pro" ? psort : rSort, SORT0 = {pro: "rank", upcoming: "-elo"};
+const sortTxt = o => (o.dir < 0 ? "-" : "") + o.k;
+function viewHash(v) {
+  if (v === "map") return "";
+  const q = new URLSearchParams({view: v});
+  for (const [k, id] of Object.entries(FKEYS[v] || {})) { const el = $("#" + id), x = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim(); if (x !== (FNONE[id] || "")) q.set(k, x); }
+  if (FKEYS[v] && sortTxt(sortOf(v)) !== SORT0[v]) q.set("sort", sortTxt(sortOf(v)));
+  if (v === "market" && mnType !== "move") q.set("tab", mnType);
+  return "#" + q;
+}
+function setFilters(v, q) {
+  if (v === "pro") fillFilters();
+  for (const [k, id] of Object.entries(FKEYS[v])) {
+    const el = $("#" + id), none = FNONE[id] || "";
+    if (el.type === "checkbox") el.checked = q.get(k) === "1";
+    else { el.value = q.get(k) ?? none; if (el.tagName === "SELECT" && el.selectedIndex < 0) el.value = none; }
+  }
+  const m = /^(-?)([a-z0-9]+)$/.exec(q.get("sort") || SORT0[v]), col = m && (v === "pro" ? COLS : RCOLS).find(c => c.k === m[2] && c.sort);
+  if (col) { const o = {k: m[2], dir: m[1] ? -1 : 1}; if (v === "pro") psort = o; else { rSort = o; rSortSet = rSortSet || q.has("sort"); } }
+}
+// keeps the address in step while filters and sorting change, without a new step for Back each time
+function syncUrl(v) {
+  if (document.body.dataset.view !== v || !/(^|[#&])view=/.test(location.hash) || location.hash === viewHash(v)) return;
+  history.replaceState(history.state, "", location.href.split("#")[0] + viewHash(v));
+}
 let lastView = "map", lastFind = "pro";
 try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] || f)) lastFind = VALIAS[f] || f; } catch (e) {}
 const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
@@ -1920,7 +1958,7 @@ function setView(v, url) {
   v = VALIAS[v] || v;
   if (v !== "map") stopSpot();
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
-  if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = "Playerpool"; }
+  if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = TITLES[v] ? `${TITLES[v]} · Playerpool` : "Playerpool"; }
   document.body.dataset.view = v;
   builder.hidden = v !== "team"; $("#players").hidden = v !== "pro"; $("#radar").hidden = v !== "upcoming";
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
@@ -1928,8 +1966,12 @@ function setView(v, url) {
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
   if (FINDV.includes(v)) $("#findtip").textContent = FINDTIP[v];
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
-  // leaving a profile drops its address, so Back and shared links stay right
-  if (url !== false && v !== "profile" && v !== "teamprof" && /(^|[#&])(player|view|teampage|scout)=/.test(location.hash)) history.replaceState(null, "", location.href.split("#")[0] + (v === "map" ? "" : "#view=" + v));
+  // every page has its own address, so refresh, Back and a copied link land where you were
+  if (url !== false && v !== "profile" && v !== "teamprof") {
+    const base = location.href.split("#")[0], linked = new URLSearchParams(location.hash.slice(1)).has("p");   // a shared lineup's address
+    if (linked && v !== "team") history.replaceState(history.state, "", base + "#view=team");   // Back shouldn't undo what was changed in it since
+    if (!(linked && v === "team") && location.hash !== viewHash(v)) history.pushState(null, "", base + viewHash(v));
+  }
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
   else if (v === "pro") renderTable();
   else if (v === "upcoming") { loadRadar(); renderRadar(); }
@@ -1949,10 +1991,15 @@ function route(push) {
   if (q.get("view") === "map") { setView("map", false); enterExplore(true); return true; }
   if (q.has("org")) { setView("map", false); openOrgByName(q.get("org")); return true; }
   if (q.has("scout")) { compact(); openScout(); return true; }
-  if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) { setView(q.get("view"), false); return true; }
+  if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) {
+    const v = VALIAS[q.get("view")] || q.get("view");
+    if (v === "pro") setFilters(v, q); else if (v === "upcoming") { if (R) setFilters(v, q); else wantF.upcoming = q; }
+    if (v === "market") setNews(["rum", "fee"].includes(q.get("tab")) ? q.get("tab") : "move");
+    setView(q.get("view"), false); return true;
+  }
   return false;
 }
-window.addEventListener("popstate", () => { SC.open = false; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return; if (!route(false)) setView(lastView === "profile" ? "map" : lastView, false); });
+window.addEventListener("popstate", () => { SC.open = false; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return; if (!route(false)) setView("map", false); });
 
 function saveTeam() {
   const o = {n: team.name, p: team.p.map(i => i == null ? "" : isOut(i) ? i.slice(1) : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c]), b: team.base || ""};
@@ -2160,8 +2207,7 @@ function teamStats() {
   const coach = team.c == null ? null : C[team.c];
   const roles = new Set(picks.flatMap(n => [...roleSet(n)]));
   // estimated team value: the picks' value ranges added up (a concept: rough on purpose); free agents have none
-  let lo = 0, hi = 0, unk = 0, fr = 0;
-  for (const n of picks) { if (n.val === "free") { fr++; continue; } if (Array.isArray(n.val)) { lo += n.val[0]; hi += n.val[1]; } else unk++; }
+  const [lo, hi] = valSum(picks), fr = picks.filter(n => n.val === "free").length, unk = picks.filter(n => n.val !== "free" && !Array.isArray(n.val)).length;
   return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc).filter(c => c !== "xx"))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
     lv: midRank(picks),
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, lo, hi, unk, fr,
@@ -2287,7 +2333,7 @@ function candHTML(c, ctx) {
   else if (out && c.same.length) role = `${c.same[0]} like ${out.nick}`;
   else if (!out && need.size && c.same.length) role = `the ${c.same[0]} you're missing`;
   else { const dup = CORE.filter(r => c.nR.has(r) && have.has(r)); role = [...c.nR].slice(0, 2).join(", ") + (keep.length && dup.length ? ` (you have ${dup[0] === "AWPer" ? "an AWPer" : "an IGL"})` : out && oR.size ? ` for ${out.nick}'s ${[...oR][0]}` : ""); }
-  const av = c.a ? (c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `on ${n.now}` : `${c.a.t.toLowerCase()}${c.a.k === "benched" ? " at " + n.now : ""}`)
+  const av = c.a ? (c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `on ${n.now}` : `${lowF(c.a.t)}${c.a.k === "benched" ? " at " + n.now : ""}`)
     : `on ${n.now}`;
   const v = valShort(n), key = [role, av, c.g !== "" ? `${c.g} y` : "", v ? (v === "free" ? "no buyout" : `est. ${v}`) : ""].filter(Boolean);
   // where his team stands next to the five, and its results with him
@@ -2417,7 +2463,7 @@ function renderBuilder() {
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", s.picks.some(n => n.guess) ? "roles covered (Liquipedia, or a guess from FACEIT)" : "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
-    [s.hi ? vTxt(s.lo, s.hi) : "–", `est. team value${left ? ` (not counting ${left})` : ""}`, "Adds up your picks' estimated value ranges (a rough concept built on reported fees). Free agents have no buyout, so they add nothing."],
+    [s.lo ? vTxt(s.lo, s.hi) : "–", `est. team value${left ? ` (not counting ${left})` : ""}`, "Adds up your picks' estimated value ranges (a rough concept built on reported fees). Free agents have no buyout, so they add nothing."],
   ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${esc(l)}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
   if (goneN) w.push(`${goneN === 1 ? "1 player" : goneN + " players"} in this lineup ${goneN === 1 ? "isn't" : "aren't"} on Playerpool any more, so ${goneN === 1 ? "that slot is" : "those slots are"} empty.`);
@@ -2696,16 +2742,20 @@ document.addEventListener("input", ev => { const t = ev.target; if (t.dataset &&
 
 // ================= Estimated value (concept): build_value.py =================
 // A rough buyout range from the team's Valve rank, age, role, bench and a reported contract end, pulled towards his own
-// fee when one is known: n.val[3] = [fee low, high, month, certainty, buyer, range without the fee low, high].
-const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months", fee: "their own transfer fee"};
+// fee when one is known. n.val = [low, high (null = no upper end), reasons, own fee or null: [fee low, high, month, certainty,
+// buyer, range without the fee low, high], the team rank it goes by when that isn't today's, what has been said about the
+// price: [offer / asking / worth, low, high, as said, date, who, outlet, source, 1 = denied, note]].
+const VWHY = {young: "young", older: "older player", awp: "AWPer", bench: "benched", end6: "contract ends within 6 months", end12: "contract ends within 12 months", fee: "their own transfer fee", said: "what has been said about the price"};
 // the bands snap to round numbers (1.25M, 750k), so they're shown exactly rather than rounded like fees
 const valN = v => v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "k";
-const vTxt = (lo, hi) => `€${valN(lo)}–${valN(hi)}`;
+const vTxt = (lo, hi) => hi == null ? `€${valN(lo)}+` : `€${valN(lo)}–${valN(hi)}`;   // no upper end: a top team's player
+// several players' ranges added up; one without an upper end leaves the sum without one
+const valSum = L => L.filter(n => Array.isArray(n.val)).reduce(([a, b], n) => [a + n.val[0], b == null || n.val[1] == null ? null : b + n.val[1]], [0, 0]);
 const valShort = n => n.val === "free" ? "free" : n.val ? vTxt(n.val[0], n.val[1]) : "";
-const valSort = n => n.val === "free" ? 0 : n.val ? (n.val[0] + n.val[1]) / 2 : null;
+const valSort = n => n.val === "free" ? 0 : n.val ? n.val[1] == null ? n.val[0] * 2 : (n.val[0] + n.val[1]) / 2 : null;
 function valWhy(n) {
   if (!n.val || n.val === "free") return [];
-  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" ? (n.rank ? `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : (VWHY[w] || "") + (/^end/.test(w) && repLow(n) ? " (low-confidence report)" : ""));
+  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" ? (n.rank ? n.val[4] ? `${n.vteam || n.now} #${n.val[4]} or better in three of the last 12 months (now #${n.rank})` : `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : (VWHY[w] || "") + (/^end/.test(w) && repLow(n) ? " (low-confidence report)" : ""));
 }
 function valCheckHTML() {
   const c = X.val_check; if (!c || !c.n) return "";
@@ -2715,6 +2765,12 @@ function valCheckHTML() {
 }
 function ownFeeHTML([lo, hi, when, q, to, a, b], now) {
   return `<p class="small"><b>The player's own fee:</b> ${eurTxt(lo, hi)} to ${esc(to)} in ${esc(mon(when))} <span class="cert ${q}">${q} certainty</span>. ${now === vTxt(a, b) ? "It doesn't move the range" : "Without it the range would be " + vTxt(a, b)}.</p>`;
+}
+// offers the team turned down and asking prices, denied ones too
+function saidHTML(L) {
+  if (!L || !L.length) return "";
+  return `<h4 class="small" style="margin:10px 0 2px"><b>Said about the price</b></h4><ul class="claims">${L.map(([k, , , amt, d, who, out, src, no, note]) =>
+    `<li>${no ? "Denied: " : ""}<b>${esc(amt)}</b> ${k === "offer" ? "offer turned down" : k === "worth" ? "said to be worth" : "asking price"}<small>${[who, (who || "").includes(out) ? "" : out, day(d)].filter(Boolean).map(esc).join(", ")} · <a href="${esc(src)}" target="_blank" rel="noopener">source ↗</a>${note ? ` · ${esc(note)}` : ""}</small></li>`).join("")}</ul>`;
 }
 // whether the bands move with the reported fees yet (build_value.learn())
 function valFitHTML() {
@@ -2728,10 +2784,10 @@ function valueHTML(n) {
   return `<section class="pcard val"><h3>Estimated value <small>· concept</small></h3>
     <p class="big">${vTxt(n.val[0], n.val[1])}<span class="est">rough estimate</span></p>
     <p class="small"><span class="cert low" title="A rule of thumb, not a valuation">low certainty</span>${X.val_check && X.val_check.n ? ` · ${X.val_check.in} of ${X.val_check.n} reported fees fell inside their band` : ""}</p>
-    <p class="small">What buying the player out of their contract might cost. Based on: ${esc(valWhy(n).join(", "))}.</p>
-    ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}
+    <p class="small">What buying the player out of their contract might cost. Based on: ${esc(valWhy(n).join(", "))}.${n.val[1] == null ? " There's no upper end: on a top team it depends on how good the player is, and Playerpool doesn't rate players." : ""}</p>
+    ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}${saidHTML(n.val[5])}
     <details class="cl"><summary>How it's worked out</summary>
-      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: €1M–2.5M, down to €10k–75k below #100), raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If the player was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since the player has usually moved up since. Ranges are kept wide on purpose.</p>
+      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: from €1M, down to €10k–75k below #100). It goes by the place the team has had, or bettered, in at least three of the last 12 months with the player, so one bad month doesn't make them cheap. The band is raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If the player was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since the player has usually moved up since. An offer the team turned down sets the low end, and an asking price the high end. On top 10 teams there is no upper end, unless the player's age, the bench or a contract ending pulls the price down. Ranges are kept wide on purpose.</p>
       ${valFitHTML()}${valCheckHTML()}
     </details></section>`;
 }
@@ -2741,20 +2797,19 @@ function valueHTML(n) {
 // first: the direction a first click sorts in (1 = A to Z / low to high)
 const COLS = [
   {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their real name."},
-  {k: "cc", l: "Country", sort: n => (NAME[n.cc] || "").toLowerCase() || null, first: 1, tip: "Country from Liquipedia."},
+  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Hover the flag for the country. Under the name: their real name."},
   {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1, tip: "Signed, benched, free agent, coach or staff, retired, or unclear, from Liquipedia. Under it: how available the player is."},
   {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia. A team name opens the team's profile."},
   {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
-  {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
-  {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
   {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…)."},
   {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1, tip: "From Liquipedia's birth date."},
   {k: "move", l: "Leave 6 · 12 mo", sort: moveSort, first: -1, tip: "Chance they leave their team within 6 months and within 12 months, learned from Liquipedia roster history; real contract dates aren't public. \"to Dec 2028\" marks a contract end that was announced publicly. Sorts by the 12-month chance."},
-  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank, age, role, bench, a reported contract end and the player's own transfer fee when known. A concept: see a profile for how it's worked out. Free agents: no fee."},
+  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank over the last year, age, role, bench, a reported contract end, and fees, offers and asking prices when known. €1M+ means there's no upper end. A concept: see a profile for how it's worked out. Free agents: no fee."},
+  {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
+  {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
   {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
 ];
-let psort = {k: "rank", dir: 1}, pRows = [], pTimer = null, pReady = false;   // players on the best-ranked teams first
+let psort = {k: "rank", dir: 1}, pRows = [], pShow = 300, pTimer = null, pReady = false;   // players on the best-ranked teams first
 function fillFilters() {
   if (pReady) return; pReady = true;
   const ccs = [...new Set(N.map(n => n.cc))].filter(c => NAME[c]).sort((a, b) => NAME[a].localeCompare(NAME[b]));
@@ -2774,9 +2829,9 @@ function filtered() {
     if (AVK[pend] && pend !== "idle") { const a = avail(n); if (!a || a.k !== pend) return false; }
     if (pend === "rep" && !n.rep) return false;
     if (reg !== "" && String(vrsOf(n.cc)) !== reg) return false;
-    // likely = a 50%+ chance, or a reported contract ending in that time
+    // likely = a LIKELY%+ chance (LIKELY12 for a year), or a reported contract ending in that time
     if (pend === "6" || pend === "12") { const m = +pend, d = new Date(); d.setMonth(d.getMonth() + m); const lim = d.toISOString().slice(0, 7);
-      if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 : n.p12) >= 50)) return false; }
+      if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 >= LIKELY : n.p12 >= LIKELY12))) return false; }
     if (cc && n.cc !== cc) return false;
     if (!st && !PLAYING.includes(n.status)) return false;   // default: the players in the scene now
     if (st === "any" && n.status === "unknown") return false;   // unclear players are hidden unless asked for
@@ -2790,7 +2845,6 @@ function filtered() {
 }
 function renderTable() {
   fillFilters();
-  if (!R && ["avail", "idle"].includes($("#pend").value)) loadRadar();   // FACEIT activity counts toward "available" for free agents
   const col = COLS.find(c => c.k === psort.k);
   pRows = filtered().sort((a, b) => {
     if (col) {
@@ -2802,29 +2856,31 @@ function renderTable() {
   });
   $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
   const full = !team.p.includes(null);
-  $("#pbody").innerHTML = pRows.map(n => {
+  $("#pbody").innerHTML = pRows.slice(0, pShow).map(n => {
     const inT = team.p.includes(n.i), a = age(n.birth), av = n.status === "free" && idleFree(n) ? {k: "idle"} : ["free", "benched"].includes(n.status) ? null : avail(n);
     return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}<button type="button" class="add${!inT && full ? " full" : ""}" data-padd="${n.i}" aria-pressed="${inT}" aria-label="${inT ? "Remove " + esc(n.nick) + " from" : "Add " + esc(n.nick) + " to"} your five" title="${inT ? "In your five: click to remove" : full ? "Your five is full" : "Add to your five (team builder)"}">${inT ? "✓" : "+"}</button></td>`
-      + `<td class="pn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
-      + `<td class="ctry" title="${esc(NAME[n.cc] || "")}">${esc(NAME[n.cc] || "–")}</td>`
+      + `<td class="pn">${profLink(pKey(n), `<span class="fl" title="${esc(NAME[n.cc] || "")}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}</td>`
       + `<td><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : ""}</td>`
       + `<td class="tn" title="${esc(n.now || "")}">${nowTeam(n)}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
-      + `<td class="n"${n.res.length ? ` title="${n.res[5]} of ${n.res[4]} ranked matches won, last 12 months"` : ""}>${winPct(winR(n))}</td>`
-      + `<td class="n">${n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""}</td>`
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td>`
       + `<td class="ce">${moveCell(n)}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
       + `<td class="n"${n.val && n.val !== "free" ? ` title="Rough estimate: ${esc(valWhy(n).join(", "))}"` : ""}>${valShort(n)}</td>`
+      + `<td class="n"${n.res.length ? ` title="${n.res[5]} of ${n.res[4]} ranked matches won, last 12 months"` : ""}>${winPct(winR(n))}</td>`
+      + `<td class="n">${n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""}</td>`
       + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
   const st = $("#pst").value, hid = st === "all" ? 0 : N.filter(n => st ? n.status === "unknown" : !PLAYING.includes(n.status)).length;
-  $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} ${st ? "with an unclear status" : "coaches, inactive or unclear"} hidden: see Status)` : ""}`;
+  $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} ${st ? "with an unclear status" : "coaches, inactive or unclear"} hidden: see Status)` : ""}${pShow < pRows.length ? `, showing the first ${pShow}` : ""}`;
+  $("#pmore").hidden = pShow >= pRows.length;
+  syncUrl("pro");
 }
-$("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
+$("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { pShow = 300; clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
 $("#players").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
-  if (b.dataset.sort) { psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: COLS.find(c => c.k === b.dataset.sort).first}; renderTable(); }
+  if (b.id === "pmore") { pShow += 300; renderTable(); }
+  else if (b.dataset.sort) { pShow = 300; psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: COLS.find(c => c.k === b.dataset.sort).first}; renderTable(); }
   else if (b.dataset.padd) {
     const i = +b.dataset.padd, n = N[i];
     if (team.p.includes(i)) { removeFromTeam(i); $("#pmsg").textContent = `${n.nick} removed from your team.`; }
@@ -2871,8 +2927,8 @@ const tRank = t => Math.min(t[9] ?? 999, t[10] ?? 999);
 const FST = {official: "official", reported: "reported", rumour: "rumour", denied: "denied"};
 // certainty (build_fees.py): high = the team or player said it, medium = news with its own sources, low = insiders,
 // sites passing them on, social posts; chk = a person has looked at the row (the daily search adds unchecked rows)
-const CERTNOTE = "High: said by the team or the player. Medium: reported by news with its own sources. Low: an insider, a site passing on insiders, or a social post. Not checked: found by the daily search and not yet looked at by a person.";
-const certTag = x => !x || !x.q ? "" : `<span class="cert ${x.q}" title="${esc(CERTNOTE)}">${x.q} certainty${x.chk === false ? ` · <span class="nc">not checked</span>` : ""}</span>`;
+const CERTNOTE = "High: said by the team or the player. Medium: reported by news with its own sources. Low: an insider, a site passing on insiders, or a social post.";
+const certTag = x => !x || !x.q ? "" : `<span class="cert ${x.q}" title="${esc(CERTNOTE)}">${x.q} certainty</span>`;
 const eurN = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : Math.max(10, Math.round(v / 1e4) * 10) + "k";
 function eurTxt(lo, hi, plus) {
   if (lo == null) return "";
@@ -2956,19 +3012,36 @@ function moveRow(t) {
   const tag = !to || staff ? "" : /loan/i.test(r2) ? "on loan" : /trial/i.test(r2) ? "on trial" : /stand-?in/i.test(r2) ? "as a stand-in" : /inactive/i.test(r2) ? (/loan/i.test(r1) ? "back from loan, on the bench" : "on the bench") : "";
   return {...row, fr: mnTeam(fr, k1), to: (spell ? `<span class="mno">${spell}</span>` : mnTeam(to, k2)) + mnTag(tag) + (fee ? mnTag(feeTag(fee)) : ""), x: fee ? feeClaims(fee) : ""};
 }
-// one row per player and destination, however many outlets say it; every claim is in the details
-function rumRows() {
+// one row per player with everything that's open about them, so someone linked with two teams isn't listed twice; every
+// claim is in the details. Rumours that have closed stay apart, one row per player and destination.
+function rumThreads() {
   const g = new Map();
   for (const r of MK.rumours || []) { const k = [r.key || r.nick, r.kind, r.fr, r.to].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
   return [...g].map(([id, rs]) => {
     rs.sort((a, b) => a.said < b.said ? 1 : a.said > b.said ? -1 : CERTN[b.q] - CERTN[a.q]);
-    const r = rs[0], open = rumOpen(r), same = rs.filter(x => x.state === r.state);   // the newest word decides where it stands
-    const c = same.reduce((a, b) => CERTN[b.q] > CERTN[a.q] ? b : a), fee = same.find(x => x.lo != null);
-    const to = r.kind === "leave" ? `<span class="mno">Unknown</span>` : r.kind === "bench" ? "To the bench" : r.kind === "listed" ? "Open to offers" : r.kind === "contract" ? `Contract ends ${esc(mon(r.ends))}` : mnTeam(r.to);
-    const tag = [r.kind === "loan" ? "on loan" : "", open && r.stage === "agreed" ? "said to be agreed" : "", !open ? rumState(r).replace(/<[^>]+>/g, "") : "", fee ? rumFee(fee).replace(/^ · /, "") : ""].filter(Boolean).join(" · ");
-    const x = `<ul class="claims">${rs.map(y => `<li><b>${capFirst(rumTxt(y))}</b> ${rumOpen(y) && y.kind !== "contract" && !["agreed", "reported"].includes(y.stage) ? "" : rumState(y)} ${certTag(y)}<small>${rumBy(y)}, ${esc(day(y.said))}${rumFee(y)} · <a href="${esc(y.src)}" target="_blank" rel="noopener">source ↗</a>${y.note ? ` · ${esc(y.note)}` : ""}</small></li>`).join("")}</ul>`;
-    return {t: "rum", id, d: r.said, who: mnName(r), fr: r.fr ? mnTeam(r.fr) : `<span class="mno">–</span>`, to: to + mnTag(tag), c, closed: !open, src: r.src, x, n: rs.length, text: rs.flatMap(y => [y.nick, y.fr, y.to, y.note, y.who, y.out]).join(" ")};
+    const r = rs[0], same = rs.filter(x => x.state === r.state);   // the newest word decides where it stands
+    return {id, rs, r, open: rumOpen(r), c: same.reduce((a, b) => CERTN[b.q] > CERTN[a.q] ? b : a), fee: same.find(x => x.lo != null)};
   });
+}
+function rumRows() {
+  const T = rumThreads(), by = new Map(), rows = [];
+  for (const t of T) { const k = t.open ? (t.r.key || t.r.nick) + "|" + t.r.fr : t.id; if (!by.has(k)) by.set(k, []); by.get(k).push(t); }
+  for (const [id, ts] of by) {
+    // a named team first, then where else the player could be going, a contract end last
+    const ord = t => t.r.kind === "contract" ? 3 : t.r.to ? 0 : t.r.kind === "leave" ? 2 : 1;
+    ts.sort((a, b) => ord(a) - ord(b) || (a.r.said < b.r.said ? 1 : a.r.said > b.r.said ? -1 : 0));
+    const r = ts[0].r, rs = ts.flatMap(t => t.rs).sort((a, b) => a.said < b.said ? 1 : a.said > b.said ? -1 : 0);
+    const cell = t => {
+      const x = t.r, to = x.kind === "leave" ? `<span class="mno">Unknown</span>` : x.kind === "bench" ? "To the bench" : x.kind === "listed" ? "Open to offers" : x.kind === "contract" ? `Contract ends ${esc(mon(x.ends))}` : mnTeam(x.to);
+      return to + mnTag([x.kind === "loan" ? "on loan" : "", t.open && x.stage === "agreed" ? "said to be agreed" : "", !t.open ? rumState(x).replace(/<[^>]+>/g, "") : "", t.fee ? rumFee(t.fee).replace(/^ · /, "") : ""].filter(Boolean).join(" · "));
+    };
+    // "Unknown" says nothing next to a named team
+    const show = ts.filter((t, i) => !i || t.r.kind !== "leave");
+    const x = `<ul class="claims">${rs.map(y => `<li><b>${capFirst(rumTxt(y))}</b> ${rumOpen(y) && y.kind !== "contract" && !["agreed", "reported"].includes(y.stage) ? "" : rumState(y)} ${certTag(y)}<small>${rumBy(y)}, ${esc(day(y.said))}${rumFee(y)} · <a href="${esc(y.src)}" target="_blank" rel="noopener">source ↗</a>${y.note ? ` · ${esc(y.note)}` : ""}</small></li>`).join("")}</ul>`;
+    rows.push({t: "rum", id, d: rs[0].said, who: mnName(r), fr: r.fr ? mnTeam(r.fr) : `<span class="mno">–</span>`, to: show.map((t, i) => i ? `<span class="mto2">${t.r.kind === "contract" ? "" : "or "}${cell(t)}</span>` : cell(t)).join(""),
+      c: ts[0].c, closed: !ts[0].open, src: ts[0].r.src, x, n: rs.length, text: rs.flatMap(y => [y.nick, y.fr, y.to, y.note, y.who, y.out]).join(" ")});
+  }
+  return rows;
 }
 function feeRows() {
   return feeDeals().map(ms => {
@@ -3002,13 +3075,14 @@ function renderMarket() {
   const q = $("#mnq").value.trim().toLowerCase(), cert = claims ? $("#mncert").value : "", lvl = claims ? 0 : +$("#mnlvl").value, closed = $("#mnclosed").checked;
   const all = newsRows(), rows = all.filter(r => (closed || !r.closed) && (!cert || CERTN[r.c.q] >= CERTN[cert]) && (!lvl || r.lvl <= lvl) && (!q || r.text.toLowerCase().includes(q)))
     .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
-  $("#mnupd").textContent = MK.updated ? `Updated ${MK.updated}` : "";
+  $("#mnupd").textContent = MK.updated ? `Updated ${updTxt(MK)}` : "";
   const [a, b] = MNCOL[mnType];
   $("#news").innerHTML = rows.length ? `<table class="mt"><thead><tr><th class="md">Date</th><th class="mp">Player</th><th>${a}</th><th>${b}</th>${mnType === "fee" ? `<th class="mf">Fee</th>` : ""}${claims ? `<th class="mc">Certainty</th>` : ""}<th class="ms">Source</th></tr></thead>${rows.slice(0, mnShow).map(newsRow).join("")}</table>`
     : `<p class="nempty">Nothing matches.${!closed && all.some(r => r.closed) ? " Tick “Show closed rumours” to see older ones." : ""}</p>`;
   $("#mnmore").hidden = rows.length <= mnShow; $("#mnnote").textContent = MNNOTE[mnType];
 }
-document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { mnType = b.dataset.mn; mnShow = 50; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMarket(); }));
+document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { setNews(b.dataset.mn); syncUrl("market"); renderMarket(); }));
+function setNews(t) { mnType = t; mnShow = 50; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mn === t)); }
 ["mnq", "mncert", "mnclosed", "mnlvl"].forEach(id => $("#" + id).addEventListener("input", () => { mnShow = 50; renderMarket(); }));
 $("#mnmore").addEventListener("click", () => { mnShow += 100; renderMarket(); });
 $("#news").addEventListener("click", ev => {
@@ -3406,7 +3480,7 @@ const noteText = (k, all) => inTeam() ? ACC.noteText(k, all) : (NOTES[k] || "").
 const noteHead = () => ACC ? ACC.noteHead() : `Your notes <small>· only in this browser</small>`;
 
 // header explanations (18 Dec 2026, Tim: "an explanation of each metric when hovering over the title"): [data-tip] shows a tooltip on hover or keyboard focus
-const tipEl = Object.assign(document.createElement("div"), {id: "tip", role: "tooltip"}); document.body.append(tipEl);
+const tipEl = Object.assign(document.createElement("div"), {id: "htip"}); tipEl.setAttribute("aria-hidden", "true"); document.body.append(tipEl);
 let tipT = null, tipFor = null;
 function showTip(el) {
   tipFor = el; tipEl.textContent = el.dataset.tip; tipEl.style.left = "0px"; tipEl.style.top = "0px"; tipEl.classList.add("on");
@@ -3456,12 +3530,12 @@ function renderSF() {
   const mc = statCol("mix"); if (mc) mc.tip = rMix.length ? `Average percentile (0 to 100) among the talents of: ${rMix.map(statName).join(", ")}. 100 = best in all of them.` : "";
   // rebuild only when the rows or the mix change, so typing in a box keeps its focus
   const sig = JSON.stringify([rSF.map(f => f.k), rMix, !!rPctC]); if (sig === sfSig) return; sfSig = sig;
-  const opts = sel => STATK.filter(statCol).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(statName(k))}</option>`).join("");
+  const opts = sel => STATK.filter(k => statCol(k) && (!rEmpty.has(k) || k === sel)).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(statName(k))}</option>`).join("");
   $("#rsf").innerHTML = rSF.map((f, i) => { const md = median(f.k); return `<div class="sfrow" data-sfi="${i}"><select class="sfk" data-sf="k" aria-label="Stat">${opts(f.k)}</select>`
     + `<input type="number" step="any" data-sf="min" value="${f.min ?? ""}" placeholder="min" aria-label="At least">–<input type="number" step="any" data-sf="max" value="${f.max ?? ""}" placeholder="max" aria-label="At most">`
     + `${md != null ? `<span class="small">median ${fmtN(md)}</span>` : ""}<button type="button" class="x" data-sfdel="${i}" aria-label="Remove this range">×</button></div>`; }).join("");
   $("#rmixc").innerHTML = rMix.map(k => `<button type="button" class="mixc" data-mixdel="${k}" aria-label="Remove ${esc(statName(k))} from the mix">${esc(statName(k))} ×</button>`).join("");
-  $("#rmixadd").innerHTML = `<option value="">${rMix.length ? "+ Add" : "+ Add a stat"}</option>` + STATK.filter(k => statCol(k) && !rMix.includes(k)).map(k => `<option value="${k}">${esc(statName(k))}</option>`).join("");
+  $("#rmixadd").innerHTML = `<option value="">${rMix.length ? "+ Add" : "+ Add a stat"}</option>` + STATK.filter(k => statCol(k) && !rMix.includes(k) && !rEmpty.has(k)).map(k => `<option value="${k}">${esc(statName(k))}</option>`).join("");
 }
 const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in the worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
 const WHERE = {pool: "Pro pool", lp: "On Liquipedia", none: "Not on Liquipedia"};
@@ -3513,10 +3587,22 @@ function loadRadar() {
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
       + `Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
-    RBY = null; rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
+    rCoverage(); if (wantF.upcoming) { setFilters("upcoming", wantF.upcoming); wantF.upcoming = null; }
+    rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
     renderRadar();
     const v = document.body.dataset.view; if (v === "pro") renderTable(); else if (v === "team") renderBuilder();
   }).catch(() => { $("#rcount").textContent = "Could not load the radar."; rP = null; });
+}
+// columns nobody outside the pool has a number in yet (a new stat, or one that needs weeks of readings); they show up by
+// themselves once it's there. The age filter waits until a tenth of the talents have a known age: with 55 of 7,700
+// (19 Dec 2026) it hid nearly everyone.
+let rEmpty = new Set();
+function rCoverage() {
+  const out = rAll.filter(r => r.where !== "pool");
+  rEmpty = new Set(RCOLS.filter(c => c.k !== "mix" && c.sort && out.length && !out.some(r => c.sort(r) != null)).map(c => c.k));
+  const aged = out.filter(r => r.age != null).length >= out.length / 10; $("#rage").hidden = !aged; if (!aged) $("#rage").value = "";
+  for (const o of $("#rrole").options) if (o.value) o.textContent = `${o.value} (${out.filter(r => r.d && r.d.role === o.value).length})`;
+  $("#rrole").options[0].textContent = `Any role (known for ${out.filter(r => r.d && r.d.role).length})`;
 }
 function rFiltered() {
   const q = $("#rq").value.trim().toLowerCase(), wh = $("#rwhere").value, cc = $("#rcc").value, amax = +$("#rage").value || 0, lv = +$("#rlvl").value || 0, act = $("#ract").checked, gem = $("#rgem").checked, role = $("#rrole").value, reg = $("#rreg").value;
@@ -3550,7 +3636,7 @@ function renderRadar() {
     }
     return (a.age ?? 99) - (b.age ?? 99) || a.nick.localeCompare(b.nick);
   });
-  const VIS = RCOLS.filter(c => (!c.g || c.g === rGrp) && (c.k !== "mix" || rMix.length));
+  const VIS = RCOLS.filter(c => (!c.g || c.g === rGrp) && (c.k !== "mix" || rMix.length) && !rEmpty.has(c.k));
   renderSF();
   document.querySelectorAll("[data-rgrp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rgrp === rGrp));
   $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
@@ -3566,7 +3652,7 @@ function renderRadar() {
     const mx = rMix.length ? mixOf(r) : null;
     return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}${newTag(r)}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
-      + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td><td class="n">${chg}</td>`
+      + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
       + stats
       + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : ""}</td>`
       + `<td><span class="where ${r.where}">${WHERE[r.where]}</span></td>`
@@ -3576,6 +3662,7 @@ function renderRadar() {
   const shown = Math.min(rShow, rRows.length);
   $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
   $("#rmore").hidden = shown >= rRows.length;
+  syncUrl("upcoming");
 }
 $("#radar").addEventListener("change", ev => {
   const t = ev.target;
@@ -3747,7 +3834,7 @@ $("#cplink").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this team."); }
   catch (e) { msg("Copy this link: " + url); }
 });
-$("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0]); renderBuilder(); msg("Team cleared."); });
+$("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0] + "#view=team"); renderBuilder(); msg("Team cleared."); });
 
 // ================= Accounts and workspaces (Supabase) =================
 // The database and its rules: supabase/. What someone can see is decided there, never here.

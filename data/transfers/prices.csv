@@ -1,0 +1,15 @@
+# What has been said about a player's price without a move: offers the team turned down and asking prices. Kept by hand,
+# one row per claim. They set the ends of the player's estimated value (scripts/build_value.py, claims()) while the
+# player is still on that team, for 24 months. Fees of real moves go in fees.csv, prices in a transfer rumour in
+# rumours.csv (its asking and offer rows count here too).
+# said: YYYY-MM-DD, the date it was said or published
+# page, team: the player's Liquipedia page name and the team they were on
+# kind: offer (the team was offered this and said no), asking (what the team wants) or worth (what someone at the team
+#   says the player is worth; counts like an asking price)
+# low, high, currency: as in fees.csv; high "+" = more than
+# status: reported, rumour or denied (shown, but doesn't count)
+# Guesses by teammates, fans or value sites aren't prices: leave them out.
+said,page,team,kind,low,high,currency,status,who,outlet,source,added,note
+2026-10-29,Donk,Team Spirit,worth,10M,+,USD,reported,"Konstantin Machaidze, Spirit's director of marketing",Cyber.Sports.ru,https://cyber.sports.ru/cs/1117419584-spirit-otkazalas-prodat-donka-za-10-mln-dollarov-vladelecz-inner-circl.html,2026-12-19,As quoted by Cyber.Sports.ru
+2026-10-29,Donk,Team Spirit,offer,3M,,USD,reported,BC.Game,Cyber.Sports.ru,https://cyber.sports.ru/cs/1117419584-spirit-otkazalas-prodat-donka-za-10-mln-dollarov-vladelecz-inner-circl.html,2026-12-19,"Offered earlier in 2026, as recalled by Cyber.Sports.ru; other outlets have had it as up to $5M"
+2026-10-29,Donk,Team Spirit,offer,10M,,USD,denied,"Alexander Slobozhenko, owner of Inner Circle",Cyber.Sports.ru,https://cyber.sports.ru/cs/1117419584-spirit-otkazalas-prodat-donka-za-10-mln-dollarov-vladelecz-inner-circl.html,2026-12-19,"Said Spirit turned it down, without naming the team; Spirit's scout OverDrive has denied such an offer"

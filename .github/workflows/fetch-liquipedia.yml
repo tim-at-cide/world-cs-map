@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = quick check that the key works, full = whole tables"
+        description: "sample = quick check that the key works, full = whole tables, catchup = finish what the rate limit stopped (started by itself)"
         type: choice
-        options: [sample, full]
+        options: [sample, full, catchup]
         default: full
       max_calls:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if Liquipedia's rate limit is reached."
@@ -16,6 +16,13 @@ on:
   # The first run starts a fresh full pull (~120 calls). If Liquipedia's rate limit stops it
   # part-way, the second run finishes it; when the first run got everything, the second
   # finds the tables fresh and does nothing.
+  # GitHub starts scheduled runs when it has room: in December 2026 that was 5 to 20 hours late, and
+  # once not at all. So the real start is the morning's transfer news: a scheduled Claude task pushes
+  # it to data/transfers/ around 07:30 in Sweden, and that starts this within a minute. The times below
+  # are the backup; they find the tables fresh and do nothing when the push has done its job.
+  push:
+    branches: [main]
+    paths: ["data/transfers/**"]
   schedule:
     - cron: "17 4 * * *"
     - cron: "47 5 * * *"
@@ -23,15 +30,16 @@ on:
 permissions:
   contents: write
 
-# one data update at a time (shared with the FACEIT fetch), so pushes don't collide
-concurrency:
-  group: data-update
-  cancel-in-progress: false
-
 jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # one data update at a time (shared with the FACEIT and Valve fetches), so pushes don't collide
+    concurrency:
+      group: data-update
+      cancel-in-progress: false
+    outputs:
+      left: ${{ steps.left.outputs.left }}
     steps:
       # Check out the branch as it is now: a run that waited in the data-update queue
       # would otherwise start from the commit that was current when it was triggered
@@ -70,7 +78,21 @@ jobs:
           # A new full pull when the last one is more than 18 hours old, so each morning
           # starts one and the catch-up run later the same morning doesn't
           REFRESH_DAYS: "0.75"
-        run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode || 'full' }}"
+        run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode == 'sample' && 'sample' || 'full' }}"
+
+      # Did the rate limit stop it before every table was done?
+      - name: Anything left?
+        id: left
+        if: always() && inputs.mode != 'sample'
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          try:
+              s = json.load(open("data/liquipedia/_state.json"))
+              print("left=" + ("0" if all(s.get(t, {}).get("done") for t in ("player", "squadplayer", "transfer")) else "1"))
+          except (OSError, ValueError):
+              print("left=0")
+          PY
 
       # Rebuild only when Liquipedia data changed (or when started by hand), so a
       # catch-up run that had nothing to do doesn't commit a new map
@@ -78,7 +100,7 @@ jobs:
         id: check
         run: |
           sha256sum data/liquipedia/*.json.gz 2>/dev/null > "$RUNNER_TEMP/after.txt" || true
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! cmp -s "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"; then
+          if [ "${{ inputs.mode }}" = "full" ] || ! cmp -s "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"; then
             echo "build=1" >> "$GITHUB_OUTPUT"
           else
             echo "No new Liquipedia data, so the map isn't rebuilt."
@@ -132,7 +154,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data map
-          if [ "$(date -u +%u)" != "1" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if [ "$(date -u +%u)" != "1" ] && [ "${{ inputs.mode }}" != "full" ]; then
             git reset -q -- data/liquipedia
             git checkout -q -- data/liquipedia
           fi
@@ -145,3 +167,20 @@ jobs:
           # files where both changed the same generated file (map/*.json, data/build)
           git pull --rebase -X theirs
           git push
+
+  # Liquipedia's rate limit usually stops a full pull before the transfers are done. Wait an hour,
+  # outside the queue so nothing else is held up, and start a run that finishes it.
+  again:
+    needs: fetch
+    if: needs.fetch.outputs.left == '1' && inputs.mode != 'catchup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: write
+    steps:
+      - name: Wait for the rate limit, then finish the pull
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 3700
+          gh workflow run fetch-liquipedia.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f mode=catchup

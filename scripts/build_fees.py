@@ -277,13 +277,39 @@ def build_fees(root: Path, today: date, transfers: list[dict], who_of, strict_te
                         "chk": checked(r)})
     rumours.sort(key=lambda x: x["said"], reverse=True)
 
+    # ---- what has been said about a price without a move: prices.csv, and prices mentioned in rumours
+    prices = defaultdict(list)
+    for i, r in enumerate(read_rows(root / "data" / "transfers" / "prices.csv"), 1):
+        said, lo, cur = day_of(r.get("said"), parse_date), amount(r.get("low")), r.get("currency", "").upper()
+        kind, status, plus = r.get("kind", "").lower(), r.get("status", "").lower(), r.get("high") == "+"
+        who = who_of(page_key(r.get("page")))
+        if not (said and lo and r.get("team") and kind in ("offer", "asking", "worth") and status in ("reported", "rumour", "denied")
+                and r.get("source", "").startswith("http")):
+            problems.append(f"prices.csv row {i}: needs said, team, kind, low, status and a source link"); continue
+        if not who:
+            problems.append(f"prices.csv row {i}: {r.get('page')} isn't on the map"); continue
+        hi = None if plus else amount(r.get("high"))
+        e_lo, e_hi = money.eur(lo, cur, said)[0], money.eur(hi, cur, said)[0]
+        if e_lo is None:
+            problems.append(f"prices.csv row {i}: can't read the currency"); continue
+        prices[who[0]].append({"said": said.isoformat(), "team": r["team"], "kind": kind, "lo": round(e_lo), "hi": round(e_hi) if e_hi else None,
+                               "plus": plus, "amt": given(lo, hi, plus, cur), "who": r.get("who", ""), "out": r.get("outlet", ""),
+                               "src": r["source"], "denied": status == "denied", "note": r.get("note", "")})
+    for r in rumours:
+        if r["key"] and r["lo"] and r["fk"] in ("offer", "asking"):
+            # an offer in an open rumour hasn't been turned down, so it doesn't set the low end
+            if r["fk"] == "offer" and r["state"] == "open":
+                continue
+            prices[r["key"]].append({"said": r["said"], "team": r["fr"], "kind": r["fk"], "lo": r["lo"], "hi": r["hi"], "plus": r["plus"],
+                                     "amt": r["amt"], "who": r["who"], "out": r["out"], "src": r["src"], "denied": r["stage"] == "denied", "note": ""})
+
     for p in problems:
         print("  fees/rumours:", p)
     n_open = sum(x["state"] == "open" for x in rumours)
     print(f"Fees: {sum(len(m['c']) for m in moves.values())} claims on {len(moves)} moves "
           f"({sum(m['lp'] for m in moves.values())} matched to Liquipedia); rumours: {len(rumours)} ({n_open} open)"
           + (f"; {len(problems)} rows to check" if problems else ""))
-    return {"moves": dict(by_page), "feed": feed, "rumours": rumours,
+    return {"moves": dict(by_page), "feed": feed, "rumours": rumours, "prices": dict(prices),
             "fees": sorted(moves.values(), key=lambda m: m["d"], reverse=True)}
 
 

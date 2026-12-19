@@ -1,0 +1,57 @@
+name: Tests
+
+# Runs the project's checks on every change to the page, the scripts or the database, and on pull requests.
+# The site goes live from main whether they pass or not; a failed run shows a red cross and GitHub emails you.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["map/*.html", "scripts/**", "supabase/**", ".github/workflows/test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Estimated value
+        run: python scripts/test_value.py
+
+      - name: AI connection
+        run: node supabase/tests/mcp.mjs
+
+      # a throwaway Postgres on /tmp/pg:5544, where the tests look for it
+      - name: Start a database
+        run: |
+          BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          mkdir -p /tmp/pg
+          "$BIN/initdb" -D /tmp/pg/data -U postgres -A trust > /dev/null
+          "$BIN/pg_ctl" -D /tmp/pg/data -o "-k /tmp/pg -p 5544 -c listen_addresses=" -l /tmp/pg/log -w start
+
+      - name: Who can reach what
+        run: python supabase/tests/run.py "host=/tmp/pg port=5544 user=postgres"
+
+      - name: Same availability in the database and on the page
+        run: node supabase/tests/avail.js
+
+      - name: Browser
+        run: |
+          npm install --silent --global playwright@1.66.1
+          npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null
+          npm install --silent --no-save --prefix /tmp/d3 d3@7.9.0
+          export D3=/tmp/d3/node_modules/d3/dist/d3.min.js
+          node supabase/tests/addresses.js
+          node supabase/tests/page.js
