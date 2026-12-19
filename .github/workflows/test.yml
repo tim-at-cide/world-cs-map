@@ -30,6 +30,9 @@ jobs:
       - name: Estimated value
         run: python scripts/test_value.py
 
+      - name: FACEIT fetch
+        run: python scripts/test_faceit.py
+
       - name: AI connection
         run: node supabase/tests/mcp.mjs
 

@@ -52,7 +52,7 @@ It runs every morning when the day's transfer news is pushed to `data/transfers/
 
 ## How the FACEIT data is fetched
 
-`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`) every Wednesday at 02:41 UTC or when started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, then radar details), and stops after its call budget; the next run continues. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
+`scripts/fetch_faceit.py` runs as a GitHub Action (`.github/workflows/fetch-faceit.yml`) every night at 02:41 UTC or when started by hand, with the key in the `FACEIT_API_KEY` repository secret. Each `full` run refreshes what is older than six days, most useful first (rankings, account links, map players, talents' recent form and match details, then lifetime stats), and stops after its call budget of 20,000; the next night continues. At night it only fetches: the morning's Liquipedia run puts the new numbers on the site. Between runs the raw data sits in the Actions cache, not the repo. `sample` prints which fields came back, and saves nothing.
 
 ## Tests
 
