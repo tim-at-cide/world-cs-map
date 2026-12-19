@@ -493,6 +493,13 @@ select.slab option{color:var(--ink);background:var(--bg)}
 span.slab{display:inline-block;cursor:default;white-space:nowrap}
 .sshare{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 14px}.sshare[hidden]{display:none}.sshare p{margin:3px 0 0}.sshare .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acct{margin-left:auto;font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 13px;min-height:36px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.acct:hover{background:var(--land)}@media(min-width:1000px){.acct{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%)}}@media(max-width:700px){.acct{min-height:30px;padding:3px 11px;font-size:13.5px}}
+.ubadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;line-height:18px;text-align:center}.newb{border-color:var(--acc);color:var(--acc)}
+.feed{list-style:none;margin:0 0 10px;padding:0}.feed li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.feed li:first-child{border-top:0;padding-top:2px}.feed li.new{border-left:3px solid var(--acc);padding-left:10px}.feed li>small{color:var(--mut);font-size:13px}.feed .lnk,.feed .tlnk{font-size:inherit;padding:0}.feed div small{color:var(--mut)}.feed a{color:var(--mut);font-size:13.5px}
+.verd{display:inline-block;font:700 12.5px "Archivo",sans-serif;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap}.verd.sign{background:var(--ink);border-color:var(--ink);color:var(--bg)}.verd.follow{border-color:var(--ink)}.verd.pass{color:var(--mut);border-style:dashed}
+.repg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:0 0 12px}.rep{border:1px solid var(--line);border-radius:12px;padding:11px 13px;overflow-wrap:anywhere}.rep p{margin:8px 0 0;white-space:pre-wrap;font-size:15px;line-height:1.4}.rep p>small{display:block;color:var(--mut);font-size:12.5px;font-weight:600}.rep .lnk{font-size:13.5px;font-weight:600;color:var(--mut);padding:0}.repc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 6px}.repc small{color:var(--mut)}
+.repf,.needf{display:grid;gap:11px}.repf label,.needf label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.repf fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.repf legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:4px}.repf .rv{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:7px 14px;color:var(--ink);font-weight:600;cursor:pointer}.repf .rv:has(:checked){border-color:var(--ink);background:var(--land)}.repf input:not([type=radio]),.repf textarea,.needf select{width:100%;font:16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px}.repf textarea{min-height:76px;resize:vertical}.repf .acts,.needs .acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0}
+.needf{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.needf .ck,.needf .small,.needf .btn{grid-column:1/-1}.needf .ck{display:flex;align-items:center;gap:8px;color:var(--ink)}.needf .ck input{width:auto;min-height:0}.needf .btn{justify-self:start}
+.needs{margin:0 0 14px}.ndr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ndr .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ndr .btn[aria-pressed=true] .small{color:inherit}.ndl{margin:10px 0 0;max-width:860px}.ndp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}.ndp>div{flex:1 1 220px}.ndp .lnk{padding:0}.ndp small{display:block;color:var(--mut);font-size:13.5px}.ndl .acts .lnk{font-size:13.5px;color:var(--mut)}.ndl .acts{padding-top:10px}.nw{color:var(--acc);font-weight:700;font-size:13.5px}.hk summary{cursor:pointer;font-weight:600;font-size:14.5px}.hk{margin:4px 0 12px}
 .dcb{display:inline-flex;align-items:center;gap:10px;background:#5865f2;border-color:#5865f2;color:#fff;font-size:16px;min-height:48px;padding:10px 22px}.dcb:hover{background:#4752c4;border-color:#4752c4}.dcb svg{width:24px;height:24px;flex:none}
 .lock{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}small .lock{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 select.btn{appearance:auto;max-width:100%;background:var(--bg)}.lbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px}.lbox label select{font:600 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:7px 10px;min-height:38px;max-width:14em}
@@ -819,6 +826,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 <section class="band slist" id="shortlist" hidden aria-label="Scouting">
   <div class="vhead"><div><h2>Scouting</h2><p id="sintro">Players you're tracking, with why they're on the list and your notes. Add players with ☆ anywhere on the site. Tick two to four to compare them side by side. This list is saved in this browser only and isn't sent anywhere unless you share it.</p></div></div>
   <div class="sscope" id="sscope"></div>
+  <div id="needbox"></div>
   <div class="sshare" id="sshared" hidden aria-live="polite"></div>
   <div class="seg2 slabs" id="slabs" role="group" aria-label="Show"></div>
   <div class="phead"><span id="scount"></span><button type="button" class="btn pri" id="scmp" disabled>Compare</button><button type="button" class="btn" id="sshare">Copy link to this list</button><label class="small snl" id="snl" title="Anyone with the link can read them"><input type="checkbox" id="snotes"> <span id="snotest">with my notes</span></label><button type="button" class="btn" id="scsv">Export CSV</button><button type="button" class="btn" id="sclear">Clear list</button><span id="smsg" aria-live="polite"></span></div>
@@ -2426,7 +2434,7 @@ function renderProfile() {
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
       ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>` : ""}
     </div><div>
-      <section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section>
+      ${ACC ? ACC.reportsHTML(k) : ""}<section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section>
       ${askHTML(n)}
     </div></div>` + pfFoot;
   document.title = `${n.nick} · Player Pool`;
@@ -2459,7 +2467,7 @@ function radarProfile(k, sn, r, backB) {
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r && (r.f || r.flags.length) ? formCard(r) : ""}
-    </div><div><section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section></div></div>` + pfFoot;
+    </div><div>${ACC ? ACC.reportsHTML(k) : ""}<section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section></div></div>` + pfFoot;
   document.title = `${sn.nick} · Player Pool`;
 }
 $("#profile").addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ask")) pfAll.ask = ev.target.open; }, true);
@@ -2904,7 +2912,7 @@ function renderShortlist() {
     + `<td class="lb">${!SHARED ? labelSel(it.k) + (inTeam() && !ACC.team.personal && it.by !== undefined ? `<small class="by">added by ${esc(ACC.who(it.by))}</small>` : "") : it.l ? `<span class="slab ${it.l}">${esc(slabName(it.l))}</span>` : `<span class="small">No label</span>`}</td>`
     + `<td><span class="av ${it.n && avail(it.n) ? avail(it.n).k : "none"}">${esc(availWord(it))}</span></td>`
     + `<td class="tn" title="${esc(it.team)}">${it.n ? nowTeam(it.n) : esc(it.team)}</td><td class="rl">${esc(roleTxt(it.roles))}</td><td class="n">${it.age ?? ""}</td>`
-    + `<td class="nt">${SHARED ? (it.note ? `<div class="snote">${esc(it.note)}</div>` : "") : noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
+    + `<td class="nt">${SHARED ? (it.note ? `<div class="snote">${esc(it.note)}</div>` : "") : (inTeam() ? ACC.repChips(it.k) : "") + noteBox(it.k).replace('class="note"', 'class=""').replace("Your notes on this player: only saved in this browser", "Notes")}</td></tr>`).join("")
     || (SHARED ? `<tr><td class="none" colspan="9"><div class="empty">No players to show.</div></td></tr>` : "") || `<tr><td class="none" colspan="9"><div class="empty">${inTeam() ? `${ACC.team.personal ? "Your private" : "The shared"} list is empty.` : "Your scouting list is empty."} Add players with ☆ in the Players lists, the Team Builder or on a profile, then label why they're on it.${inTeam() ? "" : " They're kept in this browser, with your notes."}</div></td></tr>`;
   renderCompare();
 }
@@ -2933,6 +2941,7 @@ function renderCompare() {
     + row("Team won, 12 mo", it => n_(it, n => n.res.length && n.res[4] ? `${winR(n) == null ? "" : winPct(winR(n)) + " "}<span class="small">${wl(n.res[5], n.res[4])} in ranked matches</span>` : ""))
     + row("Vs top 30, 12 mo", it => n_(it, n => n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""))
     + row("Played with the others", it => its.filter(o => o !== it).map(o => { const e = pair(it, o); return e ? `${esc(o.nick)}: ${durTxt(e.months)} on ${esc(teamList(e))}` : ""; }).filter(Boolean).join("<br>"))
+    + (!SHARED && inTeam() ? row("Reports", it => esc(ACC.repText(it.k)).replace(/\n/g, "<br>")) : "")
     + row(SHARED ? "Their notes" : inTeam() ? "Notes" : "Your notes", it => esc(SHARED ? it.note || "" : noteText(it.k)).replace(/\n/g, "<br>"))
     + `</tbody></table></div>`;
 }
@@ -2960,12 +2969,12 @@ $("#shortlist").addEventListener("click", ev => {
     clearArmed = false; b.textContent = "Clear list"; SL = []; cmpSel.clear(); saveSL(); renderShortlist(); $("#smsg").textContent = "Scouting list cleared. Your notes are kept on the profiles.";
   }
   else if (b.id === "scsv") {
-    const head = ["nickname", "name", "label", "availability", "team", "team_rank_now", "best_team_rank", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "player_pool_link"];
+    const head = ["nickname", "name", "label", "availability", "team", "team_rank_now", "best_team_rank", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "reports", "notes", "liquipedia_page", "player_pool_link"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const base = location.href.split("#")[0];
     const lines = [head.join(",")].concat(SL.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (SL.find(x => x.k === it.k).s || {}).page || "";
       return [it.nick, it.name, it.l ? slabName(it.l) : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
-        n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
+        n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", inTeam() ? ACC.repText(it.k) : "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "player-pool-scouting.csv"; document.body.append(a); a.click(); a.remove();
     $("#smsg").textContent = `Exported ${SL.length} players with ${inTeam() && !ACC.team.personal ? "everyone's" : "your"} notes.`;
@@ -3334,6 +3343,7 @@ ACC = (() => {
   let sb = null, libP = null, me = null, name = "", teams = [], notes = new Map(), drafts = {}, mine = null, synced = new Map();
   let queue = Promise.resolve(), pending = 0, loaded = 0, invite = "", inviteTeam = null, note = "", armed = "", links = {}, listErr = "", seq = 0, radarP = false, back = false, welcome = false;
   let lineups = [], cur = null, home = null, homeAll = false, copied = "";
+  let feed = [], seenAt = "", feedAll = false, reports = new Map(), needs = [], fitsBy = new Map(), openNeed = "", needAll = false, hooks = new Map(), repK = "", repD = {};
   try { cur = JSON.parse(ls.get("pp-lineup") || "null"); } catch (e) {}
 
   const dlg = document.createElement("dialog"); dlg.className = "accd"; dlg.setAttribute("aria-label", "Sign in and workspaces"); document.body.append(dlg);
@@ -3357,12 +3367,12 @@ ACC = (() => {
 
   async function onUser(u) {
     if ((u && u.id) === me || (!u && !me)) return;
-    me = u ? u.id : null; home = null; lineups = [];
+    me = u ? u.id : null; home = null; lineups = []; feed = []; needs = []; fitsBy = new Map(); hooks = new Map(); repK = "";
     if (!me) { openList(null); teams = []; name = ""; links = {}; setCur(null); draw(); rerender(); return; }
     try {
       await loadTeams(); const last = ls.get("pp-team"), pw = teams.find(t => t.personal);
       openList(teams.some(t => t.id === last) ? last : pw ? pw.id : teams.length ? teams[0].id : null);
-      loadLineups();
+      loadLineups(); loadFeed();
     } catch (e) { note = oops(e); }
     if (invite) await checkInvite();
     else if (back && !ls.get("pp-welcomed") && !teams.some(t => !t.personal)) { welcome = true; if (!dlg.open) dlg.showModal(); }
@@ -3386,7 +3396,7 @@ ACC = (() => {
     if (!t === !A.team && (!t || t.id === A.team.id)) return;
     if (!A.team) mine = SL;
     seq++; A.team = t; ls.set("pp-team", t ? t.id : null); listErr = ""; loaded = 0;
-    notes = new Map(); synced = new Map(); cmpSel.clear(); cmpOpen = false; slFilter = "";
+    notes = new Map(); reports = new Map(); needs = []; fitsBy = new Map(); openNeed = ""; repK = ""; synced = new Map(); cmpSel.clear(); cmpOpen = false; slFilter = "";
     SL = t ? [] : mine || [];
     updTabs(); if (t) refresh();
   }
@@ -3396,13 +3406,18 @@ ACC = (() => {
   async function refresh() {
     const t = A.team, n = seq; if (!t || pending) return;
     try {
-      const [pl, nt] = await Promise.all([
+      const [pl, nt, rp, nd] = await Promise.all([
         all(() => sb.from("tracked_players").select("player_key,nick,label,added_by,added_at").eq("team_id", t.id).order("added_at").order("player_key")),
-        all(() => sb.from("player_notes").select("id,player_key,author_id,body,created_at").eq("team_id", t.id).order("created_at").order("id"))]);
+        all(() => sb.from("player_notes").select("id,player_key,author_id,body,created_at").eq("team_id", t.id).order("created_at").order("id")),
+        all(() => sb.from("reports").select("id,player_key,author_id,verdict,role,based_on,strengths,concerns,created_at").eq("team_id", t.id).order("created_at").order("id")),
+        must(sb.from("needs").select("id,name,created_by,created_at").eq("team_id", t.id).order("created_at"))]);
+      const ft = nd.length ? await all(() => sb.from("need_matches").select("need_id,player_key,nick,fresh,first_seen").in("need_id", nd.map(x => x.id)).order("need_id").order("player_key")) : [];
       if (seq !== n || pending) return;   // another list was opened, or something was changed meanwhile
       SL = pl.map(p => ({k: p.player_key, t: p.added_at.slice(0, 10), by: p.added_by, s: {nick: p.nick}, ...(p.label ? {l: p.label} : {})}));
       synced = new Map(SL.map(x => [x.k, x.l || ""]));
       notes = new Map(); for (const x of nt) { if (!notes.has(x.player_key)) notes.set(x.player_key, []); notes.get(x.player_key).push(x); }
+      reports = new Map(); for (const x of rp) { if (!reports.has(x.player_key)) reports.set(x.player_key, []); reports.get(x.player_key).push(x); }
+      needs = nd; fitsBy = new Map(nd.map(x => [x.id, ft.filter(y => y.need_id === x.id)])); if (openNeed && !fitsBy.has(openNeed)) openNeed = "";
       loaded = Date.now(); listErr = "";
     } catch (e) { if (seq !== n) return; listErr = oops(e); }
     updTabs(); rerender();
@@ -3428,7 +3443,7 @@ ACC = (() => {
     queue = queue.then(f).catch(e => { err = oops(e); }).then(async () => { pending--; if (!pending && seq === n) { await refresh(); if (err) { listErr = `That wasn't saved: ${err}`; rerender(); } } return !err; });
     return queue;
   }
-  const typing = () => { const e = document.activeElement; return e && ((e.dataset && e.dataset.tdraft != null) || (e.tagName === "INPUT" && e.closest("#me form"))); };
+  const typing = () => { const e = document.activeElement; return e && ((e.dataset && e.dataset.tdraft != null) || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.closest("#me form,.repf"))); };
   function rerender() {   // not while someone is writing: the text is kept, but the cursor would be lost
     const v = document.body.dataset.view; drawLineups(); if (typing() || !D) { drawScope(); return; }
     if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); else if (v === "teamprof") renderTeamProf(); else if (v === "me") renderMe();
@@ -3455,6 +3470,80 @@ ACC = (() => {
     } else if (armed !== b.dataset.ndel) { armed = b.dataset.ndel; b.textContent = "Click again to delete"; }
     else { const id = armed; armed = ""; run(() => must(sb.from("player_notes").delete().eq("id", id))); }
   });
+
+  // ---- scouting reports: one template, so several people's opinions can be read side by side
+  const VERD = {sign: "Sign", follow: "Follow", pass: "Pass"};
+  const verdTag = v => `<span class="verd ${v}">${VERD[v]}</span>`;
+  const repCard = (x, own) => `<div class="rep">${verdTag(x.verdict)}${x.role ? ` <b>${esc(x.role)}</b>` : ""}${x.strengths ? `<p><small>Strengths</small>${esc(x.strengths)}</p>` : ""}${x.concerns ? `<p><small>Concerns</small>${esc(x.concerns)}</p>` : ""}${x.based_on ? `<p><small>Based on</small>${esc(x.based_on)}</p>` : ""}${own || ""}</div>`;
+  function reportsHTML(k) {
+    if (!A.team) return "";
+    const t = A.team, L = (reports.get(k) || []).slice().reverse(), d = repD[t.id + k] || {};
+    const ta = (f, l, ph) => `<label>${l}<textarea data-rf="${f}" maxlength="1500" placeholder="${ph}">${esc(d[f] || "")}</textarea></label>`;
+    return `<section class="pcard reps"><h3>Scouting reports <small>· ${t.personal ? "private" : esc(t.name)}</small></h3>${L.length ? `<div class="repg">${L.map(x => repCard(x, `<p class="small">${t.personal ? "" : esc(who(x.author_id)) + ", "}${esc(when(x.created_at))}${x.author_id === me || t.owner ? ` · <button type="button" class="lnk" data-acc="repdel" data-v="${esc(x.id)}">${armed === "repdel" + x.id ? "Click again to delete" : "Delete"}</button>` : ""}</p>`)).join("")}</div>` : ""}
+      ${repK !== k ? `<button type="button" class="btn" data-acc="repopen" data-v="${esc(k)}">${L.length ? "Write another report" : "Write a report"}</button>` : `<form class="repf" data-rep="${esc(k)}"><fieldset><legend>Verdict</legend>${Object.entries(VERD).map(([v, l]) => `<label class="rv"><input type="radio" name="verdict" data-rf="verdict" value="${v}" required${d.verdict === v ? " checked" : ""}> ${l}</label>`).join("")}</fieldset>
+        <label>Role you see them in<input data-rf="role" maxlength="40" value="${esc(d.role || "")}" placeholder="e.g. Second AWPer"></label>${ta("strengths", "Strengths", "What they'd add")}${ta("concerns", "Concerns", "What you're unsure about")}
+        <label>Based on<input data-rf="based_on" maxlength="200" value="${esc(d.based_on || "")}" placeholder="e.g. 4 demos on Mirage and Nuke, December"></label>${listErr ? `<p class="warn" role="alert">${esc(listErr)}</p>` : ""}<p class="acts"><button class="btn pri">Save report</button><button type="button" class="btn" data-acc="repopen" data-v="">Cancel</button></p></form>`}</section>`;
+  }
+  const repText = k => (reports.get(k) || []).map(x => `${VERD[x.verdict]}${x.role ? ` as ${x.role}` : ""}${A.team.personal ? "" : ` (${who(x.author_id)})`}, ${when(x.created_at)}: ${[x.strengths && "+ " + x.strengths, x.concerns && "- " + x.concerns].filter(Boolean).join(" ")}`).join("\n");
+  const repChips = k => { const L = reports.get(k) || []; return L.length ? `<p class="repc">${L.slice(-4).map(x => `<span title="${esc(who(x.author_id))}, ${esc(when(x.created_at))}">${verdTag(x.verdict)}</span>`).join("")} <small>${num(L.length, "report")}</small></p>` : ""; };
+  const onRep = ev => { const f = ev.target.closest(".repf"), k = ev.target.dataset && ev.target.dataset.rf; if (f && k && A.team) (repD[A.team.id + f.dataset.rep] = repD[A.team.id + f.dataset.rep] || {})[k] = ev.target.value; };
+  document.addEventListener("input", onRep); document.addEventListener("change", onRep);
+  async function saveReport(k) {
+    const t = A.team, d = repD[t.id + k] || {}; if (!d.verdict) return;
+    const v = {team_id: t.id, player_key: k, verdict: d.verdict, role: (d.role || "").trim(), based_on: (d.based_on || "").trim(), strengths: (d.strengths || "").trim(), concerns: (d.concerns || "").trim()};
+    if (await run(async () => { await must(sb.from("reports").insert(v)); delete repD[t.id + k]; repK = ""; })) rerender();
+  }
+
+  // ---- roster needs: the database finds who fits (private.fits), also after each data update
+  const NROLE = {igl: "In-game leader", awp: "AWPer", entry: "Entry", rifle: "Rifler", lurk: "Lurker", support: "Support"};
+  function needsHTML() {
+    const t = A.team; if (!t || !loaded || SHARED) return "";
+    const L = openNeed ? (fitsBy.get(openNeed) || []).map(x => ({x, n: KEY.get(x.player_key)})).sort((a, b) => b.x.fresh - a.x.fresh || ((a.n || {}).rank ?? 999) - ((b.n || {}).rank ?? 999)) : [], nd = needs.find(x => x.id === openNeed), sh = needAll ? L : L.slice(0, 12);
+    return `<div class="needs"><div class="ndr"><b>Roster needs</b>${needs.map(x => { const c = fitsBy.get(x.id) || [], f = c.filter(y => y.fresh && y.first_seen > seenAt).length; return `<button type="button" class="btn" data-acc="need" data-v="${esc(x.id)}" aria-pressed="${openNeed === x.id}" aria-expanded="${openNeed === x.id}">${esc(x.name)} <span class="small">${c.length}${f ? `, ${f} new` : ""}</span></button>`; }).join("")}<button type="button" class="btn" data-acc="neednew">+ Add a need</button></div>`
+      + (nd ? `<div class="pcard ndl"><p class="small">${L.length ? `${num(L.length, "player")} ${L.length === 1 ? "fits" : "fit"} now. You'll get a notification when someone new does.` : "Nobody fits right now. You'll get a notification when someone does."}</p>${sh.map(({x, n}) => `<div class="ndp">${starBtn(x.player_key, x.nick)}<div>${profLink(x.player_key, `<span class="fl">${flag(n ? n.cc : "xx")}</span> ${esc(x.nick)}`)}<small>${n ? [roleTxt(n.roles), n.birth ? `${age(n.birth)} y` : "", n.status === "free" ? "" : n.now + (n.rank ? ` #${n.rank}` : ""), n.status === "free" ? "no buyout" : valShort(n) ? "est. " + valShort(n) : ""].filter(Boolean).map(esc).join(" · ") : ""}</small></div>${n && avail(n) ? `<span class="av ${avail(n).k}">${esc(avail(n).t)}</span>` : ""}${x.fresh && x.first_seen > seenAt ? `<span class="nw">New</span>` : ""}</div>`).join("")}<p class="acts">${L.length > 12 ? `<button type="button" class="btn" data-acc="needall">${needAll ? "Show 12" : `Show all ${L.length}`}</button>` : ""}<button type="button" class="lnk" data-acc="needdel" data-v="${esc(nd.id)}">${armed === "needdel" + nd.id ? "Click again to delete this need" : "Delete this need"}</button></p></div>` : "") + `</div>`;
+  }
+  const needForm = () => { const o = (l, v) => `<option value="${v}">${l}</option>`; return `<h2>Add a roster need</h2><p>Say what you're looking for in ${A.team.personal ? "your private workspace" : esc(A.team.name)}. You see who fits now and get a notification when someone new does.</p>${warn()}<form class="needf" data-f="need">
+      <label>Role<select name="role">${o("Any role", "")}${Object.entries(NROLE).map(([v, l]) => o(l, v)).join("")}</select></label><label>Valve region<select name="region">${o("Any region", "")}${VRSN.map((l, i) => o(l, i)).join("")}</select></label>
+      <label>Age<select name="max_age">${o("Any age", "")}${[18, 20, 22, 24, 26, 28, 30].map(a => o("Up to " + a, a)).join("")}</select></label><label>Estimated value<select name="max_value">${o("Any value", "")}${[[0, "Free agents only"], [50000, "Up to €50k"], [100000, "Up to €100k"], [200000, "Up to €200k"], [500000, "Up to €500k"], [1000000, "Up to €1M"], [2000000, "Up to €2M"]].map(([v, l]) => o(l, v)).join("")}</select></label>
+      <label>Plays on a team in<select name="max_rank">${o("Any team", "")}${[10, 20, 30, 50, 100, 150].map(a => o("Valve's top " + a, a)).join("")}</select></label><label class="ck"><input type="checkbox" name="avail" checked> Only players who could be available</label>
+      <p class="small">Covers the Pros list, not talents. The value is a rough estimate: a player fits when the low end is within your budget. Players without a known age are left out if you set one.</p><button class="btn pri">Add need</button></form>`; };
+  function needOf(f) {
+    const e = f.elements, g = k => e[k].value === "" ? null : +e[k].value, o = {role: e.role.value, region: g("region"), max_age: g("max_age"), max_value: g("max_value"), max_rank: g("max_rank"), avail: e.avail.checked};
+    const tx = k => e[k].selectedOptions[0].textContent;
+    o.name = [o.role ? NROLE[o.role] : "Any role", o.region != null ? tx("region") : "", o.max_age ? `${tx("max_age").toLowerCase()} y` : "", o.max_value != null ? tx("max_value").toLowerCase().replace("1m", "1M").replace("2m", "2M") : "", o.max_rank ? `top ${o.max_rank}` : "", o.avail ? "" : "also not available"].filter(Boolean).join(", ");
+    return o;
+  }
+
+  // ---- notifications: what changed for tracked players, new fits for a need, and what colleagues did
+  async function loadFeed() {
+    const u = me; if (!u) return;
+    try { const [f, s, h] = await Promise.all([must(sb.rpc("my_feed")), must(sb.rpc("my_seen")), must(sb.from("team_hooks").select("team_id,created_at,fails"))]); if (u !== me) return; feed = f || []; seenAt = s || ""; hooks = new Map(h.map(x => [x.team_id, x])); feedT = Date.now(); } catch (e) { return; }
+    draw(); drawScope(); if (document.body.dataset.view === "me" && !typing()) renderMe();
+  }
+  let feedT = 0;
+  const unread = () => seenAt ? feed.filter(x => x.at > seenAt).length : 0;
+  const keyNick = x => x.nick || nickOf(x.player_key);
+  function feedLine(x) {
+    const i = x.info || {}, tm = x.player_key.startsWith("team:") ? x.player_key.slice(5) : "", b = v => v ? `<b>${esc(v)}</b>` : "", tn = v => v ? teamBtn(v) : "", by = `${b(capFirst(who(x.who)))} `;
+    const p = tm ? teamBtn(tm) : `<button type="button" class="lnk strong" data-prof="${esc(i.key || x.player_key)}">${esc(keyNick(x))}</button>`;
+    const t = {benched: () => `${p} was benched at ${tn(i.team)}`, back: () => `${p} is back in the lineup at ${tn(i.team)}`, free: () => `${p} is a free agent${i.from ? `, left ${tn(i.from)}` : ""}`,
+      joined: () => `${p} joined ${tn(i.team)}${i.as === "loan" ? " on loan" : i.as === "trial" ? " on trial" : ""}${i.from ? ` from ${tn(i.from)}` : ""}`, retired: () => `${p} is listed as inactive or retired`, staff: () => `${p} moved to a coach or staff role`,
+      contract: () => `${p}'s contract with ${tn(i.team)} is ${i.q === "low" ? "said to end" : "reported to end"} ${esc(mon(i.ends))}`, pro: () => `${p} is in the pro scene now${i.team ? `, at ${tn(i.team)}` : ""}`,
+      rumour: () => `${p}: ${i.kind === "leave" ? `said to be leaving ${tn(i.from)}` : i.kind === "bench" ? `said to be on the way to the bench at ${tn(i.from)}` : i.kind === "listed" ? "said to be open to offers" : `linked with ${i.to ? tn(i.to) : "another team"}`} <span class="cert ${esc(i.q)}" title="${esc(CERTNOTE)}">${esc(i.q)}</span> <small>${esc(i.who)}</small>`,
+      rumour_off: () => `${p}: the move${i.to ? ` to ${tn(i.to)}` : ""} is off`, need: () => `${p} fits your need “${esc(i.need)}”`,
+      note: () => `${by}wrote a note on ${p}: ${esc(i.text)}${(i.text || "").length >= 160 ? "…" : ""}`, report: () => `${by}wrote a report on ${p}: ${VERD[i.verdict] ? verdTag(i.verdict) : ""}`, added: () => `${by}added ${p} to the list`}[x.kind];
+    const ws = (x.teams || []).map(id => teams.find(y => y.id === id)).filter(Boolean);
+    return t ? `<li class="${x.at > (seenWas || seenAt) ? "new" : ""}"><div>${t()}${x.src && /^https?:/.test(x.src) ? ` <a href="${esc(x.src)}" target="_blank" rel="noopener">source ↗</a>` : ""}</div><small>${esc(when(x.at))} · ${ws.map(y => esc(wsName(y))).join(", ")}</small></li>` : "";
+  }
+  let seenWas = "";
+  function feedHTML() {
+    const L = feedAll ? feed : feed.slice(0, 8);
+    return `<section class="pcard feedc"><h3>What's new</h3>${L.length ? `<ul class="feed">${L.map(feedLine).join("")}</ul>${feed.length > 8 ? `<button type="button" class="btn" data-acc="feedall">${feedAll ? "Show the latest 8" : `Show all ${feed.length}`}</button>` : ""}` : `<p class="small">Nothing yet. When a player on one of your lists is benched, moves, becomes a free agent or gets a rumour, it shows up here. So do new players who fit a roster need, and what others add to shared workspaces.</p>`}</section>`;
+  }
+  async function markSeen() {   // opening your page counts as reading the news; what was new stays marked until you leave
+    if (!unread()) return; seenWas = seenWas || seenAt; seenAt = feed[0].at > new Date().toISOString() ? feed[0].at : new Date().toISOString(); draw();
+    try { await must(sb.rpc("mark_seen")); } catch (e) {}
+  }
 
   // ---- what was saved in this browser before signing in: offered once for the private workspace, never sent by itself
   const taken = () => { try { const o = JSON.parse(ls.get("pp-imported") || "null"); if (o && o.u === me) return o; } catch (e) {} return {u: me, k: [], n: {}}; };
@@ -3487,7 +3576,9 @@ ACC = (() => {
         + (oth.length && SL.length ? `<select class="btn" data-copyto aria-label="Copy the players shown to another workspace"><option value="">Copy players to…</option>${oth.map(x => `<option value="${esc(x.id)}">${esc(wsName(x))}</option>`).join("")}</select>` : "")
         + (h.p.length || h.n.length ? `<button type="button" class="btn" data-acc="bring">Bring in ${leftTxt(h)} from this browser</button>` : "")
       : `<button type="button" class="btn" data-acc="open">Sign in to save your list and scout together</button>`)
+      + (unread() ? `<button type="button" class="btn newb" data-acc="page">${unread()} new</button>` : "")
       + (listErr ? `<p class="warn" role="alert">${esc(listErr)}</p>` : t && !loaded ? `<p class="small">Loading the list…</p>` : "");
+    $("#needbox").innerHTML = D ? needsHTML() : "";
     $("#snotest").textContent = t && !t.personal ? "with everyone's notes" : "with my notes";
     $("#sclear").hidden = !!t || !!SHARED;   // clearing would empty it for everyone
   }
@@ -3540,18 +3631,23 @@ ACC = (() => {
     const u = me; if (!u) return;
     try {
       await loadTeams();
-      const [pl, nt] = await Promise.all([all(() => sb.from("tracked_players").select("team_id,player_key,nick,label").order("added_at").order("player_key")), all(() => sb.from("player_notes").select("id,team_id,player_key,body,created_at").eq("author_id", u).order("created_at").order("id"))]);
-      if (u !== me) return; home = {pl, nt: nt.reverse()};
-    } catch (e) { note = oops(e); home = home || {pl: [], nt: []}; }
+      const [pl, nt, rp] = await Promise.all([all(() => sb.from("tracked_players").select("team_id,player_key,nick,label").order("added_at").order("player_key")), all(() => sb.from("player_notes").select("id,team_id,player_key,body,created_at").eq("author_id", u).order("created_at").order("id")),
+        all(() => sb.from("reports").select("id,team_id,player_key,verdict,role,based_on,strengths,concerns,created_at").eq("author_id", u).order("created_at").order("id"))]);
+      if (u !== me) return; home = {pl, nt: nt.reverse(), rp: rp.reverse()};
+    } catch (e) { note = oops(e); home = home || {pl: [], nt: [], rp: []}; }
     if (document.body.dataset.view === "me" && !typing()) renderMe();
+    if (Date.now() - feedT > 5000) loadFeed();
   }
   const joinCard = () => inviteTeam ? `<div class="sshare"><div><b>Join ${esc(inviteTeam)}?</b><p class="small">Its members will see your name and what you add there. Your private workspace stays private.</p></div><div class="acts"><button type="button" class="btn pri" data-acc="join">Join</button><button type="button" class="btn" data-acc="nojoin">Not now</button></div></div>` : "";
   const warn = () => `<p class="warn" role="alert"${note ? "" : " hidden"}>${esc(note)}</p>`;
+  const hookHTML = t => hooks.has(t.id) ? `<p class="small">News about this list is posted to your Discord channel${hooks.get(t.id).fails ? ", but the last message didn't get through" : ""}. <button type="button" class="lnk inl" data-acc="hookoff" data-v="${esc(t.id)}">${armed === "hookoff" + t.id ? "Click again to stop" : "Stop"}</button></p>`
+    : `<details class="hk"><summary>Post news to a Discord channel</summary><p class="small">In Discord: the channel's settings, Integrations, Webhooks, New Webhook, Copy Webhook URL. Paste it here. Moves, benchings, rumours and new fits for your needs are posted there, never your notes or reports.</p><form class="accf" data-f="hook" data-t="${esc(t.id)}"><label>Webhook URL<input name="v" type="url" required placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></label><button class="btn">Connect</button></form></details>`;
   function wsCard(t) {
     const P = home ? home.pl.filter(x => x.team_id === t.id) : [], L = lineups.filter(x => x.team_id === t.id), lab = SLAB.map(([v, l]) => [l, P.filter(x => x.label === v).length]).filter(x => x[1]);
     return `<section class="pcard wsc"><h3>${t.personal ? LOCK : ""}${esc(t.personal ? "Your private workspace" : t.name)}</h3><p class="small">${t.personal ? "Only you can see what's in here." : `${num(t.people.length, "person", "people")}, ${t.owner ? "you're an owner" : "you're a member"}`}</p>
       <div class="wsr"><div><b>${home ? P.length : "…"}</b> ${P.length === 1 ? "player" : "players"} tracked${lab.length ? ` <span class="small">${lab.map(([l, n]) => `${n} ${l.toLowerCase()}`).join(", ")}</span>` : ""}</div><button type="button" class="btn" data-acc="show" data-v="${esc(t.id)}">Open the list</button></div>
       ${L.length ? `<h4>Lineups</h4><ul class="ppl">${L.map(x => `<li><button type="button" class="lnk strong" data-acc="lopen" data-v="${esc(x.id)}">${esc(x.name)}</button><small>${t.personal ? "" : esc(who(x.created_by)) + ", "}${esc(when(x.updated_at))}</small>${x.created_by === me || t.owner ? `<button type="button" class="lnk" data-acc="ldel" data-v="${esc(x.id)}">${armed === "ldel" + x.id ? "Click again to delete" : "Delete"}</button>` : ""}</li>`).join("")}</ul>` : `<p class="small">No lineups yet. Build one in the <button type="button" class="lnk inl" data-view-go2="team">Team Builder</button> and save it here.</p>`}
+      ${t.owner ? hookHTML(t) : hooks.has(t.id) ? `<p class="small">News about this list is posted to Discord.</p>` : ""}
       ${t.personal ? "" : `<h4>People</h4><ul class="ppl">${t.people.map(p => `<li><span>${esc(p.name)}${p.id === me ? " (you)" : ""}</span>${p.role === "owner" ? `<small>owner</small>` : ""}${t.owner && p.id !== me ? `<button type="button" class="lnk" data-acc="kick" data-v="${esc(t.id + " " + p.id)}">${armed === "kick" + t.id + " " + p.id ? "Click again to remove" : "Remove"}</button>` : ""}</li>`).join("")}</ul>
         ${links[t.id] ? `<p><input readonly value="${esc(links[t.id])}" aria-label="Invite link"></p><p class="small">${copied === t.id ? "Copied. " : ""}Works for 7 days and up to 10 people. Anyone with the link can join, so send it only to people you scout with.</p>` : ""}
         <p class="acts">${t.owner ? `<button type="button" class="btn" data-acc="invite" data-v="${esc(t.id)}">${links[t.id] ? "Copy again" : "Copy an invite link"}</button>` : ""}<button type="button" class="lnk" data-acc="leave" data-v="${esc(t.id)}">${armed === "leave" + t.id ? (t.people.length > 1 ? "Click again to leave" : "Click again: the workspace is deleted with everything in it") : "Leave"}</button></p>`}</section>`;
@@ -3560,10 +3656,11 @@ ACC = (() => {
     const el = $("#me"); if (!el) return; document.title = "Your page · Player Pool";
     if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lists, notes, lineups and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p>${dcBtn()}</p>`}`; return; }
     if (!home) loadHome();
+    markSeen();
     const nk = new Map((home ? home.pl : []).map(x => [x.player_key, x.nick])), N_ = home ? homeAll ? home.nt : home.nt.slice(0, 8) : [], shared = teams.filter(t => !t.personal), pw = teams.find(t => t.personal);
     const nt = x => { const t = teams.find(y => y.id === x.team_id) || {name: ""}, tm = x.player_key.startsWith("team:") ? x.player_key.slice(5) : ""; return `<div class="tn1"><p class="nh"><button type="button" class="lnk strong" ${tm ? `data-tprof="${esc(tm)}"` : `data-prof="${esc(x.player_key)}"`}>${esc(tm || nk.get(x.player_key) || nickOf(x.player_key))}</button> <small>${t.personal ? LOCK : ""}${esc(wsName(t))}, ${esc(when(x.created_at))}</small></p><p>${esc(x.body)}</p></div>`; };
     el.innerHTML = `<div class="vhead"><div><h2>${esc(name || "Your page")}</h2><p>Your lists, notes and lineups, private and shared.</p></div></div>${warn()}${joinCard()}
-      <div class="megrid"><div>${pw ? wsCard(pw) : ""}<section class="pcard"><h3>Your notes</h3>${!home ? `<p class="small">Loading…</p>` : N_.length ? `<div class="mynotes">${N_.map(nt).join("")}</div>${home.nt.length > 8 ? `<button type="button" class="btn" data-acc="allnotes">${homeAll ? "Show the latest 8" : `Show all ${home.nt.length}`}</button>` : ""}` : `<p class="small">Notes you write on players and teams are collected here, whichever workspace they're in.</p>`}</section></div>
+      <div class="megrid"><div>${feedHTML()}${pw ? wsCard(pw) : ""}${home && home.rp.length ? `<section class="pcard"><h3>Your reports</h3><div class="mynotes">${(homeAll ? home.rp : home.rp.slice(0, 5)).map(x => { const t = teams.find(y => y.id === x.team_id) || {name: ""}; return `<div class="tn1"><p class="nh"><button type="button" class="lnk strong" data-acc="repgo" data-v="${esc(x.team_id + " " + x.player_key)}">${esc(nk.get(x.player_key) || nickOf(x.player_key))}</button> ${verdTag(x.verdict)} <small>${t.personal ? LOCK : ""}${esc(wsName(t))}, ${esc(when(x.created_at))}</small></p><p>${esc([x.role, x.strengths].filter(Boolean).join(": ").slice(0, 200))}</p></div>`; }).join("")}</div>${home.rp.length > 5 ? `<button type="button" class="btn" data-acc="allnotes">${homeAll ? "Show fewer" : `Show all ${home.rp.length}`}</button>` : ""}</section>` : ""}<section class="pcard"><h3>Your notes</h3>${!home ? `<p class="small">Loading…</p>` : N_.length ? `<div class="mynotes">${N_.map(nt).join("")}</div>${home.nt.length > 8 ? `<button type="button" class="btn" data-acc="allnotes">${homeAll ? "Show the latest 8" : `Show all ${home.nt.length}`}</button>` : ""}` : `<p class="small">Notes you write on players and teams are collected here, whichever workspace they're in.</p>`}</section></div>
       <div><div class="wsh"><h3>Shared workspaces</h3><button type="button" class="btn" data-acc="new">+ Create or join</button></div>${shared.length ? shared.map(wsCard).join("") : `<p class="small">None yet. Create one to scout with others: the same list, notes and lineups for everyone you invite.</p>`}
         <section class="pcard"><h3>Account</h3><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form><p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button><button type="button" class="lnk" data-acc="gone">${armed === "gone" ? "Click again: your account and private workspace are deleted for good. What you added to shared workspaces stays there without your name" : "Delete my account"}</button></p></section></div></div>`;
   }
@@ -3571,8 +3668,9 @@ ACC = (() => {
   // ---- the window: sign in, welcome, create or join
   const dcBtn = () => `<button type="button" class="btn dcb" data-acc="discord">${DISCORD}Continue with Discord</button>`;
   function draw() {
-    const b = $("#acct"); b.textContent = me ? name || "Your page" : "Sign in"; b.title = me ? "Your page: lists, notes, lineups and workspaces" : "Sign in to save your scouting and share it"; b.dataset.acc = me ? "page" : "open";
+    const b = $("#acct"); b.innerHTML = me ? `${esc(name || "Your page")}${unread() ? ` <span class="ubadge" aria-label="${unread()} new">${unread() > 99 ? "99+" : unread()}</span>` : ""}` : "Sign in"; b.title = me ? "Your page: lists, notes, lineups and workspaces" : "Sign in to save your scouting and share it"; b.dataset.acc = me ? "page" : "open";
     if (!dlg.open) return;
+    if (me && needing && A.team) { dlg.innerHTML = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>` + needForm(); return; }
     const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`;
     dlg.innerHTML = !me ? `${x}<h2>${invite ? "You're invited to a workspace" : "Sign in to Player Pool"}</h2><p>${invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
         <p class="small">Player Pool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
@@ -3580,6 +3678,7 @@ ACC = (() => {
         <form class="accf" data-f="team"><label>Create a shared workspace <input name="v" maxlength="60" required placeholder="Name, e.g. your team" autocomplete="off"></label><button class="btn">Create</button></form>
         <form class="accf" data-f="join"><label>Join one you're invited to <input name="v" required placeholder="Paste the invite link" autocomplete="off"></label><button class="btn">Continue</button></form>${welcome ? `<p class="small">You can do this any time from your page.</p>` : ""}`}`;
   }
+  let needing = false;
   async function open() {
     if (!dlg.open) dlg.showModal(); draw();
     try { await lib(); } catch (e) { note = oops(e); draw(); }
@@ -3596,7 +3695,16 @@ ACC = (() => {
     try {
       if (a === "open") { if (me) { setView("me"); return; } return void open(); }
       if (a === "page") { setView("me"); return; }
-      if (a === "new") { welcome = false; return void open(); }
+      if (a === "new") { welcome = needing = false; return void open(); }
+      if (a === "neednew") { needing = true; return void open(); }
+      if (a === "need") { openNeed = openNeed === v ? "" : v; needAll = false; drawScope(); return; }
+      if (a === "needall") { needAll = !needAll; drawScope(); return; }
+      if (a === "needdel") { if (armed !== "needdel" + v) { armed = "needdel" + v; drawScope(); return; } armed = ""; run(() => must(sb.from("needs").delete().eq("id", v))); return; }
+      if (a === "feedall") { feedAll = !feedAll; renderMe(); return; }
+      if (a === "repopen") { repK = v; listErr = ""; rerender(); const f = document.querySelector(".repf input"); if (f) f.focus({preventScroll: true}); return; }
+      if (a === "repdel") { if (armed !== "repdel" + v) { armed = "repdel" + v; rerender(); return; } armed = ""; run(() => must(sb.from("reports").delete().eq("id", v))); return; }
+      if (a === "repgo") { const i = v.indexOf(" "); openList(v.slice(0, i)); openProfile(v.slice(i + 1), true); return; }
+      if (a === "hookoff") { if (!twice("hookoff" + v)) return; await must(sb.rpc("set_discord", {team: v, hook: ""})); hooks.delete(v); }
       if (a === "close") return void dlg.close();
       if (a === "list") { openList(v); SHARED ? closeScout() : rerender(); return; }
       if (a === "show") { openList(v); SHARED = null; setView("scouting"); return; }
@@ -3620,17 +3728,26 @@ ACC = (() => {
     redraw();
   }
   document.addEventListener("submit", async ev => {
-    const f = ev.target; if (!f.dataset || !f.dataset.f) return;
-    ev.preventDefault(); const v = f.elements.v.value.trim(); if (!v) return; note = ""; if (document.activeElement) document.activeElement.blur();
+    const f = ev.target; if (!f.dataset) return;
+    if (f.dataset.rep) { ev.preventDefault(); if (document.activeElement) document.activeElement.blur(); saveReport(f.dataset.rep); return; }
+    if (!f.dataset.f) return;
+    ev.preventDefault();
+    if (f.dataset.f === "need") {
+      const t = A.team, o = needOf(f), sub = f.querySelector(".pri"); sub.disabled = true; note = "";
+      try { const had = new Set(needs.map(x => x.id)); await must(sb.from("needs").insert({team_id: t.id, ...o})); dlg.close(); await refresh(); const nw = needs.find(x => !had.has(x.id)); if (nw) { openNeed = nw.id; needAll = false; } setView("scouting"); } catch (e) { note = oops(e); draw(); }
+      return;
+    }
+    const v = f.elements.v.value.trim(); if (!v) return; note = ""; if (document.activeElement) document.activeElement.blur();
     try {
       if (f.dataset.f === "team") { const id = await must(sb.rpc("create_team", {team_name: v})); await loadTeams(); home = null; openList(id); dlg.close(); setView("me"); rerender(); }
       else if (f.dataset.f === "join") { const m = /[0-9a-f]{64}/.exec(v); if (m) { setInvite(m[0]); await checkInvite(); } else note = "That doesn't look like an invite link. It ends with a long code after #invite=."; }
+      else if (f.dataset.f === "hook") { await must(sb.rpc("set_discord", {team: f.dataset.t, hook: v})); await loadFeed(); }
       else { await must(sb.from("profiles").update({display_name: v}).eq("id", me)); await loadTeams(); }
     } catch (e) { note = oops(e); }
     redraw();
   });
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-view-go2]"); if (b) setView(b.dataset.viewGo2); });
-  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; drawScope(); });
+  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = needing = false; drawScope(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
 
   // an invite (#invite=…) is taken out of the address at once and kept in this tab while signing in
@@ -3652,9 +3769,9 @@ ACC = (() => {
     }
   }
   window.addEventListener("hashchange", () => { if (takeInvite()) { if (me) checkInvite().then(draw); else open(); } });
-  const again = () => { if (!document.hidden && A.team && Date.now() - loaded > 15000) { refresh(); if (document.body.dataset.view === "team") loadLineups(); } };
+  const again = () => { if (!document.hidden && A.team && Date.now() - loaded > 15000) { refresh(); if (document.body.dataset.view === "team") loadLineups(); if (Date.now() - feedT > 3e5) loadFeed(); } };
   document.addEventListener("visibilitychange", again); window.addEventListener("focus", again); setInterval(again, 60000);
-  return Object.assign(A, {boot, sync, noteHead, noteHTML, noteText, drawScope, drawLineups, renderMe, reload: () => { home = null; }, who, listName: () => !A.team ? "your scouting list" : A.team.personal ? "your private list" : `${A.team.name}'s list`});
+  return Object.assign(A, {boot, sync, noteHead, noteHTML, noteText, drawScope, drawLineups, renderMe, reload: () => { home = null; seenWas = ""; }, reportsHTML, repText, repChips, who, listName: () => !A.team ? "your scouting list" : A.team.personal ? "your private list" : `${A.team.name}'s list`});
 })();
 ACC.boot();
 }

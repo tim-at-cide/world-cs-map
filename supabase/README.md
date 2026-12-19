@@ -17,4 +17,5 @@ The database behind sign-in and workspaces (table `teams`): a private one for ev
 - Authentication → URL Configuration: Site URL and redirect URL `https://tim-at-cide.github.io/world-cs-map/map/`.
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
 - Email sign-in waits for an email provider: Supabase's own sender is for testing only.
-- The free plan pauses a project after a week without use and has no backups.
+- The free plan pauses a project after a week without use and has no backups; `private.backup()` keeps a copy a day for a week in the same database.
+- `private.tick()` (every 3 hours) and `private.backup()` (nightly) run through pg_cron. What happened: `select * from private.runs order by at desc`.

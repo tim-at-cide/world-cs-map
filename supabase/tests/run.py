@@ -2,7 +2,7 @@
 
 Makes a throwaway database, runs the migration in it and acts as different people, the way the site's API does.
 """
-import pathlib, subprocess, sys, uuid
+import copy, json, pathlib, subprocess, sys, uuid
 
 HERE = pathlib.Path(__file__).parent
 CONN = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -37,7 +37,7 @@ refused = lambda r: not r[0]
 ok, out = psql(f"create database {DB}", "postgres")
 assert ok, out
 try:
-    for f in [HERE / "stub.sql", *sorted((HERE.parent / "migrations").glob("*.sql"))]:
+    for f in [HERE / "stub.sql", *(HERE / "stub_jobs.sql" if "jobs" in g.name else g for g in sorted((HERE.parent / "migrations").glob("*.sql")))]:
         ok, out = psql(f.read_text())
         assert ok, f"{f.name}: {out}"
 
@@ -93,7 +93,7 @@ try:
     check("lineup has a size limit", act(anna, line(A, "'{\"p\": [\"" + "x" * 2100 + "\"]}'")), refused)
     check("outsider can't save one", act(eve, line(A)), denied)
 
-    for t in "teams team_members tracked_players player_notes team_invites profiles lineups".split():
+    for t in "teams team_members tracked_players player_notes team_invites profiles lineups reports needs need_matches player_events team_hooks".split():
         check(f"a visitor can't read {t}", act(None, f"select 1 from {t}"), denied)
     for t in "tracked_players player_notes lineups".split():
         check(f"another team sees nothing in {t}", act(eve, f"select count(*) from {t}"), "0")
@@ -135,6 +135,97 @@ try:
     check("solo owner deletes their account", act(cia, "select delete_my_account()"), "")
     check("their workspaces go too", psql("select (select count(*) from teams where personal_of is null) + (select count(*) from teams where personal_of not in (select id from profiles))"), "0")
     check("and nobody else's", psql("select count(*) from teams where personal_of is not null"), "2")
+    # ---------- news, needs, reports, Discord, with the site's real files ----------
+    SITE = "https://tim-at-cide.github.io/world-cs-map/map/"
+    files = {f: json.loads((HERE.parent.parent / "map" / f).read_text()) for f in ("data.json", "extra.json", "market.json")}
+
+    def publish(fs):
+        psql("truncate test.files;" + "".join(f"insert into test.files values ('{SITE}{f}', $j${json.dumps(j)}$j$);" for f, j in fs.items()))
+
+    q = lambda sql: psql(sql)[1]
+    tick = lambda: q("select private.tick()")
+    dan, liv, out = user('{"full_name": "dan"}'), user('{"full_name": "liv"}'), user()
+    W = act(dan, "select create_team('Scouts')")[1]
+    act(liv, f"select join_team('{act(dan, f'select create_invite({chr(39)}{W}{chr(39)})')[1]}')")
+    publish(files)
+    check("first run tells no news", (True, tick()), "0 news, 0 Discord messages")
+    check("every player is read", (True, q("select count(*) from private.player_state")), str(len({n[14] or n[0] + "|" + n[1] for n in files["data.json"]["nodes"]})))
+    check("same data again, no news", (True, tick()), "0 news, 0 Discord messages")
+
+    nodes = files["data.json"]["nodes"]
+    pick = lambda st, n=0: [x for x in nodes if x[7] == st and x[14] and x[8 if st != "free" else 0]][n]
+    mover, leaver, benched, other = pick("signed", 0), pick("signed", 50), pick("signed", 90), pick("signed", 130)
+    for x in (mover, leaver, benched):
+        act(dan, f"insert into tracked_players (team_id, player_key, nick) values ('{W}', $k${x[14]}$k$, $k${x[0]}$k$)")
+    fc = next(x for x in nodes if x[22] and x[7] == "signed" and x not in (mover, leaver, benched, other))
+    act(dan, f"insert into tracked_players (team_id, player_key, nick) values ('{W}', 'fc:{fc[22][0]}', 'talent')")
+    psql(f"update private.player_state set pid = null where pid = '{fc[22][0]}'")
+    need = lambda who, t, **k: act(who, f"insert into needs (team_id, name, {', '.join(k)}) values ('{t}', 'n', {', '.join(json.dumps(v).replace(chr(34), chr(39)) for v in k.values())}) returning id")
+    ok1, nd = need(dan, W, role="awp", max_age=23, avail=True)
+    fits = int(act(dan, f"select count(*) from need_matches where need_id = '{nd}'")[1])
+    check("a need finds players at once", (True, "yes" if 0 < fits < 200 else str(fits)), "yes")
+    check("they really are AWPers of 23 or less who could be had", (True, q(f"select count(*) from need_matches m join private.player_state s on s.key = m.player_key where m.need_id = '{nd}' and not ('awp' = any(s.roles) and s.birth > current_date - interval '24 years' and s.avail is not null)")), "0")
+    check("which is not news", act(dan, "select count(*) from my_feed() where kind = 'need'"), "0")
+    check("outsider sees no needs or matches", act(out, "select (select count(*) from needs) + (select count(*) from need_matches)"), "0")
+    check("outsider can't add a need", need(out, W, role="awp"), denied)
+    check("unknown role", need(dan, W, role="god"), refused)
+
+    hook = "https://discord.com/api/webhooks/123456789012345678/" + "a" * 68
+    check("members can't connect Discord", act(liv, f"select set_discord('{W}', '{hook}')"), denied)
+    check("only Discord addresses", act(dan, f"select set_discord('{W}', 'https://evil.example/api/webhooks/123456789012345678/{'a' * 68}')"), refused)
+    check("connect Discord", act(dan, f"select set_discord('{W}', '{hook}')"), "")
+    check("says so in the channel", (True, q("select b->>'content' like 'Player Pool is connected%' from test.posts")), "t")
+    check("the link can't be read back", act(dan, "select url from team_hooks"), denied)
+    check("members see that it's on", act(liv, "select count(team_id) from team_hooks"), "1")
+
+    fs = copy.deepcopy(files); by = {x[14]: x for x in fs["data.json"]["nodes"]}
+    by[mover[14]][8] = "New *Team* @everyone"; by[leaver[14]][7], by[leaver[14]][8] = "free", ""; by[benched[14]][7] = "benched"; by[other[14]][8] = "Elsewhere"
+    awp = next(x for x in fs["data.json"]["nodes"] if x[17] in ("awp", "awper") and x[16] > "2004-06" and x[7] == "signed" and q(f"select avail is null from private.player_state where key = $k${x[14]}$k$") == "t")
+    awp[7] = "benched"
+    rum = dict(files["market.json"]["rumours"][0], key=mover[14], nick=mover[0], to="Dream Team", state="open", stage="reported", kind="move", q="medium", who="HLTV", src="https://x.test/1")
+    fs["market.json"]["rumours"] = fs["market.json"]["rumours"] + [rum, dict(rum, who="someone", q="low")]
+    publish(fs)
+    check("news found", (True, tick()), lambda g: g[1].endswith(", 1 Discord messages"))
+    feed = act(liv, "select kind || ' ' || player_key || ' ' || coalesce(info->>'team', info->>'to', '') from my_feed() order by 1")[1].split("\n")
+    for w in (f"joined {mover[14]} New *Team* @everyone", f"free {leaver[14]} ", f"benched {benched[14]} {benched[8]}", f"rumour {mover[14]} Dream Team", f"need {awp[14]} "):
+        check(f"told: {w}", (True, str(w in feed)), "True")
+    check("a tracked talent turning pro", (True, str(any(x.startswith(f"pro fc:{fc[22][0]}") for x in feed))), "True")
+    check("one rumour, not one per outlet", (True, str(sum(x.startswith("rumour ") for x in feed))), "1")
+    check("nothing about players nobody tracks", (True, str(any(other[14] in x for x in feed))), "False")
+    check("nor for someone outside", act(out, "select count(*) from my_feed()"), "0")
+    post = q("select b->>'content' from test.posts order by id desc limit 1")
+    check("Discord message can't ping or format", (True, str("@" not in post and "*" not in post and "joined New Team everyone" in post)), "True")
+    check("pings are off as well", (True, q("select b->'allowed_mentions' from test.posts order by id desc limit 1")), '{"parse": []}')
+    check("told only once", (True, tick()), "0 news, 0 Discord messages")
+    fs["market.json"]["rumours"] = [dict(x, state="dead", stage="dead") if x["key"] == mover[14] else x for x in fs["market.json"]["rumours"]]; publish(fs); tick()
+    check("told when a rumour is off", act(dan, f"select count(*) from my_feed() where kind = 'rumour_off' and info->>'to' = 'Dream Team'"), "1")
+
+    check("write a report", act(liv, f"insert into reports (team_id, player_key, verdict, role, strengths) values ('{W}', $k${mover[14]}$k$, 'sign', 'AWPer', 'aim')"), "")
+    check("report without a verdict", act(liv, f"insert into reports (team_id, player_key, verdict) values ('{W}', 'k', 'maybe')"), refused)
+    check("colleague reads it and gets news", act(dan, "select (select strengths from reports) || (select info->>'verdict' from my_feed() where kind = 'report')"), "aimsign")
+    check("not news to the one who wrote it", act(liv, "select count(*) from my_feed() where kind = 'report'"), "0")
+    check("colleague can't change it", act(dan, "with u as (update reports set verdict = 'pass' returning 1) select count(*) from u"), "0")
+    check("outsider sees no reports", act(out, "select count(*) from reports"), "0")
+    check("seen", act(dan, "select mark_seen(); select my_seen() >= max(at) from my_feed()"), lambda g: g[0] and g[1].strip() == "t")
+    check("others can't see when you looked", act(liv, "select seen_at from profiles"), denied)
+
+    short = copy.deepcopy(files); short["data.json"]["nodes"] = short["data.json"]["nodes"][:600]; publish(short)
+    check("half the data missing: nothing is told", (True, tick()), "0 news, 0 Discord messages")
+    check("and what we knew is kept", (True, str(int(q("select count(*) from private.player_state")) > 1500)), "True")
+    wild = copy.deepcopy(files)
+    for x in wild["data.json"]["nodes"][:400]: x[8] = "Renamed"
+    publish(wild); check("400 changes at once: nothing is told", (True, tick()), "0 news, 0 Discord messages")
+    psql("truncate test.files"); check("site down: noted, not broken", (True, tick()), lambda g: True)
+    psql("update test.answer set s = 404"); publish(files); tick(); fs2 = copy.deepcopy(files); {x[14]: x for x in fs2["data.json"]["nodes"]}[mover[14]][8] = "X"; publish(fs2); tick()
+    check("a removed Discord channel is dropped", (True, q("select count(*) from public.team_hooks")), "0")
+    psql("select private.backup()"); psql("select private.backup()")
+    check("a copy a day", (True, q("select count(*) || ' ' || (data->'reports'->0->>'strengths') from private.backups group by data")), "1 aim")
+    for f in ("private.backups", "private.player_state", "private.seen"):
+        check(f"nobody can read {f}", act(dan, f"select 1 from {f}"), denied)
+    for f in ("private.tick()", "private.send_discord()", "private.backup()", "private.fetch_json('x')", "private.post_json('x', '{}')"):
+        check(f"nobody can run {f}", act(dan, f"select {f}"), denied)
+    check("a visitor can't ask for news", act(None, "select * from my_feed()"), denied)
+
     for i in range(11):
         last = act(bo, f"select create_team('t{i}')")
     check("no more than 10 shared workspaces each", last, refused)
