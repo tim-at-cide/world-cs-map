@@ -3019,7 +3019,7 @@ function listHTML() {
       : `<p class="empty2">Nobody else fits right now. You'll see it under What's new when someone does.</p>`;
   }
   if (!L.length && !SHARED && !(sp && ACC.fits(sp.id).length)) h += SC.v === "passed" ? `<p class="empty2">Nobody yet. Set a player's stage to Passed and write why: it's here when the name comes up again.</p>`
-    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a player anywhere on the site${t ? ", or say which spot you need to fill and see who fits" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Add a spot</button>` : ""}</p></div>`;
+    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a player anywhere on the site${t ? ", or say which spot you need to fill and see who fits" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Add a spot</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
   if (SHARED && !L.length) h += `<p class="empty2">This link has no players in it. It may have been cut off when it was pasted.</p>`;
   if (t && !t.personal && !SHARED && L.length) h += `<p class="vkey">The name is who's on the player. Circles are verdicts: <b>filled</b> is sign, <b>outlined</b> is follow, <s>crossed out</s> is pass.</p>`;
   return h;
