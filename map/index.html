@@ -2233,22 +2233,29 @@ function candidates(k) {
   res.sort((x, y) => mates(y) - mates(x) || Math.round(y.score) - Math.round(x.score) || ease(y.n) - ease(x.n) || y.score - x.score);
   return {k, out, keep, need, oR, have, curReg, ref, list: res.slice(0, 15)};
 }
-// The same list for talents outside the pool. No team rank or shared rosters to go by, so out of 100: FACEIT Elo among the talents 50,
-// role 35 (known for few of them), the five's Valve region 15. Not suggested: new accounts (often second ones) and anyone who hasn't played in 90 days.
+// The same list for talents outside the pool. Same score as the pros (team level 45, role 35, chemistry 10, region 10), so the two
+// lists compare (19 Dec 2026, Tim: the matches felt too high when talents were only scored against each other). FACEIT Elo stands in for the team's
+// rank: three in four signed pros with that Elo play for a team at least this high (968 pros, 19 Dec 2026), the cautious end because
+// a talent hasn't shown it in a team. Better than the five's level costs nothing, since no big team holds them. Not suggested: Elo under 3,100 (roughly the lower three quarters), new accounts (often second ones) and anyone who hasn't played in 90 days.
+const ELOLV = [[2800, 300], [2950, 237], [3200, 186], [3400, 163], [3600, 139], [3800, 130], [4000, 90]], TALMIN = 3100;
+function eloLv(e) {
+  if (e <= ELOLV[0][0]) return UNR; const i = ELOLV.findIndex(x => e < x[0]); if (i < 0) return ELOLV[ELOLV.length - 1][1];
+  const [a, b] = [ELOLV[i - 1], ELOLV[i]]; return Math.round(a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0]));
+}
 let candOf = "pro"; try { if (localStorage.getItem("pp-candof") === "tal") candOf = "tal"; } catch (e) {}
 const syncOf = () => $$("#scof [data-of]").forEach(x => x.setAttribute("aria-pressed", x.dataset.of === candOf)); syncOf();
 $("#scof").addEventListener("click", ev => { const b = ev.target.closest("[data-of]"); if (!b) return; candOf = b.dataset.of; try { localStorage.setItem("pp-candof", candOf); } catch (e) {} syncOf(); renderCands(); });
 function talCands(ctx) {
-  const {out, keep, need, have, curReg} = ctx, fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, res = [];
+  const {out, keep, need, have, curReg, ref} = ctx, W = RANKW.bal, fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, res = [];
   const from = new Date(Date.parse(R.faceit_updated || new Date().toISOString()) - 90 * 864e5).toISOString().slice(0, 10);
   for (const r of rAll) {
-    if (r.where === "pool" || !r.pid || r.elo == null || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
+    if (r.where === "pool" || !r.pid || !(r.elo >= TALMIN) || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
     if (fAge && (r.age == null || r.age > fAge)) continue;
     const nR = roleSet({roles: r.roles || (r.d && r.d.role ? r.d.role.toLowerCase() : "")}); if (fRole && !nR.has(fRole)) continue;
     const reg = curReg ? vrsRegion([...keep.map(p => p.cc), r.cc || "xx"]) : null, keeps = !curReg || !reg || reg.name === curReg.name;
     if (fReg === "keep" && !keeps) continue;
-    const part = {lv: (pctOf("elo", r.elo) || 0) / 100, role: keep.length ? roleFit(nR, need, have, out) : 0.5, reg: keeps ? 1 : 0};
-    res.push({r, nR, reg, keeps, part, score: keep.length ? 50 * part.lv + 35 * part.role + 15 * part.reg : r.elo});
+    const lv = eloLv(r.elo), part = {lv: !ref ? 0 : lv <= ref ? 1 : levelFit({r: lv, mo: 0}, ref), role: keep.length ? roleFit(nR, need, have, out) : 0.5, reg: keeps ? 1 : 0};
+    res.push({r, nR, reg, keeps, part, lv, score: keep.length ? W.lv * part.lv + W.role * part.role + W.reg * part.reg : r.elo});
   }
   return res.sort((x, y) => Math.round(y.score) - Math.round(x.score) || y.r.elo - x.r.elo).slice(0, 15);
 }
@@ -2256,8 +2263,8 @@ function talHTML(c, ctx) {
   const {r, part} = c, k = "fc:" + r.pid, n = plr("@" + k), {out, keep} = ctx, v = valShort(n), kl = keep.length;
   const role = roleTxt(n.roles).split(", ").slice(0, 2).join(", "), key = [role ? role + (n.guess ? " (guess)" : "") : "role not known", RC(r.cc), n.yrs !== "" ? `${n.yrs} y` : "", v ? v === "free" ? "no buyout" : `est. ${v}` : ""].filter(Boolean);
   const why = [n.now || (r.where === "lp" ? "" : "not on Liquipedia"), `FACEIT Elo ${fmtN(r.elo)}`, n.adr != null ? `${Math.round(n.adr)} damage a round` : "", kl && !c.keeps ? `would make the five ${c.reg.name}` : ""].filter(Boolean);
-  const bars = kl ? `<span class="cbars">${pctBar("tl", "FACEIT", part.lv, "FACEIT Elo compared with the other talents")}${pctBar("", "Role", part.role, "How well the player's role fits the slot. Not known for most talents")}${pctBar("", "Region", part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
-  return `<div class="cand"><button type="button" class="cmain" data-replpick="${esc("@" + k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)} <span class="small">Talent</span></span>${kl ? `<span class="cs" title="Score out of 100: FACEIT Elo 50, role 35, keeps your Valve region 15">${Math.round(c.score)}<small>match</small></span>` : `<span class="cs"></span>`}${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
+  const bars = kl ? `<span class="cbars">${pctBar("tl", `Level ~${tlRank(c.lv)}`, part.lv, "A talent has no team rank, so this goes by FACEIT Elo: most signed pros with this Elo play for a team ranked around here or higher")}${pctBar("", "Role", part.role, "How well the player's role fits the slot. Not known for most talents")}${pctBar("", "Chemistry", 0, "No shared teams that we know of, so 0")}${pctBar("", "Region", part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
+  return `<div class="cand"><button type="button" class="cmain" data-replpick="${esc("@" + k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)} <span class="small">Talent</span></span>${kl ? `<span class="cs" title="${esc(`Score out of 100, the same as for pros: level ${RANKW.bal.lv}, role ${RANKW.bal.role}, chemistry ${RANKW.bal.fam}, keeps your Valve region ${RANKW.bal.reg}`)}">${Math.round(c.score)}<small>match</small></span>` : `<span class="cs"></span>`}${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
     + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${starBtn(k, r.nick)}</div>`;
 }
 const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
@@ -2361,7 +2368,7 @@ function renderCands() {
     const tal = candOf === "tal"; $(".rankby").hidden = tal || !ctx.keep.length; $("#savail").closest("label").hidden = tal;
     if (tal) {
       $("#shead").textContent = ctx.out ? `Talents to replace ${ctx.out.nick}` : `Talents for slot ${k + 1}`;
-      $("#ssub").textContent = `Players outside the pro pool, highest FACEIT Elo first${ctx.keep.length ? ", then role and your Valve region" : ""}. Click one to put them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}, or search for a name in the slot.`;
+      $("#ssub").textContent = `${ctx.keep.length ? "Players outside the pro pool, scored like the pros. FACEIT Elo stands in for team level, so next to a strong five the match is lower." : "Players outside the pro pool, highest FACEIT Elo first."} Click one to put them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}, or search for a name in the slot.`;
       if (!R) { $("#sugg").innerHTML = `<p class="meta">Loading the talents…</p>`; loadRadar().then(() => { if (!R) $("#sugg").innerHTML = `<p class="meta">The talents couldn't be loaded. Try again in a moment.</p>`; }); return; }
       const L = talCands(ctx);
       $("#sugg").innerHTML = (L.map(c => talHTML(c, ctx)).join("") || `<p class="meta">No talents match. Age and role are only known for some of them, so try fewer filters.</p>`) + `<p class="meta"><button type="button" class="lnk und" data-view-go2="upcoming">See all talents with their stats</button></p>`;
