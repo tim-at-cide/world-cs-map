@@ -80,7 +80,7 @@ Playerpool (one word since 19 Dec 2026, Tim; Player Pool before that, World CS M
 - Never put the Liquipedia or FACEIT API key in a page or a commit. They are the `LIQUIPEDIA_API_KEY` and `FACEIT_API_KEY` repository secrets, used only by the Actions.
 - Fetch on a schedule and cache; pages never call the API.
 - The code is all rights reserved since 19 Dec 2026 (it was MIT; Tim: nobody should be able to just copy and sell it). The repo stays public: Liquipedia's access was asked for with public code, and GitHub Pages needs it on the free plan. Don't add an open-source licence back, and check the licence of any code added from elsewhere.
-- Credit Liquipedia (CC-BY-SA 3.0, with a link) wherever its data is shown. Data in `data/` is shared under the same licence.
+- Credit Liquipedia (CC-BY-SA 3.0, with a link) wherever its data is shown. The footer on every page is one line with that credit, Privacy and "About the data"; everything else is folded there (Tim, 19 Dec 2026: "a lot of text on the bottom of each page"). Data in `data/` is shared under the same licence.
 - Don't copy Liquipedia images or logos.
 - Stay within the rate limit of the Liquipedia plan (shown in the LiquipediaDB dashboard).
 - Private notes and shortlists don't go in this repo; it is public.

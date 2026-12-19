@@ -112,7 +112,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}
 th{text-align:left;color:var(--mut);font-weight:600;padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}
 td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:13.5px;color:var(--mut)}
-.foot{color:var(--mut);font-size:15px;padding-top:14px;padding-bottom:18px}
+.cols1{margin:6px 0 0}.cols1 summary{font-size:14px!important;font-weight:600}.cols1 summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.cols1[open] summary::after{transform:rotate(225deg);margin-top:4px}.cols1 p{margin:0 0 8px;max-width:90ch}.profile .small a{color:inherit}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;color:var(--mut);font-size:14px;padding-top:12px;padding-bottom:14px}.foot .about{margin:0}.foot .about[open]{flex-basis:100%;order:3}.foot .about summary{font-weight:400;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:2px;padding:6px 0}
 .foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
@@ -832,7 +833,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   </div>
   <div class="phead"><span id="pcount"></span><button type="button" class="btn" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <p class="small" style="margin-top:10px">☆ saves a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 50% or higher chance of leaving within six months. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats). Player data from Liquipedia; FACEIT numbers from FACEIT.</p>
+  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting list, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 50% or higher chance of leaving within six months. Team rank is the current team's place in Valve's latest rankings. Leave chance: how likely a player is to leave their team within 6 · 12 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Win % and Top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months (team results, not personal stats).</p></details>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talents">
   <div class="pfilters">
@@ -923,9 +924,10 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <canvas id="card" width="1200" height="675" hidden></canvas>
 </section>
 <footer class="band foot">
-  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Playerpool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
-  <details class="about"><summary>How it works and where the data comes from</summary>
+  <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve</a> and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a></p><p><a href="privacy.html">Privacy</a></p>
+  <details class="about"><summary>About the data</summary>
     <div class="cols">
+    <p><b>Playerpool</b> is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <span id="upd"></span> Players can <a href="privacy.html#removal">ask to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
     <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
     <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, everyone on the current roster of a team those players have played for (academies included), and active free agents who left one of those teams in the last 12 months. Team ranks, ranked matches and team results come from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
     <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
@@ -1746,7 +1748,7 @@ function renderTeamProf() {
       <section class="pcard"><h3>Market news</h3>${teamNewsHTML(o)}</section>
       <section class="pcard"><h3>${noteHead()}</h3>${inTeam() ? ACC.noteHTML("team:" + t) : `<textarea class="note" data-note="team:${esc(t)}" placeholder="Your notes on this team: only saved in this browser" aria-label="Your notes on this team">${esc(NOTES["team:" + t] || "")}</textarea>`}</section>
     </div></div>
-    <p class="small" style="margin-top:6px">Rosters, roles and transfers from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; fees and rumours from news reports, each linked. Leave chances and values are estimates.</p>`;
+    <p class="small" style="margin-top:6px">Leave chances and values are estimates.</p>`;
   document.title = `${t} · Playerpool`;
 }
 $("#teamprof").addEventListener("click", async ev => {
@@ -2471,7 +2473,7 @@ function faceitCard(fc, r) {
 }
 // on a phone your side comes after the facts: this jumps there
 const sideJump = k => `<button type="button" class="btn jump" data-pfside="1">${inTeam() && !ACC.team.personal ? esc(ACC.team.name) : "Your notes"} ↓</button>`;
-const pfFoot = `<p class="small" style="margin-top:6px">Rosters, roles, transfers and status from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; FACEIT numbers from the FACEIT Data API; fees and rumours from news reports, each linked. Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
+const pfFoot = `<p class="small" style="margin-top:6px">Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
 // FACEIT matters for players still breaking through, not for established pros:
 // hidden for anyone with 10+ Valve-ranked matches in the last 12 months or on a top-30 team now
 const upcoming = n => !((n.res.length && n.res[4] >= 10) || (n.rank && n.rank <= 30));
@@ -2844,7 +2846,7 @@ function newsRows() {
   return (MK.transfers || []).map(moveRow).filter(r => !r.skip && !seen.has(r.id) && seen.add(r.id));
 }
 const MNCOL = {move: ["From", "To"], rum: ["From", "To"], fee: ["From", "To"]};
-const MNNOTE = {move: "Moves and benchings in the last 120 days from Liquipedia (CC-BY-SA 3.0): players on the map, and teams in Valve's top 150. # is the team's Valve rank.", rum: "", fee: ""};
+const MNNOTE = {move: "The last 120 days. # is the team's Valve rank.", rum: "", fee: ""};
 function newsRow(r) {
   const open = r.x && mnOpen.has(r.id), [a, b] = MNCOL[r.t];
   return `<tbody class="${open ? "open" : ""}${r.closed ? " closed" : ""}"><tr class="${r.x ? "hasx" : ""}${r.fee ? " hasfee" : r.c ? " hasc" : ""}"><td class="md"><time datetime="${r.d}">${esc(r.month ? mon(r.d) : day(r.d))}</time></td><td class="mp">${r.who}</td>`
@@ -3371,8 +3373,8 @@ function loadRadar() {
     $("#rreg").insertAdjacentHTML("beforeend", regs.map(g => `<option value="${esc(g)}">${esc(REGN[g] ? `${REGN[g]} (${g})` : g)} (${rAll.filter(r => r.region === g && r.where !== "pool").length})</option>`).join(""));
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
-    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from the FACEIT Data API, ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
-      + `Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0). Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
+    $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
+      + `Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
     RBY = null; rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
     renderRadar();
     const v = document.body.dataset.view; if (v === "pro") renderTable(); else if (v === "team") renderBuilder();
