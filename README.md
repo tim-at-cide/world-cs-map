@@ -1,4 +1,4 @@
-# Player Pool
+# Playerpool
 
 (Repository: `world-cs-map`; the project was called World CS Map until 30 Nov 2026.)
 

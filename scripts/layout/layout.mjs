@@ -1,4 +1,4 @@
-// Places countries and players for Player Pool's map.
+// Places countries and players for Playerpool's map.
 // Input: data/build/graph.json from build_map.py. Output: map/data.json.
 //
 // Each country is a circle of its players, packed so current teammates sit together

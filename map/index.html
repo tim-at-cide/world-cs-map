@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Player Pool</title>
+<title>Playerpool</title>
 <meta name="description" content="Every pro Counter-Strike player: who they have played with, who is available and who is moving. Scout, compare and build your five.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Player Pool">
-<meta property="og:title" content="Player Pool: every pro CS player and who they've played with">
+<meta property="og:site_name" content="Playerpool">
+<meta property="og:title" content="Playerpool: every pro CS player and who they've played with">
 <meta property="og:description" content="Profiles, availability and transfers for every pro Counter-Strike player, a map of who has played with whom, and a team builder. Player data from Liquipedia.">
 <meta property="og:url" content="https://tim-at-cide.github.io/world-cs-map/map/">
-<meta property="og:image" content="https://tim-at-cide.github.io/world-cs-map/map/og.png">
+<meta property="og:image" content="https://tim-at-cide.github.io/world-cs-map/map/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Player Pool: a map of pro Counter-Strike players grouped by country">
+<meta property="og:image:alt" content="Playerpool: a map of pro Counter-Strike players grouped by country">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
@@ -695,7 +695,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 </head>
 <body data-view="map">
 <header class="band top" id="top">
-  <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Player Pool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Player Pool</button>
+  <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Playerpool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Playerpool</button>
   <!-- the game this page is about; becomes a game menu once a second game is added (see GAMES in the script) -->
   <span class="game" id="game" title="Counter-Strike 2">CS2</span><button type="button" class="acct" id="acct" data-acc="open">Sign in</button></div>
   <nav class="views" role="group" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button></nav>
@@ -743,12 +743,12 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
       <dl class="hstats" id="hstats"></dl>
       <div class="spot" id="spot" aria-live="polite"></div>
     </div>
-    <button type="button" class="scrollcue" id="scrollcue" aria-label="What's in Player Pool">What else is here ↓</button>
+    <button type="button" class="scrollcue" id="scrollcue" aria-label="What's in Playerpool">What else is here ↓</button>
   </div>
   <div class="drawer" id="drawer"><button type="button" class="ptog" id="ptog" aria-expanded="false" aria-controls="panel" aria-label="Show panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><aside id="panel" aria-live="polite"></aside></div>
 </main>
-<section class="band home" id="home" aria-label="What's in Player Pool">
-  <h2>What's in Player Pool</h2>
+<section class="band home" id="home" aria-label="What's in Playerpool">
+  <h2>What's in Playerpool</h2>
   <div class="hcards">
     <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
@@ -875,7 +875,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <canvas id="card" width="1200" height="675" hidden></canvas>
 </section>
 <footer class="band foot">
-  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Player Pool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
+  <p>Player data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), team ranks and match results from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, FACEIT numbers from the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a>. <span id="upd"></span> Playerpool is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <a href="privacy.html">Privacy, and how to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
   <details class="about"><summary>How it works and where the data comes from</summary>
     <div class="cols">
     <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
@@ -1614,7 +1614,7 @@ function rosterHTML(t, R0) {
   const head = `<div class="trh"><span>Player</span><span>Availability</span><span>Leave 6 · 12 mo</span><span>Est. value</span><span></span></div>`;
   const sub = (h, list) => list.length ? `<h4>${h}</h4>${list.join("")}` : "";
   const staff = [...R0.staff.map(({n, s}) => `<div class="trr st"><div class="trn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<small>${esc((s && s[4]) || "Coach or staff")}${s && s[1] ? " · since " + mon(s[1]) : ""}</small></div></div>`), ...R0.oStaff.map(lpRow)];
-  let h = R0.active.length ? head + R0.active.map(({n, s}) => trRow(n, s, s && s[6] === "loan" ? "on loan" : "")).join("") : `<p class="meta">No players on ${esc(t)}'s roster in Player Pool right now.</p>`;
+  let h = R0.active.length ? head + R0.active.map(({n, s}) => trRow(n, s, s && s[6] === "loan" ? "on loan" : "")).join("") : `<p class="meta">No players on ${esc(t)}'s roster in Playerpool right now.</p>`;
   h += sub("Benched", R0.bench.map(({n, s}) => trRow(n, s, "")));
   h += sub("Stand-ins and trials", R0.temp.map(({n, s}) => trRow(n, s, "")));
   h += sub(`On loan from ${esc(t)}`, R0.loaned.map(n => trRow(n, null, `at ${n.now}`)));
@@ -1659,7 +1659,7 @@ function teamHistHTML(o, t, cur) {
 function renderTeamProf() {
   const el = $("#teamprof"), backB = `<button type="button" class="back" data-tpback="1">← Back</button>`;
   if (!tprof) return;
-  if (tprof.miss) { el.innerHTML = backB + `<p class="meta">No team called “${esc(tprof.miss)}” in Player Pool. A team is here when someone in the pro pool has played for it.</p>`; document.title = "Player Pool"; return; }
+  if (tprof.miss) { el.innerHTML = backB + `<p class="meta">No team called “${esc(tprof.miss)}” in Playerpool. A team is here when someone in the pro pool has played for it.</p>`; document.title = "Playerpool"; return; }
   const {o, t} = tprof, R0 = teamNow(o, t), five = R0.active.slice(0, 5).map(r => r.n), multi = o.teams.length > 1;
   // facts about the five who play now
   const rk = five.filter(n => n.rank).map(n => n.rank), rank = rk.length ? d3.rollups(rk, v => v.length, x => x).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] : null;
@@ -1678,7 +1678,7 @@ function renderTeamProf() {
   el.innerHTML = backB + `<div class="pfhead"><div><h2>${esc(t)}</h2>
       <p class="meta">${[reg ? `${esc(reg.name)} (Valve region)` : "", five.length >= 3 ? `${new Set(five.map(n => n.cc)).size === 1 ? `<span class="fl">${flag(five[0].cc)}</span> ${esc(NAME[five[0].cc] || "")} roster` : `${new Set(five.map(n => n.cc)).size} nationalities`}` : "", multi ? `part of ${esc(o.name === t ? "an organization with " + o.teams.filter(x => x.t !== t).map(x => x.t).join(", ") : o.name + "'s organization")}` : ""].filter(Boolean).join(" · ")}</p></div>
     <div class="pfacts"><button type="button" class="btn" data-tmap="1">Show on map</button>${loadable ? `<button type="button" class="btn" data-tload="1">Open in Team Builder</button>` : ""}<button type="button" class="btn" data-tcopy="1">Copy link</button></div></div>
-    <div class="pflinks"><a class="btn pri" href="${hltvUrl(t)}" target="_blank" rel="noopener">Team stats on HLTV ↗</a><a class="btn" href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a><span class="small">Player Pool is about the roster: who could move, what they might cost and who has played here. For results and match stats, HLTV is the place.</span></div>
+    <div class="pflinks"><a class="btn pri" href="${hltvUrl(t)}" target="_blank" rel="noopener">Team stats on HLTV ↗</a><a class="btn" href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a><span class="small">Playerpool is about the roster: who could move, what they might cost and who has played here. For results and match stats, HLTV is the place.</span></div>
     ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tfocus="${esc(x.t)}" aria-pressed="${x.t === t}">${esc(x.t)}${nowCount(x) ? `<small>${nowCount(x)} now</small>` : ""}</button>`).join("")}</div>` : ""}
     <p class="small" id="tpmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
@@ -1699,7 +1699,7 @@ function renderTeamProf() {
       <section class="pcard"><h3>${noteHead()}</h3>${inTeam() ? ACC.noteHTML("team:" + t) : `<textarea class="note" data-note="team:${esc(t)}" placeholder="Your notes on this team: only saved in this browser" aria-label="Your notes on this team">${esc(NOTES["team:" + t] || "")}</textarea>`}</section>
     </div></div>
     <p class="small" style="margin-top:6px">Rosters, roles and transfers from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (CC-BY-SA 3.0); team ranks and regions from Valve's rankings; fees and rumours from news reports, each linked. Leave chances and values are estimates.</p>`;
-  document.title = `${t} · Player Pool`;
+  document.title = `${t} · Playerpool`;
 }
 $("#teamprof").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b || !tprof || (tprof.miss && !b.dataset.tpback)) return;
@@ -1838,7 +1838,7 @@ function setView(v, url) {
   v = VALIAS[v] || v;
   if (v !== "map") stopSpot();
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
-  if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = "Player Pool"; }
+  if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = "Playerpool"; }
   document.body.dataset.view = v;
   builder.hidden = v !== "team"; $("#players").hidden = v !== "pro"; $("#radar").hidden = v !== "upcoming";
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
@@ -2408,7 +2408,7 @@ function renderProfile() {
   const backB = `<button type="button" class="back" data-pfback="1">← Back</button>`;
   if (!n) {
     const r = radarRow(k), sn = r || slSnap(k);
-    if (!sn) { el.innerHTML = backB + (k.startsWith("fc:") && !R ? `<p class="meta">Loading…</p>` : `<p class="meta">This player isn't in Player Pool any more.</p>`); return; }
+    if (!sn) { el.innerHTML = backB + (k.startsWith("fc:") && !R ? `<p class="meta">Loading…</p>` : `<p class="meta">This player isn't in Playerpool any more.</p>`); return; }
     return radarProfile(k, sn, r, backB);
   }
   const a = age(n.birth), av = avail(n), reg = vrsName(n.cc);
@@ -2418,7 +2418,7 @@ function renderProfile() {
   el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
       <p class="meta">${[n.name ? esc(n.name) : "", a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(" · ")}</p></div>
     <div class="pfacts">${starBtn(k, n.nick, true)}${slHas(k) ? labelSel(k) : ""}${team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your five ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">+ Add to my five</button>`}<button type="button" class="btn" data-pfmap="${n.i}">Show on map</button><button type="button" class="btn" data-pfcopy="1">Copy link</button></div></div>
-    <div class="pflinks"><a class="btn pri" href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">Player stats on HLTV ↗</a>${lp}${xb}<span class="small">Player Pool is about availability, value and fit. For ratings and match stats, HLTV is the place.</span></div>
+    <div class="pflinks"><a class="btn pri" href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">Player stats on HLTV ↗</a>${lp}${xb}<span class="small">Playerpool is about availability, value and fit. For ratings and match stats, HLTV is the place.</span></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${av ? av.k : ""}"><h3>Availability and contract${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n, true)}${rumoursHTML(k)}</section>
@@ -2437,7 +2437,7 @@ function renderProfile() {
       ${ACC ? ACC.reportsHTML(k) : ""}<section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section>
       ${askHTML(n)}
     </div></div>` + pfFoot;
-  document.title = `${n.nick} · Player Pool`;
+  document.title = `${n.nick} · Playerpool`;
 }
 // a talent-radar player who isn't on the map: what the radar knows
 function formCard(r) {
@@ -2468,7 +2468,7 @@ function radarProfile(k, sn, r, backB) {
       <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r && (r.f || r.flags.length) ? formCard(r) : ""}
     </div><div>${ACC ? ACC.reportsHTML(k) : ""}<section class="pcard"><h3>${noteHead()}</h3>${noteBox(k)}</section></div></div>` + pfFoot;
-  document.title = `${sn.nick} · Player Pool`;
+  document.title = `${sn.nick} · Playerpool`;
 }
 $("#profile").addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ask")) pfAll.ask = ev.target.open; }, true);
 $("#profile").addEventListener("click", async ev => {
@@ -2625,7 +2625,7 @@ $("#players").addEventListener("click", ev => {
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.p6m != null ? n.p6m + "%" : "", n.p12m != null ? n.p12m + "%" : "", n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
-    a.download = "player-pool-players.csv"; document.body.append(a); a.click(); a.remove();
+    a.download = "playerpool-players.csv"; document.body.append(a); a.click(); a.remove();
     $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
   }
 });
@@ -2976,7 +2976,7 @@ $("#shortlist").addEventListener("click", ev => {
       return [it.nick, it.name, it.l ? slabName(it.l) : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
         n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", inTeam() ? ACC.repText(it.k) : "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
-    a.download = "player-pool-scouting.csv"; document.body.append(a); a.click(); a.remove();
+    a.download = "playerpool-scouting.csv"; document.body.append(a); a.click(); a.remove();
     $("#smsg").textContent = `Exported ${SL.length} players with ${inTeam() && !ACC.team.personal ? "everyone's" : "your"} notes.`;
   }
 });
@@ -3182,7 +3182,7 @@ $("#radar").addEventListener("click", ev => {
       ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.cons, r.f.kr, r.f.mk] : Array(12).fill("")),
       ...(r.d ? [r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(8).fill("")), r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
-    a.download = "player-pool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();
+    a.download = "playerpool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();
     $("#rmsg").textContent = `Downloaded ${rRows.length} players. FACEIT numbers from FACEIT; player data from Liquipedia, CC-BY-SA 3.0.`;
   }
 });
@@ -3242,7 +3242,7 @@ function drawCard() {
   // where it's from
   cx.font = `500 19px ${FF}`; cx.fillStyle = K.mut; const t1 = "Build your own five on ";
   cx.fillText(t1, L, 626); const w1 = cx.measureText(t1).width;
-  cx.fillStyle = K.acc; cx.font = `700 19px ${FF}`; cx.fillText("Player Pool", L + w1, 626);
+  cx.fillStyle = K.acc; cx.font = `700 19px ${FF}`; cx.fillText("Playerpool", L + w1, 626);
   cx.textAlign = "right"; cx.fillStyle = K.soft; cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - L, 626);
   cx.restore();
 }
@@ -3653,7 +3653,7 @@ ACC = (() => {
         <p class="acts">${t.owner ? `<button type="button" class="btn" data-acc="invite" data-v="${esc(t.id)}">${links[t.id] ? "Copy again" : "Copy an invite link"}</button>` : ""}<button type="button" class="lnk" data-acc="leave" data-v="${esc(t.id)}">${armed === "leave" + t.id ? (t.people.length > 1 ? "Click again to leave" : "Click again: the workspace is deleted with everything in it") : "Leave"}</button></p>`}</section>`;
   }
   function renderMe() {
-    const el = $("#me"); if (!el) return; document.title = "Your page · Player Pool";
+    const el = $("#me"); if (!el) return; document.title = "Your page · Playerpool";
     if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lists, notes, lineups and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p>${dcBtn()}</p>`}`; return; }
     if (!home) loadHome();
     markSeen();
@@ -3672,8 +3672,8 @@ ACC = (() => {
     if (!dlg.open) return;
     if (me && needing && A.team) { dlg.innerHTML = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>` + needForm(); return; }
     const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`;
-    dlg.innerHTML = !me ? `${x}<h2>${invite ? "You're invited to a workspace" : "Sign in to Player Pool"}</h2><p>${invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
-        <p class="small">Player Pool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
+    dlg.innerHTML = !me ? `${x}<h2>${invite ? "You're invited to a workspace" : "Sign in to Playerpool"}</h2><p>${invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
+        <p class="small">Playerpool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
       : `${x}<h2>${inviteTeam ? "You're invited" : welcome ? `Welcome${name ? ", " + esc(name) : ""}` : "Create or join a workspace"}</h2>${warn()}${inviteTeam ? joinCard() : `${welcome ? `<p>Your private workspace is ready. Only you can see the players, notes and lineups you save there.</p><p><button type="button" class="btn pri" data-acc="close">Start looking around</button></p><h3 class="or">Scouting with others?</h3>` : `<p>A shared workspace has one list, notes and lineups for everyone in it. Your private workspace stays private.</p>`}
         <form class="accf" data-f="team"><label>Create a shared workspace <input name="v" maxlength="60" required placeholder="Name, e.g. your team" autocomplete="off"></label><button class="btn">Create</button></form>
         <form class="accf" data-f="join"><label>Join one you're invited to <input name="v" required placeholder="Paste the invite link" autocomplete="off"></label><button class="btn">Continue</button></form>${welcome ? `<p class="small">You can do this any time from your page.</p>` : ""}`}`;

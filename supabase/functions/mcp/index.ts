@@ -1,8 +1,8 @@
-// Player Pool for AI assistants (MCP over plain HTTP): read-only, no sign-in. It answers from the same files the site
+// Playerpool for AI assistants (MCP over plain HTTP): read-only, no sign-in. It answers from the same files the site
 // publishes: Liquipedia (CC-BY-SA 3.0), Valve's standings and news reports with their sources. No FACEIT figures (their
 // terms) and nothing from anyone's workspace.
 const SITE = "https://tim-at-cide.github.io/world-cs-map/map/";
-const CREDIT = "Player Pool (" + SITE + "). Player and roster data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve's Regional Standings. Values and chances of leaving are Player Pool's rough estimates.";
+const CREDIT = "Playerpool (" + SITE + "). Player and roster data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve's Regional Standings. Values and chances of leaving are Playerpool's rough estimates.";
 const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", benched: "benched", ending: "contract ending", trial: "on trial or standing in", likely: "likely to move"};
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
 let cache = null, cachedAt = 0;
@@ -25,7 +25,7 @@ export function read(d, x, now = new Date()) {
 }
 async function load() {
   if (cache && Date.now() - cachedAt < 36e5) return cache;
-  const [d, x, m] = await Promise.all(["data.json", "extra.json", "market.json"].map(async f => { const r = await fetch(SITE + f); if (!r.ok) throw new Error("Player Pool's data couldn't be read right now"); return r.json(); }));
+  const [d, x, m] = await Promise.all(["data.json", "extra.json", "market.json"].map(async f => { const r = await fetch(SITE + f); if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
   cache = make(d, x, m); cachedAt = Date.now(); return cache;
 }
 export const make = (d, x, m, now) => ({ps: read(d, x, now), edges: d.edges, m, updated: d.updated});
@@ -77,7 +77,7 @@ export function call(D, name, a = {}) {
   }
   if (name === "get_team") {
     const q = String(a.name || ""), names = [...new Set(D.ps.map(p => p.team).filter(Boolean))], t = names.find(n => same(n, q)) || names.find(n => same(n.replace(/^team /i, ""), q.replace(/^team /i, "")));
-    if (!t) return {error: "No team by that name has players in Player Pool.", did_you_mean: q.length > 1 ? names.filter(n => n.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : []};
+    if (!t) return {error: "No team by that name has players in Playerpool.", did_you_mean: q.length > 1 ? names.filter(n => n.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : []};
     return {team: t, players: D.ps.filter(p => p.team === t && ["signed", "benched"].includes(p.status)).map(brief), recent_moves: (D.m.transfers || []).filter(x => x[4] === t || x[5] === t).slice(0, 15).map(move), open_rumours: rumours(D.m.rumours, r => r.fr === t || r.to === t).slice(0, 15)};
   }
   if (name === "market_news") {
@@ -94,14 +94,14 @@ export async function answer(q, get) {
   if (!q || q.jsonrpc !== "2.0" || typeof q.method !== "string") return no(-32600, "Invalid request");
   if (q.id === undefined) return null;     // a notification
   const p = q.params || {};
-  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "player-pool", title: "Player Pool", version: "1.0.1"},
+  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "playerpool", title: "Playerpool", version: "1.0.1"},
     instructions: "Look up professional Counter-Strike 2 players, teams, availability and transfer news. Say that values and chances of leaving are rough estimates, say who reported a rumour and how certain it is, and credit Liquipedia."});
   if (q.method === "ping") return ok({});
   if (q.method === "tools/list") return ok({tools: TOOLS});
   if (q.method === "tools/call") {
     if (!TOOLS.some(t => t.name === p.name)) return no(-32602, "Unknown tool");
     try { const D = await get(), r = call(D, p.name, p.arguments || {}); return ok({content: [{type: "text", text: JSON.stringify({...r, data_updated: D.updated, credit: CREDIT})}], isError: !!r.error}); }
-    catch (e) { return ok({content: [{type: "text", text: "Player Pool's data couldn't be read right now. Try again in a minute."}], isError: true}); }
+    catch (e) { return ok({content: [{type: "text", text: "Playerpool's data couldn't be read right now. Try again in a minute."}], isError: true}); }
   }
   return no(-32601, "Method not found");
 }
@@ -110,7 +110,7 @@ const CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers"
 const send = (b, status = 200) => new Response(b === null ? null : JSON.stringify(b), {status, headers: {...CORS, ...(b === null ? {} : {"Content-Type": "application/json"})}});
 export async function handle(req) {
   if (req.method === "OPTIONS") return send(null, 204);
-  if (req.method !== "POST") return new Response("Player Pool's MCP server. Add this address as a custom connector in an AI assistant.", {status: 405, headers: {...CORS, Allow: "POST, OPTIONS"}});
+  if (req.method !== "POST") return new Response("Playerpool's MCP server. Add this address as a custom connector in an AI assistant.", {status: 405, headers: {...CORS, Allow: "POST, OPTIONS"}});
   const text = await req.text(); if (text.length > 20000) return send({jsonrpc: "2.0", id: null, error: {code: -32600, message: "Too large"}}, 413);
   let q; try { q = JSON.parse(text); } catch (e) { return send({jsonrpc: "2.0", id: null, error: {code: -32700, message: "Not JSON"}}, 400); }
   if (Array.isArray(q)) { const r = (await Promise.all(q.slice(0, 10).map(x => answer(x, load)))).filter(Boolean); return r.length ? send(r) : send(null, 202); }

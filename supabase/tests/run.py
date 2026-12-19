@@ -174,7 +174,7 @@ try:
     check("members can't connect Discord", act(liv, f"select set_discord('{W}', '{hook}')"), denied)
     check("only Discord addresses", act(dan, f"select set_discord('{W}', 'https://evil.example/api/webhooks/123456789012345678/{'a' * 68}')"), refused)
     check("connect Discord", act(dan, f"select set_discord('{W}', '{hook}')"), "")
-    check("says so in the channel", (True, q("select b->>'content' like 'Player Pool is connected%' from test.posts")), "t")
+    check("says so in the channel", (True, q("select b->>'content' like 'Playerpool is connected%' from test.posts")), "t")
     check("the link can't be read back", act(dan, "select url from team_hooks"), denied)
     check("members see that it's on", act(liv, "select count(team_id) from team_hooks"), "1")
 

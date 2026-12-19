@@ -21,7 +21,7 @@ html,body{margin:0;background:#0f1114}canvas{display:block}
   // text on the left
   const fade = x.createLinearGradient(0, 0, L + 120, 0); fade.addColorStop(0, 'rgba(15,17,20,0.96)'); fade.addColorStop(0.75, 'rgba(15,17,20,0.85)'); fade.addColorStop(1, 'rgba(15,17,20,0)');
   x.fillStyle = fade; x.fillRect(0, 0, L + 120, H);
-  x.fillStyle = '#f4f4f1'; x.font = '800 78px Archivo'; x.fillText('Player', 64, 210); x.fillText('Pool', 64, 290);
+  x.fillStyle = '#f4f4f1'; x.font = '800 66px Archivo'; x.fillText('Playerpool', 64, 290);
   x.fillStyle = '#ff6a3d'; x.fillRect(64, 318, 64, 6);
   x.fillStyle = '#c9cdd2'; x.font = '500 26px Archivo';
   ['Every pro Counter-Strike player', 'and who they have played with.', 'Build your five and share it.'].forEach((t, i) => x.fillText(t, 64, 378 + i * 38));

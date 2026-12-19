@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch FACEIT data for Player Pool from the FACEIT Data API (v4, game cs2).
+"""Fetch FACEIT data for Playerpool from the FACEIT Data API (v4, game cs2).
 
 What it collects
   links     which FACEIT account belongs to which player. Most come straight from the
@@ -92,7 +92,7 @@ LP_TO_FACEIT = {"Europe": "EU", "CIS": "EU", "Middle East": "EU", "Africa": "EU"
                 "East Asia": "SEA", "Southeast Asia": "SEA", "South Asia": "SEA"}
 
 repo = os.environ.get("GITHUB_REPOSITORY", "")
-USER_AGENT = "PlayerPool/0.2" + (f" (https://github.com/{repo})" if repo else "")
+USER_AGENT = "Playerpool/0.2" + (f" (https://github.com/{repo})" if repo else "")
 TODAY = date.today().isoformat()
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 STEAM = re.compile(r"/profiles/(\d{17})")

@@ -1,6 +1,6 @@
 # Link preview image
 
-`map/og.png` (1200×630) is the picture X and other sites show for a Player Pool link.
+`map/og.png` (1200×630) is the picture X and other sites show for a Playerpool link.
 `og.html` draws it from `map/data.json`. To redraw it after a big data change:
 
 1. Copy `map/data.json` next to `og.html`, and the Archivo 500, 600 and 800 woff2 files
