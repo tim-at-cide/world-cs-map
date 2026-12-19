@@ -82,7 +82,7 @@ try:
     check("teammate can't rewrite it", act(bo, "with u as (update player_notes set body = 'x' returning 1) select count(*) from u"), "0")
     check("teammate can't delete it", act(bo, "with u as (delete from player_notes returning 1) select count(*) from u"), "0")
     check("can't sign as someone else", act(bo, f"insert into player_notes (team_id, player_key, body, author_id) values ('{A}', 'k', 'b', '{anna}')"), denied)
-    check("note too long", act(bo, note(A, "k", "x" * 2001)), refused)
+    check("note too long", act(bo, note(A, "k", "x" * 4001)), refused)
 
     five = """'{"p": ["ZywOo", "", "", "", ""], "c": "", "b": ""}'"""
     line = lambda t, d=five: f"insert into lineups (team_id, name, data) values ('{t}', 'v1', {d})"
@@ -93,7 +93,7 @@ try:
     check("lineup has a size limit", act(anna, line(A, "'{\"p\": [\"" + "x" * 2100 + "\"]}'")), refused)
     check("outsider can't save one", act(eve, line(A)), denied)
 
-    for t in "teams team_members tracked_players player_notes team_invites profiles lineups reports needs need_matches player_events team_hooks".split():
+    for t in "teams team_members tracked_players player_notes team_invites profiles lineups reports needs need_matches player_events team_hooks asks player_log".split():
         check(f"a visitor can't read {t}", act(None, f"select 1 from {t}"), denied)
     for t in "tracked_players player_notes lineups".split():
         check(f"another team sees nothing in {t}", act(eve, f"select count(*) from {t}"), "0")
@@ -171,6 +171,7 @@ try:
     check("unknown role", need(dan, W, role="god"), refused)
 
     hook = "https://discord.com/api/webhooks/123456789012345678/" + "a" * 68
+    psql("grant execute on function public.set_discord(uuid, text) to authenticated")   # off on the site for now; still tested
     check("members can't connect Discord", act(liv, f"select set_discord('{W}', '{hook}')"), denied)
     check("only Discord addresses", act(dan, f"select set_discord('{W}', 'https://evil.example/api/webhooks/123456789012345678/{'a' * 68}')"), refused)
     check("connect Discord", act(dan, f"select set_discord('{W}', '{hook}')"), "")
@@ -194,18 +195,88 @@ try:
     check("nothing about players nobody tracks", (True, str(any(other[14] in x for x in feed))), "False")
     check("nor for someone outside", act(out, "select count(*) from my_feed()"), "0")
     post = q("select b->>'content' from test.posts order by id desc limit 1")
+    psql("revoke execute on function public.set_discord(uuid, text) from authenticated")
     check("Discord message can't ping or format", (True, str("@" not in post and "*" not in post and "joined New Team everyone" in post)), "True")
     check("pings are off as well", (True, q("select b->'allowed_mentions' from test.posts order by id desc limit 1")), '{"parse": []}')
     check("told only once", (True, tick()), "0 news, 0 Discord messages")
     fs["market.json"]["rumours"] = [dict(x, state="dead", stage="dead") if x["key"] == mover[14] else x for x in fs["market.json"]["rumours"]]; publish(fs); tick()
     check("told when a rumour is off", act(dan, f"select count(*) from my_feed() where kind = 'rumour_off' and info->>'to' = 'Dream Team'"), "1")
 
-    check("write a report", act(liv, f"insert into reports (team_id, player_key, verdict, role, strengths) values ('{W}', $k${mover[14]}$k$, 'sign', 'AWPer', 'aim')"), "")
-    check("report without a verdict", act(liv, f"insert into reports (team_id, player_key, verdict) values ('{W}', 'k', 'maybe')"), refused)
-    check("colleague reads it and gets news", act(dan, "select (select strengths from reports) || (select info->>'verdict' from my_feed() where kind = 'report')"), "aimsign")
-    check("not news to the one who wrote it", act(liv, "select count(*) from my_feed() where kind = 'report'"), "0")
-    check("colleague can't change it", act(dan, "with u as (update reports set verdict = 'pass' returning 1) select count(*) from u"), "0")
-    check("outsider sees no reports", act(out, "select count(*) from reports"), "0")
+    # ---------- notes with a verdict, notes to yourself, questions, stages, who's on a player ----------
+    one = lambda who, sql: act(who, f"with d as ({sql} returning 1) select count(*) from d")
+    M = mover[14]; me_ = lambda who: act(who, "select auth.uid()")[1]
+    vnote = lambda t, k, b="''", v="null", only="false": f"insert into player_notes (team_id, player_key, body, verdict, based_on, only_me) values ('{t}', $k${k}$k$, {b}, {v}, '4 demos', {only})"
+    check("the old reports are closed", act(liv, f"insert into reports (team_id, player_key, verdict) values ('{W}', 'k', 'sign')"), denied)
+    check("neither text nor verdict", act(liv, vnote(W, M)), refused)
+    check("unknown verdict", act(liv, vnote(W, M, "'x'", "'maybe'")), refused)
+    ask = lambda who, to, k=M: act(who, f"insert into asks (team_id, player_key, nick, to_id) values ('{W}', $k${k}$k$, 'n', '{to}')")
+    check("ask a colleague", ask(dan, liv), "")
+    check("ask twice", ask(dan, liv), refused)
+    check("can't ask someone outside", ask(dan, out), refused)
+    check("outsider can't ask", ask(out, dan), denied)
+    check("can't ask yourself", ask(dan, dan), refused)
+    check("can't ask in someone else's name", act(liv, f"insert into asks (team_id, player_key, nick, to_id, from_id) values ('{W}', 'k', 'n', '{dan}', '{dan}')"), denied)
+    check("note to yourself", act(liv, vnote(W, M, "'between us'", "null", "true")), "")
+    check("is hidden from colleagues and owners", act(dan, "select count(*) from player_notes"), "0")
+    check("an owner can't delete it", one(dan, "delete from player_notes"), "0")
+    check("isn't in their news", act(dan, "select count(*) from my_feed() where kind = 'note'"), "0")
+    check("and doesn't answer the question", act(dan, "select count(*) from asks where done_at is null"), "1")
+    check("a verdict is enough", act(liv, vnote(W, M, "'aim'", "'sign'")), "")
+    check("colleague reads it and gets news", act(dan, "select (select body from player_notes) || (select info->>'verdict' from my_feed() where kind = 'note')"), "aimsign")
+    check("not news to the one who wrote it", act(liv, "select count(*) from my_feed() where kind = 'note'"), "0")
+    check("which answers the question", act(dan, "select count(*) from asks where done_at is null"), "0")
+    check("colleague can't change it", one(dan, "update player_notes set verdict = 'pass'"), "0")
+    check("outsider sees no notes, questions or history", act(out, "select (select count(*) from player_notes) + (select count(*) from asks) + (select count(*) from player_log)"), "0")
+
+    move = lambda who, sets, k=M: one(who, f"update tracked_players set {sets} where player_key = $k${k}$k$")
+    check("starts as watching", act(liv, f"select stage from tracked_players where player_key = $k${M}$k$"), "watching")
+    psql("update player_log set at = at - interval '1 hour'")
+    check("move on", move(liv, "stage = 'shortlist'"), "1"); move(liv, "stage = 'talks'")
+    check("changing your mind is one line of history", act(dan, f"select string_agg(kind || coalesce(info->>'stage', ''), ',' order by id) from player_log where player_key = $k${M}$k$ and kind <> 'asked'"), "addedwatching,stagetalks")
+    check("a colleague hears about it", act(dan, "select string_agg(info->>'stage', ',') from my_feed() where kind = 'moved'"), "talks")
+    check("unknown stage", move(liv, "stage = 'x'"), refused)
+    check("put someone on a player", move(dan, f"owner_id = '{liv}'"), "1")
+    check("but nobody from outside", move(dan, f"owner_id = '{out}'"), refused)
+    check("the history can't be written by hand", act(dan, f"insert into player_log (team_id, player_key, nick, kind) values ('{W}', 'k', 'n', 'stage')"), denied)
+    check("nor changed", act(dan, "update player_log set kind = 'x'"), denied)
+    check("put them in a spot", move(dan, f"spot_id = '{nd}'"), "1")
+    V = act(out, "select create_team('Other')")[1]; nd2 = need(out, V, role="igl")[1]
+    check("not in another workspace's spot", move(dan, f"spot_id = '{nd2}'"), refused)
+    check("change a spot", one(liv, f"update needs set max_age = 20, decide_by = '2027-01-12' where id = '{nd}'"), "1")
+    check("who fits follows", (True, q(f"select count(*) > 0 and count(*) < {fits} from need_matches where need_id = '{nd}'")), "t")
+    check("outsider can't change it", one(out, f"update needs set max_age = 30 where id = '{nd}'"), "0")
+    fit1 = q(f"select player_key from need_matches where need_id = '{nd}' order by 1 limit 1")
+    check("not for us", one(liv, f"update need_matches set hidden = true where need_id = '{nd}' and player_key = $k${fit1}$k$"), "1")
+    act(liv, f"update needs set max_age = 16 where id = '{nd}'"); act(liv, f"update needs set max_age = 23 where id = '{nd}'")
+    check("stays hidden", act(dan, f"select hidden from need_matches where player_key = $k${fit1}$k$"), "t")
+    check("a fit can't be made up", act(dan, f"insert into need_matches (need_id, player_key, nick, fresh) values ('{nd}', 'k', 'n', true)"), denied)
+    check("outsider can't hide one", one(out, f"update need_matches set hidden = true where need_id = '{nd}'"), "0")
+
+    check("say what you do", one(liv, f"update team_members set title = 'Scout' where user_id = '{liv}' and team_id = '{W}'"), "1")
+    check("not what others do", one(liv, f"update team_members set title = 'x' where user_id = '{dan}'"), "0")
+    check("nor your own role", act(liv, "update team_members set role = 'owner'"), denied)
+    role = lambda who, p, r: act(who, f"select set_role('{W}', '{p}', '{r}')")
+    check("members can't change roles", role(liv, liv, "owner"), denied)
+    check("the only owner can't step down", role(dan, dan, "member"), refused)
+    ask(dan, liv)
+    check("read only", role(dan, liv, "reader"), "")
+    check("they're taken off players and questions", act(dan, "select (select count(*) from tracked_players where owner_id is not null) + (select count(*) from asks where done_at is null)"), "0")
+    check("a reader reads", act(liv, "select count(*) > 0 from tracked_players"), "t")
+    for nm, sql in (("add", add(W, "zz")), ("note", note(W, "zz", "b")), ("lineup", line(W))): check(f"a reader can't {nm}", act(liv, sql), denied)
+    check("a reader can't ask", ask(liv, dan), denied)
+    check("a reader can't add a spot", need(liv, W, role="awp"), denied)
+    check("a reader can't move anyone", move(liv, "stage = 'passed'"), "0")
+    check("nor remove anyone", one(liv, "delete from tracked_players"), "0")
+    check("nor change a spot", one(liv, "update needs set name = 'x'"), "0")
+    check("nor can they be put on a player", move(dan, f"owner_id = '{liv}'"), refused)
+    role(dan, liv, "member"); move(dan, f"owner_id = '{liv}'")
+    act(dan, f"delete from needs where id = '{nd}'")
+    check("a deleted spot leaves the players", act(dan, f"select spot_id is null from tracked_players where player_key = $k${M}$k$"), "t")
+    check("seen, per workspace", act(dan, f"select mark_team_seen('{W}'); select at >= now() - interval '1 minute' from my_seen_by_team() where team_id = '{W}'"), lambda g: g[0] and g[1].strip() == "t")
+    check("others can't see when you looked at a workspace", act(liv, "select seen_at from team_members"), denied)
+    check("remove a player", one(dan, f"delete from tracked_players where player_key = $k${M}$k$"), "1")
+    check("the history stays", act(dan, f"select count(*) > 0 from player_log where player_key = $k${M}$k$ and kind = 'stage'"), "t")
+    act(dan, f"insert into tracked_players (team_id, player_key, nick, owner_id) values ('{W}', $k${M}$k$, 'n', '{liv}')")
     check("seen", act(dan, "select mark_seen(); select my_seen() >= max(at) from my_feed()"), lambda g: g[0] and g[1].strip() == "t")
     check("others can't see when you looked", act(liv, "select seen_at from profiles"), denied)
 
@@ -219,11 +290,15 @@ try:
     psql("update test.answer set s = 404"); publish(files); tick(); fs2 = copy.deepcopy(files); {x[14]: x for x in fs2["data.json"]["nodes"]}[mover[14]][8] = "X"; publish(fs2); tick()
     check("a removed Discord channel is dropped", (True, q("select count(*) from public.team_hooks")), "0")
     psql("select private.backup()"); psql("select private.backup()")
-    check("a copy a day", (True, q("select count(*) || ' ' || (data->'reports'->0->>'strengths') from private.backups group by data")), "1 aim")
+    check("a copy a day", (True, q("select count(*) || ' ' || jsonb_array_length(data->'player_notes') from private.backups group by data")), "1 2")
     for f in ("private.backups", "private.player_state", "private.seen"):
         check(f"nobody can read {f}", act(dan, f"select 1 from {f}"), denied)
     for f in ("private.tick()", "private.send_discord()", "private.backup()", "private.fetch_json('x')", "private.post_json('x', '{}')"):
         check(f"nobody can run {f}", act(dan, f"select {f}"), denied)
+    check("Discord is off for now", act(dan, f"select set_discord('{W}', '{hook}')"), denied)
+    check("someone who's on a player deletes their account", act(liv, "select delete_my_account()"), "")
+    check("the player stays, with nobody on them", act(dan, f"select owner_id is null from tracked_players where player_key = $k${M}$k$"), "t")
+    check("the verdict stays without a name, notes to yourself are gone", act(dan, "select count(*) from player_notes") [1] and (True, q("select string_agg(body || (author_id is null), ',') from player_notes")), "aimtrue")
     check("a visitor can't ask for news", act(None, "select * from my_feed()"), denied)
 
     for i in range(11):
