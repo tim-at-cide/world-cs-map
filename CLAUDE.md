@@ -76,7 +76,7 @@ Player Pool (called World CS Map until 30 Nov 2026; the repo and web address kee
 
 ## Rules
 
-- Text on the site is gender-neutral (Tim, 18 Dec 2026: "can we just be neutral about that? Write Player or something"): "the player", "they/their/them", never he/his/him (code comments may still say he).
+- Text on the site is gender-neutral (Tim, 18 Dec 2026: "can we just be neutral about that? Write Player or something"): "the player", "they/their/them" in text that covers any player. In text about one player, such as a rumour's note, "he" or "she" is fine when it's known, for example because the source says so; write "they" when it isn't (Tim, 19 Dec 2026: "you can keep he when we know, but it was more when we dont know"). Code comments may still say he.
 - Never put the Liquipedia or FACEIT API key in a page or a commit. They are the `LIQUIPEDIA_API_KEY` and `FACEIT_API_KEY` repository secrets, used only by the Actions.
 - Fetch on a schedule and cache; pages never call the API.
 - Credit Liquipedia (CC-BY-SA 3.0, with a link) wherever its data is shown. Data in `data/` is shared under the same licence.

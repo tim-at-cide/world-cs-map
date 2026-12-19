@@ -36,7 +36,16 @@ const brief = p => ({player: p.nick, real_name: p.name || undefined, country: p.
   availability: p.av ? WORD[p.av] : "not known to be available", estimated_value: eur(p), page: link(p.key)});
 const same = (a, b) => a.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") === b.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const num = (v, lo, hi, def) => Number.isFinite(+v) && v !== null && v !== "" ? Math.min(hi, Math.max(lo, Math.round(+v))) : def;
-const rumour = r => ({player: r.nick, kind: r.kind, from: r.fr || undefined, to: r.to || undefined, stage: r.stage, state: r.state, certainty: r.q, reported_by: r.who, date: r.said, note: r.note || undefined, source: r.src});
+// one rumour per player, kind and teams, however many outlets repeat it, like rumRows() in map/index.html: the newest word
+// decides where it stands, and the certainty is the highest among the reports that agree with it
+const SURE = {low: 0, medium: 1, high: 2};
+export function rumours(list, keep = () => true) {
+  const g = new Map();
+  for (const r of list || []) { const k = [r.key || r.nick, r.kind, r.fr, r.to].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
+  return [...g.values()].map(rs => rs.slice().sort((a, b) => a.said < b.said ? 1 : a.said > b.said ? -1 : SURE[b.q] - SURE[a.q])).filter(rs => rs[0].state === "open" && keep(rs[0])).sort((a, b) => a[0].said < b[0].said ? 1 : a[0].said > b[0].said ? -1 : 0)
+    .map(rs => { const r = rs[0], agree = rs.filter(x => x.state === r.state); return {player: r.nick, kind: r.kind, from: r.fr || undefined, to: r.to || undefined, stage: r.stage, certainty: agree.reduce((a, b) => SURE[b.q] > SURE[a.q] ? b : a).q, latest_report: r.said,
+      reports: rs.slice(0, 6).map(x => ({by: x.who, date: x.said, certainty: x.q, says: x.state === "dead" ? "off" : x.stage, note: x.note || undefined, source: x.src}))}; });
+}
 const move = t => ({date: t[0], player: t[2], from: t[4] || undefined, to: t[5] || (t[4] && !t[5] ? "no team" : undefined), as: t[7] || undefined, source: t[8] || undefined});
 
 export const TOOLS = [
@@ -48,7 +57,7 @@ export const TOOLS = [
     inputSchema: {type: "object", properties: {name: {type: "string", description: "Nickname, e.g. ZywOo"}}, required: ["name"], additionalProperties: false}},
   {name: "get_team", description: "A team's players now, with availability and estimated value, and its recent moves and rumours.",
     inputSchema: {type: "object", properties: {name: {type: "string"}}, required: ["name"], additionalProperties: false}},
-  {name: "market_news", description: "Recent confirmed moves and benchings, or open transfer rumours with their certainty and source.",
+  {name: "market_news", description: "Recent confirmed moves and benchings, or open transfer rumours with their certainty and everyone who reported them.",
     inputSchema: {type: "object", properties: {kind: {type: "string", enum: ["moves", "rumours"]}, days: {type: "integer", description: "How far back, 1 to 120, default 14"}, limit: {type: "integer", description: "1 to 60, default 30"}}, required: ["kind"], additionalProperties: false}}]
   .map(t => ({...t, annotations: {readOnlyHint: true, openWorldHint: false}}));
 
@@ -64,16 +73,16 @@ export function call(D, name, a = {}) {
     const L = D.ps.filter(p => same(p.nick, String(a.name || ""))); if (!L.length) { const q = String(a.name || "").toLowerCase(), near = q.length > 1 ? D.ps.filter(p => p.nick.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)).slice(0, 8).map(p => p.nick) : []; return {error: "No player by that name.", did_you_mean: near}; }
     return {players: L.slice(0, 4).map(p => ({...brief(p), on_team_since: p.since || undefined, chance_of_leaving_within_6_months: p.p6 != null ? p.p6 + "% (estimate)" : undefined, contract_end: p.rep ? `${p.rep} (${p.low ? "mentioned in the news, low confidence" : "announced or reported"})` : "not public",
       played_most_with: D.edges.filter(e => e[0] === p.i || e[1] === p.i).sort((x, y) => y[3] - x[3]).slice(0, 8).map(e => ({player: D.ps[e[0] === p.i ? e[1] : e[0]].nick, months_together: e[3], together_now: !!e[6]})),
-      rumours: (D.m.rumours || []).filter(r => r.key === p.key && r.state === "open").slice(0, 8).map(rumour)}))};
+      rumours: rumours(D.m.rumours, r => r.key === p.key).slice(0, 8)}))};
   }
   if (name === "get_team") {
     const q = String(a.name || ""), names = [...new Set(D.ps.map(p => p.team).filter(Boolean))], t = names.find(n => same(n, q)) || names.find(n => same(n.replace(/^team /i, ""), q.replace(/^team /i, "")));
     if (!t) return {error: "No team by that name has players in Player Pool.", did_you_mean: q.length > 1 ? names.filter(n => n.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : []};
-    return {team: t, players: D.ps.filter(p => p.team === t && ["signed", "benched"].includes(p.status)).map(brief), recent_moves: (D.m.transfers || []).filter(x => x[4] === t || x[5] === t).slice(0, 15).map(move), open_rumours: (D.m.rumours || []).filter(r => r.state === "open" && (r.fr === t || r.to === t)).slice(0, 15).map(rumour)};
+    return {team: t, players: D.ps.filter(p => p.team === t && ["signed", "benched"].includes(p.status)).map(brief), recent_moves: (D.m.transfers || []).filter(x => x[4] === t || x[5] === t).slice(0, 15).map(move), open_rumours: rumours(D.m.rumours, r => r.fr === t || r.to === t).slice(0, 15)};
   }
   if (name === "market_news") {
     const since = new Date(Date.now() - num(a.days, 1, 120, 14) * 864e5).toISOString().slice(0, 10), n = num(a.limit, 1, 60, 30);
-    const L = a.kind === "rumours" ? (D.m.rumours || []).filter(r => r.state === "open" && r.said >= since).map(rumour) : (D.m.transfers || []).filter(t => t[0] >= since).map(move);
+    const L = a.kind === "rumours" ? rumours(D.m.rumours, r => r.said >= since) : (D.m.transfers || []).filter(t => t[0] >= since).map(move);
     return {found: L.length, shown: Math.min(n, L.length), [a.kind === "rumours" ? "rumours" : "moves"]: L.slice(0, n)};
   }
   return null;
@@ -85,7 +94,7 @@ export async function answer(q, get) {
   if (!q || q.jsonrpc !== "2.0" || typeof q.method !== "string") return no(-32600, "Invalid request");
   if (q.id === undefined) return null;     // a notification
   const p = q.params || {};
-  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "player-pool", title: "Player Pool", version: "1.0.0"},
+  if (q.method === "initialize") return ok({protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: "player-pool", title: "Player Pool", version: "1.0.1"},
     instructions: "Look up professional Counter-Strike 2 players, teams, availability and transfer news. Say that values and chances of leaving are rough estimates, say who reported a rumour and how certain it is, and credit Liquipedia."});
   if (q.method === "ping") return ok({});
   if (q.method === "tools/list") return ok({tools: TOOLS});
