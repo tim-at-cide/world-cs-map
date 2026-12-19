@@ -65,4 +65,4 @@ It runs every morning at 04:17 UTC (a fresh full pull of about 120 calls) with a
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Liquipedia data: CC-BY-SA 3.0, as above. FACEIT data: FACEIT's, used through their Data API.
+Code, design and texts: © 2026 Tim Fors Elington, all rights reserved (see `LICENSE`). The code is public to read, not to reuse; versions up to 19 December 2026 were MIT. Liquipedia data, and data adapted from it: CC-BY-SA 3.0, as above. FACEIT data: FACEIT's, used through their Data API.

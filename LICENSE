@@ -1,21 +1,27 @@
-MIT License
+Copyright (c) 2026 Tim Fors Elington. All rights reserved.
 
-Copyright (c) 2026 Tim Fors Elington
+This repository is public so that anyone can read how Playerpool works. That is
+not a licence to reuse it. Without written permission from the copyright holder
+you may not copy, modify, publish, distribute, host, sublicense or sell the
+code, design or texts in this repository, in whole or in part, beyond what the
+law or GitHub's Terms of Service allow (viewing and forking on GitHub).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+To ask for permission: @tforselington on X.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+What this notice does not cover:
+
+- Data from Liquipedia, and data adapted from it, in data/ and map/: licensed
+  CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Credit
+  Liquipedia (https://liquipedia.net/counterstrike/).
+- FACEIT data: belongs to FACEIT and is used through their Data API.
+- Valve's Regional Standings data: belongs to Valve.
+- Third-party code, such as the d3 packages in scripts/layout/node_modules/:
+  under the licence in each package's own folder.
+
+Versions published up to and including commit
+6727ec4882f2 (19 December 2026) were released under the MIT License and stay
+available under it.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

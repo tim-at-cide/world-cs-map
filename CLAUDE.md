@@ -79,6 +79,7 @@ Playerpool (one word since 19 Dec 2026, Tim; Player Pool before that, World CS M
 - Text on the site is gender-neutral (Tim, 18 Dec 2026: "can we just be neutral about that? Write Player or something"): "the player", "they/their/them" in text that covers any player. In text about one player, such as a rumour's note, "he" or "she" is fine when it's known, for example because the source says so; write "they" when it isn't (Tim, 19 Dec 2026: "you can keep he when we know, but it was more when we dont know"). Code comments may still say he.
 - Never put the Liquipedia or FACEIT API key in a page or a commit. They are the `LIQUIPEDIA_API_KEY` and `FACEIT_API_KEY` repository secrets, used only by the Actions.
 - Fetch on a schedule and cache; pages never call the API.
+- The code is all rights reserved since 19 Dec 2026 (it was MIT; Tim: nobody should be able to just copy and sell it). The repo stays public: Liquipedia's access was asked for with public code, and GitHub Pages needs it on the free plan. Don't add an open-source licence back, and check the licence of any code added from elsewhere.
 - Credit Liquipedia (CC-BY-SA 3.0, with a link) wherever its data is shown. Data in `data/` is shared under the same licence.
 - Don't copy Liquipedia images or logos.
 - Stay within the rate limit of the Liquipedia plan (shown in the LiquipediaDB dashboard).
