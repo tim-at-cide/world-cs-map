@@ -12,20 +12,23 @@ on:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
         default: "11000"
-  # Weekly refresh, so the talent radar can show who is rising (Elo change over 30 days).
-  # Turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
-  # Wednesdays 02:41 UTC (03:41 in Sweden in winter), well before the morning Liquipedia
-  # and Valve runs: they share one queue, and a run waiting there is dropped when another
-  # one is queued behind it.
+  # Every night since 19 Dec 2026 (Tim: more FACEIT stats for talents), weekly before that. Same
+  # size per run as before (FACEIT allows 20 calls a second, this makes 4), so a full round of
+  # every talent takes a few nights, and after that a night only does what's due.
+  # First turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
+  # A night run only fetches and keeps the data in the cache. The morning's Liquipedia and Valve
+  # runs restore it and rebuild the map, so there's no extra commit a day.
   schedule:
-    - cron: "41 2 * * 3"
+    - cron: "41 2 * * *"
 
 permissions:
   contents: write
 
-# one data update at a time (shared with the Liquipedia fetch), so pushes don't collide
+# one FACEIT run at a time. Not in the queue of the Liquipedia and Valve runs: a waiting run there
+# is dropped when another one lines up, and this one can take an hour. When started by hand it
+# pushes, and rebases first
 concurrency:
-  group: data-update
+  group: faceit
   cancel-in-progress: false
 
 jobs:
@@ -76,6 +79,7 @@ jobs:
       # The newest Liquipedia tables live in the Actions cache (the Liquipedia workflow keeps
       # them there every morning); the repo only gets a weekly copy, for local builds
       - name: Restore Liquipedia data
+        if: inputs.mode == 'full'
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -86,7 +90,7 @@ jobs:
 
       # Rebuild the map and the talent radar with the new FACEIT numbers
       - name: Build the map
-        if: inputs.mode != 'sample'
+        if: inputs.mode == 'full'
         run: |
           if python -c "import json,sys; s=json.load(open('data/liquipedia/_state.json')); sys.exit(0 if all(s.get(t,{}).get('done') for t in ('player','squadplayer')) else 1)"; then
             pip install --quiet pycountry numpy
@@ -97,7 +101,7 @@ jobs:
           fi
 
       - name: Save data and map to the repo
-        if: always()
+        if: always() && inputs.mode == 'full'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
