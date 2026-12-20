@@ -7,11 +7,21 @@ const KEEP = 7.5 * 36e5, PER_MINUTE = 50, MAX = 2000;   // Leetify allows 8 hour
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : null;
-// only what the card shows; null when the player has hidden the profile or there is nothing to show
+const RATING = ["positioning", "opening", "clutch", "ct_leetify", "t_leetify"];
+const STATS = ["accuracy_enemy_spotted", "accuracy_head", "counter_strafing_good_shots_ratio", "ct_opening_aggression_success_rate", "ct_opening_duel_success_percentage",
+  "flashbang_hit_foe_avg_duration", "flashbang_hit_foe_per_flashbang", "flashbang_hit_friend_per_flashbang", "flashbang_leading_to_kill", "flashbang_thrown", "he_foes_damage_avg", "he_friends_damage_avg",
+  "preaim", "reaction_time_ms", "spray_accuracy", "t_opening_aggression_success_rate", "t_opening_duel_success_percentage", "traded_deaths_success_percentage", "trade_kill_opportunities_per_round",
+  "trade_kills_success_percentage", "utility_on_death_avg"];
+const MATCHES = 10;
+// what the card shows, as Leetify gives it; null when the player has hidden the profile or there is nothing to show
 export function pick(d: any, steam: string) {
   if (!d || (d.privacy_mode && d.privacy_mode !== "public")) return null;
-  const r = d.rating || {}, o = {rating: num(d.ranks && d.ranks.leetify), aim: num(r.aim), utility: num(r.utility)};
-  return Object.values(o).every(v => v == null) ? null : {...o, steam};
+  const k = d.ranks || {}, some = (o: any, ks: string[]) => Object.fromEntries(ks.map(x => [x, num((o || {})[x])]).filter(x => x[1] != null));
+  const main = {rating: num(k.leetify), aim: num((d.rating || {}).aim), utility: num((d.rating || {}).utility)}, r = some(d.rating, RATING), s = some(d.stats, STATS);
+  if (Object.values(main).every(v => v == null) && !Object.keys(r).length && !Object.keys(s).length) return null;
+  const matches = (Array.isArray(d.recent_matches) ? d.recent_matches : []).slice(0, MATCHES).map((m: any) => ({at: String(m.finished_at || "").slice(0, 10), map: String(m.map_name || ""), from: String(m.data_source || ""),
+    outcome: String(m.outcome || ""), score: Array.isArray(m.score) ? m.score.map(num) : null, rating: num(m.leetify_rating)}));
+  return {...main, steam, r, s, winrate: num(d.winrate), matches: num(d.total_matches), premier: num(k.premier), recent: matches};
 }
 
 type Env = {get: (k: string) => string | undefined, fetch: typeof fetch, now: () => number};
