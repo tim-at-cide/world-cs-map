@@ -62,4 +62,5 @@ jobs:
           node supabase/tests/addresses.js
           node supabase/tests/leetify-card.js
           node supabase/tests/season.js
+          node supabase/tests/opponents.js
           node supabase/tests/page.js

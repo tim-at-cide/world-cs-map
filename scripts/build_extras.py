@@ -209,6 +209,51 @@ def pack_detail(d: dict | None) -> list:
     return [d.get(k) for k in DETAIL_KEYS] if d and (d.get("maps") or 0) >= DETAIL_MIN_MAPS else []
 
 
+# Against strong opponents only (20 Dec 2026, Tim: "choose only against above x elo and that adjusts the stats").
+# map/opponents.json: per talent, the same stats from this season's matches (at most the last 50) where the other
+# team's average Elo was at least so much. Finished figures, and only from 10+ matches, so no single match shows.
+OPP_KEYS = ("from", "n", "opp", "wr", "adr", "lo", "hi", "adrl", "kd", "kr", "mk", "cv", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp")
+OPP_MIN = 10
+ADR_STEP = 2          # as in fetch_faceit.py
+
+
+def _at(hist: dict, q: float) -> float | None:
+    """The q-th part (0..1) of the matches, from how many there were at each ADR step: right to within a step."""
+    xs = [a + ADR_STEP * (i + .5) / c for a, c in sorted(hist.items()) for i in range(c)]
+    if not xs:
+        return None
+    i = (len(xs) - 1) * q
+    lo, hi = int(i), min(int(i) + 1, len(xs) - 1)
+    return round(xs[lo] + (xs[hi] - xs[lo]) * (i - lo), 1)
+
+
+def pack_opponents(d: dict | None, start: str) -> list:
+    """[[OPP_KEYS], ...], lowest level first: each row holds for every level above the row before it, up to its own.
+    The same definitions as the form figures against everyone (parse_form in fetch_faceit.py)."""
+    tot = {}
+    for c in (d or {}).get("c") or []:
+        if c.get("from") == start:
+            for k, b in (c.get("b") or {}).items():
+                tot.setdefault(int(k), []).append(b)
+    out, run, hist = [], None, {"w": {}, "l": {}}
+    pct, per = (lambda a, b: round(100 * a / b) if b else None), (lambda a, b, n: round(a / b, n) if b else None)
+    for k in sorted(tot, reverse=True):
+        for b in tot[k]:
+            run = [x + y for x, y in zip(run, b["s"])] if run else b["s"]
+            for h in hist:
+                for a, c in b[h].items():
+                    hist[h][int(a)] = hist[h].get(int(a), 0) + c
+        n, r, kills, ec, ew, c1, w1, c2, w2, ud, ef, fc, fs, awp, won, de, mk = run[:17]
+        each, sq, esum = run[20:24], run[24:28], run[28]
+        if n >= OPP_MIN and r:
+            alls = {a: hist["w"].get(a, 0) + hist["l"].get(a, 0) for a in {*hist["w"], *hist["l"]}}
+            cvs = [(max(s2 - s1 * s1 / n, 0) / (n - 1)) ** .5 / (s1 / n) for s1, s2 in zip(each, sq) if s1]
+            out.append([k, n, round(esum / n), pct(won, n), _at(alls, .5), _at(alls, .1), _at(alls, .9), _at(hist["l"], .5) if sum(hist["l"].values()) >= 5 else None,
+                        per(kills, de, 2), per(kills, r, 2), round(100 * mk / r, 1), round(sum(cvs) / 4, 3) if len(cvs) == 4 else None,
+                        r, round(100 * ec / r, 1), pct(ew, ec), pct(w1 + w2, c1 + c2), c1 + c2, per(ud, r, 1), per(ef, r, 2), pct(fs, fc), pct(awp, kills)])
+    return out[::-1]
+
+
 def guess_roles(rows: list) -> None:
     """Appends a role guess to field 26 (when it has figures): AWP when 25%+ of his kills
     are with a sniper; else Entry when he takes opening duels more often than 70% of the
