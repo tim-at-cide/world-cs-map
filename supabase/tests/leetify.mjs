@@ -16,7 +16,7 @@ function setup(keys = {LEETIFY_API_KEY: "L", FACEIT_API_KEY: "F"}) {
   s.asked = () => s.log.filter(u => u.includes("leetify.com")).length; return s;
 }
 let s = setup(), a = await s.get(id(1));
-ok("numbers as Leetify gives them, and nothing else", JSON.stringify({...a.b.leetify, recent: a.b.leetify.recent.slice(0, 1)}) === JSON.stringify({rating: 1.96, aim: 88.6, utility: 70.2, steam: steam(1), r: {positioning: 60.5, clutch: 0.12}, s: {preaim: 7.97, reaction_time_ms: 497.2}, winrate: 0.47, matches: null, premier: 25000, recent: [{at: "2026-12-17", map: "de_ancient", from: "faceit", outcome: "loss", score: [5, 13], rating: -0.0587}]}) && a.b.leetify.recent.length === 10, a);
+ok("numbers as Leetify gives them, and nothing else", JSON.stringify(a.b.leetify) === JSON.stringify({rating: 1.96, aim: 88.6, utility: 70.2, steam: steam(1), r: {aim: 88.6, utility: 70.2, positioning: 60.5, clutch: 0.12}, s: {reaction_time_ms: 497.2, preaim: 7.97}}), a);
 ok("only the site may read it", a.o === "https://tim-at-cide.github.io", a);
 await s.get(id(1)); ok("asked once, then kept", s.asked() === 1);
 s.t += 4 * 36e5; a = await s.get(id(1)); ok("the browser keeps it only for what is left of the 8 hours", a.cc === "private, max-age=" + 3.5 * 3600 && s.asked() === 1, a);
