@@ -119,8 +119,21 @@ ok("no one from the pro pool among the talents", PRO not in form)
 ok("match details for the best recent form", set(det) == set([p for p in T if p not in IDLE][:10]) and all(d["maps"] == 25 and d["rounds"] == 500 and d["op"] == 20 and d["opw"] == 50 for d in det.values()), sorted(det))
 vs = [dict(zip(OPP_KEYS, r)) for r in pack_opponents(det["t00"], S.season_start({}, date.today()))]
 ok("stats split by the opponents' Elo", [v["from"] for v in vs] == [2600, 3100] and vs[0]["n"] == 25 and vs[1]["n"] == 13 and vs[1]["opp"] == 3150, vs)
-ok("only the strong ones: their own figures", (vs[1]["wr"], vs[1]["adr"], vs[1]["kd"], vs[1]["kr"], vs[1]["mk"], vs[1]["opw"], vs[1]["adrl"]) == (0, 60, .5, .5, 15, 50, 60), vs[1])
-ok("everyone: all of them together", (vs[0]["wr"], vs[0]["adr"], vs[0]["adrl"], vs[0]["opp"]) == (48, 79.2, 60, 2910), vs[0])
+ok("only the strong ones: their own figures", (vs[1]["wr"], vs[1]["adr"], vs[1]["kd"], vs[1]["kr"], vs[1]["mk"], vs[1]["opw"], vs[1]["adrl"]) == (0, 61, .5, .5, 15, 50, 61), vs[1])
+ok("everyone: all of them together", (vs[0]["wr"], vs[0]["adr"], vs[0]["adrl"], vs[0]["opp"]) == (48, 61.9, 61, 2910), vs[0])
+ok("bad games and best games too", (vs[0]["lo"], vs[0]["hi"]) == (60.4, 101.5) and 60 <= vs[1]["lo"] <= vs[1]["adr"] <= vs[1]["hi"] <= 62, (vs[0], vs[1]))
+ok("consistency: no swing in the same match again and again, a lot between strong and weak", vs[1]["cv"] == 0 and vs[0]["cv"] > .2, (vs[0]["cv"], vs[1]["cv"]))
+import random
+random.seed(1)
+pid, real = "r1", []
+for _ in range(50):       # one made-up player: the figures must be those of the form step, from the same matches
+    n, k, de, mk = random.randint(16, 30), random.randint(6, 30), random.randint(5, 24), random.randint(0, 8)
+    real.append({"Rounds": n, "Kills": k, "Deaths": de, "Double Kills": mk, "ADR": round(random.gauss(85, 20), 1), "Result": random.randint(0, 1), "Match Finished At": ago(1) + "T10:00:00", "Match Id": "x"})
+f = F.parse_form({"items": [{"stats": {"Game Mode": "5v5", **{k: str(v) for k, v in m.items()}}} for m in real]})
+sums = [F.match_sums({"rounds": [{"round_stats": {"Rounds": str(m["Rounds"])}, "teams": [{"players": [{"player_id": pid, "player_stats": {k: str(v) for k, v in m.items()}}]}]}]}, {pid})[pid] for m in real]
+o = dict(zip(OPP_KEYS, pack_opponents({"c": [{"from": "s", "b": F.split_by_opponent([(3050, x) for x in sums[i:i + 10]])} for i in range(0, 50, 10)]}, "s")[0]))
+ok("exactly the form step's figures", all(o[k] == f[k] for k in ("n", "wr", "kd", "kr", "mk")) and abs(o["cv"] - f["cv"]) < .002, (o, f))
+ok("and ADR within a step", all(abs(o[k] - f[k]) <= 2 for k in ("adr", "lo", "hi", "adrl")), (o, f))
 ok("nothing from another season", pack_opponents(det["t00"], ago(-1)) == [])
 ok("no match fetched twice", len(set(a.matches)) == len(a.matches) == 250, len(a.matches))
 ok("lifetime stats for every talent", all(life[p].get("m") == 900 for p in T))

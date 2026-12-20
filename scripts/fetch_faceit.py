@@ -346,7 +346,8 @@ DETAIL_SUMS = ("Kills", "Entry Count", "Entry Wins", "1v1Count", "1v1Wins", "1v2
 
 # after those, from the same answer (20 Dec 2026): maps won, deaths, rounds with 2+ kills, damage, and
 # rounds and damage in lost maps. Only used split by the opponents' Elo: the form step has them for all matches
-EXTRA_SUMS = ("won", "deaths", "multi", "damage", "lost_rounds", "lost_damage")
+# The last eight are for consistency: ADR, kills a round, K/D and multi-kills a round added up, and their squares
+EXTRA_SUMS = ("won", "deaths", "multi", "damage", "lost_rounds", "lost_damage", "adr", "kr", "kd", "mr", "adr2", "kr2", "kd2", "mr2")
 MULTI = ("Double Kills", "Triple Kills", "Quadro Kills", "Penta Kills")
 
 
@@ -362,9 +363,10 @@ def match_sums(m: dict | None, pids) -> dict:
                 st = pl.get("player_stats") or {}
                 n = num((rd.get("round_stats") or {}).get("Rounds")) or 0
                 res = st.get("Result") if st.get("Result") is not None else (tm.get("team_stats") or {}).get("Team Win")
-                won, dmg = int(str(res) == "1"), round((num(st.get("ADR")) or 0) * n)
+                adr, k, de, mk = num(st.get("ADR")) or 0, num(st.get("Kills")) or 0, num(st.get("Deaths")) or 0, sum(num(st.get(x)) or 0 for x in MULTI)
+                won, dmg, each = int(str(res) == "1"), round(adr * n), [adr, k / n if n else 0, k / max(de, 1), mk / n if n else 0]
                 row = [1, n] + [num(st.get(k)) or 0 for k in DETAIL_SUMS] + [
-                    won, num(st.get("Deaths")) or 0, sum(num(st.get(k)) or 0 for k in MULTI), dmg, 0 if won else n, 0 if won else dmg]
+                    won, de, mk, dmg, 0 if won else n, 0 if won else dmg] + each + [x * x for x in each]
                 out[pl["player_id"]] = add_up([out.get(pl["player_id"]), row])
     return out
 
@@ -373,6 +375,7 @@ def match_sums(m: dict | None, pids) -> dict:
 # against above x elo and that adjusts the stats"). /matches/{id} has a "rating" for each team. FACEIT's
 # documentation doesn't say what it is, so ratings_are_elo() compares it with what's known before any is used.
 OPP_STEP = 100                # the sums are split by the opponents' average Elo, in steps of this
+ADR_STEP = 2                  # how many matches at which ADR, in steps of this: for the typical match and the bad games
 OPP_SEEN = (500, 8000)        # a team rating outside this isn't an Elo
 OPP_CHECK = 20                # fewer matches than this can't tell whether it's an Elo
 
@@ -398,12 +401,15 @@ def ratings_are_elo(pairs: list) -> bool:
 
 
 def split_by_opponent(rows: list) -> dict:
-    """[(opponents' Elo or None, sums of one match)] -> {Elo step: [*sums, opponents' Elo added up, matches]}"""
-    out = {}
+    """[(opponents' Elo or None, sums of one match)] -> {Elo step: {"s": [*sums, opponents' Elo added up],
+    "w" and "l": {ADR step: how many won and lost matches}}}"""
+    out, at = {}, 2 + len(DETAIL_SUMS) + EXTRA_SUMS.index("adr")
     for e, s in rows:
         if e is not None and s:
-            k = str(int(e // OPP_STEP) * OPP_STEP)
-            out[k] = add_up([out.get(k), list(s) + [round(e) * s[0], s[0]]])
+            b = out.setdefault(str(int(e // OPP_STEP) * OPP_STEP), {"s": None, "w": {}, "l": {}})
+            b["s"] = [round(x, 4) for x in add_up([b["s"], list(s) + [round(e) * s[0]]])]
+            h, a = b["w" if 2 * s[2 + len(DETAIL_SUMS)] > s[0] else "l"], str(int(s[at] / s[0] // ADR_STEP) * ADR_STEP)
+            h[a] = h.get(a, 0) + s[0]
     return out
 
 
