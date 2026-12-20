@@ -159,7 +159,7 @@ def load_faceit(root: Path):
     if not (d / "players.json.gz").exists() and not (d / "rankings.json.gz").exists():
         return None
     out = {}
-    for name in ("links", "players", "rankings", "details", "elo", "form", "detail"):
+    for name in ("links", "players", "rankings", "ranks", "details", "elo", "form", "detail"):
         f = d / f"{name}.json.gz"
         out[name] = json.load(gzip.open(f, "rt", encoding="utf-8")) if f.exists() else {}
     st = d / "_state.json"
@@ -174,7 +174,9 @@ def profile_faceit(p: dict) -> tuple[str, list[str]]:
     return (m.group(0) if m else ""), steam
 
 
-def elo_change(hist: list, today: date, days: int = 30):
+def elo_change(hist: list, today: date, days: int = 30, start: str = ""):
+    """Elo now minus about `days` ago, both from this season (readings after `start`)."""
+    hist = [h for h in hist if h[0] > start]
     if not hist:
         return None
     now = hist[-1][1]

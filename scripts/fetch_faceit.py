@@ -7,6 +7,7 @@ What it collects
             the Steam ID on the profile is looked up, and for map players with no links
             at all, an exact nickname match in the same country (marked as weaker).
   players   level, Elo, region, country and Steam ID of every linked map player
+  ranks     the place in the region for everyone outside those lists, and who isn't ranked this season
   rankings  the top of FACEIT's ranking for each region and each country: the pool
             the talent radar looks for players outside the pro pool in
   details   lifetime stats (every DETAILS_DAYS for talents, since they change slowly) and
@@ -63,6 +64,8 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from faceit_season import ELO_SLACK, PLACEMENTS, epoch, find_reset, list_end, listed, season_start
+
 API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
 GAME = "cs2"
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,6 +87,8 @@ MAX_REQUESTS = _int_env("MAX_REQUESTS", 20000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 3000)   # talents a run who get single-match details
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
+RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
+RANK_TRY = 30     # this many players who are ranked must get a place before "no place" is believed
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
 CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (map/privacy.html states this number)
@@ -231,6 +236,14 @@ def parse_rank(it: dict) -> list | None:
         return None
     return [num(it.get("position")), pid, it.get("nickname") or "", (it.get("country") or "").lower(),
             num(it.get("faceit_elo")), num(it.get("game_skill_level") or it.get("skill_level"))]
+
+
+def parse_place(r: dict | None, pid: str):
+    """(place, Elo) from one player's row in a region's ranking; either can be None."""
+    if not isinstance(r, dict):
+        return None, None
+    me = next((it for it in r.get("items") or [] if isinstance(it, dict) and it.get("player_id") == pid), {})
+    return num(me.get("position")) or num(r.get("position")) or None, num(me.get("faceit_elo"))
 
 
 def parse_stats(o: dict | None) -> dict:
@@ -433,18 +446,30 @@ def run_full(client: Client) -> dict:
     details = load("details", {})      # pid -> stats + last match
     elo = load("elo", {})              # pid -> [[date, elo], ...]
     form = load("form", {})            # pid -> summary of the last 100 matches (talents' form)
+    ranks = load("ranks", {})          # pid -> place in the region for those outside the lists {"pos", "t"}; pos None = not ranked this season
     detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
     done = Counter()
     # Every account is trimmed here, also those that dropped out of the rankings and aren't read again.
     elo_from = date.fromordinal(date.today().toordinal() - ELO_KEEP_DAYS).isoformat()
     elo = {pid: kept for pid, hist in elo.items() if (kept := [h for h in hist if h[0] >= elo_from])}
 
+    # Elo from an earlier season can't be compared with this one's (see faceit_season.py). A player
+    # who isn't ranked this season still shows last season's number, so drop readings like that.
+    start = season_start(rankings, date.today())
+    inlist = listed(rankings, start)
+    for pid in [p for p in elo if p not in inlist and not (ranks.get(p, {}).get("t", "") > start and ranks[p].get("pos"))]:
+        elo[pid] = [h for h in elo[pid] if h[0] <= start]
+        if not elo[pid]:
+            del elo[pid]
+
     def note_elo(pid, value):
+        """Only for Elo we know is this season's. The rankings are read every night, but one reading
+        a week is enough: the newest replaces the one before until that one is a week old."""
         if value is None:
             return
         hist = elo.setdefault(pid, [])
-        if hist and hist[-1][0] == TODAY:
-            hist[-1][1] = value
+        if hist and (hist[-1][0] == TODAY or len(hist) > 1 and hist[-2][0] > max(day_back(int(REFRESH_DAYS)), start)):
+            hist[-1] = [TODAY, value]
         else:
             hist.append([TODAY, value])
 
@@ -458,13 +483,12 @@ def run_full(client: Client) -> dict:
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
-        save("details", details); save("elo", elo); save("form", form); save("detail", detail)
+        save("details", details); save("elo", elo); save("form", form); save("detail", detail); save("ranks", ranks)
 
     def keep(raw):
         p = parse_player(raw)
         if p:
             players[raw["player_id"]] = p
-            note_elo(raw["player_id"], p["elo"])
             done["players"] += 1
         return p
 
@@ -479,20 +503,29 @@ def run_full(client: Client) -> dict:
         return (links.get(key) or {}).get("pid")
 
     stopped = ""
+    def down() -> int:
+        """Answers that failed on FACEIT's side (not "there is no such thing")."""
+        return sum(n for k, n in client.errors.items() if k not in (400, 404))
+
     try:
         # 1. Rankings: cheap, and they are the radar's pool of players
         regions = [(r.split(":")[0].strip().upper(), int(r.split(":")[1])) for r in REGION_TOP.split(",") if ":" in r]
         for region, depth in regions:
             cur = rankings["regions"].get(region) or {}
-            if not stale(cur.get("t")):
+            if not stale(cur.get("t"), RANK_DAYS):
                 continue
-            items = []
+            items, was = [], down()
             for off in range(0, depth, PAGE):
                 r = client.get(f"/rankings/games/{GAME}/regions/{region}", {"offset": off, "limit": PAGE})
                 rows = [x for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x]
                 items += rows
                 if len(rows) < PAGE:
                     break
+            if down() > was:
+                continue   # a page is missing: keep the last ranking, or those on it would look unranked
+            if region == "EU" and find_reset(rankings, items, TODAY):
+                start = season_start(rankings, date.today())
+                print(f"  The top of the ranking has fallen: a new season started after {start}", flush=True)
             rankings["regions"][region] = {"t": TODAY, "items": items}
             note_rank(items)
             done["ranking pages"] += 1
@@ -513,7 +546,7 @@ def run_full(client: Client) -> dict:
                 lp_region.setdefault(cc, Counter())[people[page]["region"]] += 1
         for cc in countries:
             cur = rankings["countries"].get(cc) or {}
-            if not stale(cur.get("t")):
+            if not stale(cur.get("t"), RANK_DAYS):
                 continue
             if cc in seen and sum(seen[cc].values()) >= 3:
                 tries = [seen[cc].most_common(1)[0][0]]
@@ -521,7 +554,7 @@ def run_full(client: Client) -> dict:
                 lpr = lp_region.get(cc, Counter()).most_common(1)
                 tries = [LP_TO_FACEIT.get(lpr[0][0], "EU") if lpr else "EU"]
             tries += [r for r in ("EU", "NA", "SA", "SEA", "OCE") if r not in tries][:1]
-            items, used = [], ""
+            items, used, was = [], "", down()
             for region in tries:
                 items = []
                 for off in range(0, COUNTRY_TOP, PAGE):
@@ -533,6 +566,8 @@ def run_full(client: Client) -> dict:
                 if items:
                     used = region
                     break
+            if down() > was:
+                continue
             rankings["countries"][cc] = {"t": TODAY, "region": used, "items": items}
             note_rank(items)
             done["country rankings"] += 1
@@ -594,9 +629,76 @@ def run_full(client: Client) -> dict:
             for it in block.get("items") or []:
                 ranked[it[1]] = max(ranked.get(it[1], 0), it[4] or 0)
 
+        # 3b. The place in the region for everyone outside the top lists (20 Dec 2026, Tim: "we should be
+        # able to update the ranking for all players"), longest ago first. It also tells whose Elo is from
+        # an earlier season: a place that fits the ranking and enough matches this season means it's current.
+        start = season_start(rankings, date.today())
+        inlist = listed(rankings, start)
+        intop = {it[1] for b in rankings["regions"].values() for it in b.get("items") or []}
+        where = {it[1]: b["region"] for b in rankings["countries"].values() if b.get("region") for it in b.get("items") or [] if it[1] not in intop}
+        sure = [pid for pid in where if pid in inlist]          # ranked, we just don't know where
+        for pid in list(map_pids) + [pg["fid"] or (links.get(page) or {}).get("pid") for page, pg in people.items()
+                                     if pg["active"] and pg["player"] and young(pg["birth"])]:
+            if pid and pid not in intop and players.get(pid, {}).get("region"):
+                where.setdefault(pid, players[pid]["region"])
+        asked = lambda pid: ranks.get(pid, {}).get("t") or ""
+
+        def place_due(pid):   # those without a place may finish their placement matches any day
+            rk = ranks.get(pid) or {}
+            return asked(pid) <= start or stale(rk.get("t"), REFRESH_DAYS if rk.get("pos") else 3)
+
+        def ask_place(pid):
+            """Their place, 0 = not ranked this season, None = no answer this time."""
+            was, region = down(), where[pid]
+            pos, e = parse_place(client.get(f"/rankings/games/{GAME}/regions/{region}/players/{pid}"), pid)
+            if down() > was:
+                return None
+            end = list_end(rankings, region, start)
+            e = e if e is not None else players.get(pid, {}).get("elo")
+            # a place among those we have the whole list of, or an Elo that would be on it, isn't this season's
+            if not pos or end and (pos < end[0] * 0.95 or e is not None and e > end[1] + ELO_SLACK):
+                return 0
+            if pid not in inlist:
+                h = client.get(f"/players/{pid}/history", {"game": GAME, "from": epoch(start), "offset": 0, "limit": 20}) if start else None
+                if down() > was:
+                    return None
+                if start and len((h or {}).get("items") or []) < PLACEMENTS:
+                    return 0
+                if pid in players and e is not None:
+                    players[pid]["elo"] = e
+                note_elo(pid, e)
+            return int(pos)
+
+        due = sorted((pid for pid in where if place_due(pid)), key=asked)
+        tests = sorted(sure, key=lambda pid: (not place_due(pid), asked(pid)))[:RANK_TRY]
+        got_place = {pid: ask_place(pid) for pid in tests} if due else {}
+        trust = sum(bool(x) for x in got_place.values()) * 2 >= max(1, len(got_place))
+        for pid in tests if trust else []:
+            if got_place.get(pid):
+                ranks[pid] = {"pos": got_place[pid], "t": TODAY}
+                done["places"] += 1
+        if due and not trust:
+            print("  No places: players who are ranked didn't get one either, so the answers can't be used", flush=True)
+        for pid in due if trust else []:
+            if pid in got_place:
+                continue
+            at = ask_place(pid)
+            if at is None or at == 0 and pid in inlist:
+                continue                       # no answer, or it moved since the list was read
+            ranks[pid] = {"pos": at or None, "t": TODAY}
+            done["places"] += 1
+            done["not ranked this season"] += not at
+            if done["places"] % 500 == 0:
+                flush()
+                print(f"  {done['places']} places so far ({client.calls} calls)", flush=True)
+        for pid in [p for p, rk in ranks.items() if (rk.get("t") or "") < day_back(60) or p in intop]:
+            del ranks[pid]
+        flush()
+
         # 4. Recent form: the last 100 matches of every level 10 player outside the pro pool
         # (since 19 Dec 2026; before that only 1,500, so the lower half never had any).
-        # Never looked at first, then fastest climbers, then by Elo. One call each; it also
+        # Never looked at first, then longest ago (20 Dec 2026, Tim: all players should get their turn),
+        # then fastest climbers, then by Elo. One call each; it also
         # says when they last played. Only summary figures are kept.
         excl = set()
         ef = OUT_DIR / "exclude.txt"
@@ -605,8 +707,8 @@ def run_full(client: Client) -> dict:
 
         def climb(pid):
             h = elo.get(pid) or []
-            old = [x for x in h if x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
-            return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None else 0
+            old = [x for x in h if x[0] > start and x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
+            return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None and h[-1][0] > start else 0
 
         def form_due(pid):   # also when the figures are from before 19 Dec 2026, with too few match ids
             f = form.get(pid) or {}
@@ -622,12 +724,12 @@ def run_full(client: Client) -> dict:
             if (e or 0) < LEVEL10:
                 continue
             if form_due(pid):
-                cands.append((pid in form, -climb(pid), -(e or 0), pid))
+                cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(e or 0), pid))
         for page, pg in people.items():   # young Liquipedia players outside the pool
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
             if (pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"])
                     and (players.get(pid, {}).get("lvl") or 0) >= 10 and form_due(pid)):
-                cands.append((pid in form, -climb(pid), -(players[pid].get("elo") or 0), pid))
+                cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(players[pid].get("elo") or 0), pid))
         gem_calls, seen_g = 0, set()
         for _, _, _, pid in sorted(cands):
             if pid in seen_g or gem_calls >= GEM_MAX:
@@ -689,16 +791,24 @@ def run_full(client: Client) -> dict:
             del detail[pid]
         flush()
 
-        # 5. Lifetime stats, most promising first: ranked accounts outside the map (never
-        # fetched first, then by Elo), young Liquipedia players, then map players. Only level 10 accounts: the
-        # radar shows no one else
+        # 5. Lifetime stats and last match, pros and talents alike: never fetched first, then the one
+        # that's most overdue, so everyone gets their turn even when the calls run out (pros used to be
+        # last and fell behind). Only level 10 accounts: the radar shows no one else
         queue = [pid for pid, elo in sorted(ranked.items(), key=lambda kv: -kv[1]) if pid not in map_pids and elo >= LEVEL10]
         for page, pg in people.items():
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
             if pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"]):
                 queue.append(pid)
         queue += sorted(map_pids, key=lambda pid: -(players.get(pid, {}).get("elo") or 0))
-        queue.sort(key=lambda pid: bool(details.get(pid, {}).get("t")) or pid in map_pids)   # stable: the order above holds within each half
+
+        def is_slow(pid):
+            return pid in ranked and pid in form and pid not in map_pids
+
+        def due_on(pid):
+            t = details.get(pid, {}).get("t")
+            return date.fromisoformat(t).toordinal() + (DETAILS_DAYS if is_slow(pid) else REFRESH_DAYS) if t else 0
+
+        queue.sort(key=due_on)   # stable: the order above holds between equals
         seen_q = set()
         for pid in queue:
             if pid in seen_q:
@@ -706,7 +816,7 @@ def run_full(client: Client) -> dict:
             seen_q.add(pid)
             # Elo, level and last match of a ranked talent come from the steps above, so
             # the account and its lifetime stats only need a look now and then
-            slow = pid in ranked and pid in form and pid not in map_pids
+            slow = is_slow(pid)
             days = DETAILS_DAYS if slow else REFRESH_DAYS
             if not stale(details.get(pid, {}).get("t"), days):
                 continue
@@ -743,6 +853,7 @@ def run_full(client: Client) -> dict:
         "calls": client.calls, "stopped": stopped, "errors": dict(client.errors),
         "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
         "map_links_left_to_try": left, "ranked_accounts": len({it[1] for b in list(rankings["regions"].values()) + list(rankings["countries"].values()) for it in b.get("items") or []}),
+        "places": sum(1 for r in ranks.values() if r.get("pos")), "not_ranked_this_season": sum(1 for r in ranks.values() if not r.get("pos")),
         "details": sum(1 for d in details.values() if d.get("t")), "gem_forms": sum(1 for f in form.values() if f.get("n")), "talent_details": sum(1 for d in detail.values() if d.get("maps")),
     }
     (OUT_DIR / "_state.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -762,6 +873,7 @@ def run_sample(client: Client) -> None:
         "history": (f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}, parse_last),
         "ranking_eu": (f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
         "ranking_se": (f"/rankings/games/{GAME}/regions/EU", {"country": "se", "offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
+        "place": (f"/rankings/games/{GAME}/regions/EU/players/{pid}", None, lambda r: [x is not None for x in parse_place(r, pid)]),
         "search": ("/search/players", {"nickname": "s1mple", "game": GAME, "offset": 0, "limit": 3}, lambda r: len((r or {}).get("items") or [])),
     }
     # field names and whether the parser finds what it needs; no values, so nothing
