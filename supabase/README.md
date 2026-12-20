@@ -12,7 +12,7 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 ## Rules
 
 - **Never in this repo or a page:** the `service_role` / secret key, the database password, the Discord client secret. Only the project URL and the publishable key belong in the page.
-- **No FACEIT or Leetify figures in the database**, only the site's key for a player and the nickname.
+- **No FACEIT or Leetify figures in the database**, only the site's key for a player and the nickname. `private.leetify_marks` holds a yes or no per talent (has Leetify stats), wiped after 7.5 hours because of Leetify's 8-hour rule.
 - Sign in with the PKCE flow (`flowType: "pkce"`): the site uses the part of the address after `#` for its own pages, and the default flow puts the sign-in there.
 
 ## Settings

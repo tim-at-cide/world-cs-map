@@ -329,6 +329,33 @@ try:
     check("the verdict stays without a name, notes to yourself are gone", act(dan, "select count(*) from player_notes") [1] and (True, q("select string_agg(body || (author_id is null), ',') from player_notes")), "aimtrue")
     check("a visitor can't ask for news", act(None, "select * from my_feed()"), denied)
 
+    # Leetify marks
+    L = [f"00000000-0000-0000-0000-{i:012d}" for i in range(6)]
+    row = lambda i, where="none", elo=3000: ["n", "se", None, where, -1, "", "", "", "", L[i], "n", elo]
+    radar = lambda rows: psql("delete from test.files where u like '%radar.json'; insert into test.files values ('https://tim-at-cide.github.io/world-cs-map/map/radar.json', $j$" + json.dumps({"rows": rows}) + "$j$)")
+    psql("""create table test.lt (pid text, ok boolean, has boolean, age interval);
+      create or replace function private.ask_leetify(p text, out ok boolean, out has boolean, out age interval) language sql as $$ select ok, has, age from test.lt where pid = p $$""")
+    psql("insert into test.lt values " + ",".join(f"('{L[i]}', true, {'true' if i in (0, 2, 3) else 'false'}, '0')" for i in range(6)))
+    radar([row(0, elo=3100), row(1, elo=3300), row(2, elo=3200), row(3, "pool", 4000), row(4, elo=None)])
+    check("who to ask about: talents with an Elo, not pros", (True, q("select private.leetify_list()")), "3")
+    check("nothing marked before anyone is asked", act(None, "select leetify_on()"), "{}")
+    check("highest first", (True, q("select private.leetify_round(2)") + q("select string_agg(right(pid, 1), '' order by ord) from private.leetify_marks where tried is not null")), "212")
+    check("the rest next time, then nobody for a while", (True, q("select private.leetify_round()") + q("select private.leetify_round()")), "10")
+    check("a visitor sees who has stats", act(None, "select leetify_on()"), "{" + L[2] + "," + L[0] + "}")
+    check("and someone signed in", act(dan, "select array_length(leetify_on(), 1)"), "2")
+    check("nobody can read the table", act(dan, "select 1 from private.leetify_marks"), denied)
+    for f in ("private.leetify_round()", "private.leetify_list()", "private.ask_leetify('x')"):
+        check(f"nobody can run {f}", act(None, f"select {f}"), denied)
+    psql("update private.leetify_marks set at = now() - interval '7 hours 31 minutes'")
+    check("too old: not shown", act(None, "select leetify_on()"), "{}")
+    q("select private.leetify_round()"); check("and wiped", (True, q("select count(*) from private.leetify_marks where has is not null or at is not null")), "0")
+    psql("update private.leetify_marks set tried = null; update test.lt set age = '3 hours'"); q("select private.leetify_round()")
+    check("an answer from the function's memory counts from when it was asked", (True, q("select bool_and(at between now() - interval '3 hours 1 minute' and now() - interval '2 hours 59 minutes') from private.leetify_marks")), "t")
+    psql("update private.leetify_marks set tried = null; update test.lt set ok = false")
+    check("Leetify down: stops at the first, keeps what it knew", (True, q("select private.leetify_round()") + q("select count(tried) || '/' || count(has) from private.leetify_marks")), "01/3")
+    radar([row(0)]); q("select private.leetify_list()"); check("taken off the site: gone", act(None, "select leetify_on()"), "{" + L[0] + "}")
+    radar([]); q("select private.leetify_list()"); check("an empty file changes nothing", (True, q("select count(*) from private.leetify_marks")), "1")
+
     for i in range(11):
         last = act(bo, f"select create_team('t{i}')")
     check("no more than 10 shared workspaces each", last, refused)

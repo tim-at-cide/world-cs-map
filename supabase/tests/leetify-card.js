@@ -10,6 +10,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
   const open = async vp => { const c = await br.newContext({viewport: vp}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await c.route(u => !u.href.startsWith("http://localhost"), async r => { const u = new URL(r.request().url()); if (u.pathname.includes("/d3/")) return r.fulfill({path: process.env.D3, contentType: "text/javascript"});
+      if (u.pathname.endsWith("/rpc/leetify_on")) return r.fulfill({json: [A], headers: {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}});
       if (!u.pathname.endsWith("/functions/v1/leetify")) return r.abort(); const id = u.searchParams.get("p"); asked.push(id); await hold;
       return id in ans ? r.fulfill({json: {leetify: ans[id]}, headers: {"access-control-allow-origin": "*"}}) : r.fulfill({status: 502, json: {error: "x"}, headers: {"access-control-allow-origin": "*"}}); });
     return p; };
@@ -25,6 +26,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await prof(p, "fc:" + B); ok("not on Leetify: says so", asked.includes(B) && /No Leetify stats/.test(await card(p).innerText()) && !await card(p).locator("a").count()); await prof(p, "fc:" + C); ok("Leetify down: says so, the rest is there", asked.includes(C) && /can't be reached/.test(await card(p).innerText()) && await p.locator("#profile .pcard").count() > 2);
   hold = new Promise(go => free = go); await p.goto("about:blank"); await p.goto(BASE + "#player=" + encodeURIComponent("fc:" + D)); await card(p).waitFor(); ok("while it loads: the card is there", /Loading the player's Leetify/.test(await card(p).innerText())); free(); await p.waitForFunction(() => /No Leetify stats/.test(document.querySelector(".ltcard").innerText));
   const n = asked.length; await prof(p, "ZywOo"); ok("established pros: not asked for", asked.length === n && !await card(p).count(), asked);
+  await p.goto("about:blank"); await p.goto(BASE + "#view=upcoming"); await p.waitForSelector("#rbody .ltm"); ok("marked in the Talents list, nobody else", await p.locator("#rbody .ltm").count() === 1 && await p.locator(`#rbody tr:has(.ltm) [data-radd="@fc:${A}"]`).count() === 1 && asked.length === n); await p.locator("#rbody tr:has(.ltm)").screenshot({path: "/tmp/lt-row.png"});
   const m = await open({width: 390, height: 844}); await prof(m, "fc:" + A); ok("phone: no sideways scroll", await card(m).count() === 1 && await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await card(m).screenshot({path: "/tmp/lt-phone.png"});
   ok("no script errors", !errs.length, errs); await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
 })();
