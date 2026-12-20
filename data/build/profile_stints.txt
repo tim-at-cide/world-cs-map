@@ -6,10 +6,13 @@ AMANEK → Hermine Esports Club since 2026-07-20
 ANdu → PURE since 2026-08-27
 Abby → Lotus since 2026-12-11
 Abiraju → PsychoFace since 2026-04-07
+Aceari → 100RA since 2026-11-09
 AdrieN → Nordic Partners Gaming since 2026-10-30
 Aelor → Iowa Stormboar since 2026-05-12, benched 2026-05-19
+Ag3NtK → KORVAX since 2026-11-06
 Aliot → Young27 since 2026-09-01
 Alisson → BARCA esports since 2026-10-20
+Alvin → FarmVille since 2026-11-20
 Anber → Spectre Esports since 2026-11-29
 Andr1x → Drama Esports since 2026-03-11
 AntoN → Feather since 2024-01-18
@@ -17,6 +20,8 @@ Askan → Esport BERG since 2026-02-08
 Austin → Elusive (American team) since 2026-07-25
 Awks → Al Ahli Esports since 2026-06-27
 Ayteel → Phantom Esports Academy since 2025-11-18
+BOROS → Team Spire since 2026-05-01
+BeaKie → FarmVille since 2026-02-13
 Bekker → Spectre Esports since 2026-11-29
 Berzerk_(Norwegian_player) → FOKUS REALITY since 2026-01-13
 Biuckmt → Not A Squad Esports since 2026-04-20
@@ -34,12 +39,12 @@ Choiv7 → Drama Esports since 2026-03-11
 Cjoffo → Hype Tech since 2026-11-13
 Ckanic → Chaos Enforcers since 2026-12-09
 CloN7 → RUSH Gaming since 2026-04-28
+Colorzz → The Chosen Few since 2024-01-14
 Consti → EMPIRE since 2026-12-18
 Cronuss → Color since 2026-08-11
 D7 → NoKami since 2026-04-28
 DAN9ARMATURA → LUNTIKI since 2026-11-10
 DEPRESHN → Drama Esports since 2026-09-02
-Daslo → UOL FROX since 2026-08-06
 Discplex → Hypewrld since 2025-09-28
 Divine_(Brazilian_player) → BARCA esports since 2026-10-20
 Dottie → Sökerorg since 2026-10-15
@@ -63,6 +68,7 @@ Fr3nd → PURE since 2026-12-02
 Frazehh → Privateer Gaming since 2026-07-10
 FreeZe → Nordic Partners Gaming since 2026-07-28
 Frip → Drama Esports since 2026-09-02
+GOYO007 → KORVAX since 2026-11-06
 GREATEST → TrafficPills Esports since 2026-06-28
 Gas → Just Swing (Chinese team) since 2025-07-30
 GooseBreeder → NoKami since 2026-04-28
@@ -144,6 +150,7 @@ Pullox → Hindsight since 2025-07-19
 Python → Clutchain since 2026-04-08
 REGIANE → Atrix Esports since 2025-07-13
 RafaxF → FC Famalicão Esports since 2026-08-11
+Rafex → KORVAX since 2026-11-06
 Raizo → Al Ahli Esports since 2026-06-27
 RamziiN → MASONIC NexGen since 2026-04-16
 Remind → Al Ahli Esports since 2026-06-27
