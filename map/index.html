@@ -178,6 +178,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .add[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .add.full{opacity:.4}
 .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px}.tag.low{border-style:dashed}.tag.nwt{color:var(--acct);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.nwline{margin:6px 0 0}.nwline small{display:block;color:var(--mut)}
+.elo-old{color:var(--mut)}.elo-old small{display:block;font-size:12px;line-height:1.2}
 .lvl{display:inline-block;min-width:1.7em;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
 .ptable td.ce{white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px}.st i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -878,6 +879,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <details class="gemhow"><summary>About this list</summary>
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country; <b>Not on Liquipedia</b> means a new talent, a second account or someone Liquipedia hasn't covered. Ages come from Liquipedia.</p>
     <p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
+    <p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
     <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
     <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches of the 3,000 talents with the best recent ADR, filled in night by night. <b>Maps</b> says how many are counted so far: under about 20 says little. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
@@ -1090,7 +1092,7 @@ function availHTML(n, big) {
 }
 function faceitHTML(n) {
   const f = n.fc; if (!f.length) return "";
-  const lv = f[3] ? `level ${f[3]}` : "", elo = f[2] != null ? `${fmtN(f[2])} Elo` : "";
+  const lv = f[3] ? `level ${f[3]}` : "", elo = f[2] != null ? `${fmtN(f[2])} Elo${f[5] === 1 ? " last season, not ranked since" : ""}` : "";
   const nums = [lv, elo].filter(Boolean).join(", ");
   const who = f[1] ? `<a href="${fcUrl(f[1])}" target="_blank" rel="noopener">${esc(f[1])} ↗</a>` : "";
   return `<p class="small">FACEIT: ${nums || "account linked"}${who ? ` · ${who}` : ""}${f[4] === "name" ? " (matched by nickname, so check it)" : ""}</p>`;
@@ -1911,7 +1913,7 @@ const idxOf = k => { const n = KEY.get(k) || (k.startsWith("fc:") ? N.find(m => 
 const LADDER = [5e3, 1e4, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5];
 function talVal(s, roles) {
   if (s.status === "free") return "free"; if (["retired", "staff"].includes(s.status)) return null;
-  const a = s.age, e = s.elo, f = (a == null || a === "" ? 1 : a <= 20 ? 1.4 : a <= 23 ? 1.15 : a <= 27 ? 1 : a <= 30 ? 0.75 : 0.5) * (/awp/i.test(roles) ? 1.15 : 1) * (e == null ? 1 : e >= 3600 ? 2 : e >= 3300 ? 1.5 : e >= 2800 ? 1 : 0.5);
+  const a = s.age, e = s.old ? null : s.elo, f = (a == null || a === "" ? 1 : a <= 20 ? 1.4 : a <= 23 ? 1.15 : a <= 27 ? 1 : a <= 30 ? 0.75 : 0.5) * (/awp/i.test(roles) ? 1.15 : 1) * (e == null ? 1 : e >= 3600 ? 2 : e >= 3300 ? 1.5 : e >= 2800 ? 1 : 0.5);
   return [LADDER.filter(x => x <= 5e3 * f).pop() || LADDER[0], LADDER.find(x => x >= 5e4 * f) || LADDER[LADDER.length - 1]];
 }
 const TVNOTE = "Estimated value, rougher than for pros: the price range of an unranked team's player, moved by age, role and FACEIT level.";
@@ -1919,7 +1921,7 @@ function plr(i) {
   if (!isOut(i)) return N[i];
   const k = i.slice(1), r = radarRow(k), s = r || slSnap(k) || OUTN.get(k) || {}, g = !s.roles && r && r.d && r.d.role ? r.d.role.toLowerCase() : "";
   return {i, k, out: true, known: !!s.nick, nick: s.nick || nickOf(k), cc: s.cc || "xx", name: "", birth: "", yrs: s.age ?? "", roles: s.roles || g, guess: !!g, status: s.status || "", now: s.team || "", last: "", best: 999,
-    vteam: "", rank: null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, adr: r && r.f ? r.f.adr ?? null : null};
+    vteam: "", rank: null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, old: !!s.old, adr: r && r.f ? r.f.adr ?? null : null};
 }
 const ageOf = n => n.out ? n.yrs : age(n.birth);
 const outWhere = n => n.now || (["retired", "staff", "free"].includes(n.status) ? ST[n.status] : n.k.startsWith("fc:") ? "Talent" : "Outside the pro pool");
@@ -2335,7 +2337,7 @@ function talCands(ctx) {
   const {keep, curReg} = ctx, fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, fElo = +$("#selo").value || 0, want = tWant.filter(k => tOpen().some(t => t[0] === k)), res = [];
   const from = new Date(Date.parse(R.faceit_updated || new Date().toISOString()) - 90 * 864e5).toISOString().slice(0, 10);
   for (const r of rAll) {
-    if (r.where === "pool" || !r.pid || r.elo == null || r.elo < fElo || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
+    if (r.where === "pool" || !r.pid || r.elo == null || (fElo && r.old) || r.elo < fElo || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
     if (fAge && (r.age == null || r.age > fAge)) continue;
     if (fRole && !roleSet({roles: r.roles || (r.d && r.d.role ? r.d.role.toLowerCase() : "")}).has(fRole)) continue;
     if (/^\d$/.test(fReg) && vrsOf(r.cc) !== +fReg) continue;
@@ -2344,7 +2346,7 @@ function talCands(ctx) {
     if (fReg === "keep" && !keeps) continue;
     res.push({r, reg, keeps, top: P.every(p => p >= 75), score: P.length ? P.reduce((a, b) => a + b, 0) / P.length : 0});
   }
-  res.sort((x, y) => y.score - x.score || y.r.elo - x.r.elo);
+  res.sort((x, y) => y.score - x.score || x.r.old - y.r.old || y.r.elo - x.r.elo);
   const top = res.filter(c => c.top);
   return {want, none: want.length > 0 && !top.length, list: top.length || !want.length ? top : res.slice(0, 5)};   // nobody strong in all of it: the closest five
 }
@@ -2354,7 +2356,7 @@ function talHTML(c, ctx, want) {
   const why = [n.now || (r.where === "lp" ? "" : "not on Liquipedia"), ctx.keep.length && !c.keeps ? `would make the five ${c.reg.name}` : ""].filter(Boolean);
   const show = (want.length ? want : ["adr", "mk", "wr", "opw"]).map(s => [TST.find(t => t[0] === s), tVal(s, r), tPct(s, r)]).filter(x => x[1] != null && x[2] != null);
   const bars = show.length ? `<span class="cbars tb">${show.map(([t, , p]) => pctBar(want.length ? "" : "tl", `${t[2]} ${t[3](r)}`, p / 100, `Better than ${Math.round(p)}% of the talents we have this for. ${statCol(t[0]).tip}`)).join("")}</span>` : "";
-  return `<div class="cand"><button type="button" class="cmain" data-replpick="${esc("@" + k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}</span><span class="cs">${fmtN(r.elo)}<small>FACEIT Elo</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
+  return `<div class="cand"><button type="button" class="cmain" data-replpick="${esc("@" + k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}</span><span class="cs">${fmtN(r.elo)}<small>${r.old ? "Elo last season" : "FACEIT Elo"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
     + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${starBtn(k, r.nick)}</div>`;
 }
 const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
@@ -2543,7 +2545,7 @@ const starBtn = (k, nick, wide) => { const on = starOn(k, wide); return `<button
 const radarRow = k => k.startsWith("fc:") && R ? rAll.find(x => "fc:" + x.pid === k) || null : null;
 function snapOf(k) {
   const r = radarRow(k); if (!r) return null;
-  return {nick: r.nick, cc: r.cc, fnick: r.fnick, elo: r.elo, lvl: r.lvl, team: r.team, status: r.status, age: r.age, where: r.where, page: r.page, roles: r.roles};
+  return {nick: r.nick, cc: r.cc, fnick: r.fnick, elo: r.elo, old: r.old || undefined, lvl: r.lvl, team: r.team, status: r.status, age: r.age, where: r.where, page: r.page, roles: r.roles};
 }
 const slSnap = k => (slGet(k) || {}).s || null;
 const nickOf = k => KEY.get(k)?.nick || radarRow(k)?.nick || slSnap(k)?.nick || OUTN.get(k)?.nick || (ACC && ACC.nick(k)) || k;
@@ -2770,14 +2772,22 @@ function askHTML(n) {
   if (former.length > 4 || current.length || coaches.length > 2) html += `<p style="margin-top:8px"><button type="button" class="btn" data-pfall="mates">${pfAll.mates ? "Show fewer" : "Show everyone"}</button></p>`;
   return `<details class="pcard ask"${pfAll.ask ? " open" : ""}><summary><h3>Who to ask <small>· ${total} ${total === 1 ? "person" : "people"}</small></h3></summary>${html}</details>`;
 }
+// FACEIT resets Elo when a season starts. Until a player has played their placement matches, the number is last season's and
+// can't be compared with the others (20 Dec 2026: tired73 at 5,653 with no rank, Europe's #1 at 4,424). Marked, and sorted last.
+const SEAS = () => R && R.season && R.season[1] ? `Season ${R.season[1]}` : "this season";
+const OLDTIP = () => `From before FACEIT's latest Elo reset. The player isn't ranked in ${SEAS()} yet, so it can't be compared with the others.`;
+const eloCell = (elo, lvl, old) => elo == null ? "" : old ? `<span class="elo-old" title="${esc(OLDTIP())}">${fmtN(elo)}<small>last season</small></span>` : `${fmtN(elo)} <span class="lvl">${lvl || ""}</span>`;
+const eloTxt = it => it.elo == null ? "" : `${fmtN(it.elo)} Elo${it.old ? " last season" : ""}`;
 // FACEIT: level and Elo from the map; more from the talent radar once it has loaded
 function faceitCard(fc, r) {
   if (!fc && !r) return `<p class="meta">No FACEIT account linked.</p>`;
   const nick = (r && r.fnick) || (fc && fc[1]) || "", lvl = (r && r.lvl) ?? (fc && fc[3]), elo = (r && r.elo) ?? (fc && fc[2]);
   const how = (r && r.how) || (fc && fc[4]);
-  const cells = [[elo != null ? fmtN(elo) : "–", `Elo${lvl ? `, level ${lvl}` : ""}`]];
+  const old = r ? r.old : fc[5] === 1;
+  const cells = [[elo != null ? fmtN(elo) : "–", old ? "Elo, last season" : `Elo${lvl ? `, level ${lvl}` : ""}`]];
   if (r) {
     if (r.rpos) cells.push([`#${fmtN(r.rpos)}`, `in ${esc(r.region)}`]);
+    else if (old) cells.push(["–", `not ranked in ${SEAS()} yet`]);
     if (r.chg != null) cells.push([`${r.chg > 0 ? "+" : ""}${r.chg}`, "Elo, last 30 days"]);
     if (r.kd != null) cells.push([r.kd, "K/D, all time"]);
     if (r.hs != null) cells.push([`${r.hs}%`, "headshots"]);
@@ -2972,7 +2982,7 @@ const COLS = [
   {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank over the last year, age, role, bench, a reported contract end, and fees, offers and asking prices when known. €1M+ means there's no upper end. A concept: see a profile for how it's worked out. Free agents: no fee."},
   {k: "win", l: "Win %", n: 1, sort: n => winR(n), first: -1, tip: `Share of Valve-ranked matches won with the player in the lineup, last 12 months (blank under ${MINM} matches). Team results, not personal stats.`},
   {k: "top", l: "Top 30", n: 1, sort: n => topR(n), first: -1, tip: "Wins and losses against Valve top-30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
-  {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it"},
+  {k: "fc", l: "FACEIT", n: 1, sort: n => n.fc[5] === 1 ? null : n.fc[2] ?? null, first: -1, tip: "FACEIT Elo, with the level after it. \"Last season\" means the player hasn't been ranked since FACEIT's latest Elo reset, so the number can't be compared and is sorted last."},
 ];
 let psort = {k: "rank", dir: 1}, pRows = [], pShow = 300, pTimer = null, pReady = false;   // players on the best-ranked teams first
 function fillFilters() {
@@ -3033,7 +3043,7 @@ function renderTable() {
       + `<td class="n"${n.val && n.val !== "free" ? ` title="Rough estimate: ${esc(valWhy(n).join(", "))}"` : ""}>${valShort(n)}</td>`
       + `<td class="n"${n.res.length ? ` title="${n.res[5]} of ${n.res[4]} ranked matches won, last 12 months"` : ""}>${winPct(winR(n))}</td>`
       + `<td class="n">${n.res.length && n.res[6] ? wl(n.res[7], n.res[6]) : ""}</td>`
-      + `<td class="n">${n.fc[2] != null ? `${fmtN(n.fc[2])} <span class="lvl">${n.fc[3] || ""}</span>` : ""}</td></tr>`;
+      + `<td class="n">${eloCell(n.fc[2], n.fc[3], n.fc[5] === 1)}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
   const st = $("#pst").value, hid = st === "all" ? 0 : N.filter(n => st ? n.status === "unknown" : !PLAYING.includes(n.status)).length;
@@ -3054,9 +3064,9 @@ $("#players").addEventListener("click", ev => {
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend", "preg"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
   else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "liquipedia_page"];
+    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "liquipedia_page"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.p6m != null ? n.p6m + "%" : "", n.p12m != null ? n.p12m + "%" : "", n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
+    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.p6m != null ? n.p6m + "%" : "", n.p12m != null ? n.p12m + "%" : "", n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.fc[5] === 1 ? "yes" : "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "playerpool-players.csv"; document.body.append(a); a.click(); a.remove();
     $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
@@ -3285,9 +3295,9 @@ const SC = {v: "all", sel: "", open: false, fits: false, hid: false, log: false,
 function slItem(x) {
   const n = KEY.get(x.k), b = {k: x.k, t: x.t, st: okStage(x.st), rp: x.rp || [], ow: x.ow || null, by: x.by, note: x.note};
   if (n) { const r = R && n.fc[0] ? rAll.find(y => y.pid === n.fc[0]) : null;
-    return {...b, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], lvl: n.fc[3], r}; }
+    return {...b, n, nick: n.nick, cc: n.cc, name: n.name, team: n.now, status: n.status, roles: n.roles, age: age(n.birth), elo: n.fc[2], old: n.fc[5] === 1, lvl: n.fc[3], r}; }
   const r = radarRow(x.k), s = r || x.s || {nick: nickOf(x.k)};
-  return {...b, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, lvl: s.lvl, r, where: s.where};
+  return {...b, n: null, nick: s.nick, cc: s.cc || "xx", name: "", team: s.team || "", status: s.status || "", roles: s.roles || "", age: s.age ?? "", elo: s.elo, old: !!s.old, lvl: s.lvl, r, where: s.where};
 }
 const itemOf = k => slItem((SHARED && SHARED.items.find(x => x.k === k)) || slGet(k) || {k});
 const availWord = it => { if (!it.n) return it.where === "none" ? "Not on Liquipedia" : it.status ? ST[it.status] || it.status : "Outside the pro pool"; const a = avail(it.n); return a ? AVK[a.k] : ST[it.status]; };
@@ -3342,7 +3352,7 @@ const NEWSI = `<span class="ava nw" aria-hidden="true"><svg viewBox="0 0 24 24">
 const ava = (s, cls = "") => `<span class="ava ${cls}" aria-hidden="true">${esc(initials(s))}</span>`;
 const VERD = {sign: "Sign", follow: "Follow", pass: "Pass"};
 const verdDot = v => `<span class="vd ${v.v}" title="${esc(capFirst(v.name))}: ${VERD[v.v].toLowerCase()}">${esc(initials(v.name))}</span>`;
-const subOf = it => [it.status === "free" ? "Free agent" : it.n ? it.n.now + (it.n.rank ? ` #${it.n.rank}` : "") : it.team || availWord(it), it.age !== "" && it.age != null ? `${it.age} y` : "", it.status === "free" ? "no buyout" : it.n ? valShort(it.n) : it.elo != null ? `${fmtN(it.elo)} Elo` : ""].filter(Boolean).join(", ");
+const subOf = it => [it.status === "free" ? "Free agent" : it.n ? it.n.now + (it.n.rank ? ` #${it.n.rank}` : "") : it.team || availWord(it), it.age !== "" && it.age != null ? `${it.age} y` : "", it.status === "free" ? "no buyout" : it.n ? valShort(it.n) : eloTxt(it)].filter(Boolean).join(", ");
 const rumNow = k => ((MK && MK.rumours) || []).find(r => r.key === k && r.state === "open" && r.kind !== "contract" && Date.now() - new Date(r.said) < 45 * 864e5);
 // the one thing worth knowing about a player right now: [html, red]
 function sigOf(it) {
@@ -3428,7 +3438,7 @@ const repBox = k => { const t = inTeam() ? ACC.team : null, L = repsOf(k), ed = 
 // ---- one player's side: what the team thinks, says and has done. The same in Scouting and on the profile
 function factsHTML(it) {
   const n = it.n, f = (l, v) => `<div><dt>${l}</dt><dd>${v || "–"}</dd></div>`;
-  return `<dl class="sfacts">${f("Availability", esc(availWord(it)))}${n ? f("Estimated value", esc(n.status === "free" || n.val === "free" ? "No buyout" : valShort(n))) : f("FACEIT", it.elo != null ? `${fmtN(it.elo)} Elo` : "")}${f(it.status === "free" ? "Last team" : "Team", it.status === "free" ? esc(String(it.team || "").replace(/^Last: /, "")) : n ? nowTeam(n) + (n.rank ? ` #${n.rank}` : "") : esc(it.team))}${n && n.p6 != null && ["signed", "benched"].includes(n.status) ? f("Could leave in 6 months", pctTxt(n.p6)) : f("Role", esc(roleTxt(it.roles).split(", ")[0]))}</dl>`;
+  return `<dl class="sfacts">${f("Availability", esc(availWord(it)))}${n ? f("Estimated value", esc(n.status === "free" || n.val === "free" ? "No buyout" : valShort(n))) : f("FACEIT", eloTxt(it))}${f(it.status === "free" ? "Last team" : "Team", it.status === "free" ? esc(String(it.team || "").replace(/^Last: /, "")) : n ? nowTeam(n) + (n.rank ? ` #${n.rank}` : "") : esc(it.team))}${n && n.p6 != null && ["signed", "benched"].includes(n.status) ? f("Could leave in 6 months", pctTxt(n.p6)) : f("Role", esc(roleTxt(it.roles).split(", ")[0]))}</dl>`;
 }
 function panelHTML(k, inScout) {
   const t = inTeam() ? ACC.team : null, it = itemOf(k), on = slHas(k), shared = SHARED && SHARED.items.find(x => x.k === k), ed = canEdit(), rn = inScout ? repNow() : null, fit = rn && !inRep(k, rn.id) && ACC.fits(rn.id).some(x => x.player_key === k);
@@ -3623,7 +3633,7 @@ function renderCompare() {
     + row("Role", it => esc(roleTxt(it.roles)))
     + row("Age", it => it.age === "" || it.age == null ? "" : String(it.age))
     + row("Country", it => `<span class="fl">${flag(it.cc)}</span> ${esc(NAME[it.cc] || RC(it.cc))}${vrsName(it.cc) ? ` <span class="small">· ${esc(vrsName(it.cc))} (VRS)</span>` : ""}`)
-    + row("FACEIT", it => it.elo != null ? `${fmtN(it.elo)} Elo, level ${it.lvl}` : "")
+    + row("FACEIT", it => it.elo == null ? "" : it.old ? eloTxt(it) : `${eloTxt(it)}, level ${it.lvl}`)
     + row("FACEIT K/D, wins", it => it.r && it.r.kd != null ? `${it.r.kd} K/D, ${it.r.wr}% wins <span class="small">(${fmtN(it.r.m)} matches)</span>` : "")
     + row("Prize money", it => n_(it, n => n.earn ? money(n.earn) : ""))
     + row("Ranked matches", it => n_(it, n => n.m ? `${n.m} <span class="small">since 2024</span>` : ""))
@@ -3639,12 +3649,12 @@ document.addEventListener("change", ev => {
   else if (d.sgo != null) goSC(ev.target.value);
 });
 function listCSV() {
-  const head = ["nickname", "name", "stage", "scout_reports", "who_is_on_it", "verdicts", "availability", "team", "team_rank_now", "best_team_rank", "estimated_value", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "added", "notes", "liquipedia_page", "playerpool_link"];
+  const head = ["nickname", "name", "stage", "scout_reports", "who_is_on_it", "verdicts", "availability", "team", "team_rank_now", "best_team_rank", "estimated_value", "leave_chance_6_months", "leave_chance_12_months", "reported_contract_end", "roles", "age", "country", "valve_region", "faceit_nickname", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "added", "notes", "liquipedia_page", "playerpool_link"];
   const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const base = location.href.split("#")[0], L = shownList(), tm = inTeam();
   const lines = [head.join(",")].concat(L.map(slItem).map(it => { const n = it.n, page = n ? n.page : (it.r || {}).page || (slSnap(it.k) || {}).page || "";
     return [it.nick, it.name, STG[it.st], repsOf(it.k).map(x => x.name).join("; "), tm && it.ow ? ACC.nameOf(it.ow) : "", tm ? ACC.verdicts(it.k).map(v => `${v.id === ACC.me ? ACC.nameOf(v.id) : v.name}: ${v.v}`).join("; ") : "", availWord(it), it.team, n ? n.rank ?? "" : "", n && n.best < 999 ? n.best : "", n ? valShort(n) : "", n && n.p6 != null ? n.p6 + "%" : "", n && n.p12 != null ? n.p12 + "%" : "", n ? n.rep : "", roleTxt(it.roles), it.age, NAME[it.cc] || RC(it.cc), vrsName(it.cc),
-      n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.t || "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
+      n ? n.fc[1] || "" : (it.r || {}).fnick || "", it.elo ?? "", it.lvl ?? "", it.old ? "yes" : "", it.t || "", noteText(it.k), page ? lpUrl(page) : "", base + "#player=" + encodeURIComponent(it.k)].map(cell).join(","); }));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
   a.download = "playerpool-scouting.csv"; document.body.append(a); a.click(); a.remove();
   toast(`<span>Saved ${L.length} ${L.length === 1 ? "player" : "players"} with ${tm && !ACC.team.personal ? "everyone's" : "your"} notes${tm && !ACC.team.personal ? ", without those only you can see" : ""}.</span>`);
@@ -3746,8 +3756,8 @@ const RCOLS = [
   {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their FACEIT nickname when it differs, and their role."},
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1, tip: "Country from Liquipedia, else from FACEIT."},
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for the player."},
-  {k: "elo", l: "FACEIT", n: 1, sort: r => r.elo ?? null, first: -1, tip: "FACEIT Elo now, with the level after it (level 10 starts at 2,001 Elo)."},
-  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much the player's FACEIT Elo changed over about 30 days. Needs weekly readings at least 3 weeks apart, so it fills in over time."},
+  {k: "elo", l: "FACEIT", n: 1, sort: r => r.old ? null : r.elo ?? null, first: -1, tip: "FACEIT Elo now, with the level after it (level 10 starts at 2,001 Elo). \"Last season\" means the player hasn't been ranked since FACEIT's latest Elo reset, so the number can't be compared and is sorted last."},
+  {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much the player's FACEIT Elo changed over about 30 days. Needs readings at least 3 weeks apart in the same season, so it starts over when FACEIT resets Elo."},
   {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from the last 100 matches (100+ means all of them). Shows how active the player is right now."},
   {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of the last 100 FACEIT matches won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means the player lifts their teams."},
   {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last 100. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
@@ -3765,7 +3775,7 @@ const RCOLS = [
   {k: "ud", l: "Util", n: 1, sort: r => r.d ? r.d.ud ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ud) : "", tip: "Damage from HE grenades and molotovs per round, up to the last 50 matches."},
   {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies blinded by the player's flashes per round, up to the last 50 matches."},
   {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of kills with a sniper rifle, up to the last 50 matches. 25% or more and the role guess says AWP."},
-  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "The player's place in FACEIT's ranking for their region.", hm: 1},
+  {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "The player's place in FACEIT's ranking for their region. Numbers that are skipped are mostly pros: choose Everyone to see them too.", hm: 1},
   {k: "where", l: "Where", sort: r => ["none", "lp", "pool"].indexOf(r.where), first: 1, tip: "In the pro pool, on Liquipedia but outside the pool, or not on Liquipedia (a new talent, a second account or someone Liquipedia hasn't covered)."},
   {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "The player's team now, or their last team, from Liquipedia."},
   {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of the player's last FACEIT match.", hm: 1},
@@ -3779,7 +3789,7 @@ function loadRadar() {
     rAll = d.rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
       f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
-      d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, a[26][i]])) : null}));
+      d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, a[26][i]])) : null, old: a[27] === 1}));
     const REGN = {EU: "Europe", NA: "North America", SA: "South America", OCE: "Oceania", SEA: "Asia"};
     const regs = [...new Set(rAll.map(r => r.region).filter(Boolean))].sort((a, b) => rAll.filter(r => r.region === b && r.where !== "pool").length - rAll.filter(r => r.region === a && r.where !== "pool").length);
     $("#rreg").insertAdjacentHTML("beforeend", regs.map(g => `<option value="${esc(g)}">${esc(REGN[g] ? `${REGN[g]} (${g})` : g)} (${rAll.filter(r => r.region === g && r.where !== "pool").length})</option>`).join(""));
@@ -3812,7 +3822,7 @@ function rFiltered() {
     if (["none", "lp", "pool"].includes(wh) && r.where !== wh) return false;
     if (cc && r.cc !== cc) return false;
     if (amax && (r.age == null || r.age > amax)) return false;
-    if (lv && !(r.elo >= lv)) return false;
+    if (lv && (r.old || !(r.elo >= lv))) return false;
     if (act && !(r.last && r.last >= since)) return false;
     if (gem && !r.f) return false;
     if (role && !(r.d && r.d.role === role)) return false;
@@ -3853,9 +3863,9 @@ function renderRadar() {
     const mx = rMix.length ? mixOf(r) : null;
     return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}${newTag(r)}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
-      + `<td class="n">${r.elo != null ? `${fmtN(r.elo)} <span class="lvl">${r.lvl || ""}</span>` : ""}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
+      + `<td class="n">${eloCell(r.elo, r.lvl, r.old)}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
       + stats
-      + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : ""}</td>`
+      + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : r.old ? `<span class="small" title="${esc(OLDTIP())}">not ranked yet</span>` : ""}</td>`
       + `<td><span class="where ${r.where}">${WHERE[r.where]}</span></td>`
       + `<td class="tn" title="${esc(r.team || ST[r.status] || "")}">${esc(r.team || (r.status ? ST[r.status] : ""))}</td>`
       + `<td class="hm">${esc(day(r.last))}</td></tr>`;
@@ -3888,9 +3898,9 @@ $("#radar").addEventListener("click", ev => {
   else if (b.dataset.mixdel) { rMix = rMix.filter(k => k !== b.dataset.mixdel); saveSF(); renderRadar(); }
   else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = 300; renderRadar(); }
   else if (b.id === "rcsv") {
-    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
+    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
+    const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.old ? "yes" : "", r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
       ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.cons, r.f.kr, r.f.mk] : Array(12).fill("")),
       ...(r.d ? [r.d.maps, r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(9).fill("")), r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));

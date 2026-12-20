@@ -12,7 +12,12 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import faceit_season as S
 import fetch_faceit as F
+from build_extras import elo_change
+
+ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
+S.SEASONS = [(ago(200), 1)]
 
 fails = 0
 
@@ -134,6 +139,104 @@ older("form", 7)
 d = F.load("form", {}); del d["t38"]; F.save("form", d)
 a, s, form, *_ = run(budget=1)
 ok("never looked at comes first", form.get("t38", {}).get("t") == F.TODAY)
+
+# ---- a new season: whose Elo is from the last one, and everyone's place (20 Dec 2026: tired73 had 5,653 and no rank, Europe's #1 4,424)
+S.SEASONS = [(ago(200), 1), (ago(11), 2)]
+START = ago(11)
+uid = lambda n: f"00000000-0000-0000-0000-{n:012d}"
+NEW, OLD, FEW, LOW = uid(1), uid(2), uid(3), uid(4)   # ranked far down / last season's Elo / six matches so far, with a place / never plays
+top, rest = [f"a{i:03d}" for i in range(100)], [f"b{i:02d}" for i in range(40)]
+for f in F.OUT_DIR.glob("*"):
+    f.unlink()
+with gzip.open(F.LP_DIR / "player.json.gz", "wt") as fh:
+    json.dump([{"pagename": p, "type": "player", "status": "Active", "nationality": "Sweden", "region": "Europe", "birthdate": "1995-01-01",
+                "links": {"faceitdb": "https://faceitdb.com/profile/" + p}} for p in (NEW, OLD, FEW, LOW)], fh)
+F.MAP_DATA.write_text(json.dumps({"nodes": [[p, "se"] + [""] * 12 + [p] + [""] * 8 for p in (NEW, OLD, FEW, LOW)]}))
+F.REGION_TOP = "EU:100"
+
+
+class Season(Api):
+    """100 in the region's list, 100 in the country's (40 of them below the region's), and the four pros in neither."""
+    broken = False        # the lookup gives nothing for anyone
+    placed = False        # OLD has finished the placement matches
+    elos = {NEW: 2700, OLD: 5653, FEW: 2900, LOW: 2600}
+    place = {NEW: 5000, FEW: 3500}
+
+    def get(self, path, params=None):
+        a = path.strip("/").split("/")
+        row = lambda p, i: {"player_id": p, "position": i + 1, "nickname": p, "country": "se", "faceit_elo": 4400 - 10 * i, "game_skill_level": 10}
+        if a[0] == "rankings" and "players" in a:
+            self.calls += 1
+            self.asked["place"] += 1
+            p = a[-1]
+            at = 101 + rest.index(p) if p in rest else self.place.get(p)
+            if self.broken or not at:
+                self.errors[404] = self.errors.get(404, 0) + 1
+                return None
+            return {"position": at, "items": [{"player_id": "x", "position": at - 1}, {"player_id": p, "position": at, **({"faceit_elo": self.elos[p]} if p in self.elos else {})}]}
+        if a[0] == "rankings":
+            self.calls += 1
+            rows = ([OLD] if self.placed else []) + top + rest
+            rows = [row(p, i) for i, p in enumerate(rows)]
+            return {"items": (rows[60:] if params.get("country") else rows)[:100] if params["offset"] == 0 else []}
+        if a[0] == "players" and a[1] in self.elos:
+            self.calls += 1
+            if a[2:] == ["history"]:
+                return {"items": [{"finished_at": time.time()}] * ({NEW: 20, FEW: 6}.get(a[1], 0))}
+            if len(a) == 2:
+                return {"player_id": a[1], "nickname": a[1], "country": "se", "games": {"cs2": {"faceit_elo": self.elos[a[1]], "skill_level": 10, "region": "EU"}}}
+            return {"lifetime": {}}
+        self.calls += 1
+        return {"items": []}
+
+
+def season(**k):
+    api = Season()
+    for n, v in k.items():
+        setattr(api, n, v)
+    with contextlib.redirect_stdout(io.StringIO()):
+        F.run_full(api)
+    R, P, K = F.load("rankings", {}), F.load("players", {}), F.load("ranks", {})
+    st = S.season_start(R, date.today())
+    li = S.listed(R, st)
+    return api, K, lambda p: S.elo_is_old(p, (P.get(p) or {}).get("elo"), "EU", (P.get(p) or {}).get("t") or "", R, K, st, li)
+
+
+F.save("elo", {OLD: [[ago(30), 5408], [ago(11), 5653], [ago(4), 5653]], "a000": [[ago(30), 5100], [ago(4), 4300]]})
+a, K, old = season(broken=True)
+ok("a lookup that gives nothing for ranked players isn't believed", not K, K)
+ok("an Elo that would top the ranking is still seen as old without it", old(OLD) is True and old(NEW) is None and old("a000") is False, (old(OLD), old(NEW)))
+a, K, old = season()
+ok("everyone outside the list gets a place", all(K[p]["pos"] == 101 + i for i, p in enumerate(rest)) and K[NEW]["pos"] == 5000, K)
+ok("no place: last season's Elo", K[OLD]["pos"] is None and old(OLD) is True and old(LOW) is True)
+ok("a place with fewer than ten matches this season isn't one", K[FEW]["pos"] is None and old(FEW) is True, K[FEW])
+ok("and the ones with a place have this season's", old(NEW) is False and old("b39") is False)
+E = F.load("elo", {})
+ok("last season's number read this season leaves the history", E[OLD] == [[ago(30), 5408], [ago(11), 5653]], E[OLD])
+ok("no climb across the reset", elo_change(E["a000"], date.today(), start=START) is None and elo_change([[ago(30), 5100], [ago(0), 4400]], date.today()) == -700)
+a, *_ = season()
+ok("not asked again the same day", a.asked["place"] == 0, a.asked)
+older("rankings", 1)
+a, K, old = season(placed=True)
+ok("placement matches done: current the next night", old(OLD) is False and OLD not in K)
+d = F.load("ranks", {})
+for p in d:
+    d[p]["t"] = ago(3)
+F.save("ranks", d)
+a, K, old = season(placed=True)
+ok("those without a place are asked again sooner", {p for p in K if K[p]["t"] == F.TODAY} >= {FEW, LOW} and K[NEW]["t"] == ago(3), K)
+
+# the next season, if nobody adds it to the list: the top of the ranking falls
+R = {"top": {"t": ago(1), "elo": 5100}}
+fell = [[i + 1, str(i), "", "", 4400 - 5 * i, 10] for i in range(100)]
+ok("a reset shows in the ranking", S.find_reset(R, fell, ago(0)) and S.season_start(R, date.today()) == ago(1), R)
+ok("a normal night doesn't", not S.find_reset(R, fell, ago(0)) and not S.find_reset(R, fell[:5], ago(0)))
+
+# the history: one reading a week, and always the newest
+F.save("elo", {"a001": [[ago(9), 1], [ago(3), 2], [ago(1), 3]]})
+older("rankings", 1)
+season()
+ok("a reading a night doesn't fill the history", [h[0] for h in F.load("elo", {})["a001"]] == [ago(9), ago(3), ago(0)], F.load("elo", {})["a001"])
 
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)

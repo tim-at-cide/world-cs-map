@@ -47,6 +47,7 @@ from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, c
                           add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
+from faceit_season import elo_is_old, listed, season_no, season_start
 from build_fees import contract_rumours
 from build_profiles import build_profiles
 from build_results import load_vrs, team_results
@@ -535,8 +536,16 @@ def main() -> None:
                 if x.strip() and not x.startswith("#")} if excl_file.exists() else set()
     print("FACEIT data: " + (f"{len(F['players']):,} accounts, {sum(len(b.get('items') or []) for b in list(F['rankings'].get('regions', {}).values()) + list(F['rankings'].get('countries', {}).values())):,} ranking rows" if F else "none yet"))
 
+    # Elo from before the season started can't be compared with today's (faceit_season.py)
+    fc_start = season_start(F["rankings"], today) if F else ""
+    fc_listed = listed(F["rankings"], fc_start) if F else set()
+
+    def old_elo(pid: str):
+        fp = (F["players"].get(pid) if F else None) or {}
+        return elo_is_old(pid, fp.get("elo"), fp.get("region") or "", fp.get("t") or "", F["rankings"], F["ranks"], fc_start, fc_listed) if F and pid else None
+
     def faceit_of(key: str, page: str | None):
-        """[FACEIT id, FACEIT nickname, Elo, level, how linked] or []"""
+        """[FACEIT id, FACEIT nickname, Elo, level, how linked, 1 if the Elo is last season's] or []"""
         if not F and not page:
             return []
         pid, how = "", ""
@@ -553,7 +562,7 @@ def main() -> None:
             return []
         if how == "name" and (fp.get("lvl") or 0) < 8:
             return []      # a nickname match on a low-level account is most likely someone else
-        return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how]
+        return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how] + ([1] if old_elo(pid) else [])
 
     # ---- nodes
     nodes = []
@@ -878,13 +887,16 @@ def main() -> None:
         if not pid or not F:
             return ["", "", None, None, "", None, None, None, None, None, None, "", None, ""]
         fp = F["players"].get(pid) or {}
-        rk = ranked.get(pid) or ("", "", None, None)
         dt = F["details"].get(pid) or {}
         reg = region_pos.get(pid) or (fp.get("region") or "", None)
+        rk = F["ranks"].get(pid) or {}
+        if reg[1] is None and (rk.get("t") or "") > fc_start:
+            reg = (reg[0], rk.get("pos"))
+        rk = ranked.get(pid) or ("", "", None, None)
         elo = fp.get("elo") if fp.get("elo") is not None else rk[2]
         return [pid, fp.get("nick") or rk[0], elo, fp.get("lvl") if fp.get("lvl") is not None else rk[3],
                 reg[0], reg[1], country_pos.get(pid), dt.get("m"), sane_kd(dt.get("kd")), dt.get("hs"), dt.get("wr"),
-                dt.get("last") or "", elo_change(F["elo"].get(pid) or [], today), fp.get("since") or ""]
+                dt.get("last") or "", elo_change(F["elo"].get(pid) or [], today, start=fc_start), fp.get("since") or ""]
 
     def roster_days(page):
         """Days on player rosters over a whole career (stand-ins and benches count)."""
@@ -903,7 +915,8 @@ def main() -> None:
             return
         rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how]
                     + [pack_form(F["form"].get(pid)) if F and pid and cat != "pool" else []])
-        rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid and cat != "pool" else []]   # 25 flags (filled later), 26 detail
+        rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid and cat != "pool" else [],
+                     1 if old_elo(pid) else 0]   # 25 flags (filled later), 26 detail, 27 last season's Elo
         if pid:
             seen_pid.add(pid)
         if page:
@@ -972,6 +985,8 @@ def main() -> None:
     radar = {
         "updated": today.strftime("%-d %b %Y"),
         "faceit_updated": (F["state"].get("finished_at") or "")[:10] if F else "",
+        # when the FACEIT season started, its number, and how far down each region's ranking was read
+        "season": [fc_start, season_no(fc_start)],
         "countries": dict(sorted(radar_cc.items())),
         # 0 nick, 1 cc, 2 age, 3 where (pool / lp / none), 4 map index or -1, 5 Liquipedia page,
         # 6 status, 7 team now or "Last: team", 8 roles, 9 FACEIT id, 10 FACEIT nickname, 11 Elo,
@@ -986,7 +1001,7 @@ def main() -> None:
         # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
         # enemies flashed per round, flashes that blinded %, sniper share of kills %, role guess]
-        # or []
+        # or [], 27 1 = the Elo is from an earlier season: the player isn't ranked in this one yet
         "rows": rows,
     }
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
