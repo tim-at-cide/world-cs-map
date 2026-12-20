@@ -36,6 +36,9 @@ jobs:
       - name: AI connection
         run: node supabase/tests/mcp.mjs
 
+      - name: Leetify stats
+        run: node --experimental-strip-types supabase/tests/leetify.mjs
+
       # a throwaway Postgres on /tmp/pg:5544, where the tests look for it
       - name: Start a database
         run: |
@@ -57,4 +60,5 @@ jobs:
           npm install --silent --no-save --prefix /tmp/d3 d3@7.9.0
           export D3=/tmp/d3/node_modules/d3/dist/d3.min.js
           node supabase/tests/addresses.js
+          node supabase/tests/leetify-card.js
           node supabase/tests/page.js

@@ -1,0 +1,30 @@
+// The Leetify card on profiles, with a made-up function behind it. Needs Playwright and D3=<path to d3.min.js>.
+const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
+const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
+const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(fs.readFileSync(f)); });
+let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
+(async () => {
+  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/map/`, rows = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")).rows.filter(r => r[3] !== "pool" && r[9]);
+  let hold = null, free; const [A, B, C, D] = rows.slice(0, 4).map(r => r[9]), asked = [], errs = [], S = "76561190000000001", ans = {[A]: {rating: 1.96, aim: 88.6, utility: 70.2, steam: S}, [B]: null, [D]: null};
+  const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
+  const open = async vp => { const c = await br.newContext({viewport: vp}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
+    await c.route(u => !u.href.startsWith("http://localhost"), async r => { const u = new URL(r.request().url()); if (u.pathname.includes("/d3/")) return r.fulfill({path: process.env.D3, contentType: "text/javascript"});
+      if (!u.pathname.endsWith("/functions/v1/leetify")) return r.abort(); const id = u.searchParams.get("p"); asked.push(id); await hold;
+      return id in ans ? r.fulfill({json: {leetify: ans[id]}, headers: {"access-control-allow-origin": "*"}}) : r.fulfill({status: 502, json: {error: "x"}, headers: {"access-control-allow-origin": "*"}}); });
+    return p; };
+  const prof = async (p, k) => { await p.goto("about:blank"); await p.goto(BASE + "#player=" + encodeURIComponent(k)); await p.waitForFunction(() => document.querySelector("#profile .pfgrid") && !/Loading/.test(document.querySelector("#profile").innerText), null, {timeout: 20000}); await p.waitForTimeout(500); };
+  const card = p => p.locator(".ltcard"), p = await open({width: 1280, height: 900});
+  await prof(p, "fc:" + A); const t = (await card(p).innerText()).replace(/\s+/g, " ");
+  ok("the numbers under Leetify's names", /\+1\.96 Leetify Rating/i.test(t) && /89 Aim/i.test(t) && /70 Utility/i.test(t), t);
+  ok("links to the profile on Leetify", await card(p).locator(`a[href="https://leetify.com/app/profile/${S}"]`, {hasText: "View on Leetify"}).count() === 1);
+  ok("their logo, linked", await card(p).locator('a[href="https://leetify.com/"][aria-label="Data Provided by Leetify"] img:visible').count() === 1 && await p.evaluate(() => [...document.querySelectorAll(".ltlogo img")].every(i => i.naturalWidth > 200)));
+  ok("asked once", asked.filter(x => x === A).length === 1, asked); ok("not kept in the browser's storage", await p.evaluate(() => !/leetify|1\.96/i.test(JSON.stringify(localStorage))));
+  await p.screenshot({path: "/tmp/lt-desktop.png", fullPage: true});
+  await p.emulateMedia({colorScheme: "dark"}); ok("the other logo in dark mode", await card(p).locator(".ond").isVisible() && !await card(p).locator(".onl").isVisible()); await card(p).screenshot({path: "/tmp/lt-dark.png"}); await p.emulateMedia({colorScheme: "light"}); await card(p).screenshot({path: "/tmp/lt-light.png"});
+  await prof(p, "fc:" + B); ok("not on Leetify: says so", asked.includes(B) && /No Leetify stats/.test(await card(p).innerText()) && !await card(p).locator("a").count()); await prof(p, "fc:" + C); ok("Leetify down: says so, the rest is there", asked.includes(C) && /can't be reached/.test(await card(p).innerText()) && await p.locator("#profile .pcard").count() > 2);
+  hold = new Promise(go => free = go); await p.goto("about:blank"); await p.goto(BASE + "#player=" + encodeURIComponent("fc:" + D)); await card(p).waitFor(); ok("while it loads: the card is there", /Loading the player's Leetify/.test(await card(p).innerText())); free(); await p.waitForFunction(() => /No Leetify stats/.test(document.querySelector(".ltcard").innerText));
+  const n = asked.length; await prof(p, "ZywOo"); ok("established pros: not asked for", asked.length === n && !await card(p).count(), asked);
+  const m = await open({width: 390, height: 844}); await prof(m, "fc:" + A); ok("phone: no sideways scroll", await card(m).count() === 1 && await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await card(m).screenshot({path: "/tmp/lt-phone.png"});
+  ok("no script errors", !errs.length, errs); await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
+})();
