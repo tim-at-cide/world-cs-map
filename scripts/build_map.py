@@ -44,7 +44,7 @@ from pathlib import Path
 import pycountry
 
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, OPP_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 from faceit_season import elo_is_old, listed, season_no, season_start
@@ -876,6 +876,7 @@ def main() -> None:
                 ranked.setdefault(pid, (fnick, fcc, elo, lvl))
 
     rows, seen_pid, seen_page = [], set(), set()
+    opponents = {}   # FACEIT id -> the stats against strong opponents (pack_opponents)
 
     def sane_kd(v):
         # FACEIT's all-time K/D is an average of each match's K/D, so one broken match can
@@ -916,7 +917,11 @@ def main() -> None:
         rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how]
                     + [pack_form(F["form"].get(pid)) if F and pid and cat != "pool" else []])
         rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid and cat != "pool" else [],
-                     1 if old_elo(pid) else 0]   # 25 flags (filled later), 26 detail, 27 last season's Elo
+                     1 if old_elo(pid) else 0, []]   # 25 flags (filled later), 26 detail, 27 last season's Elo, 28 opponents
+        vs = pack_opponents(F["detail"].get(pid), fc_start) if F and pid and cat != "pool" else []
+        if vs:
+            opponents[pid] = vs
+            rows[-1][28] = [vs[0][2], vs[0][1]]
         if pid:
             seen_pid.add(pid)
         if page:
@@ -1001,9 +1006,13 @@ def main() -> None:
         # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
         # enemies flashed per round, flashes that blinded %, sniper share of kills %, role guess]
-        # or [], 27 1 = the Elo is from an earlier season: the player isn't ranked in this one yet
+        # or [], 27 1 = the Elo is from an earlier season: the player isn't ranked in this one yet,
+        # 28 [the opponents' average Elo, over how many matches this season] or [] (under 10 such matches)
         "rows": rows,
     }
+    # the same stats against strong opponents only, loaded after the list itself
+    (ROOT / "map" / "opponents.json").write_text(json.dumps({"keys": OPP_KEYS, "rows": {r[9]: opponents[r[9]] for r in rows if r[9] in opponents}},
+                                                           separators=(",", ":")), encoding="utf-8")
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     cats = Counter(r[3] for r in rows)
     print(f"Talent radar (Up and coming): {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")

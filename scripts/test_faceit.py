@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import elo_change
+from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -37,7 +37,7 @@ with gzip.open(F.LP_DIR / "player.json.gz", "wt") as fh:
 PRO = "00000000-0000-0000-0000-000000000999"
 node = ["Pro", "se"] + [""] * 12 + ["Pro"] + [""] * 8
 F.MAP_DATA.write_text(json.dumps({"nodes": [node]}))
-F.REGION_TOP, F.DETAIL_TOP, F.DETAIL_N = "EU:60", 10, 25
+F.REGION_TOP, F.DETAIL_TOP, F.DETAIL_N, F.OPP_CHECK = "EU:60", 10, 25, 8
 T = [f"t{i:02d}" for i in range(40)]            # t00 has the highest Elo; every tenth one has stopped playing
 IDLE = {p for p in T if int(p[1:]) % 10 == 9}
 DAY = 86400
@@ -49,6 +49,9 @@ class Api:
         self.calls, self.budget, self.bump, self.errors, self.asked = 0, budget, bump, {}, collections.Counter()
         self.played, self.matches = played, []
 
+    def ratings(self, n, i):      # (own team's, the opponents')
+        return 2950 - 10 * n, 3150 if i % 2 == 0 else 2650
+
     def get(self, path, params=None):
         if self.budget is not None and self.calls >= self.budget:
             raise F.BudgetSpent()
@@ -58,10 +61,17 @@ class Api:
             self.asked["ranking"] += 1
             rows = [PRO] + T if params["offset"] == 0 else []
             return {"items": [{"player_id": p, "position": i + 1, "nickname": p, "country": "se", "faceit_elo": 3000 - 10 * i + self.bump, "game_skill_level": 10} for i, p in enumerate(rows)]}
+        if a[0] == "matches" and len(a) == 2:      # the match itself: each team's rating
+            self.asked["rating"] += 1
+            pid, i = a[1].split(":")
+            own, them = self.ratings(int(pid[1:]), int(i))
+            return {"teams": {"faction1": {"roster": [{"player_id": "x"}], "stats": {"rating": them}}, "faction2": {"roster": [{"player_id": pid}], "stats": {"rating": own}}}}
         if a[0] == "matches":
             self.asked["match"] += 1
             self.matches.append(a[1])
-            return {"rounds": [{"round_stats": {"Rounds": "20"}, "teams": [{"players": [{"player_id": a[1].split(":")[0], "player_stats": {"Kills": "20", "Entry Count": "4", "Entry Wins": "2"}}]}]}]}
+            strong = int(a[1].split(":")[1]) % 2 == 0     # every other match is against a strong team, and lost
+            st = {"Kills": "10" if strong else "20", "Deaths": "20", "ADR": "60.0" if strong else "100.0", "Result": "0" if strong else "1", "Double Kills": "2", "Triple Kills": "1", "Entry Count": "4", "Entry Wins": "2"}
+            return {"rounds": [{"round_stats": {"Rounds": "20"}, "teams": [{"players": [{"player_id": a[1].split(":")[0], "player_stats": st}]}]}]}
         pid = a[1]
         if a[2:] == ["games", "cs2", "stats"]:
             self.asked["form"] += 1
@@ -100,11 +110,18 @@ ok("stops at its budget and keeps its progress", "budget" in s["stopped"] and 20
 before = set(form)
 a, s, form, det, life = run()
 ok("the next night goes on where it stopped", a.asked["form"] == 40 - len(before) and not s["stopped"], a.asked)
+ok("a team's rating is taken for its Elo when it's near the players'", s["opponents"]["ok"] is True, s["opponents"])
+ok("the opponents' Elo, once a match", a.asked["rating"] == a.asked["match"], a.asked)
 ok("every talent has been looked at", set(form) == set(T), set(T) - set(form))
 ok("recent form only for those who play", {p for p in T if form[p]["n"]} == set(T) - IDLE, "")
 ok("their last match is known without asking again", all(life[p]["last"] for p in T) and not a.asked["history talent"], a.asked)
 ok("no one from the pro pool among the talents", PRO not in form)
 ok("match details for the best recent form", set(det) == set([p for p in T if p not in IDLE][:10]) and all(d["maps"] == 25 and d["rounds"] == 500 and d["op"] == 20 and d["opw"] == 50 for d in det.values()), sorted(det))
+vs = [dict(zip(OPP_KEYS, r)) for r in pack_opponents(det["t00"], S.season_start({}, date.today()))]
+ok("stats split by the opponents' Elo", [v["from"] for v in vs] == [2600, 3100] and vs[0]["n"] == 25 and vs[1]["n"] == 13 and vs[1]["opp"] == 3150, vs)
+ok("only the strong ones: their own figures", (vs[1]["wr"], vs[1]["adr"], vs[1]["kd"], vs[1]["kr"], vs[1]["mk"], vs[1]["opw"], vs[1]["adrl"]) == (0, 60, .5, .5, 15, 50, 60), vs[1])
+ok("everyone: all of them together", (vs[0]["wr"], vs[0]["adr"], vs[0]["adrl"], vs[0]["opp"]) == (48, 79.2, 60, 2910), vs[0])
+ok("nothing from another season", pack_opponents(det["t00"], ago(-1)) == [])
 ok("no match fetched twice", len(set(a.matches)) == len(a.matches) == 250, len(a.matches))
 ok("lifetime stats for every talent", all(life[p].get("m") == 900 for p in T))
 
@@ -127,11 +144,39 @@ a, s, form, det, life = run(played=30)
 ok("old matches fall away", all(25 <= d["maps"] < 35 for d in det.values()) and a.asked["match"] == 250, ([d["maps"] for d in det.values()], a.asked))
 ok("a month later: everything", a.asked["lifetime talent"] == 40 and a.asked["form"] == 40, a.asked)
 
+# figures from before the opponents' Elo was kept are redone, and nothing is counted twice
+d = F.load("detail", {})
+for c in d["t00"]["c"]:
+    c.pop("b"); c.pop("from"); c["s"] = c["s"][:14]
+F.save("detail", d)
+was = d["t00"]["maps"]
+a, s, form, det, life = run(played=30)
+ids = [i for c in det["t00"]["c"] for i in c["ids"]]
+ok("older sums are redone with the opponents' Elo", all("b" in c for c in det["t00"]["c"]) and len(ids) == len(set(ids)) == det["t00"]["maps"] == 25, (was, det["t00"]["maps"]))
+ok("and only those", a.asked["match"] == 25 and not a.asked["form"], a.asked)
+
+
+class NotElo(Api):
+    def ratings(self, n, i):
+        return 10, 10
+
+
+# a rating that isn't an Elo: nothing is split, everything else goes on
+F.save("detail", {})
+was, Api = Api, NotElo
+a, s, form, det, life = run(played=30)
+Api = was
+ok("a rating that isn't an Elo isn't used", s["opponents"]["ok"] is False and not any("b" in c for d in det.values() for c in d["c"]) and all(d["maps"] == 25 for d in det.values()), s["opponents"])
+ok("and costs next to nothing", a.asked["rating"] <= 40, a.asked)
+a, s, form, det, life = run(played=30)
+ok("once it is, it fills in", s["opponents"]["ok"] and all("b" in c for d in det.values() for c in d["c"]) and all(d["maps"] == 25 for d in det.values()), s["opponents"])
+ok("close to an Elo is an Elo", F.ratings_are_elo([(2900, 3000)] * 30) and not F.ratings_are_elo([(1500, 3000)] * 30) and not F.ratings_are_elo([(2900, 3000)] * 10 + [(None, 3000)] * 20))
+
 # everyone gets ten matches before anyone gets twenty; figures from before this way of counting are replaced
 F.save("detail", {"t00": {"maps": 10, "rounds": 200, "op": 1, "t": F.TODAY}})
-a, s, form, det, life = run(budget=100)
+a, s, form, det, life = run(budget=200)
 ok("ten each first", sorted(d["maps"] for d in det.values()) == [10] * 10, [d["maps"] for d in det.values()])
-a, s, form, det, life = run(budget=55)
+a, s, form, det, life = run(budget=110)
 ok("then the next ten, and stops in the middle", sorted(d["maps"] for d in det.values()) == [10] * 5 + [20] * 5, [d["maps"] for d in det.values()])
 
 # someone new comes before those who have had figures

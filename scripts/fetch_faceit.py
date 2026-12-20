@@ -20,7 +20,9 @@ What it collects
             the figures are kept; dropped after 60 days without a refresh
   detail    for the top DETAIL_TOP of them by typical ADR: opening duels, clutches,
             utility and AWP share from about their last DETAIL_N matches, one call per match.
-            A match is fetched once: sums of ten are kept, and only new matches are added
+            A match is fetched once: sums of ten are kept, and only new matches are added.
+            For this season's matches also the opposing team's Elo (one more call a match),
+            with the sums split by it, so the stats can be shown against strong teams only
 
 Modes
   sample  one call of each kind; prints the field names and what the parser reads,
@@ -334,6 +336,7 @@ def parse_form(o: dict | None) -> dict:
         "cv": round(sum(cvs) / len(cvs), 3) if len(cvs) == 4 else None,
         "first": ms[-1]["d"], "last": ms[0]["d"], "t": TODAY,
         "ids": [m["id"] for m in ms if m["id"]][:DETAIL_N],      # for the detail step; not shown
+        "idd": [m["d"] for m in ms if m["id"]][:DETAIL_N],       # and the day of each
     }
 
 
@@ -341,9 +344,15 @@ DETAIL_SUMS = ("Kills", "Entry Count", "Entry Wins", "1v1Count", "1v1Wins", "1v2
                "Utility Damage", "Enemies Flashed", "Flash Count", "Flash Successes", "Sniper Kills")
 
 
+# after those, from the same answer (20 Dec 2026): maps won, deaths, rounds with 2+ kills, damage, and
+# rounds and damage in lost maps. Only used split by the opponents' Elo: the form step has them for all matches
+EXTRA_SUMS = ("won", "deaths", "multi", "damage", "lost_rounds", "lost_damage")
+MULTI = ("Double Kills", "Triple Kills", "Quadro Kills", "Penta Kills")
+
+
 def match_sums(m: dict | None, pids) -> dict:
     """What the wanted players did in one match (/matches/{id}/stats, fields confirmed
-    18 Dec 2026): {player: [maps, rounds, *DETAIL_SUMS]}. The match itself isn't kept."""
+    18 Dec 2026): {player: [maps, rounds, *DETAIL_SUMS, *EXTRA_SUMS]}. The match itself isn't kept."""
     out = {}
     for rd in (m or {}).get("rounds") or []:
         for tm in rd.get("teams") or []:
@@ -351,8 +360,50 @@ def match_sums(m: dict | None, pids) -> dict:
                 if pl.get("player_id") not in pids:
                     continue
                 st = pl.get("player_stats") or {}
-                row = [1, num((rd.get("round_stats") or {}).get("Rounds")) or 0] + [num(st.get(k)) or 0 for k in DETAIL_SUMS]
+                n = num((rd.get("round_stats") or {}).get("Rounds")) or 0
+                res = st.get("Result") if st.get("Result") is not None else (tm.get("team_stats") or {}).get("Team Win")
+                won, dmg = int(str(res) == "1"), round((num(st.get("ADR")) or 0) * n)
+                row = [1, n] + [num(st.get(k)) or 0 for k in DETAIL_SUMS] + [
+                    won, num(st.get("Deaths")) or 0, sum(num(st.get(k)) or 0 for k in MULTI), dmg, 0 if won else n, 0 if won else dmg]
                 out[pl["player_id"]] = add_up([out.get(pl["player_id"]), row])
+    return out
+
+
+# The strength of the opponents (20 Dec 2026, Tim: "add opponent elo and ADR vs. strong opponents", "choose only
+# against above x elo and that adjusts the stats"). /matches/{id} has a "rating" for each team. FACEIT's
+# documentation doesn't say what it is, so ratings_are_elo() compares it with what's known before any is used.
+OPP_STEP = 100                # the sums are split by the opponents' average Elo, in steps of this
+OPP_SEEN = (500, 8000)        # a team rating outside this isn't an Elo
+OPP_CHECK = 20                # fewer matches than this can't tell whether it's an Elo
+
+
+def match_ratings(m: dict | None, pids) -> dict:
+    """{wanted player: (own team's rating, the opponents')} from /matches/{id}; None when there isn't one."""
+    teams = [t for t in ((m or {}).get("teams") or {}).values() if isinstance(t, dict)]
+    if len(teams) != 2:
+        return {}
+    rate = []
+    for t in teams:
+        v = num((t.get("stats") or {}).get("rating"))
+        rate.append(v if v is not None and OPP_SEEN[0] <= v <= OPP_SEEN[1] else None)
+    return {pl["player_id"]: (rate[i], rate[1 - i]) for i, t in enumerate(teams) for pl in t.get("roster") or []
+            if isinstance(pl, dict) and pl.get("player_id") in pids}
+
+
+def ratings_are_elo(pairs: list) -> bool:
+    """pairs: (own team's rating, the player's own Elo). Matchmaking puts players of about the same Elo
+    together, so an average Elo lies near the player's. Most matches must have a rating, too."""
+    have = sorted(r - e for r, e in pairs if r is not None and e)
+    return len(pairs) >= OPP_CHECK and len(have) >= 0.7 * len(pairs) and abs(have[len(have) // 2]) <= 700
+
+
+def split_by_opponent(rows: list) -> dict:
+    """[(opponents' Elo or None, sums of one match)] -> {Elo step: [*sums, opponents' Elo added up, matches]}"""
+    out = {}
+    for e, s in rows:
+        if e is not None and s:
+            k = str(int(e // OPP_STEP) * OPP_STEP)
+            out[k] = add_up([out.get(k), list(s) + [round(e) * s[0], s[0]]])
     return out
 
 
@@ -502,7 +553,7 @@ def run_full(client: Client) -> dict:
             return people[page]["fid"]
         return (links.get(key) or {}).get("pid")
 
-    stopped = ""
+    stopped, opp_check = "", None
     def down() -> int:
         """Answers that failed on FACEIT's side (not "there is no such thing")."""
         return sum(n for k, n in client.errors.items() if k not in (400, 404))
@@ -710,11 +761,11 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] > start and x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None and h[-1][0] > start else 0
 
-        def form_due(pid):   # also when the figures are from before 19 Dec 2026, with too few match ids
+        def form_due(pid):   # also when the figures are from before 20 Dec 2026, without the day of each match
             f = form.get(pid) or {}
             if f and not f.get("n"):                  # hadn't played for a while: look again now and then
                 return stale(f.get("t"), DETAILS_DAYS)
-            return stale(f.get("t")) or bool(f.get("n") and "last" not in f)
+            return stale(f.get("t")) or bool(f.get("n") and ("last" not in f or "idd" not in f))
 
         cands = []
         for pid, rk_elo in ranked.items():
@@ -755,15 +806,38 @@ def run_full(client: Client) -> dict:
         # added to what's kept, so the long window costs no more a week than a short one. Newest
         # first, ten at a time, and those with the fewest matches so far always go first, so
         # everyone has ten before anyone gets twenty. A match two of them played is one call.
+        # For this season's matches a second call gives the opponents' Elo; older ones were played on another
+        # scale. Sums from before 20 Dec 2026 don't have it ("b"): those with a match from this season are redone.
         top = sorted((p for p, f in form.items() if (f.get("n") or 0) >= 20 and (f.get("n30") or 0) >= 5 and f.get("ids")),
                      key=lambda p: -(form[p].get("adr") or 0))[:DETAIL_TOP]
-        want, got, todo = set(top), {}, []
+        want, got, rated, todo = set(top), {}, {}, []
+        this_season = {pid: {i for i, d in zip(form[pid]["ids"], form[pid].get("idd") or []) if d > start} for pid in top}
+
+        def rating(mid):
+            if mid not in rated:
+                rated[mid] = match_ratings(client.get(f"/matches/{mid}"), want)
+            return rated[mid]
+
+        opp = True
+
+        def counted(pid):
+            return [c for c in (detail.get(pid) or {}).get("c") or [] if not opp or "b" in c or not this_season[pid] & set(c["ids"])]
 
         def missing(pid):
             """(matches of the last DETAIL_N already counted, the ones that aren't, newest first)"""
             ids = form[pid]["ids"][:DETAIL_N]
-            have = {i for c in (detail.get(pid) or {}).get("c") or [] for i in c["ids"]}
+            have = {i for c in counted(pid) for i in c["ids"]}
             return sum(i in have for i in ids), [i for i in ids if i not in have]
+
+        # is a team's rating really its Elo? One match each of the first 40, every night there's something to fetch
+        if any(missing(pid)[1] for pid in top):
+            pairs = []
+            for pid in [p for p in top if this_season[p] and ranked.get(p)][:40]:
+                mid = next(i for i in form[pid]["ids"] if i in this_season[pid])
+                pairs.append((rating(mid).get(pid, (None, None))[0], ranked[pid]))
+            opp, off = ratings_are_elo(pairs), sorted(r - e for r, e in pairs if r is not None)
+            opp_check = {"ok": opp, "matches": len(pairs), "with_rating": len(off), "middle_difference": off[len(off) // 2] if off else None}
+            print(f"  Is a team's rating its Elo? {opp_check}", flush=True)
 
         for rank, pid in enumerate(top):
             have, new = missing(pid)
@@ -776,9 +850,13 @@ def run_full(client: Client) -> dict:
             for mid in new:
                 if mid not in got:
                     got[mid] = match_sums(client.get(f"/matches/{mid}/stats"), want)
-            last = set(form[pid]["ids"][:DETAIL_N])
-            chunks = [c for c in (detail.get(pid) or {}).get("c") or [] if last & set(c["ids"])]
-            detail[pid] = sum_detail(chunks + [{"ids": new, "s": add_up([got[m].get(pid) for m in new])}])
+            last, now = set(form[pid]["ids"][:DETAIL_N]), set(new)
+            chunks = [c for c in (detail.get(pid) or {}).get("c") or [] if last & set(c["ids"]) and not now & set(c["ids"])]
+            add = {"ids": new, "s": add_up([got[m].get(pid) for m in new])}
+            if opp:
+                add["b"] = split_by_opponent([(rating(m).get(pid, (None, None))[1], got[m].get(pid)) for m in new if m in this_season[pid]])
+                add["from"] = start
+            detail[pid] = sum_detail(chunks + [add])
             done["talent details"] += 1
             have, new = missing(pid)
             if new:
@@ -787,6 +865,7 @@ def run_full(client: Client) -> dict:
                 flush()
                 print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)
         got.clear()
+        rated.clear()
         for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff or p in map_pids]:
             del detail[pid]
         flush()
@@ -849,6 +928,7 @@ def run_full(client: Client) -> dict:
             how[links[k].get("how") or "lookup"] += 1
     left = sum(1 for k, *_ in mp if not resolved(k) and stale((links.get(k) or {}).get("t")))
     summary = {
+        "opponents": opp_check,
         "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "calls": client.calls, "stopped": stopped, "errors": dict(client.errors),
         "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
@@ -923,6 +1003,12 @@ def run_sample(client: Client) -> None:
         print(f"  match: fields {sorted(m.keys())}")
         print(f"  match team: fields {sorted(fac.keys())}; stats {sorted((fac.get('stats') or {}).keys()) if isinstance(fac.get('stats'), dict) else type(fac.get('stats')).__name__}")
         print(f"  match player: fields {sorted(roster.keys()) if isinstance(roster, dict) else type(roster).__name__}")
+        # is the rating the team's average Elo? Against what its players have now, rounded, for both teams
+        for i, t in enumerate(list((m.get("teams") or {}).values())[:2]):
+            now = [parse_player(client.get(f"/players/{pl.get('player_id')}")) for pl in (t.get("roster") or [])[:5]]
+            now = [x["elo"] for x in now if x and x["elo"]]
+            v = num((t.get("stats") or {}).get("rating"))
+            print(f"  team {i + 1}: rating {v}, its players' average Elo today {round(sum(now) / len(now), -1) if now else None} ({len(now)} players)")
     rounds = r.get("rounds") or []
     print(f"  match_stats_one: fields {sorted(r.keys()) if isinstance(r, dict) else type(r).__name__}; {len(rounds)} map(s)")
     if rounds:
@@ -944,7 +1030,7 @@ def main() -> None:
     if not key:
         sys.exit("FACEIT_API_KEY is not set. Add it as a repository secret (Settings > Secrets and variables > Actions).")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    client = Client(key, 20 if mode == "sample" else MAX_REQUESTS)
+    client = Client(key, 40 if mode == "sample" else MAX_REQUESTS)
     print(f"FACEIT {mode} run: up to {client.max_requests} calls, {REQUEST_DELAY}s apart", flush=True)
     if mode == "sample":
         run_sample(client)
