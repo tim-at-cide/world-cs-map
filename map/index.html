@@ -143,7 +143,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .fcell{white-space:nowrap}
 @media (max-width:700px){.fcell{white-space:normal}.fcell .fband{display:block;margin:5px 0 0}}
 .gemcard .facts{margin-top:10px}
-.pcard .ltby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}@media(min-width:700px){.ltcard .facts{grid-template-columns:repeat(3,1fr)}}.ltlogo img{display:block}.ltlogo .ond{display:none}:root[data-theme=dark] .ltlogo .ond{display:block}:root[data-theme=dark] .ltlogo .onl{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ltlogo .ond{display:block}:root:not([data-theme=light]) .ltlogo .onl{display:none}}
+.pcard .ltby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}.ltmore{margin-top:16px}.ltmore summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:6px 0}.ltmore h4{margin:14px 0 8px}.ltm10{width:100%;border-collapse:collapse;font-size:14.5px}.ltm10 th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mut);padding:4px 8px 4px 0}.ltm10 td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.ltm10 td small{display:block;color:var(--mut);font-size:12.5px}.ltm10 .n{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}.ltlogo img{display:block}.ltlogo .ond{display:none}:root[data-theme=dark] .ltlogo .ond{display:block}:root[data-theme=dark] .ltlogo .onl{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ltlogo .ond{display:block}:root:not([data-theme=light]) .ltlogo .onl{display:none}}
 .more2{margin:10px 0 0}
 .pfilters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .pfilters input[type=search]{width:18em}
@@ -2798,6 +2798,13 @@ function loadLeetifyOn() {
     .then(a => { LTON.s = new Set(Array.isArray(a) ? a : []); if (document.body.dataset.view === "upcoming") renderRadar(); });
 }
 const ltTag = r => LTON.s.has(r.pid) ? `<span class="gch ltm" title="Has Leetify stats: open the profile to see them">Leetify</span>` : "";
+// field in the API, Leetify's own name for it, and how Leetify writes it (checked against their public profiles 20 Dec 2026)
+const LTG = [["Aim", [["accuracy_head", "Headshot Accuracy", "pct"], ["accuracy_enemy_spotted", "Accuracy (Enemy Spotted)", "pct"], ["spray_accuracy", "Spray Accuracy", "pct"], ["counter_strafing_good_shots_ratio", "Proper Counter-Strafing", "pct"], ["preaim", "Crosshair Placement", "deg"], ["reaction_time_ms", "Time to Damage", "ms"]]],
+  // the opening ones aren't on the public profiles: names as in the API
+  ["Opening duels and trades", [["t_opening_duel_success_percentage", "T Opening Duel Success", "pct"], ["ct_opening_duel_success_percentage", "CT Opening Duel Success", "pct"], ["t_opening_aggression_success_rate", "T Opening Aggression Success", "pct"], ["ct_opening_aggression_success_rate", "CT Opening Aggression Success", "pct"],
+    ["trade_kills_success_percentage", "Trade Kill Success", "pct"], ["traded_deaths_success_percentage", "Traded Deaths Success", "pct"], ["trade_kill_opportunities_per_round", "Trade Kill Opportunities per Round", "two"]]],
+  ["Utility", [["flashbang_thrown", "Flashbangs Thrown", "two"], ["flashbang_leading_to_kill", "Flashbangs Leading to Kills", "pct"], ["flashbang_hit_foe_per_flashbang", "Enemies Flashed per Flashbang", "two"], ["flashbang_hit_friend_per_flashbang", "Friends Flashed per Flashbang", "two"], ["flashbang_hit_foe_avg_duration", "Flash Blind Duration per Flashed Enemy", "sec"],
+    ["he_foes_damage_avg", "Damage to Enemies per HE", "two"], ["he_friends_damage_avg", "Damage to Teammates per HE", "two"], ["utility_on_death_avg", "Unused Utility on Death", "usd"]]]];
 function leetifyCard(pid) {
   if (!pid) return "";
   const c = LT.get(pid);
@@ -2806,8 +2813,16 @@ function leetifyCard(pid) {
     fetch(LTURL + encodeURIComponent(pid)).then(r => r.ok ? r.json() : null).then(d => { e.v = d && d.leetify; e.st = d ? "ok" : "err"; }).catch(() => { e.st = "err"; }).then(() => { if (document.body.dataset.view === "profile" && ltPid() === pid) renderProfile(); });
   }
   const {v, st} = LT.get(pid); if (!v) return `<section class="pcard ltcard"><h3>Leetify</h3><p class="meta" role="status">${st === "load" ? LTON.s.has(pid) ? "On Leetify. Loading the stats…" : "Loading the player's Leetify stats…" : st === "err" ? "Leetify can't be reached right now." : "No Leetify stats for this player."}</p></section>`;
-  const cells = [[v.rating, "Leetify Rating", x => `${x > 0 ? "+" : ""}${x.toFixed(2)}`], [v.aim, "Aim", Math.round], [v.utility, "Utility", Math.round]].filter(([x]) => x != null);
-  return `<section class="pcard ltcard"><h3>Leetify</h3><div class="facts">${cells.map(([x, l, f]) => `<div><b>${f(x)}</b><span>${l}</span></div>`).join("")}</div>
+  const facts = L => { const c = L.filter(([x]) => x != null); return c.length ? `<div class="facts">${c.map(([x, l, f]) => `<div><b>${esc(f(x))}</b><span>${esc(l)}</span></div>`).join("")}</div>` : ""; };
+  const r = v.r || {}, st2 = v.s || {}, sg = x => `${x > 0 ? "+" : ""}${x.toFixed(2)}`, sg100 = x => sg(x * 100), pct = x => Math.round(x) + "%", two = x => x.toFixed(2);
+  const F = {pct, two, deg: x => two(x) + "°", ms: x => Math.round(x) + "ms", sec: x => x.toFixed(1) + "sec", usd: x => Math.round(x) + "$"};
+  const more = LTG.map(([h, L]) => { const f = facts(L.map(([k, l, t]) => [st2[k], l, F[t]])); return f && `<h4>${h}</h4>${f}`; }).join("");
+  const ms = (v.recent || []).filter(m => m.rating != null), mp = m => { const n = m.map.replace(/^[a-z]+_/, "").replace(/(\D)(\d)$/, "$1 $2"); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const recent = ms.length ? `<h4>Latest matches</h4><table class="ltm10"><thead><tr><th>Date</th><th>Map</th><th>Result</th><th class="n">Leetify Rating</th></tr></thead><tbody>${ms.map(m =>
+    `<tr><td>${esc(m.at ? day(m.at) : "")}</td><td>${esc(mp(m))}<small>${esc({faceit: "FACEIT", matchmaking: "Matchmaking"}[m.from] || m.from.replace(/_/g, " "))}</small></td><td>${esc({win: "Won", loss: "Lost", tie: "Tied"}[m.outcome] || m.outcome)}${m.score ? ` ${esc(m.score.join("–"))}` : ""}</td><td class="n">${sg100(m.rating)}</td></tr>`).join("")}</tbody></table>` : "";
+  return `<section class="pcard ltcard"><h3>Leetify</h3>${facts([[v.rating, "Leetify Rating", sg], [r.t_leetify, "T Rating", sg100], [r.ct_leetify, "CT Rating", sg100], [v.aim, "Aim", Math.round], [v.utility, "Utility", Math.round], [r.positioning, "Positioning", Math.round],
+      [r.opening, "Opening", sg100], [r.clutch, "Clutch", sg100], [v.winrate, "Win Rate", x => pct(x * 100)], [v.premier, "Premier", fmtN]])}
+    ${more || recent ? `<details class="ltmore"${pfAll.lt ? " open" : ""}><summary>All Leetify stats and latest matches</summary>${more}${recent}</details>` : ""}
     <p class="small ltby"><a class="ltlogo" href="https://leetify.com/" target="_blank" rel="noopener" aria-label="Data Provided by Leetify"><img class="onl" src="leetify-on-light.png" alt="" width="125" height="52"><img class="ond" src="leetify-on-dark.png" alt="" width="122" height="52"></a><a href="https://leetify.com/app/profile/${encodeURIComponent(v.steam)}" target="_blank" rel="noopener"><b>View on Leetify</b></a><span>The numbers can differ from those on Leetify's own page.</span></p></section>`;
 }
 // the open profile's FACEIT account, for the players whose FACEIT numbers are shown
@@ -2885,7 +2900,7 @@ function radarProfile(k, sn, r, backB) {
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${sn.nick} · Playerpool`;
 }
-$("#profile").addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ask")) pfAll.ask = ev.target.open; }, true);
+$("#profile").addEventListener("toggle", ev => { const c = ev.target.classList; if (c && c.contains("ask")) pfAll.ask = ev.target.open; if (c && c.contains("ltmore")) pfAll.lt = ev.target.open; }, true);
 $("#profile").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pfback) { if (history.state && history.state.pp) history.back(); else setView(lastView === "profile" ? "map" : lastView); }

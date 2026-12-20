@@ -6,7 +6,7 @@ let bad = 0; const ok = (n, c, i = "") => { if (!c) bad++; console.log((c ? "ok 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, steam = n => "7656119" + String(n).padStart(10, "0");
 const rows = JSON.parse(fs.readFileSync(R + "map/radar.json")).rows; ok("the player id is where the function looks for it", rows.filter(a => /^[0-9a-f-]{36}$/.test(a[9])).length > 5000);
 function setup(keys = {LEETIFY_API_KEY: "L", FACEIT_API_KEY: "F"}) {
-  const s = {t: 1e12, log: [], lt: n => [200, {privacy_mode: "public", ranks: {leetify: 1.96, premier: 25000}, rating: {aim: 88.6, positioning: 60.5, utility: 70.2}, recent_matches: [1], steam64_id: n}], on: 80};
+  const s = {t: 1e12, log: [], lt: n => [200, {privacy_mode: "public", ranks: {leetify: 1.96, premier: 25000}, rating: {aim: 88.6, positioning: 60.5, utility: 70.2, clutch: 0.12}, stats: {preaim: 7.97, reaction_time_ms: 497.2, made_up: 1, spray_accuracy: "x"}, winrate: 0.47, recent_matches: Array(30).fill({id: "secret", finished_at: "2026-12-17T10:00:00Z", map_name: "de_ancient", data_source: "faceit", outcome: "loss", score: [5, 13], leetify_rating: -0.0587}), recent_teammates: [{steam64_id: "7"}], steam64_id: n}], on: 80};
   const j = (st, b) => new Response(JSON.stringify(b), {status: st});
   const f = async (u, o = {}) => { s.log.push(u);
     if (u.endsWith("radar.json")) return j(200, {rows: Array.from({length: s.on}, (_, i) => { const a = []; a[9] = id(i); return a; })});
@@ -16,7 +16,7 @@ function setup(keys = {LEETIFY_API_KEY: "L", FACEIT_API_KEY: "F"}) {
   s.asked = () => s.log.filter(u => u.includes("leetify.com")).length; return s;
 }
 let s = setup(), a = await s.get(id(1));
-ok("numbers as Leetify gives them, and nothing else", JSON.stringify(a.b) === JSON.stringify({leetify: {rating: 1.96, aim: 88.6, utility: 70.2, steam: steam(1)}}), a);
+ok("numbers as Leetify gives them, and nothing else", JSON.stringify({...a.b.leetify, recent: a.b.leetify.recent.slice(0, 1)}) === JSON.stringify({rating: 1.96, aim: 88.6, utility: 70.2, steam: steam(1), r: {positioning: 60.5, clutch: 0.12}, s: {preaim: 7.97, reaction_time_ms: 497.2}, winrate: 0.47, matches: null, premier: 25000, recent: [{at: "2026-12-17", map: "de_ancient", from: "faceit", outcome: "loss", score: [5, 13], rating: -0.0587}]}) && a.b.leetify.recent.length === 10, a);
 ok("only the site may read it", a.o === "https://tim-at-cide.github.io", a);
 await s.get(id(1)); ok("asked once, then kept", s.asked() === 1);
 s.t += 4 * 36e5; a = await s.get(id(1)); ok("the browser keeps it only for what is left of the 8 hours", a.cc === "private, max-age=" + 3.5 * 3600 && s.asked() === 1, a);
