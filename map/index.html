@@ -143,6 +143,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .fcell{white-space:nowrap}
 @media (max-width:700px){.fcell{white-space:normal}.fcell .fband{display:block;margin:5px 0 0}}
 .gemcard .facts{margin-top:10px}
+.pcard .ltby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}@media(min-width:700px){.ltcard .facts{grid-template-columns:repeat(3,1fr)}}.ltlogo img{display:block}.ltlogo .ond{display:none}:root[data-theme=dark] .ltlogo .ond{display:block}:root[data-theme=dark] .ltlogo .onl{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ltlogo .ond{display:block}:root:not([data-theme=light]) .ltlogo .onl{display:none}}
 .more2{margin:10px 0 0}
 .pfilters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .pfilters input[type=search]{width:18em}
@@ -951,12 +952,12 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve</a> and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a></p><p><a href="privacy.html">Privacy</a></p>
   <details class="about"><summary>About the data</summary>
     <div class="cols">
-    <p><b>Playerpool</b> is a free fan project, not affiliated with or endorsed by FACEIT, Valve or Liquipedia. <span id="upd"></span> Players can <a href="privacy.html#removal">ask to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
+    <p><b>Playerpool</b> is a free fan project, not affiliated with or endorsed by FACEIT, Leetify, Valve or Liquipedia. <span id="upd"></span> Players can <a href="privacy.html#removal">ask to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
     <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
     <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, everyone on the current roster of a team those players have played for (academies included), and active free agents who left one of those teams in the last 12 months. Team ranks, ranked matches and team results come from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
     <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
     <p><b>Team results.</b> Valve lists every ranked match with the five players who played it. For each player, the site counts how the team did with them in the lineup: share of matches won, the record against teams in Valve's global top 30 at the time, and where the team ranked before and after their time there. These are team results, so they also depend on the other four players. Individual stats (rating, ADR, opening duels) aren't in any free data that covers all teams.</p>
-    <p><b>FACEIT and up-and-coming players.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
+    <p><b>FACEIT and up-and-coming players.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. For those who use <a href="https://leetify.com/">Leetify</a>, their profile here also shows a few numbers fetched from Leetify when it's opened. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
     </div>
   </details>
 </footer>
@@ -2786,6 +2787,23 @@ function faceitCard(fc, r) {
   return `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small" style="margin-top:12px">${nick ? `<a href="${fcUrl(nick)}" target="_blank" rel="noopener">${esc(nick)} on FACEIT ↗</a> · ` : ""}${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
 }
+// Leetify: asked for live when a profile opens, kept only in this tab (their rules: at most 8 hours, no copies, numbers and
+// names as they have them, their logo and a link). The card is there from the start and says whether the player has stats.
+const LTURL = "https://izgxecebxoflmlitnmgh.supabase.co/functions/v1/leetify?p=", LT = new Map();
+function leetifyCard(pid) {
+  if (!pid) return "";
+  const c = LT.get(pid);
+  if (!c || Date.now() - c.at > 15e5) {   // 25 minutes: the function and the browser keep an answer for up to 7.5 hours, so this stays under 8
+    const e = {at: Date.now(), v: null, st: "load"}; LT.set(pid, e);
+    fetch(LTURL + encodeURIComponent(pid)).then(r => r.ok ? r.json() : null).then(d => { e.v = d && d.leetify; e.st = d ? "ok" : "err"; }).catch(() => { e.st = "err"; }).then(() => { if (document.body.dataset.view === "profile" && ltPid() === pid) renderProfile(); });
+  }
+  const {v, st} = LT.get(pid); if (!v) return `<section class="pcard ltcard"><h3>Leetify</h3><p class="meta" role="status">${st === "load" ? "Loading the player's Leetify stats…" : st === "err" ? "Leetify can't be reached right now." : "No Leetify stats for this player."}</p></section>`;
+  const cells = [[v.rating, "Leetify Rating", x => `${x > 0 ? "+" : ""}${x.toFixed(2)}`], [v.aim, "Aim", Math.round], [v.utility, "Utility", Math.round]].filter(([x]) => x != null);
+  return `<section class="pcard ltcard"><h3>Leetify</h3><div class="facts">${cells.map(([x, l, f]) => `<div><b>${f(x)}</b><span>${l}</span></div>`).join("")}</div>
+    <p class="small ltby"><a class="ltlogo" href="https://leetify.com/" target="_blank" rel="noopener" aria-label="Data Provided by Leetify"><img class="onl" src="leetify-on-light.png" alt="" width="125" height="52"><img class="ond" src="leetify-on-dark.png" alt="" width="122" height="52"></a><a href="https://leetify.com/app/profile/${encodeURIComponent(v.steam)}" target="_blank" rel="noopener"><b>View on Leetify</b></a><span>The numbers can differ from those on Leetify's own page.</span></p></section>`;
+}
+// the open profile's FACEIT account, for the players whose FACEIT numbers are shown
+const ltPid = () => { const n = KEY.get(profKey), r = n ? null : radarRow(profKey); return n ? upcoming(n) && n.fc[0] : r && r.pid; };
 // on a phone your side comes after the facts: this jumps there
 const sideJump = k => `<button type="button" class="btn jump" data-pfside="1">${inTeam() && !ACC.team.personal ? esc(ACC.team.name) : "Your notes"} ↓</button>`;
 const pfFoot = `<p class="small" style="margin-top:6px">Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
@@ -2822,7 +2840,7 @@ function drawProfile() {
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
-      ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>` : ""}
+      ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${leetifyCard(n.fc[0])}` : ""}
       ${askHTML(n)}
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${n.nick} · Playerpool`;
@@ -2854,6 +2872,7 @@ function radarProfile(k, sn, r, backB) {
       <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here${lp ? "; see Liquipedia for the career" : ""}.</p></section>
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
+      ${r ? leetifyCard(r.pid) : ""}
       ${r && (r.f || r.flags.length) ? formCard(r) : ""}
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${sn.nick} · Playerpool`;

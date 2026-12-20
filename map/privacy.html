@@ -25,7 +25,7 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 <main>
 <p><a href="./">← Playerpool</a></p>
 <h1>Privacy</h1>
-<p class="mut">Last updated 19 December 2026</p>
+<p class="mut">Last updated 20 December 2026</p>
 
 <p>Playerpool is a free, non-commercial fan project about professional Counter-Strike, run by Tim Fors Elington as a private person. It has no ads and no paid features. You can use it without an account; signing in is for saving your scouting to your account and sharing workspaces with others. Questions about this page: message <a href="https://x.com/tforselington">@tforselington on X</a>, or open an issue on <a href="https://github.com/tim-at-cide/world-cs-map/issues">GitHub</a> (issues there are public).</p>
 
@@ -36,6 +36,7 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
   <li><b>From <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a></b>: team ranks, lineups in ranked matches, and the region Valve places each country in.</li>
   <li><b>From the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a></b>: public FACEIT information for players whose account is linked on their Liquipedia profile or found by their Steam ID or nickname, and for the top of FACEIT's public rankings: FACEIT nickname, level, Elo, ranking position, lifetime matches, K/D, headshot and win percentages, and the date of the last match.</li>
   <li><b>Recent FACEIT match stats, for talents outside the pro pool</b>: figures summed up from a player's last 100 matches (matches played in the last 30 days, win percentage, ADR in typical, good, bad and lost matches and how it is trending, kills per death, kills and multi-kills per round, maps played). For up to 3,000 of them, also sums from about their last 50 matches: opening duels, clutches, utility damage, flashes and the share of kills with a sniper rifle. Single matches are not shown.</li>
+  <li><b>From the <a href="https://leetify.com/">Leetify</a> API</b>, for players outside the established pros who are registered on Leetify and haven't hidden their profile there: Leetify Rating, Aim and Utility, and a link to their Leetify profile.</li>
   <li><b>Worked out by Playerpool</b>, with estimates labelled as such:
     <ul>
       <li>links between players who shared a roster, a chemistry score, and the rank of the current or last team</li>
@@ -51,12 +52,15 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 <h2>FACEIT data</h2>
 <p>Playerpool is not affiliated with, endorsed by or a partner of FACEIT. FACEIT data is fetched about once a week. What is fetched is kept in a cache that is not public, carries over from one update to the next and is deleted after seven days without use. It also holds earlier Elo readings, to show who is climbing; those older than 400 days are deleted at each update. The recent match stats are kept there only as summed-up figures, and dropped after 60 days without an update. Only what the site shows, and the few fields it needs to show it, is published, as part of the site's files. FACEIT stats come from FACEIT matches, not professional matches.</p>
 
+<h2>Leetify data</h2>
+<p>Playerpool is not affiliated with, endorsed by or a partner of Leetify. Leetify data is fetched when someone opens a player's profile, using the Steam ID on the player's FACEIT account. It is kept for at most eight hours, in the server's memory and in the visitor's browser, and isn't saved in the site's files or its database. Hide your profile on Leetify, or ask to be left out below, and it is gone from here within eight hours of that taking effect.</p>
+
 <h2>AI assistants</h2>
 <p>Playerpool can be connected to AI assistants such as Claude, which can then look up players, teams, availability and transfer news. They get the same public information as the site shows about pros, without any FACEIT data and without anything from people's lists, notes or workspaces. The requests go through Supabase, which receives the assistant's IP address. If a player is taken off the site, they're gone from there too.</p>
 
 <h2 id="removal">Being left out, or getting something corrected</h2>
 <div class="box">
-<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT numbers come off Playerpool and your account leaves the Talents list, at the next data update (usually within a week). No reason needed.</p>
+<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT and Leetify numbers come off Playerpool and your account leaves the Talents list, at the next data update (usually within a week). No reason needed.</p>
 <p>One limit to know about: the site's files are in a public project on GitHub, which keeps earlier versions. After you're taken off, your numbers are gone from the site and from every new version, but they can still be found in old ones. If that matters to you, say so when you ask.</p>
 <p>Send a direct message to <a href="https://x.com/tforselington">@tforselington on X</a> with your nickname and, if you have one, your FACEIT nickname or Liquipedia page. If you don't mind it being public, you can also <a href="https://github.com/tim-at-cide/world-cs-map/issues/new">open an issue on GitHub</a>.</p>
 <p>A transfer fee or rumour that is wrong, or that you'd rather not have on your profile, comes off at the next update if you ask the same way. Tell us if a team or player has denied a figure, so the denial can be shown next to it.</p>
@@ -69,6 +73,7 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
   <li><b>Your own scouting list, notes and lineup are saved in your own browser</b> (local storage), and the site doesn't send them anywhere. They stay on that device and in that browser, unless you copy a link to share: a team link holds the team, and a scouting list link holds the players and your labels, plus your notes if you tick "with my notes". Anyone with the link can read what's in it. To remove them, clear the site data for this website in your browser.</li>
   <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
   <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
+  <li><b>Leetify numbers.</b> When you open the profile of a player who isn't an established pro, your browser asks Playerpool's server function at <a href="https://supabase.com/privacy">Supabase</a> for them, also when you aren't signed in. Supabase receives your IP address and which player it was. Leetify doesn't get your IP address from this.</li>
 </ul>
 
 <h2 id="accounts">If you sign in</h2>
