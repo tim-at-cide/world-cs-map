@@ -2790,6 +2790,14 @@ function faceitCard(fc, r) {
 // Leetify: asked for live when a profile opens, kept only in this tab (their rules: at most 8 hours, no copies, numbers and
 // names as they have them, their logo and a link). The card is there from the start and says whether the player has stats.
 const LTURL = "https://izgxecebxoflmlitnmgh.supabase.co/functions/v1/leetify?p=", LT = new Map();
+// who has stats there, for the mark in the Talents list: the database knows it for the 2,000 highest by Elo, for 7.5 hours at a time
+const LTON = {at: 0, s: new Set()};
+function loadLeetifyOn() {
+  if (Date.now() - LTON.at < 15e5) return; LTON.at = Date.now();
+  fetch("https://izgxecebxoflmlitnmgh.supabase.co/rest/v1/rpc/leetify_on", {headers: {apikey: "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-"}}).then(r => r.ok ? r.json() : []).catch(() => [])
+    .then(a => { LTON.s = new Set(Array.isArray(a) ? a : []); if (document.body.dataset.view === "upcoming") renderRadar(); });
+}
+const ltTag = r => LTON.s.has(r.pid) ? `<span class="gch ltm" title="Has Leetify stats: open the profile to see them">Leetify</span>` : "";
 function leetifyCard(pid) {
   if (!pid) return "";
   const c = LT.get(pid);
@@ -2797,7 +2805,7 @@ function leetifyCard(pid) {
     const e = {at: Date.now(), v: null, st: "load"}; LT.set(pid, e);
     fetch(LTURL + encodeURIComponent(pid)).then(r => r.ok ? r.json() : null).then(d => { e.v = d && d.leetify; e.st = d ? "ok" : "err"; }).catch(() => { e.st = "err"; }).then(() => { if (document.body.dataset.view === "profile" && ltPid() === pid) renderProfile(); });
   }
-  const {v, st} = LT.get(pid); if (!v) return `<section class="pcard ltcard"><h3>Leetify</h3><p class="meta" role="status">${st === "load" ? "Loading the player's Leetify stats…" : st === "err" ? "Leetify can't be reached right now." : "No Leetify stats for this player."}</p></section>`;
+  const {v, st} = LT.get(pid); if (!v) return `<section class="pcard ltcard"><h3>Leetify</h3><p class="meta" role="status">${st === "load" ? LTON.s.has(pid) ? "On Leetify. Loading the stats…" : "Loading the player's Leetify stats…" : st === "err" ? "Leetify can't be reached right now." : "No Leetify stats for this player."}</p></section>`;
   const cells = [[v.rating, "Leetify Rating", x => `${x > 0 ? "+" : ""}${x.toFixed(2)}`], [v.aim, "Aim", Math.round], [v.utility, "Utility", Math.round]].filter(([x]) => x != null);
   return `<section class="pcard ltcard"><h3>Leetify</h3><div class="facts">${cells.map(([x, l, f]) => `<div><b>${f(x)}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small ltby"><a class="ltlogo" href="https://leetify.com/" target="_blank" rel="noopener" aria-label="Data Provided by Leetify"><img class="onl" src="leetify-on-light.png" alt="" width="125" height="52"><img class="ond" src="leetify-on-dark.png" alt="" width="122" height="52"></a><a href="https://leetify.com/app/profile/${encodeURIComponent(v.steam)}" target="_blank" rel="noopener"><b>View on Leetify</b></a><span>The numbers can differ from those on Leetify's own page.</span></p></section>`;
@@ -3686,7 +3694,7 @@ let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "
 const fv = x => x ?? "";
 // all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
 const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 && f.n >= 100 ? "100+" : String(f.n30);
-const newTag = r => r.flags.includes("new") ? `<span class="gems"><span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span></span>` : "";
+const newTag = r => { const t = (r.flags.includes("new") ? `<span class="gch new" title="New FACEIT account with no Liquipedia page: often a second account">New account</span>` : "") + ltTag(r); return t && `<span class="gems">${t}</span>`; };
 // stat ranges and the mix sort (18 Dec 2026, Tim: "filter on ranges and sort on combinations of stats, like high win % and high ADR")
 let rSF = [], rMix = [], rSortSet = false, rPctC = null;
 try { const v = JSON.parse(localStorage.getItem("pp-rsf") || "{}"); rSF = Array.isArray(v.sf) ? v.sf : []; rMix = Array.isArray(v.mix) ? v.mix : []; } catch (e) {}
@@ -3771,7 +3779,7 @@ function loadRadar() {
     const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
     $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
-      + `Not affiliated with FACEIT. <a href="privacy.html#removal">Leave the list</a>.`;
+      + `<b>Leetify</b> under a name: the player has stats there, shown on the profile (checked for the 2,000 highest by Elo). Not affiliated with FACEIT or Leetify. <a href="privacy.html#removal">Leave the list</a>.`;
     rCoverage(); if (wantF.upcoming) { setFilters("upcoming", wantF.upcoming); wantF.upcoming = null; }
     rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
     renderRadar();
@@ -3811,6 +3819,7 @@ function rFiltered() {
 }
 function renderRadar() {
   if (!R) return;
+  loadLeetifyOn();
   if (rSort.k === "mix" && !rMix.length) rSort = {k: "elo", dir: -1};
   const col = RCOLS.find(c => c.k === rSort.k);
   rRows = rFiltered().sort((a, b) => {
