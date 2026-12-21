@@ -1,33 +1,30 @@
 {
   "_last_run": {
-    "at": "2026-12-14T23:33:18+00:00",
-    "calls": 17
+    "at": "2026-12-21T06:34:48+00:00",
+    "calls": 111
   },
   "player": {
     "done": true,
-    "finished_at": "2026-12-14T20:49:05+00:00",
+    "finished_at": "2026-12-21T06:30:22+00:00",
     "last_pageid": 0,
-    "offset": 5601,
+    "offset": 5614,
     "order": "pagename, objectname",
-    "rows": 5601,
-    "started_at": "2026-12-14T20:48:51+00:00"
+    "rows": 5614,
+    "started_at": "2026-12-21T06:30:07+00:00"
   },
   "squadplayer": {
     "done": true,
-    "finished_at": "2026-12-14T20:50:28+00:00",
+    "finished_at": "2026-12-21T06:31:45+00:00",
     "last_pageid": 0,
-    "offset": 38614,
+    "offset": 38626,
     "order": "pagename, objectname",
-    "rows": 38614,
-    "started_at": "2026-12-14T20:49:05+00:00"
+    "rows": 38626,
+    "started_at": "2026-12-21T06:30:22+00:00"
   },
   "transfer": {
-    "done": true,
-    "finished_at": "2026-12-14T23:33:18+00:00",
     "last_pageid": 0,
-    "offset": 74283,
+    "offset": 59000,
     "order": "pagename, objectname",
-    "rows": 74283,
-    "started_at": "2026-12-14T20:50:28+00:00"
+    "started_at": "2026-12-21T06:31:45+00:00"
   }
 }
