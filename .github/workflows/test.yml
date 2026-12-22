@@ -30,6 +30,9 @@ jobs:
       - name: Estimated value
         run: python scripts/test_value.py
 
+      - name: HLTV links
+        run: python scripts/test_hltv.py
+
       - name: FACEIT fetch
         run: python scripts/test_faceit.py
 
@@ -62,5 +65,6 @@ jobs:
           node supabase/tests/addresses.js
           node supabase/tests/leetify-card.js
           node supabase/tests/season.js
+          node supabase/tests/hltv.js
           node supabase/tests/opponents.js
           node supabase/tests/page.js
