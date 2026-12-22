@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{const t=localStorage.getItem("pp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Privacy · Playerpool</title>
 <meta name="description" content="What Playerpool shows about players, where it comes from, what it stores about visitors, and how to be left out.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--land:light-dark(#f0eee8,#1a1d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,4vw,48px) max(5vw,18px) 64px}
@@ -70,7 +72,7 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 <h2>What Playerpool stores about you as a visitor</h2>
 <ul>
   <li><b>No cookies, analytics or tracking.</b></li>
-  <li><b>Your own scouting list, notes and lineup are saved in your own browser</b> (local storage), and the site doesn't send them anywhere. They stay on that device and in that browser, unless you copy a link to share: a team link holds the team, and a scouting list link holds the players and your labels, plus your notes if you tick "with my notes". Anyone with the link can read what's in it. To remove them, clear the site data for this website in your browser.</li>
+  <li><b>Your own scouting list, notes and lineup are saved in your own browser</b> (local storage), and the site doesn't send them anywhere. They stay on that device and in that browser, unless you copy a link to share: a team link holds the team, and a scouting list link holds the players and your labels, plus your notes if you tick "with my notes". Anyone with the link can read what's in it. So is your choice of light or dark, and, until you close the tab, where you were on each page. To remove it all, clear the site data for this website in your browser.</li>
   <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
   <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
   <li><b>Leetify numbers.</b> When you open the profile of a player who isn't an established pro, your browser asks Playerpool's server function at <a href="https://supabase.com/privacy">Supabase</a> for them, also when you aren't signed in. Supabase receives your IP address and which player it was. The Talents list asks Supabase which players have stats on Leetify, the same for everyone. Leetify doesn't get your IP address from this.</li>

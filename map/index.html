@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{const t=localStorage.getItem("pp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Playerpool</title>
-<meta name="description" content="Every pro Counter-Strike player: who they have played with, who is available and who is moving. Scout, compare and build your five.">
+<meta name="description" content="Every pro Counter-Strike player: who they have played with, who is available and who is moving. Scout, compare and build your lineup.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Playerpool">
 <meta property="og:title" content="Playerpool: every pro CS player and who they've played with">
@@ -114,7 +115,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .small{font-size:13.5px;color:var(--mut)}
 .cols1{margin:6px 0 0}.cols1 summary{font-size:14px!important;font-weight:600}.cols1 summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.cols1[open] summary::after{transform:rotate(225deg);margin-top:4px}.cols1 p{margin:0 0 8px;max-width:90ch}.profile .small a{color:inherit}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;color:var(--mut);font-size:14px;padding-top:12px;padding-bottom:14px}.foot .about{margin:0}.foot .about[open]{flex-basis:100%;order:3}.foot .about summary{font-weight:400;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:2px;padding:6px 0}
-.foot p{margin:0}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
+.foot p{margin:0}.foot .thm{display:flex;align-items:center;gap:10px;margin-left:auto}.foot .seg button{font-size:13px;min-height:30px;padding:4px 11px}@media(max-width:700px){.foot .thm{display:none}.foot p{padding:4px 0}}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
 .plist{border-top:1px solid var(--line)}
@@ -152,7 +153,10 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .pfilters input[type=search]{width:18em}
 .pfilters select,.pfilters input[type=number]{font:500 15px "Archivo",sans-serif;color:var(--ink);background-color:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px}
 .pfilters select{-webkit-appearance:none;appearance:none;padding-right:40px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
-.pfilters select:hover{border-color:var(--ink)}
+.pfilters select:hover,.fsel:hover{border-color:var(--ink)}
+.fsn{display:none!important}.fsel{font:500 15px "Archivo",sans-serif;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;max-width:100%;border:1px solid var(--line);border-radius:99px;padding:8px 40px 8px 14px;min-height:44px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px}
+.findm{position:fixed;z-index:46;width:300px;display:flex;flex-direction:column;background:var(--pop);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.28);overflow:hidden}.findm[hidden]{display:none}.findm form{display:flex;gap:4px;padding:10px 6px 8px 10px;border-bottom:1px solid var(--line)}.findm input{flex:1;min-width:0;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px}.findm .x{flex:none;width:44px;height:44px;font-size:22px}.findm>div{overflow:auto;overscroll-behavior:contain;padding:6px}.findm>div button{display:block;width:100%;min-height:44px;font:500 15.5px "Archivo",sans-serif;color:inherit;text-align:left;background:none;border:0;border-radius:9px;padding:8px 10px;cursor:pointer}.findm>div button:hover{background:var(--land)}.findm>div button[aria-pressed=true]{font-weight:700;color:var(--acct)}.findm p{margin:14px 10px;color:var(--mut)}
+@media(max-width:700px){.findm{left:10px;right:10px;width:auto}.pfilters.fold .fsel{width:100%;font-size:16px}}
 .pfilters select option{color:var(--ink);background:var(--bg)}
 .pfilters input[type=number]{width:5.6em;border-radius:99px;-moz-appearance:textfield;appearance:textfield}
 .pfilters input[type=number]::-webkit-inner-spin-button,.pfilters input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -221,7 +225,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .slot.coach .num{font-size:12px}
 .slot .who{min-width:0}.slot .who b{font-size:17.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .who>span{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot .who .lnk{font-size:17.5px;padding:0}
+.slot .who .lnk{font-size:17.5px;padding:0}.slot.has .who .lnk::after{content:"";position:absolute;inset:0;border-radius:inherit}.slot.has:has(.who .lnk:hover){border-color:var(--mut)}.slot .sact,.slot .tlnk{position:relative;z-index:1}.slot .tlnk{font:inherit;color:inherit;padding:0}@media(max-width:700px){.slot .tlnk{pointer-events:none;text-decoration:none}}
 .sfig{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px 10px}
 .sfig b{display:block;font:800 16px "Archivo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .sfig span{display:block;font-size:12px;line-height:1.25;color:var(--mut)}
@@ -237,7 +241,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .slot .thint .dn{display:none}.slot .thint{background:none;border:0;padding:10px 4px;cursor:pointer;font-family:inherit}.slot:not(.tgt) .thint{display:none}
 .bnext{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bnext .btn{min-height:46px;white-space:nowrap;padding-left:8px;padding-right:8px}
 .tfold{border:1px solid var(--line);border-radius:14px;margin:10px 0 0;padding:0 14px}.tfold>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer}.tfold>summary::-webkit-details-marker{display:none}.tfold>summary span{flex:1;min-width:0;text-align:right;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tfold>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.tfold[open]>summary::after{transform:rotate(225deg);margin-top:4px}.tfold[open]{padding-bottom:14px}
-.crow{display:flex;align-items:center;justify-content:space-between}.cft,.cplus,.cexp,.cscout{display:none}
+.crow{display:flex;align-items:center;justify-content:space-between}.cft,.cexp,.cscout{display:none}
 .dots>summary{padding:8px 12px;min-width:46px;justify-content:center}.dots>summary::after{display:none}.dots svg{width:20px;height:20px;fill:currentColor}.mi{display:block;width:100%;font:600 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;padding:11px 10px;min-height:44px;text-align:left;cursor:pointer}.mi:hover{background:var(--land)}.mbox:has(>.mi){gap:0;padding:8px}
 .slot:not(.has):not(.coach):not(.tgt){cursor:pointer}
 .sres{position:absolute;left:8px;right:8px;top:calc(100% + 4px);z-index:6;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-height:340px;overflow:auto;padding:4px}
@@ -300,9 +304,7 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 .cbar i{display:block;height:5px;border-radius:3px;background:var(--land);margin-top:3px;overflow:hidden}
 .cbar i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc);border-radius:3px}
 .cbar.tl i::after{background:var(--ink)}
-.cmain .put{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--acc);display:none}
-.cmain:hover .put,.cmain:focus-visible .put{display:block}
-.cand .star{width:34px;height:34px;font-size:17px;margin-top:8px}
+.cand .star,.cplus{width:36px;height:36px;font-size:17px;margin-top:8px}.cplus{display:grid;place-items:center;font-size:19px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;background:var(--bg)}
 .seg button{font:600 13.5px "Archivo",sans-serif;color:var(--mut);background:none;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -312,8 +314,8 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 @media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .sfig{grid-column:2/-1;grid-row:2}
   .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}#tstats b{font-size:clamp(15px,4.6vw,21px)}.btool input{min-width:0;flex:1}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
-  aside{border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12)}
-  .ptog{top:-44px;left:50%;width:auto;height:44px;margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:0 18px;font:650 15px "Archivo",sans-serif;white-space:nowrap;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}.ptl{display:inline}
+  aside{border-left:0;box-shadow:none}#panel{padding-top:6px}
+  .ptog{top:-48px;left:0;right:0;width:auto;height:49px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;font:650 15px "Archivo",sans-serif;white-space:nowrap;border:1px solid var(--line);border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}.ptl{display:inline}
   .ptog svg{transform:rotate(90deg)}.stage.open .ptog svg{transform:rotate(-90deg)}
   .hint{display:none}}
 @media(max-width:600px){.map{min-height:420px}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
@@ -541,7 +543,7 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
 .pkh{display:flex;justify-content:space-between;gap:10px;padding:14px 8px 10px 16px}.pkh p{margin:0}.pkh b{display:block;font-size:17px;overflow-wrap:anywhere}.pkh small{color:var(--mut);font-size:13.5px}.pkh .x{flex:none;width:42px;height:42px;margin:-8px 0 0;font-size:22px;color:var(--mut);background:none;border:0;cursor:pointer}
 .pickm fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 16px 14px;min-width:0}.pickm legend{float:left;width:100%;padding:0;margin:0 0 4px;font-size:13.5px;font-weight:700;color:var(--mut)}.pickm legend+*{clear:both}
 .pkl{max-height:236px;overflow:auto;margin:0 -8px}.pkl .ck{padding:4px 8px;border-radius:9px}.pkl .ck:hover{background:var(--land)}.pkl .ck span{flex:1;font-weight:600;overflow-wrap:anywhere}.pkl small{color:var(--mut);font-size:13.5px;font-variant-numeric:tabular-nums}.ck input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:light-dark(#cf3813,#e2542e)}
-.pkl .ck.no{cursor:default;opacity:.55}.pkn{display:flex;gap:8px;margin:8px 0 0}.pkn input{flex:1;min-width:0;font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:42px}.pkn .btn{min-height:42px}
+.pkf .lnk:first-child:not(:only-child){text-align:left}.ck.full{width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0}.ck.full span{padding-left:28px}.swl{border-top:1px solid var(--line);padding:4px 8px}.swl button{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:6px 8px;font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:10px;cursor:pointer}.swl button:hover{background:var(--land)}.swl button>span:nth-child(2){flex:1}.swl b,.swl small{display:block}.swl small{color:var(--mut);font-size:13.5px}.swl em{font-style:normal;font-weight:650;font-size:14px;color:var(--acct)}.pkn{display:flex;gap:8px;margin:8px 0 0}.pkn input{flex:1;min-width:0;font:500 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:42px}.pkn .btn{min-height:42px}
 .pkf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 16px 14px}.pkf .fld{flex:1;max-width:160px}.pkf .lnk{font-size:14px;font-weight:600;color:var(--mut);padding:11px 0;text-align:right;overflow-wrap:anywhere}
 .saveto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;font-size:14.5px;color:var(--mut)}.saveto[hidden]{display:none}.saveto label{display:flex;align-items:center;gap:8px;white-space:nowrap}.saveto select{font:650 15px "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;max-width:17em;min-width:0;text-overflow:ellipsis}.saveto.on select{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .rbox{grid-column:1/-1}.rbox .chps{gap:6px}.rch{display:inline-flex;align-items:center;max-width:100%;border:1px solid light-dark(#cfccc4,#3a3f46);border-radius:99px}.rch button{font:600 14px/1.25 "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:8px 2px 8px 13px;min-height:38px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.rch button:hover{color:var(--acc)}.rch .x{flex:none;width:34px;padding:0;text-align:center;font-size:17px;color:var(--mut)}.rch button:only-child{padding-right:13px}.chp2{font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px dashed light-dark(#b9b5ab,#4a5058);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}.chp2:hover{border-color:var(--ink)}
@@ -572,7 +574,7 @@ details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{
 @media(max-width:760px){.ovg{grid-template-columns:minmax(0,1fr)}}.mepage .grp{margin-bottom:34px}.mepage .grp>h3{font-size:17px;padding:0 0 8px}.mepage .nrow{padding-left:0;padding-right:0}.mepage .nrow.nw{padding-left:12px}.mepage .small a{color:inherit}.mepage .empty2{margin-left:0}.mepage .gact{margin:-22px 0 34px}
 .wsl button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;text-align:left;cursor:pointer}.wsl button:hover b,.wsl button:hover>span{color:var(--acc)}.wsl small{display:block;color:var(--mut);font-size:13.5px}.wsl [aria-current=true]{font-weight:700}.wsl .red{flex:none;font-size:14px}.acset{padding-top:14px;max-width:460px}.acset .acts{margin:16px 0}.lnk.red{font-weight:600;font-size:14.5px;padding:8px 0;text-align:left}
 /* what was just saved */
-.toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,14px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:max-content;max-width:min(760px,calc(100vw - 24px));background:#121417;color:#fff;border:1px solid #3a3f46;border-radius:16px;padding:12px 18px;box-shadow:0 14px 40px rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .16s,transform .16s,visibility .16s}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast>span{flex:0 1 auto}.toast small{display:block;color:#c9ccd0;font-size:13.5px}.toast .lnk{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px}.toast .btn{color:#fff;border-color:#7b828a}.toast .fld{color:#c9ccd0}.toast .fld select{min-height:40px;max-width:12em;color:#fff;background:#24282d;border-color:#555b62}.toast input{width:min(420px,70vw)}
+.toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,14px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:max-content;max-width:min(760px,calc(100vw - 24px));background:#121417;color:#fff;border:1px solid #3a3f46;border-radius:16px;padding:12px 18px;box-shadow:0 14px 40px rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .16s,transform .16s,visibility .16s}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast>span{flex:0 1 auto}.toast small{display:block;color:#c9ccd0;font-size:13.5px}.toast .x{order:9;width:38px;height:38px;margin:0 -8px 0 auto;color:#c9ccd0}.toast .lnk{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px}.toast .btn{color:#fff;border-color:#7b828a}.toast .fld{color:#c9ccd0}.toast .fld select{min-height:40px;max-width:12em;color:#fff;background:#24282d;border-color:#555b62}.toast input{width:min(420px,70vw)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .pflk{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0}.pflk a{color:inherit;font-weight:600;text-underline-offset:3px;padding:6px 0}.jump{display:none}
 @media(max-width:1180px){.slist .sc,.slist .sc.side{grid-template-columns:minmax(0,1fr)}.slist .sc.side{grid-template-columns:minmax(0,1fr) minmax(320px,370px)}.srail{display:none}.snav,.smore{display:block}.snav{margin:0 0 16px}}
@@ -628,7 +630,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .mtabs button:hover{color:var(--ink)}
 .mtabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .mnbar{margin-bottom:14px}.mnbar [hidden]{display:none!important}
-.certhelp{margin:10px 0 0;color:var(--mut);font-size:14px}
+.certhelp{margin:0 0 10px;color:var(--mut);font-size:14px}
 .certhelp summary{cursor:pointer;font-weight:600;padding:6px 0}
 .certhelp p{margin:4px 0 8px;max-width:70em;line-height:1.7}
 .news{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -653,7 +655,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .mt .mc .cert{text-transform:capitalize;font-size:13px;padding:1px 9px}
 .mic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;vertical-align:middle}
 .mic:hover,.mic[aria-expanded=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
-.mic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mic .chv{transition:transform .15s}.mic[aria-expanded=true] .chv{transform:rotate(180deg)}.mic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mt td.mx{padding:0 14px 14px}.mt td.mx ul.claims{margin:0;max-width:72em}.mt td.mx li:first-child{border-top:0;padding-top:0}
 .nempty{padding:30px 14px;margin:0;color:var(--mut)}
 @media(max-width:1000px){.mt th,.mt td{padding-left:9px;padding-right:9px}.mt .mf{width:8.2em}.mt .mc{width:6.4em}.mt .ms{width:5.8em}}
@@ -674,7 +676,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
   .mic{width:40px;height:44px;margin-right:-8px}.mt td[data-x] a.mic{display:none}   /* the details have the source links */
   .mt .mf{grid-area:1/3/2/4;text-align:right}.mt td.mf b{font-size:16px}.mt tr.hasfee .mto{grid-area:2/2/3/4}.mt .mf~.mc{grid-area:3/3/4/4}
   .mt .mf .mtag{font-size:12.5px}.mt tr.hasfee .md{grid-area:3/1/4/3;text-align:left}.mt tr.hasfee .ms{grid-row:1/4}
-  .mt tr.hasx{cursor:pointer}
+  .mt tr:first-child{position:relative}.mt .mp>span:only-child .lnk::after{content:"";position:absolute;inset:0}.mt :is(.tlnk,.mic,.mx){position:relative;z-index:1}.mt tr.hasx:not(:has(.mp .lnk)){cursor:pointer}
   .mt tr.mxr{display:block;padding:0 0 12px;border-bottom:1px solid var(--line)}
   .mt td.mx,.mt tbody:nth-of-type(even) td.mx{background:var(--land);border-radius:10px;padding:10px 12px}
 }
@@ -683,7 +685,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 /* phones: compact header that hides on scroll, filters folded away, tables as cards */
 .views .cn{font-size:.82em}
 button,a,select,summary,label,input{touch-action:manipulation}
-.mnu,.mpg,.exp,.pho,.ptable .pn small.psub{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top .thm,.mnu,.mpg,.exp,.pho,.ptable .pn small.psub{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .seg2 .sm,.mtabs .sm,.mfil,.ftog,.msel{display:none}
 .top{transition:transform .25s ease}
 @media(max-width:700px){
@@ -694,8 +696,9 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .top.menu .mnu path{d:path("M6 6l12 12M6 18L18 6")}.mnu.nw::after{content:"";position:absolute;top:9px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
   .brand{font-size:19px;padding:4px 0}.brand svg{width:22px;height:22px}
   .views{display:none;position:absolute;top:100%;left:0;right:0;margin:0;width:auto;overflow:visible;padding:2px 14px 12px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.12)}.top.menu .views{display:grid}
-  .views button,.mpg{display:flex;align-items:center;justify-content:space-between;gap:10px;font:650 18px "Archivo",sans-serif;color:var(--ink);text-align:left;padding:12px 2px;min-height:52px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.views button:last-child{border-bottom:0}
-  .views button[aria-pressed=true]{color:var(--acct);background:none}.views button:hover{background:none}.views button{justify-content:flex-start;gap:0}.views .lg{white-space:pre}.views .cn{font-size:14px;margin-left:8px}.views .ubadge{margin-left:10px}
+  .views button,.mpg{display:flex;align-items:center;justify-content:space-between;gap:10px;font:650 18px "Archivo",sans-serif;color:var(--ink);text-align:left;padding:12px 2px;min-height:52px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+  .views .thm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 4px;font:600 15px "Archivo",sans-serif;color:var(--mut)}.views .thm button{display:block;min-height:38px;padding:6px 14px;font-size:14px;border:0;border-radius:99px;color:var(--mut)}.views .thm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .views>button[aria-pressed=true]{color:var(--acct);background:none}.views>button:hover{background:none}.views button{justify-content:flex-start;gap:0}.views .lg{white-space:pre}.views .cn{font-size:14px;margin-left:8px}.views .ubadge{margin-left:10px}
   .seg2 .lg{display:none}.seg2 .sm,.mtabs .sm{display:inline}
   .band{padding-left:14px;padding-right:14px}
   .vhead{margin:2px 0 12px}.vhead p{font-size:15px}
@@ -772,12 +775,12 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .builder .vhead{gap:10px}.lbox{width:100%;flex-wrap:nowrap}.lbox .btn{min-height:42px;padding:8px 13px;font-size:14.5px;white-space:nowrap}.lbox select.btn{flex:1 1 0;min-width:0;text-overflow:ellipsis}.dots .mbox{left:auto;right:0}
   /* candidates: one line each, the rest behind the arrow (Tim, 22 Dec 2026: "looks a bit messy … not really made for the phone") */
   #ssub{display:none}.cft{display:inline-flex;align-items:center}.cands:not(.cfo) .cfil:not(.crow):not(#twant){display:none}.cands{scroll-margin-top:62px}
-  .cand{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 2px;align-items:center}.cand .star{display:none}.cmain{padding:10px 0;gap:1px 14px}.cmain:hover{background:none}.cmain .put{display:none!important}
+  .cand{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 2px;align-items:start}.cand .star{display:none}.cmain{padding:10px 0;gap:1px 14px}.cmain:hover{background:none}
   .cmain .cn{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmain .cs{font-size:16px}.cmain .cs small{font-size:12px}.cmain .ck{display:block;min-height:0;min-width:0;grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.cmain .cs{grid-row:1;grid-column:2;flex-direction:row;align-items:baseline;gap:4px;align-self:center}.cmain .cn{grid-column:1;grid-row:1}.cop .ck{grid-column:1/-1;margin-top:6px}
   .cand:not(.cop) .cw,.cand:not(.cop) .cbars~.ck,.cand:not(.cop) .cn :is(.av,.small){display:none}.cand.cop .ck{white-space:normal;color:var(--ink)}.cand.cop .cscout{display:block;grid-column:1/-1;margin:0 0 10px}.cand.cop .cscout .star{display:grid;place-items:center;width:auto;height:38px;padding:0 14px;margin:0;font-size:15px}
   .cmain .cbars{grid-column:1/-1;grid-row:2;gap:0 10px;margin:4px 0 1px}.cmain .cbars.tb{grid-template-columns:repeat(4,minmax(0,1fr))}.cbar{font-size:11px;overflow:hidden;text-overflow:ellipsis}.cbar i{height:4px}
   @media(max-width:375px){.cmain .cbars{gap:0 6px}.cbar{font-size:10.5px;letter-spacing:-.01em}}
-  .cplus{display:grid;place-items:center;width:40px;height:40px;font-size:20px;margin-left:12px}.cexp{display:grid;place-items:center;width:34px;height:44px;margin-right:-6px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer}.cexp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.cop .cexp svg{transform:rotate(180deg)}
+  .cplus{width:40px;height:40px;font-size:20px;margin:17px 0 0 12px}.cexp{display:grid;place-items:center;width:38px;height:44px;margin:15px -8px 0 0;color:var(--mut);background:none;border:0;padding:0;cursor:pointer}.cexp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.cop .cexp svg{transform:rotate(180deg)}
   .btool{padding:10px 12px;gap:10px}
   .loadteam,.tname{width:100%}
   .ltrow input{flex:1}
@@ -807,7 +810,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Playerpool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Playerpool</button>
   <!-- the game this page is about; becomes a game menu once a second game is added (see GAMES in the script) -->
   <span class="game" id="game" title="Counter-Strike 2">CS2</span><span class="hr"><button type="button" class="acct" id="acct" data-acc="open">Sign in</button><button type="button" class="mnu" id="mnu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
-  <nav class="views" id="nav" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button><button type="button" class="mpg" data-acc="page">Your page</button></nav>
+  <nav class="views" id="nav" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button><button type="button" class="mpg" data-acc="page">Your page</button><div class="thm"></div></nav>
 </header>
 <main class="stage">
   <div class="map" id="map">
@@ -861,7 +864,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="hcards">
     <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
-    <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a five from scratch and get candidates for each slot, ranked by team level, role, chemistry and region.</span><i>Build a team →</i></button>
+    <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a lineup from scratch and get candidates for each slot, ranked by team level, role, chemistry and region.</span><i>Build a team →</i></button>
     <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Build scout reports, fill them with pros and talents, and keep notes and verdicts on each player. On your own or with your team.</span><i>Open scouting →</i></button>
   </div>
 </section>
@@ -874,9 +877,9 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="pfilters">
     <input type="search" id="pq" placeholder="Nickname" autocomplete="off" aria-label="Search players">
     <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
-    <select id="pst" aria-label="Status"><option value="">Playing: on a team, benched or free</option><option value="any">Any status but unclear</option><option value="all">Any status, unclear too</option></select>
+    <select id="pst" aria-label="Status"><option value="">Active players</option><option value="any">Also coaches and inactive</option><option value="all">Also unclear status</option></select>
     <select id="prole" aria-label="Role"><option value="">Any role</option></select>
-    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now: free, benched, ending or likely to move</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending (reported, within 6 months)</option><option value="likely">Likely to move (65%+ in 6 months)</option><option value="trial">On trial or standing in</option><option value="idle">Free agents with no recent ranked matches</option><option value="12">May leave within 12 months (80%+)</option><option value="rep">Contract end reported</option><option value="loan">On loan</option></select>
+    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending</option><option value="likely">Likely to move</option><optgroup label="More"><option value="trial">On trial or standing in</option><option value="loan">On loan</option><option value="rep">Contract end known</option><option value="12">May leave within a year</option><option value="idle">Free agents, not active</option></optgroup></select>
     <select id="preg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
     <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
     <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
@@ -885,7 +888,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="phead"><span id="pcount" class="vh" aria-live="polite"></span><button type="button" class="btn csv" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
   <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button></div>
-  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting, where you can put them in a scout report, + adds them to your team builder. Click a name for the full profile. Available now: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Since: when the player joined the team, or became a free agent. Team won and Vs top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, in all of them and against the top 30 teams (team results, not personal stats).</p></details>
+  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting, where you can put them in a scout report, + adds them to your lineup. Click a name for the full profile. Available now is all of these together: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Since: when the player joined the team, or became a free agent. Team won and Vs top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, in all of them and against the top 30 teams (team results, not personal stats).</p></details>
 </section>
 <section class="band plist" id="radar" hidden aria-label="Talents">
   <div class="pfilters">
@@ -933,12 +936,12 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <select id="mncert" aria-label="Certainty" hidden><option value="">Any certainty</option><option value="medium">Medium or high</option><option value="high">High only</option></select>
     <label id="mnclosedl" hidden><input type="checkbox" id="mnclosed"> Show closed rumours</label>
   </div>
+  <details class="certhelp" id="mnhelp" hidden><summary>How sure is it?</summary>
+    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post. Rumours are found by a daily search. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
+  </details>
   <div class="news" id="news"></div>
   <div class="more2"><button type="button" class="btn" id="mnmore" hidden>Show more</button></div>
   <p class="small" id="mnnote" style="margin-top:10px"></p>
-  <details class="certhelp" id="mnhelp" hidden><summary>How sure is it? The certainty tags</summary>
-    <p><span class="cert high">high</span> said by the team or the player · <span class="cert medium">medium</span> reported by news with its own sources · <span class="cert low">low</span> an insider, a site passing on insiders, or a social post. Rumours are found by a daily search. A rumour closes when Liquipedia records the move, when the player goes elsewhere, or after two months without news. Contract ends mentioned in the news or by insiders are always low certainty; they also show on the player's profile, marked low confidence, until the player leaves the team or the date passes. Dollar figures are shown in euros at the ECB rate of the month (≈).</p>
-  </details>
 </section>
 <section class="slist" id="shortlist" hidden aria-label="Scouting"><div class="sc" id="sc"></div></section>
 <section class="band profile" id="profile" hidden aria-label="Player profile"></section>
@@ -948,10 +951,10 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="vhead">
     <h2>Team Builder</h2>
     <div class="lbox"><span id="lbox"></span><button type="button" class="btn" id="tclear">Clear</button>
-      <details class="menu dots" id="tmenu"><summary class="btn" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="mbox"><button type="button" class="mi" id="cplink">Copy link to this five</button><button type="button" class="mi" id="dl">Download as picture</button><span id="lnewx"></span></div></details></div>
+      <details class="menu dots" id="tmenu"><summary class="btn" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="mbox"><button type="button" class="mi" id="cplink">Copy link to this lineup</button><button type="button" class="mi" id="dl">Download as picture</button><span id="lnewx"></span></div></details></div>
   </div>
   <div class="btool">
-    <label class="tname">Name <input id="tname" maxlength="28" placeholder="My five" autocomplete="off"></label>
+    <label class="tname">Name <input id="tname" maxlength="28" placeholder="My lineup" autocomplete="off"></label>
     <details class="loadteam" id="loadteam"><summary>Fill in players from a team</summary>
       <div class="ltrow"><input id="tload" list="tlist" placeholder="Team, e.g. Astralis" autocomplete="off" aria-label="Team"><datalist id="tlist"></datalist><button type="button" class="btn" id="tloadb">Show players</button></div>
       <div id="tpicks"></div>
@@ -975,7 +978,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
       <div class="cfil pfilters">
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
         <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option>Anchor</option></select>
-        <select id="sreg" aria-label="Region"><option value="">Any region</option><option value="keep">Keep the five's region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option></select>
+        <select id="sreg" aria-label="Region"><option value="">Any region</option><option value="keep">Keep the lineup's region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option></select>
         <select id="selo" aria-label="FACEIT Elo" hidden><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000" selected>3,000+ Elo</option><option value="3500">3,500+ Elo</option></select>
         <select id="sage" aria-label="Age"><option value="">Any age</option><option value="21">21 or younger</option><option value="24">24 or younger</option><option value="27">27 or younger</option></select>
       </div>
@@ -986,17 +989,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <canvas id="card" width="1200" height="675" hidden></canvas>
 </section>
 <footer class="band foot">
-  <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve</a> and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a></p><p><a href="privacy.html">Privacy</a></p>
-  <details class="about"><summary>About the data</summary>
-    <div class="cols">
-    <p><b>Playerpool</b> is a free fan project, not affiliated with or endorsed by FACEIT, Leetify, Valve or Liquipedia. <span id="upd"></span> Players can <a href="privacy.html#removal">ask to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
-    <p><b>How it works.</b> Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the five's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
-    <p><b>Data.</b> Players, nationalities, rosters with join and leave dates, roles and status come from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>. Players are everyone on a Valve top-150 roster since 2024, everyone on the current roster of a team those players have played for (academies included), and active free agents who left one of those teams in the last 12 months. Team ranks, ranked matches and team results come from <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a>, which Liquipedia doesn't have. Players with no Liquipedia page or nationality keep the nationality found earlier on stats sites, and their links come from Valve lineups.</p>
-    <p><b>Contracts.</b> Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
-    <p><b>Team results.</b> Valve lists every ranked match with the five players who played it. For each player, the site counts how the team did with them in the lineup: share of matches won, the record against teams in Valve's global top 30 at the time, and where the team ranked before and after their time there. These are team results, so they also depend on the other four players. Individual stats (rating, ADR, opening duels) aren't in any free data that covers all teams.</p>
-    <p><b>FACEIT and up-and-coming players.</b> Each player's FACEIT account comes from the link on their Liquipedia profile, their Steam ID, or an exact nickname match in the same country (marked as such). The radar lists young players from Liquipedia and the top of FACEIT's rankings for each region and country. FACEIT stats come from FACEIT matches, not pro matches. FACEIT data is refreshed by hand. For those who use <a href="https://leetify.com/">Leetify</a>, their profile here also shows a few numbers fetched from Leetify when it's opened. Anyone can ask to be left out: see <a href="privacy.html">Privacy</a>.</p>
-    </div>
-  </details>
+  <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), Valve and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a>. <span id="upd"></span></p><p><a href="about.html">About</a></p><p><a href="privacy.html">Privacy</a></p><div class="thm"></div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -1219,7 +1212,7 @@ function boot(d, x) {
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
     KEY.set(pKey(n), n);
   }
-  $("#upd").textContent = `Updated ${updTxt(d)}${X.vrs_date ? `; Valve ranks of ${day(X.vrs_date)}` : ""}.`;
+  $("#upd").textContent = `Updated ${updTxt(d)}.`;
   busyTxt = busyMonths(d.stats && d.stats.contracts && d.stats.contracts.by_month);
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
   adj = N.map(() => []); for (const e of E) { adj[e.a.i].push(e); adj[e.b.i].push(e); }
@@ -1227,7 +1220,7 @@ function boot(d, x) {
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
-  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) route(false);
+  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) { comeBack = PLACE.get(placeK) || null; if (comeBack) [pShow, rShow, , cShow, tShow] = comeBack.n; route(false); comeBack = null; } reopened();
   updHome(); loadMarket();
   requestAnimationFrame(() => cv.classList.add("on"));
   if (document.body.dataset.view === "map" && !exploring()) startSpot();
@@ -1250,10 +1243,11 @@ function viewBox() {
     return matchMedia("(max-width:900px)").matches ? [0, 0, W, Math.max(H * 0.35, h.offsetTop - 10)] : [Math.min(W * 0.5, h.offsetLeft + h.offsetWidth + 10), 0, W, H];
   }
   const top = $(".controls").offsetHeight, foot = sheet() ? 0 : 58;   // computers: the key and the hint stand along the bottom
-  if (!isOpen()) return [0, top, W, H - foot];
-  return sheet() ? [0, top, W, H - drawer.offsetHeight] : [0, top, W - drawer.offsetWidth, H - foot];
+  if (!isOpen()) return [0, top, W, H - (sheet() ? 48 : foot)];
+  return sheet() ? [0, top, W, H - drawer.offsetHeight - 48] : [0, top, W - drawer.offsetWidth, H - foot];
 }
 function setOpen(on) {
+  if (on && !isOpen()) panel.scrollTop = 0;
   stage.classList.toggle("open", on);
   ptog.setAttribute("aria-expanded", on); ptog.setAttribute("aria-label", on ? "Hide panel" : "Show panel"); panelLabel();
 }
@@ -1272,6 +1266,17 @@ let mapWH = "";
 const ro = new ResizeObserver(() => { const wh = `${map.clientWidth}x${map.clientHeight}`; if (!D || wh === mapWH) return; mapWH = wh; size(); draw(); }); ro.observe(map);
 // the start page on a phone shows a calm map (Tim, 22 Dec 2026: the full one is "too much and too complex" there), see drawCalm()
 const calm = () => !exploring() && sheet();
+// light or dark: as the device, unless one is chosen (Tim, 22 Dec 2026). Set before the page is drawn by the small script at the top, here and on About and Privacy
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+const themeNow = () => document.documentElement.dataset.theme || "";
+const themeHTML = () => `<div class="seg" role="group" aria-label="Light or dark">${[["", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<button type="button" data-th="${v}" aria-pressed="${themeNow() === v}">${l}</button>`).join("")}</div>`;
+document.querySelectorAll(".thm").forEach(x => { x.innerHTML = `<span>Look</span>${themeHTML()}`; });
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-th]"); if (!b) return; const v = b.dataset.th;
+  if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  try { if (v) localStorage.setItem("pp-theme", v); else localStorage.removeItem("pp-theme"); } catch (e) {}
+  document.querySelectorAll("[data-th]").forEach(x => x.setAttribute("aria-pressed", x.dataset.th === v));
+});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readCol(); draw(); });
 new MutationObserver(() => { readCol(); draw(); }).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
 
@@ -1338,7 +1343,7 @@ function draw() {
   ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
   const shown = new Set(vN.map(n => n.cc));
   // country areas: a light wash of the flag's main colour, ringed in its second colour
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = isDark();
   for (const c of CL) if (shown.has(c.cc)) {
     const f = FLAGC[c.cc] || [col.mut, col.mut], R = Math.max(4, c.R * k);
     ctx.beginPath(); ctx.arc(t.x + k * c.x, t.y + k * c.y, R, 0, 7);
@@ -1463,8 +1468,9 @@ function select(n, zoomTo) {
 const natTxt = n => n.cc === "xx" ? "Nationality not found" : `${esc(NAME[n.cc])}${n.cc2.length ? n.cc2.map(c => ` · <span class="fl">${flag(c)}</span> ${esc(NAME[c] || c.toUpperCase())}`).join("") : ""}${n.est ? " (estimated from teammates)" : n.natsrc === "lookup" ? ' <span class="small">(from stats sites)</span>' : ""}`;
 const teamList = e => [...new Set(e.teams.map(x => x[0]))].join(", ");
 const span = e => { const a = e.teams.map(x => x[1]).sort()[0], b = e.teams.map(x => x[2]).sort().at(-1); return a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : `${a.slice(0, 4)}–${b.slice(0, 4)}`; };
+let panelOf = "";
 function renderPanel() {
-  panelLabel();
+  panelLabel(); const of = [sel && sel.i, selE && E.indexOf(selE), org && org.o.name, ptab].join(); if (of !== panelOf) { panelOf = of; panel.scrollTop = 0; }
   if (sel && selE) return edgeView(sel, selE);
   if (sel) return playerView(sel);
   if (org) return orgView();
@@ -1683,13 +1689,14 @@ function openTeam(name, push) {
   setView("teamprof", false); window.scrollTo({top: 0});
   if (!ORGS) $("#teamprof").innerHTML = `<button type="button" class="back" data-tpback="1">← Back</button><p class="meta">Loading the team…</p>`;
   if (!MK) loadMarket();
+  const back = comeBack, key = placeK;
   return loadSearch().then(() => {
     const f = orgOfTeam(name);
-    if (!tprof || !f || tprof.o !== f.o || tprof.t !== f.t) tpAll = {hist: false, rum: false};
+    if (back) tpAll = {...back.tp}; else if (!tprof || !f || tprof.o !== f.o || tprof.t !== f.t) tpAll = {hist: false, rum: false};
     tprof = f || {miss: name};
     // the address carries the team's own name, so a link to "navi" becomes Natus Vincere
     if (f && f.t !== name && new URLSearchParams(location.hash.slice(1)).has("teampage")) history.replaceState(history.state, "", location.href.split("#")[0] + "#teampage=" + encodeURIComponent(f.t));
-    if (document.body.dataset.view === "teamprof") { renderTeamProf(); window.scrollTo({top: 0}); }
+    if (document.body.dataset.view === "teamprof") { renderTeamProf(); if (!back) window.scrollTo({top: 0}); else if (key === placeK && holdT) toPlace(back); }
   });
 }
 // the roster now: Liquipedia stints with no end on this team, checked against each player's current team
@@ -1839,7 +1846,7 @@ $("#teamprof").addEventListener("click", async ev => {
   if (b.dataset.tpback) { if (history.state && history.state.pp) history.back(); else setView(lastView); }
   else if (b.dataset.tfocus) { tprof = {o: tprof.o, t: b.dataset.tfocus}; tpAll = {hist: false, rum: false}; history.replaceState(history.state, "", location.href.split("#")[0] + "#teampage=" + encodeURIComponent(tprof.t)); renderTeamProf(); }
   else if (b.dataset.tpall) { tpAll[b.dataset.tpall] = !tpAll[b.dataset.tpall]; renderTeamProf(); }
-  else if (b.dataset.tmap) { const {o, t} = tprof; setView("map"); showOrg(o, t); }
+  else if (b.dataset.tmap) { const {o, t} = tprof; setView("map", false); showOrg(o, t); }
   else if (b.dataset.tload) { setView("team"); loadLineup(tprof.t); }
   else if (b.dataset.tcopy) { try { await navigator.clipboard.writeText(location.href); $("#tpmsg").textContent = "Link copied."; } catch (e) { $("#tpmsg").textContent = "Copy this link: " + location.href; } }
 });
@@ -1891,14 +1898,16 @@ function searchBox(inp, box) {
 // ================= The landing page: the map behind an intro, a player in the spotlight =================
 function enterExplore(refit) {
   if (exploring()) return;
+  if (!/^#(view=map$|org=)/.test(location.hash)) history.pushState(null, "", location.href.split("#")[0] + "#view=map");   // so Back closes the map again
   stopSpot(); document.body.classList.add("explore"); ctrlH(); if (sheet()) { window.scrollTo({top: 0}); size(); draw(); }
   if (refit) requestAnimationFrame(() => fit(vN, 700));
 }
-function goHome() {
-  setView("map"); stopSpot(); sel = null; selE = null; org = null; setOpen(false); renderPanel();
-  document.body.classList.remove("explore"); window.scrollTo({top: 0});
-  requestAnimationFrame(() => { fit(vN, 600); startSpot(); });
+function leaveExplore() {
+  stopSpot(); if (!exploring()) return startSpot();
+  sel = null; selE = null; org = null; setOpen(false); renderPanel(); document.body.classList.remove("explore"); ctrlH();
+  requestAnimationFrame(() => { size(); fit(vN, 600); startSpot(); });
 }
+function goHome() { setView("map"); leaveExplore(); window.scrollTo({top: 0}); }
 // a player in the spotlight every few seconds: his lines light up and the intro says who he is
 let spotT = null, spotN = null, spotLast = [];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2016,6 +2025,47 @@ function syncUrl(v) {
   if (document.body.dataset.view !== v || !/(^|[#&])view=/.test(location.hash) || location.hash === viewHash(v)) return;
   history.replaceState(history.state, "", location.href.split("#")[0] + viewHash(v));
 }
+// ---- Back goes to where you were (Tim and Sofia, 22 Dec 2026: "you end up in strange places"). Every step in the browser's history remembers
+// how far down the page was, what was unfolded and how many rows were shown. pushState and replaceState are wrapped so each step has its own key
+const PLACE = new Map(), FOLDV = ["profile", "teamprof"];
+let placeK = "", lastY = 0, holdT = 0, comeBack = null, lastA = null, lastAT = 0;
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), foldName = d => ((d.querySelector("summary") || {}).textContent || "").trim().slice(0, 40);
+const openFolds = v => FOLDV.includes(v) ? [...document.querySelectorAll(`#${v} details[open]:not(.menu)`)].map(foldName) : [];
+const unfold = (v, L) => { if (L && L.length) document.querySelectorAll(`#${v} details:not([open]):not(.menu)`).forEach(d => { if (L.includes(foldName(d))) d.open = true; }); };
+const rowKey = x => (x.querySelector("[data-prof]") || {dataset: {}}).dataset.prof;
+// the row in the middle of the screen and how far down it stood: long lists change height as they are drawn, so a number of pixels isn't enough
+const anchor = () => { const e = document.elementFromPoint(innerWidth / 3, innerHeight / 2), x = e && e.closest("tr,.cand,.prow"), k = x && rowKey(x); return k ? {k, t: Math.round(x.getBoundingClientRect().top), y: scrollY} : null; };
+const findRow = k => [...document.querySelectorAll(`[data-prof="${CSS.escape(k)}"]`)].map(b => b.closest("tr,.cand,.prow")).find(x => x && x.offsetParent);
+function keepPlace() {
+  const f = {}; for (const v of FOLDV) f[v] = openFolds(v);
+  PLACE.delete(placeK); PLACE.set(placeK, {y: lastY, a: lastA && Math.abs(lastA.y - lastY) < 2 ? lastA : null, f, pf: {...pfAll}, tp: {...tpAll}, n: [pShow, rShow, mnShow, cShow, tShow], o: [...document.querySelectorAll("tr.opn,.cand.cop")].map(rowKey).filter(Boolean)});
+  if (PLACE.size > 80) PLACE.delete(PLACE.keys().next().value);
+  try { sessionStorage.setItem("pp-place", JSON.stringify([...PLACE])); } catch (e) {}
+}
+const letGo = () => { clearInterval(holdT); holdT = 0; };
+["wheel", "touchstart", "pointerdown", "keydown"].forEach(e => addEventListener(e, letGo, {passive: true, capture: true}));
+// the page may still be filling up (careers, rumours, talents), so it's held in place until it has settled or you do something
+function toPlace(at) {
+  letGo(); const y = at ? at.y : 0, v = document.body.dataset.view, t0 = Date.now(); let h = -1;
+  const set = () => {
+    if (at) { unfold(v, at.f[v]); if (at.o.length) document.querySelectorAll("tr:not(.opn),.cand:not(.cop)").forEach(x => { const b = x.offsetParent && x.querySelector(".exp,.cexp"); if (b && at.o.includes(rowKey(x))) { x.classList.add(x.matches("tr") ? "opn" : "cop"); b.setAttribute("aria-expanded", true); } }); }
+    const r = at && at.a && findRow(at.a.k), n = document.documentElement.scrollHeight;
+    if (r && h >= 0) { const d = r.getBoundingClientRect().top - at.a.t; if (Math.abs(d) > 1) window.scrollBy({top: d, behavior: "instant"}); return; }
+    if (n === h && scrollY >= y - 1) return; h = n;
+    if (Math.abs(scrollY - y) > 1) window.scrollTo({top: y, behavior: "instant"});
+  };
+  set(); if (at) { requestAnimationFrame(set); holdT = setInterval(() => { if (Date.now() - t0 > 2500) letGo(); else set(); }, 50); }
+}
+{
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const push = history.pushState.bind(history), repl = history.replaceState.bind(history);
+  try { for (const [k, v] of JSON.parse(sessionStorage.getItem("pp-place") || "[]")) PLACE.set(k, v); } catch (e) {}
+  placeK = (history.state && history.state.k) || newKey(); repl({...history.state, k: placeK}, "", location.href);
+  history.pushState = (o, t, u) => { letGo(); keepPlace(); placeK = newKey(); push({...o, k: placeK}, t, u); };
+  history.replaceState = (o, t, u) => repl({...o, k: placeK}, t, u);
+  addEventListener("scroll", () => { lastY = scrollY; clearTimeout(lastAT); lastAT = setTimeout(() => { lastA = anchor(); }, 90); }, {passive: true});
+  addEventListener("pagehide", keepPlace);
+}
 let lastView = "map", lastFind = "pro";
 try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] || f)) lastFind = VALIAS[f] || f; } catch (e) {}
 const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
@@ -2052,7 +2102,7 @@ document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener(
 // phones: the sections are in a menu under the header
 const setMenu = on => { $("#top").classList.toggle("menu", on); $("#mnu").setAttribute("aria-expanded", on); $("#mnu").setAttribute("aria-label", on ? "Close the menu" : "Menu"); };
 $("#mnu").addEventListener("click", () => setMenu(!$("#top").classList.contains("menu")));
-document.addEventListener("click", ev => { if (!ev.target.closest("#mnu")) setMenu(false); });
+document.addEventListener("click", ev => { if (!ev.target.closest("#mnu,.top .thm")) setMenu(false); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("#top").classList.contains("menu")) { setMenu(false); $("#mnu").focus(); } });
 document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListener("click", () => setView(b.dataset.find)));
 // #player=key opens a profile, #teampage=name a team's profile, #scout=1&s=… a shared scouting list, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
@@ -2071,7 +2121,15 @@ function route(push) {
   }
   return false;
 }
-window.addEventListener("popstate", () => { SC.open = false; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return; if (!route(false)) setView("map", false); });
+window.addEventListener("popstate", () => {
+  keepPlace(); const o = history.state || {}; placeK = o.k || newKey(); if (!o.k) history.replaceState(o, "", location.href);
+  SC.open = !!o.sc && !!SC.sel; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return;
+  const at = PLACE.get(placeK) || null; if (at) [pShow, rShow, , cShow, tShow] = at.n;
+  comeBack = at; try { if (!route(false)) { setView("map", false); leaveExplore(); } } finally { comeBack = null; }
+  if (at || document.body.dataset.view === "map") toPlace(at);
+});
+// a page opened again or refreshed starts where it was left
+const reopened = () => { const at = PLACE.get(placeK); if (at) toPlace(at); };
 
 function saveTeam() {
   const o = {n: team.name, p: team.p.map(i => i == null ? "" : isOut(i) ? i.slice(1) : pKey(N[i])), c: team.c == null ? "" : cKey(C[team.c]), b: team.base || ""};
@@ -2119,7 +2177,7 @@ function settleOut() {
 function addToTeam(i) {
   if (team.p.includes(i)) return "in";
   const k = team.p.indexOf(null);
-  if (k < 0) { msg("Your five is full. Remove a player first."); return "full"; }
+  if (k < 0) return "full";
   team.p[k] = i; goneN = 0; saveTeam(); if (!builder.hidden) renderBuilder();
   return "added";
 }
@@ -2129,17 +2187,31 @@ const inFive = k => team.p.includes(idxOf(k));
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-tadd]"); if (!b) return;
   const k = b.dataset.tadd, i = idxOf(k), nick = nickOf(k); if (isOut(i)) { const it = itemOf(k); regOut({[k]: [it.nick, it.cc]}); }
-  const r = addToTeam(i), go = `<button type="button" class="lnk" data-view-go2="team">Open the Team Builder</button>`;
-  toast(r === "full" ? `<span><b>Your lineup is full</b><small>Remove someone in the Team Builder first</small></span>${go}` : `<span><b>${esc(nick)} ${r === "in" ? "is already in your lineup" : "added to your lineup"}</b><small>${team.p.filter(x => x != null).length} of 5 players</small></span>${go}`);
-  redrawList();
+  putInTeam(i, k, b); redrawList();
 });
+const LUGO = `<button type="button" class="lnk" data-view-go2="team">Open Team Builder</button>`, luUndo = `<button type="button" class="lnk" data-luundo="1">Undo</button>`;
+function putInTeam(i, k, b) {   // + anywhere while signed out: in, or who to replace when it's full (Tim, 22 Dec 2026: the message was at the top of the list, out of sight)
+  const sv = snap(), r = addToTeam(i); if (r === "full") { openPick(k, b, false, "swap"); return; }
+  toast(`<span><b>${esc(nickOf(k))} ${r === "in" ? "is already in your lineup" : "added to your lineup"}</b><small>${team.p.filter(x => x != null).length} of 5 players</small></span>${LUGO}${r === "in" ? "" : luUndo}`, {sv});
+}
+function takeFromTeam(i, k) { const sv = snap(); removeFromTeam(i); toast(`<span><b>${esc(nickOf(k))} removed from your lineup</b><small>${team.p.filter(x => x != null).length} of 5 players</small></span>${luUndo}`, {sv}); }
+const redrawTeam = () => { saveTeam(); if (!builder.hidden) renderBuilder(); redrawLines(); };
+document.addEventListener("click", ev => { if (!ev.target.closest("[data-luundo]") || !toastO.sv) return; const o = toastO.sv; team.p = o.p; team.c = o.c; if (o.name != null) { team.name = o.name; $("#tname").value = o.name; } replK = o.r; hideToast(); redrawTeam(); });
+// ---- the menu for a full lineup: which of the five should make room. id = a saved lineup, "" = the one in the Team Builder
+let swapId = "";
+function swapHTML(k) {
+  const L = swapId ? ACC.lineupList().find(x => x.id === swapId) : null, nm = esc(nickOf(k)), P = L ? L.p.map(y => y ? idxOf(y) : null) : team.p;
+  return `<div class="pkh"><p><b>${L ? esc(L.name) : "Your lineup"} is full</b><small>Who should ${nm} replace?</small></p><button type="button" class="x" data-pk="close" aria-label="Close">×</button></div>
+    <div class="swl">${P.map((i, j) => { if (i == null) return ""; const n = plr(i), sub = [roleTxt(n.roles).split(", ")[0], n.status === "free" ? "free agent" : n.now].filter(Boolean).join(", "); return `<button type="button" data-pk="swap" data-v="${j}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b><small>${esc(sub)}</small></span><em>Replace</em></button>`; }).join("")}</div>
+    <div class="pkf">${inTeam() ? `<button type="button" class="lnk" data-pk="lines">← All lineups</button>` : `<button type="button" class="lnk" data-pk="fresh">Start a new lineup with ${nm}</button><button type="button" class="lnk" data-acc="open">Sign in to keep several</button>`}</div>`;
+}
 
 // Which lineups someone is in (20 Dec 2026, Tim: "directly click on which scout report or lineups to add to"): signed in, every + opens a
 // menu (openPick(…, "line")) with the lineup in the Team Builder and the saved ones. Signed out there's only the one in the Team Builder, so + adds to it
 const slotKey = k => { const i = idxOf(k); return isOut(i) ? i.slice(1) : pKey(N[i]); };
 const lineSet = () => new Set([...team.p.filter(i => i != null), ...(inTeam() ? ACC.lineupList().flatMap(x => x.p.filter(Boolean).map(idxOf)) : [])]);
 const lineNames = k => { const i = idxOf(k), L = ACC.lineupList(); return [...(team.p.includes(i) && !L.some(x => x.open || (x.cur && x.p.some(y => y && idxOf(y) === i))) ? [team.name || "your lineup"] : []), ...L.filter(x => x.p.some(y => y && idxOf(y) === i)).map(x => x.name)]; };
-const addLook = (on, nick) => { const full = !team.p.includes(null); return inTeam() ? {c: "add", t: on ? `${nick} is in a lineup. Choose lineups` : `Add ${nick} to a lineup`, l: ""} : {c: "add" + (!on && full ? " full" : ""), t: on ? "In your five: click to remove" : full ? "Your five is full" : "Add to your five (team builder)", l: `${on ? "Remove" : "Add"} ${nick} ${on ? "from" : "to"} your five`}; };
+const addLook = (on, nick) => { const full = !team.p.includes(null); return inTeam() ? {c: "add", t: on ? `${nick} is in a lineup. Choose lineups` : `Add ${nick} to a lineup`, l: ""} : {c: "add" + (!on && full ? " full" : ""), t: on ? "In your lineup: click to remove" : full ? "Your lineup is full" : "Add to your lineup", l: `${on ? "Remove" : "Add"} ${nick} ${on ? "from" : "to"} your lineup`}; };
 const addBtn = (k, i, nick, d, S) => { const on = S.has(i), o = addLook(on, nick); return `<button type="button" class="${o.c}" data-${d}="${esc(i)}" data-line="${esc(k)}" aria-pressed="${on}" aria-label="${esc(o.l || o.t)}" title="${esc(o.t)}">${on ? "✓" : "+"}</button>`; };
 function redrawAdds() {
   const B = document.querySelectorAll(".add[data-line]"); if (!B.length) return; const S = lineSet();
@@ -2270,7 +2342,7 @@ $(".cands").addEventListener("click", ev => {
   if (ev.target.closest("[data-tmore]")) { tShow += 15; renderCands(); return; }
   if (ev.target.closest("[data-cmore]")) { cShow = 15; renderCands(); return; }
   if (ev.target.closest("#cft")) { $("#cft").setAttribute("aria-expanded", $(".cands").classList.toggle("cfo")); return; }
-  const op = ev.target.closest(".cexp") || (sheet() && ev.target.closest(".cmain")); if (op) { const c = op.closest(".cand"), on = c.classList.toggle("cop"); c.querySelector(".cexp").setAttribute("aria-expanded", on); return; }   // phones: a tap opens the details, + adds
+  const op = ev.target.closest(".cexp"); if (op) { const c = op.closest(".cand"), on = c.classList.toggle("cop"); op.setAttribute("aria-expanded", on); return; }   // the same everywhere: the card opens the player, + adds, the arrow opens the details
   const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
   const was = team.p[k] != null ? plr(team.p[k]).nick : null, n = plr(ix(r.dataset.replpick)), sv = snap();
   team.p[k] = n.i; goneN = 0; replK = null; renderBuilder(); msgUndo(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`, sv);
@@ -2313,11 +2385,11 @@ function slotHTML(kind, k, x) {
   if (x == null) return `<div class="${cls}${!coachS && target() === k ? " tgt" : ""}"${coachS ? "" : ` data-slot="${k}"`}><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : sheet() ? "Find a player" : "Find a pro or a talent"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}">${coachS ? "<span></span>" : `<button type="button" class="thint" data-cgo="${k}"><span class="rt">Candidates →</span><span class="dn">Candidates ↓</span></button>`}<div class="sres" hidden></div></div>`;
   if (coachS) {
     const info = x[4] ? "Coach of " + x[4] : "Last: " + x[5], s = teamStats();
-    return `<div class="${cls}"><span class="num" aria-hidden="true">C</span><div class="who"><b><span class="fl">${flag(x[1])}</span> ${esc(x[0])}</b><span>${esc(info)}${s.picks.length ? ` · has coached ${s.coached} of your five` : ""}</span></div><button type="button" class="x" data-rm="c0" aria-label="Remove ${esc(x[0])}">×</button></div>`;
+    return `<div class="${cls}"><span class="num" aria-hidden="true">C</span><div class="who"><b><span class="fl">${flag(x[1])}</span> ${esc(x[0])}</b><span>${esc(info)}${s.picks.length ? ` · has coached ${s.coached} of them` : ""}</span></div><button type="button" class="x" data-rm="c0" aria-label="Remove ${esc(x[0])}">×</button></div>`;
   }
   const n = x, a = avail(n), g = ageOf(n), kn = knowsFive(n.i), role = roleTxt(n.roles).split(", ")[0];
-  const where = n.out ? (a && a.k === "free" ? "" : outWhere(n)) : n.status === "free" ? "" : `${n.vteam || n.now || ST[n.status]}${n.rank ? " #" + n.rank : ""}`;
-  const sub = [n.guess ? role + " (guess)" : role, where, g !== "" ? g + " y" : ""].filter(Boolean).map(esc).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
+  const where = n.out ? (a && a.k === "free" ? "" : esc(outWhere(n))) : n.status === "free" ? "" : `${n.now && TEAMST.includes(n.status) ? teamBtn(n.now, esc(n.vteam || n.now)) : esc(n.vteam || n.now || ST[n.status])}${n.rank ? " #" + n.rank : ""}`;
+  const sub = [esc(n.guess ? role + " (guess)" : role), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = valShort(n) || "–";
   const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "Estimated value (concept)") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
@@ -2412,14 +2484,13 @@ function talCands(ctx) {
 function talHTML(c, ctx, want) {
   const r = c.r, k = "fc:" + r.pid, n = plr("@" + k), {out} = ctx;
   const role = roleTxt(n.roles).split(", ").slice(0, 2).join(", "), key = [role ? role + (n.guess ? " (guess)" : "") : "role not known", RC(r.cc), n.yrs !== "" ? `${n.yrs} y` : "", valLine(n)].filter(Boolean);
-  const why = [n.now, ctx.keep.length && !c.keeps ? `would make the five ${c.reg.name}` : ""].filter(Boolean);
+  const why = [n.now, ctx.keep.length && !c.keeps ? `would make the lineup ${c.reg.name}` : ""].filter(Boolean);
   const show = (want.length ? want : ["adr", "mk", "wr", "opw"]).map(s => [TST.find(t => t[0] === s), tVal(s, r), tPct(s, r)]).filter(x => x[1] != null && x[2] != null);
   const bars = show.length ? `<span class="cbars tb">${show.map(([t, , p]) => pctBar(want.length ? "" : "tl", `${t[2]} ${t[3](r)}`, p / 100, `Better than ${Math.round(p)}% of the talents we have this for. ${statCol(t[0]).tip}`)).join("")}</span>` : "";
-  return `<div class="cand"><button type="button" class="cmain" data-replpick="${esc("@" + k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}</span><span class="cs">${fmtN(r.elo)}<small>${r.old ? "Elo last season" : "FACEIT Elo"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
-    + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${candBtns("@" + k, k, r.nick)}</div>`;
+  return `<div class="cand"><button type="button" class="cmain" data-prof="${esc(k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}</span><span class="cs">${fmtN(r.elo)}<small>${r.old ? "Elo last season" : "FACEIT Elo"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span></button>${candBtns("@" + k, k, r.nick)}</div>`;
 }
 // phones get + and an arrow, computers the ☆ (the CSS shows one or the other)
-const candBtns = (i, k, nick) => `${starBtn(k, nick)}<button type="button" class="add cplus" data-replpick="${esc(i)}" aria-label="Add ${esc(nick)} to the five">+</button><button type="button" class="cexp" aria-expanded="false" aria-label="More about ${esc(nick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cscout">${starBtn(k, nick).replace(/>([☆★])</, (m, x) => `>${x} ${x === "★" ? "Scouted" : "Scout"}<`)}</div>`;
+const candBtns = (i, k, nick) => `${starBtn(k, nick)}<button type="button" class="add cplus" data-replpick="${esc(i)}" aria-label="Add ${esc(nick)} to the lineup" title="Add ${esc(nick)} to the lineup">+</button><button type="button" class="cexp" aria-expanded="false" aria-label="More about ${esc(nick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cscout">${starBtn(k, nick).replace(/>([☆★])</, (m, x) => `>${x} ${x === "★" ? "Scouted" : "Scout"}<`)}</div>`;
 const pctBar = (cls, label, v, tip) => `<span class="cbar ${cls}" title="${esc(tip)}">${label}<i style="--w:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 function candHTML(c, ctx) {
   const n = c.n, {out, need, oR, curReg, keep, have} = ctx, L = c.L, W = RANKW[rankBy];
@@ -2435,15 +2506,14 @@ function candHTML(c, ctx) {
   const key = [role, av, c.g !== "" ? `${c.g} y` : "", valLine(n)].filter(Boolean);
   // where his team stands next to the five, and its results with him
   const tl = L.t ? `${L.now ? "" : "last on "}${L.t} ${tlRank(L.r)}${!L.now && L.mo > 2 ? `, ${durTxt(L.mo)} ago` : ""}` : "no ranked team";
-  const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your five: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with the player in 12 mo` : "no top-30 matches in 12 mo"];
+  const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your lineup: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with the player in 12 mo` : "no top-30 matches in 12 mo"];
   if (c.fam.length) why.push("played with " + c.fam.slice(0, 2).map(x => `${x.p.nick} (${durTxt(x.e.months)})`).join(", "));
   else if (keep.length) why.push("new to your picks");
-  if (curReg && !c.keeps) why.push(`would make the five ${c.reg.name}`);
-  const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close the player's team is to your five's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well the player's Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well the player knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your five's Valve region (VRS)")}</span>` : "";
+  if (curReg && !c.keeps) why.push(`would make the lineup ${c.reg.name}`);
+  const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close the player's team is to your lineup's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well the player's Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well the player knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your lineup's Valve region (VRS)")}</span>` : "";
   const tip = keep.length ? `Score out of 100: team level ${W.lv}, role ${W.role}, chemistry ${W.fam}, keeps your Valve region ${W.reg}` : TLNOTE;
-  return `<div class="cand"><button type="button" class="cmain" data-replpick="${n.i}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
-    + `<span class="cs" title="${esc(tip)}">${keep.length ? Math.round(c.score) : L.r ? "#" + L.r : "–"}<small>${keep.length ? "match" : L.now ? "team rank" : "last team"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span>`
-    + `<span class="put">${out ? `Put in for ${esc(out.nick)}` : `Put in slot ${ctx.k + 1}`} →</span></button>${candBtns(n.i, pKey(n), n.nick)}</div>`;
+  return `<div class="cand"><button type="button" class="cmain" data-prof="${esc(pKey(n))}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
+    + `<span class="cs" title="${esc(tip)}">${keep.length ? Math.round(c.score) : L.r ? "#" + L.r : "–"}<small>${keep.length ? "match" : L.now ? "team rank" : "last team"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span></button>${candBtns(n.i, pKey(n), n.nick)}</div>`;
 }
 function famGrid() {
   const ps = team.p.map((i, k) => [i, k]).filter(([i]) => i != null);
@@ -2505,7 +2575,7 @@ function renderCands() {
   // the candidate list: for the slot being replaced or suggested, else the first empty one
   const k = target();
   if (k == null) {
-    $("#shead").textContent = "Your five is full";
+    $("#shead").textContent = "Your lineup is full";
     $("#ssub").textContent = "Press Replace on a player to see who could take their place.";
     $("#sugg").innerHTML = ""; $$(".cands .cfil").forEach(x => x.hidden = true);
   } else {
@@ -2526,9 +2596,9 @@ function renderCands() {
     }
     $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Players you could sign" : `Candidates for slot ${k + 1}`;
     const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
-    $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your five's team level and roles."
-      : (rankBy === "fit" ? `Players who have played with your picks first, ranked by chemistry, then team level, ${slot} and your Valve region.` : `Players from teams around your five's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
-        + ` Click one to put them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
+    $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your lineup's team level and roles."
+      : (rankBy === "fit" ? `Players who have played with your picks first, ranked by chemistry, then team level, ${slot} and your Valve region.` : `Players from teams around your lineup's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
+        + ` + puts them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
     const few = sheet() && ctx.list.length > cShow; $("#sugg").innerHTML = (few ? ctx.list.slice(0, cShow) : ctx.list).map(c => candHTML(c, ctx)).join("") + (few ? `<p class="meta tend"><button type="button" class="btn sm" data-cmore="1">Show ${ctx.list.length - cShow} more</button></p>` : "")
       || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
   }
@@ -2544,7 +2614,7 @@ function renderBuilder() {
   // Valve places a roster in the region most of its players are from; say so when a pick changes it
   const vr = s.reg ? s.reg.name : null;
   if (!s.picks.length) { lastVRS = null; vrsMsg = ""; }
-  else if (lastVRS && vr && vr !== lastVRS) vrsMsg = `This five now counts as ${vr} for Valve's rankings (VRS), not ${lastVRS}: Valve goes by where most of the players are from, which decides the invites and qualifiers it plays.`;
+  else if (lastVRS && vr && vr !== lastVRS) vrsMsg = `This lineup now counts as ${vr} for Valve's rankings (VRS), not ${lastVRS}: Valve goes by where most of the players are from, which decides the invites and qualifiers it plays.`;
   if (vr) lastVRS = vr;
   const rl = (r, l) => `<span class="${s.roles.has(r) ? "ok" : "miss"}">${l} ${s.roles.has(r) ? "✓" : "✗"}</span>`;
   const left = [s.fr ? `${s.fr} free agent${s.fr > 1 ? "s" : ""} with no buyout` : "", s.unk ? `not counting ${s.unk} without an estimate` : ""].filter(Boolean).join(", ");
@@ -2643,11 +2713,19 @@ function toggleStar(k) {
   saveSL(); redrawStars(k); redrawList();
   if (was) toast(`<span><b>${esc(nickOf(k))} removed</b><small>from ${esc(listName())}</small></span><button type="button" class="lnk" data-sc="undel">Undo</button>`, {was}); else savedToast(k);
 }
+document.addEventListener("toggle", ev => {
+  const m = ev.target; if (!m.matches || !m.matches("details.menu") || !m.open) return;
+  const b = m.querySelector(".mbox"); b.style.translate = ""; const q = b.getBoundingClientRect(), w = document.documentElement.clientWidth, x = q.left < 10 ? 10 - q.left : q.right > w - 10 ? w - 10 - q.right : 0;
+  if (x) b.style.translate = `${Math.round(x)}px 0`;
+}, true);
 // ---- what just happened, with the choices that go with it
 const toastEl = Object.assign(document.createElement("div"), {id: "toast", className: "toast"}); toastEl.setAttribute("role", "status"); document.body.append(toastEl);
 let toastT = null, toastO = {};
-function toast(html, o = {}) { toastO = o; toastEl.innerHTML = html; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(untoast, o.ms || 9000); }
-function untoast() { clearTimeout(toastT); if (toastEl.matches(":hover,:focus-within")) { toastT = setTimeout(untoast, 2500); return; } toastEl.classList.remove("on"); toastEl.innerHTML = ""; }
+function toast(html, o = {}) { toastO = o; toastEl.innerHTML = html + `<button type="button" class="x" data-tx="1" aria-label="Close">×</button>`; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(untoast, o.ms || 9000); }
+function untoast() { clearTimeout(toastT); if ((matchMedia("(hover:hover)").matches && toastEl.matches(":hover")) || (!touch() && toastEl.matches(":focus-within"))) { toastT = setTimeout(untoast, 2500); return; } hideToast(); }
+const hideToast = () => { clearTimeout(toastT); toastEl.classList.remove("on"); toastEl.innerHTML = ""; };
+toastEl.addEventListener("click", ev => { if (ev.target.closest("[data-tx],[data-view-go2]")) setTimeout(hideToast); });
+toastEl.addEventListener("focusin", ev => { if (ev.target.tagName === "SELECT") { clearTimeout(toastT); toastT = setTimeout(untoast, 30000); } });   // time to choose
 function savedToast(k) {
   const t = inTeam() ? ACC.team : null;
   toast(`<span><b>${esc(nickOf(k))} saved to ${t && !t.personal ? esc(t.name) : listName()}</b><small>${t ? t.personal ? "Only you can see it" : "Everyone in the workspace can see it" : "In this browser only. Sign in to keep it"}</small></span>${stageSel(k)}<button type="button" class="lnk" data-star="${esc(k)}">Undo</button>`, {k});
@@ -2659,7 +2737,7 @@ document.addEventListener("change", ev => {
   const d = ev.target.dataset; if (!d || !d.set) return;
   const x = slGet(d.k); if (!x) return;
   x[d.set] = d.set === "st" ? okStage(ev.target.value) : ev.target.value || null; saveSL();
-  if (ev.target.closest("#toast")) { clearTimeout(toastT); toastT = setTimeout(untoast, 5000); }
+  if (ev.target.closest("#toast")) { ev.target.blur(); clearTimeout(toastT); toastT = setTimeout(untoast, 2500); }
   redrawList();
 });
 document.addEventListener("click", ev => {
@@ -2670,11 +2748,11 @@ document.addEventListener("click", ev => {
 // ---- the menu at ☆: which scout reports is this player in. And at +: which lineups (pickM "line")
 const pickEl = Object.assign(document.createElement("div"), {id: "pick", className: "pickm", tabIndex: -1, hidden: true}); pickEl.setAttribute("role", "dialog"); document.body.append(pickEl);
 let pickT = 0, pickK = "", pickB = null, pickFresh = false, pickM = "";
-const pickSel = k => document.querySelector(pickM === "line" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`);
+const pickSel = k => document.querySelector(pickM === "line" || pickM === "swap" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`);
 function openPick(k, b, fresh, m = "") {
   if (pickK === k && !pickEl.hidden && pickB === b) { if (Date.now() - pickT > 600) closePick(); return; }
   pickT = Date.now();
-  if (pickM !== m) pickEl.innerHTML = ""; pickK = k; pickB = b; pickFresh = fresh; pickM = m; toastEl.classList.remove("on"); clearTimeout(toastT);
+  if (m === "swap") swapId = ""; if (pickM !== m) pickEl.innerHTML = ""; pickK = k; pickB = b; pickFresh = fresh; pickM = m; toastEl.classList.remove("on"); clearTimeout(toastT);
   pickEl.hidden = false; drawPick(); placePick(); pickEl.focus({preventScroll: true});
 }
 function closePick(back) {
@@ -2682,22 +2760,24 @@ function closePick(back) {
   const b = pickB && pickB.isConnected ? pickB : pickSel(k); if (b) b.focus({preventScroll: true});
 }
 function placePick() {   // at the button; along the bottom on phones (in the CSS)
-  const b = pickB && pickB.isConnected ? pickB : pickSel(pickK), q = b && b.getBoundingClientRect(); if (!q || !q.width) return;
+  const b = pickB && pickB.isConnected ? pickB : pickSel(pickK), q = b && b.getBoundingClientRect(); if (!q || !q.width) { pickEl.style.left = Math.max(12, (innerWidth - pickEl.offsetWidth) / 2) + "px"; pickEl.style.top = Math.max(12, (innerHeight - pickEl.offsetHeight) / 2) + "px"; return; }
   const w = pickEl.offsetWidth, h = pickEl.offsetHeight, y = q.bottom + 6 + h > innerHeight - 8 ? Math.max(8, Math.min(q.top - h - 6, innerHeight - h - 8)) : q.bottom + 6;
   pickEl.style.left = Math.max(8, Math.min(q.left, innerWidth - w - 12)) + "px"; pickEl.style.top = y + "px";
 }
 const pickNew = (has, first, btn, ph) => `<form class="pkn"><input name="v" maxlength="${pickM === "line" ? 28 : 60}" required placeholder="${has ? ph : first}" aria-label="Name of a new ${pickM === "line" ? "lineup" : "scout report"}" autocomplete="off" data-fk="new"><button class="btn sm">${has ? "Create" : btn}</button></form>`;
 function lineHTML(k) {
   const i = idxOf(k), nm = esc(nickOf(k)), L = ACC.lineupList(), inT = team.p.includes(i), n = p => p.filter(x => x != null && x !== "").length;
-  const row = (id, name, on, c, sub) => `<label class="ck${!on && c > 4 ? " no" : ""}"><input type="checkbox" data-pkl="${esc(id)}" data-fk="l${esc(id)}"${on ? " checked" : c > 4 ? " disabled" : ""}><span>${esc(name)}</span><small>${sub ? esc(sub) + " · " : ""}${c > 4 && !on ? "full" : `${c}/5`}</small></label>`;
+  const row = (id, name, on, c, sub) => !on && c > 4 ? `<button type="button" class="ck full" data-pk="toswap" data-v="${esc(id)}"><span>${esc(name)}</span><small>${sub ? esc(sub) + " · " : ""}full, swap someone</small></button>` : `<label class="ck"><input type="checkbox" data-pkl="${esc(id)}" data-fk="l${esc(id)}"${on ? " checked" : ""}><span>${esc(name)}</span><small>${sub ? esc(sub) + " · " : ""}${c}/5</small></label>`;
   const c = n(team.p), work = L.some(x => x.open) || (L.length && !c) ? "" : row("", team.name || (c ? "Unsaved lineup" : "Team Builder"), inT, c, L.some(x => x.cur) ? "unsaved changes" : "not saved");
   return `<div class="pkh"><p><b>${nm}</b><small>Choose which lineups to add them to</small></p><button type="button" class="x" data-pk="close" aria-label="Close">×</button></div>
     <fieldset><legend>Lineups</legend><div class="pkl">${work}${L.map(x => row(x.id, x.name, x.p.some(y => y && idxOf(y) === i), n(x.p), "")).join("")}</div>
     ${pickNew(L.length, "Name a new lineup", "Create", "New lineup")}</fieldset>
-    <div class="pkf"><button type="button" class="lnk" data-pk="team">Open the Team Builder</button></div>`;
+    <div class="pkf"><button type="button" class="lnk" data-pk="team">Open Team Builder</button></div>`;
 }
 function drawPick() {
-  if (pickEl.hidden) return; const k = pickK, t = inTeam() ? ACC.team : null; if (!t || (pickM !== "line" && !slHas(k))) return closePick();
+  if (pickEl.hidden) return; const k = pickK, t = inTeam() ? ACC.team : null;
+  if (pickM === "swap") { pickEl.setAttribute("aria-label", `Who should ${nickOf(k)} replace?`); pickEl.innerHTML = swapHTML(k); return; }
+  if (!t || (pickM !== "line" && !slHas(k))) return closePick();
   const L = ACC.needs, nm = esc(nickOf(k)), a = document.activeElement, fk = a && pickEl.contains(a) ? a.dataset.fk : "", typed = (pickEl.querySelector("input[name=v]") || {}).value || "";
   pickEl.setAttribute("aria-label", `${pickM === "line" ? "Lineups" : "Scout reports"} for ${nickOf(k)}`);
   const top = (pickEl.querySelector(".pkl") || {}).scrollTop || 0;
@@ -2706,7 +2786,7 @@ function drawPick() {
     ${pickNew(L.length, "For example AWPer for 2027", "Build it", "New report")}</fieldset>
     <div class="pkf">${stageSel(k)}<button type="button" class="lnk" data-pk="rm">Remove ${nm}</button></div>`;
   const l = pickEl.querySelector(".pkl"); if (l) l.scrollTop = top;
-  const i = pickEl.querySelector("input[name=v]"); i.value = typed; if (fk) { const b = pickEl.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (b) b.focus({preventScroll: true}); }
+  const i = pickEl.querySelector("input[name=v]"); i.value = typed; if (fk) refocus(pickEl.querySelector(`[data-fk="${CSS.escape(fk)}"]`));
 }
 pickEl.addEventListener("change", ev => {
   if (ev.target.dataset.pkl != null) {
@@ -2725,7 +2805,17 @@ pickEl.addEventListener("submit", ev => {
 });
 pickEl.addEventListener("click", ev => {
   const b = ev.target.closest("[data-pk]"); if (!b) return; const k = pickK;
-  if (b.dataset.pk === "close") closePick(true); else if (b.dataset.pk === "team") { closePick(); compact(); setView("team"); } else { closePick(); toggleStar(k); }
+  if (b.dataset.pk === "swap") {
+    const L = swapId ? ACC.lineupList().find(x => x.id === swapId) : null, j = +b.dataset.v, i = idxOf(k), sv = snap(), was = L ? nickOf(L.p[j]) : plr(team.p[j]).nick;
+    if (isOut(i)) { const it = plr(i); if (it.known) regOut({[k]: [it.nick, it.cc]}); }
+    if (L) { ACC.setInLineup(L.id, L.p[j], false); ACC.setInLineup(L.id, k, true); } else { team.p[j] = i; goneN = 0; }
+    closePick(); redrawTeam(); toast(`<span><b>${esc(nickOf(k))} in for ${esc(was)}</b><small>${L ? `In ${esc(L.name)}` : "In your lineup"}</small></span>${LUGO}${L ? "" : luUndo}`, {sv});
+  } else if (b.dataset.pk === "fresh") {
+    const sv = {...snap(), name: team.name}; team.p = [idxOf(k), null, null, null, null]; team.c = null; team.name = team.base = ""; $("#tname").value = ""; replK = null; goneN = 0;
+    closePick(); redrawTeam(); toast(`<span><b>New lineup with ${esc(nickOf(k))}</b><small>1 of 5 players</small></span>${LUGO}${luUndo}`, {sv});
+  } else if (b.dataset.pk === "toswap") { swapId = b.dataset.v; pickM = "swap"; drawPick(); placePick(); }
+  else if (b.dataset.pk === "lines") { pickM = "line"; drawPick(); placePick(); }
+  else if (b.dataset.pk === "close") closePick(true); else if (b.dataset.pk === "team") { closePick(); compact(); setView("team"); } else { closePick(); toggleStar(k); }
 });
 document.addEventListener("pointerdown", ev => { if (!pickEl.hidden && !pickEl.contains(ev.target) && !ev.target.closest("[data-star],[data-pickr],[data-line]")) closePick(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pickEl.hidden) { ev.stopPropagation(); closePick(true); } });
@@ -2743,7 +2833,7 @@ const profLink = (k, html) => `<button type="button" class="lnk" data-prof="${es
 let CAR = null, carP = null, profKey = null, pfAll = {career: false, mates: false};
 const loadCareers = () => carP || (carP = fetch(dataUrl("careers.json")).then(r => r.ok ? r.json() : null).then(d => (CAR = (d && d.p) || {})).catch(() => (CAR = {})));
 function openProfile(k, push) {
-  if (profKey !== k) pfAll = {career: false, mates: false};
+  if (comeBack) pfAll = {...comeBack.pf}; else if (profKey !== k) pfAll = {career: false, mates: false};
   profKey = k;
   if (push) history.pushState({pp: 1}, "", location.href.split("#")[0] + "#player=" + encodeURIComponent(k));
   setView("profile", false); renderProfile(); window.scrollTo({top: 0});
@@ -2776,7 +2866,7 @@ function careerHTML(n) {
       return `<div class="r"><div>${teamBtn(s[0])}<small>${mon(s[1])} – ${s[2] ? mon(s[2]) : "now"}${role ? " · " + esc(role) : ""}${bench != null ? ` · benched ${mon(s[5])}` : ""}${fee ? ` · fee ${esc(feeShort(fee))}` : ""}</small></div>`
         + `<div class="tr" title="${esc(s[0])}: ${esc(mon(s[1]))} – ${s[2] ? esc(mon(s[2])) : "now"}"><i class="${cls}" style="left:${pos(a)}%;width:${((b - a) / span * 100).toFixed(2)}%"></i>${bench != null && bench < b ? `<i class="b" style="left:${pos(bench)}%;width:${((b - bench) / span * 100).toFixed(2)}%"></i>` : ""}</div></div>`;
     }).join("") + `<div class="ax"><div></div><div>${ticks}</div></div></div>`
-      + `<div class="tlkey"><span><i></i>Player</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
+      + `<div class="tlkey"><span><i></i>Active</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
       + (c.s.length > 10 ? `<p style="margin-top:10px"><button type="button" class="btn" data-pfall="career">${pfAll.career ? "Show the last 10 stints" : `Show the whole career (${c.s.length} stints)`}</button></p>` : "");
   }
   if (c.r.length > 1) html += rankChart(c);
@@ -2821,12 +2911,12 @@ function askHTML(n) {
     return k ? `<div class="arow"><button type="button" class="row" data-prof="${esc(k)}">${inner}</button>${xa(k)}</div>` : c[2] ? `<a class="row" href="${lpUrl(c[2])}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>` : `<div class="row" style="cursor:default">${inner}</div>`; };
   const nf = pfAll.mates ? former.length : 4, total = coaches.length + former.length + current.length;
   if (!total) return "";
-  let html = `<p class="small" style="margin:0 0 6px">Who a GM would call for a reference: the people who have worked with the player longest. Former teammates first, since current ones have a stake in them staying.</p>`;
+  let html = "";
   if (coaches.length) html += `<h4>Coaches</h4>` + coaches.slice(0, pfAll.mates ? 4 : 2).map(crow).join("");
   if (former.length) html += `<h4>Former teammates</h4>` + former.slice(0, nf).map(mrow).join("");
   if (current.length && pfAll.mates) html += `<h4>Teammates now</h4>` + current.slice(0, 5).map(mrow).join("");
   if (former.length > 4 || current.length || coaches.length > 2) html += `<p style="margin-top:8px"><button type="button" class="btn" data-pfall="mates">${pfAll.mates ? "Show fewer" : "Show everyone"}</button></p>`;
-  return `<details class="pcard ask"${pfAll.ask ? " open" : ""}><summary><h3>Who to ask <small>· ${total} ${total === 1 ? "person" : "people"}</small></h3></summary>${html}</details>`;
+  return `<details class="pcard ask"${pfAll.ask ? " open" : ""}><summary><h3>Worked with <small>· ${total} ${total === 1 ? "person" : "people"}</small></h3></summary>${html}</details>`;
 }
 // FACEIT resets Elo when a season starts. Until a player has played their placement matches, the number is last season's and
 // can't be compared with the others (20 Dec 2026: tired73 at 5,653 with no rank, Europe's #1 at 4,424). Marked, and sorted last.
@@ -2891,7 +2981,8 @@ const pfFoot = `<p class="small" style="margin-top:6px">Are you this player? <a 
 // FACEIT matters for players still breaking through, not for established pros:
 // hidden for anyone with 10+ Valve-ranked matches in the last 12 months or on a top-30 team now
 const upcoming = n => !((n.res.length && n.res[4] >= 10) || (n.rank && n.rank <= 30));
-function renderProfile() { keepFocus($("#profile"), drawProfile); }
+let drawnK = "";
+function renderProfile() { const L = drawnK === profKey ? openFolds("profile") : []; drawnK = profKey; keepFocus($("#profile"), drawProfile); unfold("profile", L); }
 function drawProfile() {
   const k = profKey, n = KEY.get(k), el = $("#profile");
   const backB = `<button type="button" class="back" data-pfback="1">← Back</button>`;
@@ -2974,8 +3065,8 @@ $("#profile").addEventListener("toggle", ev => { const c = ev.target.classList; 
 $("#profile").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pfback) { if (history.state && history.state.pp) history.back(); else setView(lastView === "profile" ? "map" : lastView); }
-  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map"); enterExplore(false); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
-  else if (b.dataset.pfadd) { const r = addToTeam(ix(b.dataset.pfadd)); renderProfile(); $("#pfmsg").textContent = r === "full" ? "Your lineup is full. Remove someone in the Team Builder first." : "Added to your lineup."; }
+  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map", false); enterExplore(false); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
+  else if (b.dataset.pfadd) { putInTeam(ix(b.dataset.pfadd), profKey, b); renderProfile(); }
   else if (b.dataset.viewGo) setView(b.dataset.viewGo);
   else if (b.dataset.pfside) $("#pfside").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
   else if (b.dataset.pfall) { pfAll[b.dataset.pfall] = !pfAll[b.dataset.pfall]; renderProfile(); }
@@ -3129,7 +3220,7 @@ function renderTable() {
   const st = $("#pst").value, hid = st === "all" ? 0 : N.filter(n => st ? n.status === "unknown" : !PLAYING.includes(n.status)).length;
   $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} ${st ? "with an unclear status" : "coaches, inactive or unclear"} hidden: see Status)` : ""}${pShow < pRows.length ? `, showing the first ${pShow}` : ""}`;
   $("#pmore").hidden = pShow >= pRows.length;
-  syncUrl("pro");
+  syncUrl("pro"); syncFinds();
 }
 $("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { pShow = PAGE(); clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
 $("#players").addEventListener("click", ev => {
@@ -3138,8 +3229,7 @@ $("#players").addEventListener("click", ev => {
   else if (b.dataset.sort) { pShow = PAGE(); psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: COLS.find(c => c.k === b.dataset.sort).first}; renderTable(); }
   else if (b.dataset.padd && !inTeam()) {
     const i = +b.dataset.padd, n = N[i];
-    if (team.p.includes(i)) { removeFromTeam(i); $("#pmsg").textContent = `${n.nick} removed from your team.`; }
-    else { const r = addToTeam(i); $("#pmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
+    if (team.p.includes(i)) takeFromTeam(i, pKey(n)); else putInTeam(i, pKey(n), b);
     renderTable();
   }
   else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend", "preg"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
@@ -3241,7 +3331,7 @@ function feeDeals() {   // one entry per deal: players bought together for one f
   return [...groups.values()];
 }
 const MIC = {
-  info: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>`,
+  info: `<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`,
   out: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4H20v6.5M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`};
 // a role next to the name: the job at the team for staff, else the player's first role on Liquipedia
 const MNJOB = /coach|analyst|manager|scout|creator|streamer|head of/i;
@@ -3335,11 +3425,11 @@ function renderMarket() {
   $("#mnmore").hidden = rows.length <= mnShow; $("#mnnote").textContent = MNNOTE[mnType];
 }
 document.querySelectorAll("[data-mn]").forEach(b => b.addEventListener("click", () => { setNews(b.dataset.mn); syncUrl("market"); renderMarket(); }));
-function setNews(t) { mnType = t; mnShow = 50; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mn === t)); }
+function setNews(t) { mnType = t; mnShow = comeBack ? comeBack.n[2] : 50; document.querySelectorAll("[data-mn]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mn === t)); }
 ["mnq", "mncert", "mnclosed", "mnlvl"].forEach(id => $("#" + id).addEventListener("input", () => { mnShow = 50; renderMarket(); }));
 $("#mnmore").addEventListener("click", () => { mnShow += 100; renderMarket(); });
 $("#news").addEventListener("click", ev => {
-  // phones: a tap anywhere on the row unfolds it
+  // phones: a tap on the row opens the player, like everywhere else; someone without a page here gets the details
   const row = !ev.target.closest("a,button") && matchMedia("(max-width:700px)").matches && ev.target.closest("tr.hasx");
   const b = ev.target.closest("[data-mx]") || (row && row.querySelector("[data-mx]")); if (!b) return;
   const id = b.dataset.mx; mnOpen.has(id) ? mnOpen.delete(id) : mnOpen.add(id); renderMarket();
@@ -3544,9 +3634,11 @@ function panelHTML(k, inScout) {
   return head + (set ? `<div class="spset">${set}</div>` : `<div class="spset no"></div>`) + (inScout ? factsHTML(it) + `<p class="stadd">${inTeam() ? lineBtn(k, " sm") : inFive(k) ? `<button type="button" class="btn sm" data-view-go2="team">In your lineup ✓</button>` : `<button type="button" class="btn sm" data-tadd="${esc(k)}">Add to a lineup</button>`}</p>` : "") + body + (on && ed ? `<p class="sprm"><button type="button" class="lnk" data-star="${esc(k)}">Remove from ${esc(t && !t.personal ? t.name : "your list")}</button></p>` : "");
 }
 // ---- drawing it all. What has focus (data-fk) gets it back, so the keyboard works after every change
+const touch = () => matchMedia("(pointer:coarse)").matches;
+const refocus = b => { if (b && !(b.tagName === "SELECT" && touch())) b.focus({preventScroll: true}); };
 function keepFocus(el, f) {
   const a = document.activeElement, k = a && el.contains(a) ? a.dataset.fk : "", y = el.querySelector(".spanel"), top = y ? y.scrollTop : 0;
-  f(); if (k) { const b = el.querySelector(`[data-fk="${CSS.escape(k)}"]`); if (b) b.focus({preventScroll: true}); }
+  f(); if (k) refocus(el.querySelector(`[data-fk="${CSS.escape(k)}"]`));
   const z = el.querySelector(".spanel"); if (z) z.scrollTop = top;
 }
 const wideSC = () => matchMedia("(min-width:901px)").matches;
@@ -3968,7 +4060,7 @@ function renderRadar() {
   const shown = Math.min(rShow, rRows.length);
   $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${VSON ? ` with 10+ matches against ${vsTxt()} Elo` : ""}${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
   $("#rmore").hidden = shown >= rRows.length;
-  syncUrl("upcoming");
+  syncUrl("upcoming"); syncFinds();
 }
 $("#radar").addEventListener("change", ev => {
   const t = ev.target;
@@ -3982,8 +4074,7 @@ $("#radar").addEventListener("click", ev => {
   if (b.dataset.rsort) { rSortSet = true; rSort = rSort.k === b.dataset.rsort ? {k: rSort.k, dir: -rSort.dir} : {k: b.dataset.rsort, dir: RCOLS.find(c => c.k === b.dataset.rsort).first}; renderRadar(); }
   else if (b.dataset.radd && !inTeam()) {
     const i = ix(b.dataset.radd), n = plr(i);
-    if (team.p.includes(i)) { removeFromTeam(i); $("#rmsg").textContent = `${n.nick} removed from your team.`; }
-    else { const r = addToTeam(i); $("#rmsg").textContent = r === "full" ? "Your five is full. Remove someone first (click their ✓)." : `${n.nick} added to your team (${team.p.filter(x => x != null).length}/5).`; }
+    if (team.p.includes(i)) takeFromTeam(i, b.dataset.line); else putInTeam(i, b.dataset.line, b);
     renderRadar();
   }
   else if (b.dataset.rgrp) { rGrp = b.dataset.rgrp; try { localStorage.setItem("pp-rstats", rGrp); } catch (e) {} renderRadar(); }
@@ -4020,7 +4111,7 @@ function drawCard() {
   cx.fillStyle = K.bg; cx.fillRect(0, 0, W, H);
   cx.textBaseline = "alphabetic"; cx.textAlign = "left";
   // name and the question
-  const name = team.name || "My five";
+  const name = team.name || "My lineup";
   cx.fillStyle = K.ink; fitFont(name, 1000, 54, 700); cx.fillText(name, L, 104);
   const from = s.ccs.length === 1 ? `All from ${SHORTC[s.ccs[0]] || NAME[s.ccs[0]] || "one country"}` : s.ccs.length ? `${s.picks.length} players from ${s.ccs.length} countries` : "";
   const facts = [from, s.avgAge ? `average age ${Math.round(s.avgAge)}` : ""].filter(Boolean).join(", ");
@@ -4100,6 +4191,42 @@ document.querySelectorAll(".ptable").forEach(tbl => {
   new MutationObserver(() => labelCells(tb)).observe(tb, {childList: true});
   new MutationObserver(() => { labelCells(tb); sortSelect(tr); }).observe(tr, {childList: true});
 });
+// ---- long menus you can search in (Tim, 22 Dec 2026: "for countries, so you can search for Sweden"). The select stays, hidden, and keeps the value,
+// so everything that reads or sets it works as before. Countries are found by their name in your own language and in Swedish too
+const FINDS = [], findEl = Object.assign(document.createElement("div"), {className: "findm", hidden: true}); findEl.setAttribute("role", "dialog"); document.body.append(findEl);
+let findS = null, findB = null;
+const REGN = [...new Set([...(navigator.languages || []), "sv"])].map(l => { try { return new Intl.DisplayNames([l], {type: "region"}); } catch (e) { return null; } }).filter(Boolean);
+const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const regNames = v => /^[a-z]{2}$/.test(v) ? REGN.map(d => { try { return d.of(v.toUpperCase()); } catch (e) { return ""; } }).join(" ") : "";
+const syncFinds = () => FINDS.forEach(([s, b]) => { const t = (s.selectedOptions[0] || {text: ""}).text; if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", s.selectedIndex > 0); });
+function drawFind(q) {
+  const v = plain(q.trim()), L = [...findS.options].filter((o, i) => !v || (i && (plain(o.text).includes(v) || plain(regNames(o.value)).includes(v))));
+  L.sort((a, b) => v ? !plain(a.text).startsWith(v) - !plain(b.text).startsWith(v) : 0);
+  findEl.querySelector("div").innerHTML = L.map(o => `<button type="button" data-fv="${esc(o.value)}" aria-pressed="${o.selected}">${/^[a-z]{2}$/.test(o.value) ? `<span class="fl">${flag(o.value)}</span> ` : ""}${esc(o.text)}</button>`).join("") || `<p>Nothing by that name</p>`;
+}
+function placeFind() {   // under the button; at the top on phones, clear of the keyboard
+  const vv = window.visualViewport, h = vv ? vv.height : innerHeight, q = findB.getBoundingClientRect();
+  if (sheet()) { findEl.style.cssText = `top:${Math.round((vv ? vv.offsetTop : 0) + 10)}px;max-height:${Math.round(h - 20)}px`; return; }
+  const y = q.bottom + 6 + 380 > innerHeight ? Math.max(10, innerHeight - 390) : q.bottom + 6; findEl.style.cssText = `left:${Math.max(10, Math.min(q.left, innerWidth - 310))}px;top:${y}px;max-height:380px`;
+}
+function openFind(s, b) {
+  if (!findEl.hidden && findS === s) return closeFind();
+  findS = s; findB = b; const l = s.getAttribute("aria-label"); findEl.setAttribute("aria-label", l); findEl.innerHTML = `<form><input type="search" placeholder="Search ${esc(l.toLowerCase())}" aria-label="Search ${esc(l.toLowerCase())}" autocomplete="off"><button type="button" class="x" aria-label="Close">×</button></form><div></div>`;
+  findEl.hidden = false; drawFind(""); placeFind(); findEl.querySelector("input").focus({preventScroll: true}); b.setAttribute("aria-expanded", true);
+}
+function closeFind(back) { if (findEl.hidden) return; findEl.hidden = true; findB.setAttribute("aria-expanded", false); if (back) findB.focus({preventScroll: true}); }
+function chooseFind(v) { findS.value = v; closeFind(true); for (const e of ["input", "change"]) findS.dispatchEvent(new Event(e, {bubbles: true})); syncFinds(); }
+findEl.addEventListener("input", ev => drawFind(ev.target.value));
+findEl.addEventListener("submit", ev => { ev.preventDefault(); const b = findEl.querySelector("[data-fv]"); if (b) chooseFind(b.dataset.fv); });
+findEl.addEventListener("click", ev => { const b = ev.target.closest("[data-fv]"); if (b) chooseFind(b.dataset.fv); else if (ev.target.closest(".x")) closeFind(true); });
+document.addEventListener("pointerdown", ev => { if (!findEl.hidden && !findEl.contains(ev.target) && !findB.contains(ev.target)) closeFind(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !findEl.hidden) { ev.stopPropagation(); closeFind(true); } });
+for (const e of ["resize", "scroll"]) if (window.visualViewport) visualViewport.addEventListener(e, () => { if (!findEl.hidden) placeFind(); });
+for (const id of ["pcc", "rcc"]) {
+  const s = $("#" + id), b = Object.assign(document.createElement("button"), {type: "button", className: "fsel"}); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", false);
+  s.classList.add("fsn"); s.tabIndex = -1; s.setAttribute("aria-hidden", true); s.after(b); FINDS.push([s, b]); b.addEventListener("click", () => openFind(s, b)); s.addEventListener("change", syncFinds);
+}
+syncFinds();
 // filters fold away behind a button, which counts the ones in use
 for (const box of document.querySelectorAll("#players>.pfilters,#avail>.pfilters,#radar>.pfilters")) {
   box.classList.add("fold");
@@ -4138,10 +4265,10 @@ $("#mfil").addEventListener("click", () => {
 $("#tmenu").addEventListener("click", ev => { if (ev.target.closest(".mi")) $("#tmenu").open = false; });
 $("#cplink").addEventListener("click", async () => {
   const url = teamLink(); history.replaceState(null, "", url);
-  try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this team."); }
+  try { await navigator.clipboard.writeText(url); msg("Link copied. Anyone who opens it sees this lineup."); }
   catch (e) { msg("Copy this link: " + url); }
 });
-$("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0] + "#view=team"); renderBuilder(); msg("Team cleared."); });
+$("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; replK = null; team.p = [null, null, null, null, null]; team.c = null; $("#tname").value = ""; history.replaceState(null, "", location.href.split("#")[0] + "#view=team"); renderBuilder(); msg("Lineup cleared."); });
 
 // ================= Accounts and workspaces (Supabase) =================
 // The database and its rules: supabase/. What someone can see is decided there, never here.
@@ -4605,6 +4732,7 @@ ACC = (() => {
     if (mine_ && meAcct) {   // Settings: which workspace you're in, everything about it, your account (Tim, 22 Dec 2026: "have all of these under the profile instead")
       main = `<section class="grp"><h3>Workspace</h3><p class="small mehint">Choose where you work. Players, reports and lineups you save go there.</p><ul class="wsl wpick">${teams.map(t => `<li${t.id === tw.id ? ' class="on"' : ""}><button type="button" data-acc="show" data-v="${esc(t.id)}" data-fk="w${esc(t.id)}" aria-current="${t.id === tw.id}"><i aria-hidden="true"></i><span><b>${t.personal ? LOCK : ""}${esc(wsName(t))}</b><small>${t.personal ? "Only you" : esc(t.people.length > 4 ? num(t.people.length, "person", "people") : t.people.map(p => p.id === me ? "You" : p.name).join(", "))}${H ? `, ${num(H.pl.filter(x => x.team_id === t.id && x.stage !== "passed").length, "player")}` : ""}</small></span>${t.id === tw.id ? `<em>You're here</em>` : unread(t.id) ? `<span class="red">${unread(t.id)} new</span>` : ""}</button></li>`).join("")}</ul><p><button type="button" class="btn sm" data-acc="new">Create or join one</button></p></section>
         ${tw.id && !tw.personal ? `<section class="grp"><h3>${esc(tw.name)}</h3>${peopleHTML()}</section>` : ""}
+        <section class="grp"><h3>Look</h3><div class="acset">${themeHTML()}<p class="small">Auto follows your device. Saved in this browser.</p></div></section>
         <section class="grp"><h3>Account</h3><div class="acset"><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>
         <p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button></p><p class="small">What's stored and who can see it: <a href="privacy.html#accounts">Privacy</a></p>
         <p><button type="button" class="lnk red" data-acc="gone">${armed === "gone" ? "Click again: your account and private workspace are deleted for good. What you added to shared workspaces stays there without your name" : "Delete my account"}</button></p></div></section>`;
