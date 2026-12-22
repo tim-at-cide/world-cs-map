@@ -37,6 +37,9 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   ok("Back doesn't undo a change in a shared lineup", /1\/5/.test(await p.locator(".views [data-view=team]").innerText()) && (await st()).v === "team", await st());
   for (const [x, v] of [["list", "pro"], ["radar", "upcoming"], ["news", "market"], ["shortlist", "scouting"], ["avail", "pro"], ["find", "pro"], ["map", "map"]]) { await go("#view=" + x); ok("old link: " + x, (await st()).v === v, await st()); }
   await go("#player=ZywOo"); ok("link to a player", (await st()).v === "profile", await st());
+  await go("#teampage=FaZe%20Clan"); await p.waitForSelector("#teamprof .trr"); const tp = await p.locator("#teamprof").innerText();
+  ok("team page: one chance per player, no long texts", /May leave, 6 mo/.test(tp) && !/12 mo\b/.test(tp) && !/HLTV is the place|An estimate, not a contract date/.test(tp), tp.slice(0, 300));
+  await p.click("#teamprof details.menu summary"); await p.click("#teamprof [data-tmap]"); await w(800); ok("and Show on the map still works from its menu", (await st()).v === "map", await st());
   await go("#view=map"); const b = await p.locator("#cv").boundingBox(); let seen = ""; for (let i = 0; i < 80; i++) { await p.mouse.move(b.x + b.width * (.15 + .01 * i), b.y + b.height * .45); seen = seen || await p.evaluate(() => +document.querySelector("#tip").style.opacity ? document.querySelector("#tip").textContent : ""); } ok("pointing at the map names the player or pair", !!seen);
   ok("no script errors", !errs.length, errs.slice(0, 3));
   await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);

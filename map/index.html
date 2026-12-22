@@ -403,7 +403,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .pfhead h2{font:800 clamp(32px,4.6vw,50px)/1.05 "Archivo",sans-serif;font-stretch:115%;margin:0;overflow-wrap:anywhere}
 .pfhead .meta{font-size:16px;margin-top:6px}
 .pfacts{display:flex;flex-wrap:wrap;gap:8px}
-.pflinks{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-6px 0 18px}.pflinks .small{flex-basis:100%;margin:0}
 .pfacts select.slab{min-height:42px;padding:8px 14px;font-size:14.5px}
 details.ask>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
 details.ask>summary::-webkit-details-marker{display:none}
@@ -474,8 +473,9 @@ textarea.note:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .trx{display:block;padding:7px 0;border-bottom:1px dashed var(--line);text-decoration:none;color:inherit;font-weight:600}.trx:hover{color:var(--acc)}
 .tprof .pcard h4{font:700 13.5px "Archivo",sans-serif;color:var(--mut);margin:14px 0 4px}.tprof .pcard h4:first-child{margin-top:0}
 .mvl{font-size:14px;margin:0 0 6px}.mvl .lnk{font-size:14px;padding:0}.mvl>.small:first-child{display:inline-block;min-width:5.2em}
-@media(max-width:600px){.trh{display:none}.trr{grid-template-columns:minmax(0,1fr) 40px;gap:2px 10px}.trr .trn{grid-column:1}.trr .star{grid-column:2;grid-row:1}
-  .trr .tra,.trr .trm,.trr .trv{grid-column:1;font-size:13.5px}.trr [data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px}}
+@media(max-width:600px){.trh{display:none}.trr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:3px 10px}.trr .trn{grid-column:1/3}.trr .star{grid-column:3;grid-row:1}
+  .trr .tra{grid-column:1/-1;font-size:13.5px}.trr .trm{grid-column:1}.trr .trv{grid-column:2/-1}.trr :is(.trm,.trv){font-size:14.5px}.trr :is(.trm,.trv)::before{content:attr(data-l);display:block;color:var(--mut);font-size:11.5px;font-weight:600}}
+.tprof details.cl{margin-top:10px}.tprof details.cl p{font-size:13.5px;color:var(--mut);margin:4px 0 6px;max-width:62ch}
 /* market */
 .mgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px;align-items:start}
 .mgrid2 h2{font:800 22px "Archivo",sans-serif;font-stretch:110%;margin:4px 0 12px}
@@ -1738,12 +1738,12 @@ function trRow(n, s, tag) {
   const role = roleTxt(n.roles) || (s && s[4]) || "";
   return `<div class="trr"><div class="trn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}${tag ? `<span class="tg">${esc(tag)}</span>` : ""}<small>${[role, a !== "" ? `${a} years` : "", since ? "since " + mon(since) : ""].filter(Boolean).map(esc).join(" · ")}</small></div>`
     + `<div class="tra" data-l="Availability">${av ? `<span class="av ${av.k}">${esc(AVK[av.k])}</span>` : `<span class="small">–</span>`}</div>`
-    + `<div class="trm" data-l="Leave 6 · 12 mo">${moveCell(n) || `<span class="small">–</span>`}</div>`
+    + `<div class="trm" data-l="May leave in 6 mo">${moveCell(n, 1) || `<span class="small">–</span>`}</div>`
     + `<div class="trv" data-l="Est. value">${esc(valShort(n)) || `<span class="small">–</span>`}</div>${starBtn(pKey(n), n.nick)}</div>`;
 }
 const lpRow = r => `<a class="trx" href="${lpUrl(r[2] || r[0].replace(/ /g, "_"))}" target="_blank" rel="noopener">${r[1] ? `<span class="fl">${flag(r[1])}</span> ` : ""}${esc(r[0])}<small>${[r[6] || "", r[3] ? "since " + mon(r[3]) : ""].filter(Boolean).map(esc).join(" · ")} · Liquipedia ↗</small></a>`;
 function rosterHTML(t, R0) {
-  const head = `<div class="trh"><span>Player</span><span>Availability</span><span>Leave 6 · 12 mo</span><span>Est. value</span><span></span></div>`;
+  const head = `<div class="trh"><span>Player</span><span>Availability</span><span>May leave, 6 mo</span><span>Est. value</span><span></span></div>`;
   const sub = (h, list) => list.length ? `<h4>${h}</h4>${list.join("")}` : "";
   const staff = [...R0.staff.map(({n, s}) => `<div class="trr st"><div class="trn">${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}<small>${esc((s && s[4]) || "Coach or staff")}${s && s[1] ? " · since " + mon(s[1]) : ""}</small></div></div>`), ...R0.oStaff.map(lpRow)];
   let h = R0.active.length ? head + R0.active.map(({n, s}) => trRow(n, s, s && s[6] === "loan" ? "on loan" : "")).join("") : `<p class="meta">No players on ${esc(t)}'s roster in Playerpool right now.</p>`;
@@ -1751,7 +1751,7 @@ function rosterHTML(t, R0) {
   h += sub("Stand-ins and trials", R0.temp.map(({n, s}) => trRow(n, s, "")));
   h += sub(`On loan from ${esc(t)}`, R0.loaned.map(n => trRow(n, null, `at ${n.now}`)));
   h += sub("Coaches and staff", staff);
-  if (R0.oPlay.length) h += `<h4>Also on the roster, not in the pool</h4><p class="small" style="margin:0 0 4px">Not in the Valve pro pool, so no estimates here.</p>` + R0.oPlay.map(lpRow).join("");
+  if (R0.oPlay.length) h += `<h4>Also on the roster, not in the pool</h4>` + R0.oPlay.map(lpRow).join("");
   return `<div class="trost">${h}</div>`;
 }
 function teamNewsHTML(o) {
@@ -1788,7 +1788,7 @@ function teamHistHTML(o, t, cur) {
   const othRow = ({r, ss, end}) => `<a class="row trow" href="${lpUrl(r[2] || r[0].replace(/ /g, "_"))}" target="_blank" rel="noopener"><span>${r[1] ? `<span class="fl">${flag(r[1])}</span> ` : ""}${esc(r[0])}${r[5] === "s" ? `<span class="tg">${esc((r[6] || "staff").toLowerCase())}</span>` : ""}</span><span class="s yr">${yy(ss[0][1]) === yy(end) ? yy(end) : `${yy(ss[0][1])}–${yy(end).slice(2)}`}</span><span class="d">${multi ? esc([...new Set(ss.map(s => s[0]))].join(", ")) + " · " : ""}Liquipedia ↗</span></a>`;
   const nh = tpAll.hist ? rows.length : 10;
   return (rows.length ? rows.slice(0, nh).map(row).join("") + (rows.length > 10 ? `<p style="margin-top:10px"><button type="button" class="btn" data-tpall="hist">${tpAll.hist ? "Show the last 10" : `Show all ${rows.length}`}</button></p>` : "") : `<p class="meta">No one else in the pool has played here.</p>`)
-    + (others.length ? `<details class="others"><summary>Others on its rosters before, not in the pool (${others.length})</summary><p class="small">Older and lower-tier players, coaches and analysts. Each links to Liquipedia.</p>${others.map(othRow).join("")}</details>` : "");
+    + (others.length ? `<details class="others"><summary>Others on its rosters before, not in the pool (${others.length})</summary>${others.map(othRow).join("")}</details>` : "");
 }
 function renderTeamProf() {
   const el = $("#teamprof"), backB = `<button type="button" class="back" data-tpback="1">← Back</button>`;
@@ -1810,29 +1810,28 @@ function renderTeamProf() {
   const cur = new Set(o.teams.flatMap(x => teamNow(o, x.t)).flatMap(z => [...z.active, ...z.bench, ...z.temp, ...z.staff].map(r => r.n)));
   const nowCount = x => { const z = teamNow(o, x.t); return z.active.length + z.bench.length; };
   el.innerHTML = backB + `<div class="pfhead"><div><h2>${esc(t)}</h2>
-      <p class="meta">${[reg ? `${esc(reg.name)} (Valve region)` : "", five.length >= 3 ? `${new Set(five.map(n => n.cc)).size === 1 ? `<span class="fl">${flag(five[0].cc)}</span> ${esc(NAME[five[0].cc] || "")} roster` : `${new Set(five.map(n => n.cc)).size} nationalities`}` : "", multi ? `part of ${esc(o.name === t ? "an organization with " + o.teams.filter(x => x.t !== t).map(x => x.t).join(", ") : o.name + "'s organization")}` : ""].filter(Boolean).join(" · ")}</p></div>
-    <div class="pfacts"><button type="button" class="btn" data-tmap="1">Show on map</button>${loadable ? `<button type="button" class="btn" data-tload="1">Open in Team Builder</button>` : ""}<button type="button" class="btn" data-tcopy="1">Copy link</button></div></div>
-    <div class="pflinks"><a class="btn pri" href="${hltvUrl(t)}" target="_blank" rel="noopener">Team stats on HLTV ↗</a><a class="btn" href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a><span class="small">Playerpool is about the roster: who could move, what they might cost and who has played here. For results and match stats, HLTV is the place.</span></div>
+      <p class="meta">${[reg ? `${esc(reg.name)} (Valve region)` : "", five.length >= 3 ? `${new Set(five.map(n => n.cc)).size === 1 ? `<span class="fl">${flag(five[0].cc)}</span> ${esc(NAME[five[0].cc] || "")} roster` : `${new Set(five.map(n => n.cc)).size} nationalities`}` : "", multi ? `part of ${esc(o.name === t ? "an organization with " + o.teams.filter(x => x.t !== t).map(x => x.t).join(", ") : o.name + "'s organization")}` : ""].filter(Boolean).join(" · ")}</p>
+      <p class="pflk"><a href="${hltvUrl(t)}" target="_blank" rel="noopener">Stats on HLTV ↗</a><a href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a></p></div>
+    <div class="pfacts">${loadable ? `<button type="button" class="btn" data-tload="1">Open in Team Builder</button>` : `<button type="button" class="btn" data-tmap="1">Show on the map</button>`}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox">${loadable ? `<button type="button" class="btn" data-tmap="1">Show on the map</button>` : ""}<button type="button" class="btn" data-tcopy="1">Copy a link</button></div></details></div></div>
     ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tfocus="${esc(x.t)}" aria-pressed="${x.t === t}">${esc(x.t)}${nowCount(x) ? `<small>${nowCount(x)} now</small>` : ""}</button>`).join("")}</div>` : ""}
     <p class="small" id="tpmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard"><div class="facts">
-        <div><b>${rank ? "#" + rank : "–"}</b><span>${rank ? `${esc(vt)} in Valve's ranking now (${esc(day(X.vrs_date))})` : "not in Valve's ranking now"}</span></div>
-        <div><b>${best ? "#" + best[1] : "–"}</b><span>${best ? `best in Valve's ranking, ${esc(mon(best[0]))}` : CAR ? "never in Valve's ranking since 2024" : "best rank: loading…"}</span></div>
-        <div title="${esc(FAMNOTE)}"><b>${fam == null ? "–" : fam}</b><span>how well the five know each other, 0–100 ⓘ</span></div>
+        <div><b>${rank ? "#" + rank : "–"}</b><span>team rank now${rank ? ` (Valve, ${esc(day(X.vrs_date))})` : ": not in Valve's ranking"}</span></div>
+        <div><b>${best ? "#" + best[1] : "–"}</b><span>${best ? `best team rank, ${esc(mon(best[0]))}` : CAR ? "best team rank: never ranked since 2024" : "best rank: loading…"}</span></div>
+        <div title="${esc(FAMNOTE)}"><b>${fam == null ? "–" : fam}</b><span>chemistry of the five ⓘ</span></div>
         <div><b>${avgAge ?? "–"}</b><span>average age of the five</span></div>
-        <div><b>${moving}</b><span>of the roster linked with a move: open rumour, ${LIKELY}%+ leave chance or contract ending</span></div>
-        <div title="Adds up the players' estimated value ranges (a rough concept). Players without an estimate count as nothing."><b>${vals.length ? vTxt(vlo, vhi) : "–"}</b><span>est. value of the five (concept) ⓘ</span></div>
+        <div title="With an open rumour, a ${LIKELY}%+ chance of leaving within 6 months, or a contract that is ending"><b>${moving}</b><span>may be on the move ⓘ</span></div>
+        <div title="Adds up the players' estimated value ranges (a rough concept). Players without an estimate count as nothing."><b>${vals.length ? vTxt(vlo, vhi) : "–"}</b><span>est. value of the five ⓘ</span></div>
       </div></section>
       <section class="pcard"><h3>Roster now${R0.active.length ? ` <small>· ${R0.active.length} playing</small>` : ""}</h3>${rosterHTML(t, R0)}
-        <p class="small" style="margin-top:10px">${esc(ESTNOTE())} Rosters from Liquipedia; the five are the players with the most ranked matches in the last 12 months.</p></section>
-      <section class="pcard"><h3>Team rank</h3>${!CAR ? `<p class="small">Loading…</p>` : hist.r.length > 1 ? rankChart(hist, {h: "Place in Valve's ranking by month", p: `Best #${best[1]} (${mon(best[0])}), latest #${hist.r.at(-1)[1]} (${mon(hist.r.at(-1)[0])}). From the careers of its players; hover a dot.`}) : `<p class="small">${hist.r.length ? `In Valve's ranking once: #${hist.r[0][1]}, ${mon(hist.r[0][0])}.` : "Not in Valve's monthly rankings since they started (2024)."}</p>`}</section>
+        ${R0.active.length || R0.bench.length ? `<details class="cl"><summary>How it's worked out</summary><p>${esc(ESTNOTE())} <a href="${BACKTEST}" target="_blank" rel="noopener">How it's tested ↗</a></p><p>Values are rough estimates; a player's profile shows what theirs is based on. Rosters come from Liquipedia, and the five are the players with the most ranked matches in the last 12 months.</p><p>May be on the move: an open rumour, a ${LIKELY}%+ chance of leaving within 6 months, or a contract that is ending. Chemistry goes from 0 to 100: about three years together, and still together, makes 90.</p></details>` : ""}</section>
+      <section class="pcard"><h3>Team rank</h3>${!CAR ? `<p class="small">Loading…</p>` : hist.r.length > 1 ? rankChart(hist, {h: "Place in Valve's ranking by month", p: `Best #${best[1]} (${mon(best[0])}), latest #${hist.r.at(-1)[1]} (${mon(hist.r.at(-1)[0])}).<span class="dk"> Hover a dot for the month.</span>`}) : `<p class="small">${hist.r.length ? `In Valve's ranking once: #${hist.r[0][1]}, ${mon(hist.r[0][0])}.` : "Not in Valve's monthly rankings since they started (2024)."}</p>`}</section>
       <section class="pcard"><h3>Played for ${multi ? "the organization" : "it"} before <small>· in the pool</small></h3>${teamHistHTML(o, t, cur)}</section>
     </div><div>
       <section class="pcard"><h3>Market news</h3>${teamNewsHTML(o)}</section>
       <section class="pcard"><h3>${noteHead()}</h3>${inTeam() ? ACC.noteHTML("team:" + t) : `<textarea class="note" data-note="team:${esc(t)}" placeholder="Your notes on this team: only saved in this browser" aria-label="Your notes on this team">${esc(NOTES["team:" + t] || "")}</textarea>`}</section>
-    </div></div>
-    <p class="small" style="margin-top:6px">Leave chances and values are estimates.</p>`;
+    </div></div>`;
   document.title = `${t} · Playerpool`;
 }
 $("#teamprof").addEventListener("click", async ev => {
