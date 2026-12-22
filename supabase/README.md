@@ -20,5 +20,14 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 - Authentication → URL Configuration: Site URL and redirect URL `https://tim-at-cide.github.io/world-cs-map/map/`.
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
 - Email sign-in waits for an email provider: Supabase's own sender is for testing only.
-- The free plan pauses a project after a week without use and has no backups; `private.backup()` keeps a copy a day for a week in the same database.
+- The free plan pauses a project after a week without use and has no backups, so there are copies, see below.
 - `private.tick()` (every 3 hours) and `private.backup()` (nightly) run through pg_cron. What happened: `select * from private.runs order by at desc`.
+
+## Copies of the workspaces
+
+- Every night `private.backup()` makes a copy in the same database (`private.backups`), and `private.copy_outside()` sends it to a second Supabase project, "Playerpool backup" (`ytsxscpgrnvqmsxnnskt`, Stockholm). Both keep seven days. In the second one the old ones only go when a new one arrives.
+- `backup/setup.sql` is all there is in the second project. The main database can add today's copy there and nothing else. The key is in the main project's vault (`backup_key`) and was made there; the second project has its SHA-256 (`private.writer`). To change it: `vault.update_secret`, then put the new hash in `private.writer`.
+- `.github/workflows/backup-check.yml` asks every day for the date of the newest copy and fails when it's over two days old. Failed sends are in `private.runs`.
+- **Putting something back:** `backup/restore.sql`, one workspace or all, in the same project or a new one. It only adds what's gone.
+- A new table or column that people write in: add it to `private.backup()` and `restore.sql`. `tests/backup.py` tries it all, also "everything is lost and people sign in to a new project".
+- Both projects are in the same Supabase account, so this doesn't help if the account itself is lost.

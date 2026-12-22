@@ -53,6 +53,9 @@ jobs:
       - name: Who can reach what
         run: python supabase/tests/run.py "host=/tmp/pg port=5544 user=postgres"
 
+      - name: The daily copy, and getting everything back from it
+        run: python supabase/tests/backup.py "host=/tmp/pg port=5544 user=postgres"
+
       - name: Same availability in the database and on the page
         run: node supabase/tests/avail.js
 

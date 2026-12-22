@@ -1,0 +1,26 @@
+name: Backup check
+
+# Every day: has the workspaces' daily copy reached the other Supabase project ("Playerpool backup")?
+# Only the date is read. Fails, and GitHub emails, when the newest copy is more than two days old.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/backup-check.yml"]
+  schedule:
+    - cron: "37 10 * * *"
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The newest copy
+        run: |
+          DAY="$(curl -fsS --retry 5 --retry-all-errors --max-time 30 -X POST https://ytsxscpgrnvqmsxnnskt.supabase.co/rest/v1/rpc/last_copy \
+            -H "apikey: sb_publishable_xBeYcnzwTwPGxWGC0mJdgw_ePTlFzPM" -H "content-type: application/json" -d '{}' | tr -d '"')"
+          echo "Newest copy: $DAY"
+          [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::There is no copy in the other project"; exit 1; }
+          AGE=$(( ( $(date -u +%s) - $(date -u -d "$DAY" +%s) ) / 86400 ))
+          [ "$AGE" -le 2 ] || { echo "::error::The newest copy is $AGE days old. Look at: select * from private.runs order by at desc"; exit 1; }
