@@ -433,7 +433,7 @@ details.ask[open]>summary{margin-bottom:10px}
 .lvr i{flex:1;height:8px;border-radius:99px;background:var(--land);overflow:hidden}.lvr i b{display:block;height:100%;background:var(--acc);border-radius:99px}
 .lvr strong{flex:none;width:2.8em;text-align:right;font:800 17px "Archivo",sans-serif}
 .lv .lvr+p{margin-top:10px}.lv p.small{margin-bottom:3px}.lv details.cl p{font-size:13.5px;color:var(--mut);margin:4px 0 6px;max-width:62ch}
-.prum+.prum{margin-top:14px}.prum p:first-child{margin-bottom:2px}.prum .small{max-width:62ch}.lv .small a{white-space:nowrap}
+.prum+.prum{margin-top:14px}.prum p:first-child{margin-bottom:2px}.prum .small,.prum ul.claims{max-width:62ch}.prum details.cl{margin-top:4px}.lv .small a{white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
 .facts b{display:block;font:800 21px/1.2 "Archivo",sans-serif;overflow-wrap:anywhere}
 .facts span{font-size:13px;color:var(--mut)}
@@ -3162,7 +3162,7 @@ function rumTxt(r) {
   if (r.kind === "bench") return `to the bench at ${esc(r.fr)}`;
   if (r.kind === "listed") return `on the transfer list at ${esc(r.fr)}`;
   if (r.kind === "loan") return `on loan to ${esc(r.to)}${r.fr ? " from " + esc(r.fr) : ""}`;
-  return `linked with ${esc(r.to)}${r.fr ? ` (now ${esc(r.fr)})` : ""}`;
+  return `linked with ${esc(r.to)}${r.fr ? ` (from ${esc(r.fr)})` : ""}`;
 }
 function rumState(r) {
   if (r.state === "open" && r.kind === "contract") return `<span class="rst open">${r.stage === "denied" ? "denied" : "reported"}</span>`;
@@ -3291,14 +3291,22 @@ $("#news").addEventListener("click", ev => {
   const id = b.dataset.mx; mnOpen.has(id) ? mnOpen.delete(id) : mnOpen.add(id); renderMarket();
   const again = [...document.querySelectorAll("[data-mx]")].find(x => x.dataset.mx === id); if (again) again.focus({preventScroll: true});
 });
-// the profile: rumours about this player in the last 12 months, open ones first
+// the profile: rumours about this player in the last 12 months, open ones first. One entry per rumour however many outlets
+// carry it (rumThreads(), as in Market News): the surest report is shown, the others are folded under it.
 function rumoursHTML(k) {
   if (!MK) return "";
   const cut = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-  const rs = (MK.rumours || []).filter(r => r.key === k && (rumOpen(r) || r.said >= cut)).sort((a, b) => rumOpen(b) - rumOpen(a) || (a.said < b.said ? 1 : -1));
-  if (!rs.length) return "";
+  const ts = rumThreads().filter(t => t.r.key === k && (t.open || t.r.said >= cut)).sort((a, b) => b.open - a.open || (a.r.said < b.r.said ? 1 : a.r.said > b.r.said ? -1 : 0));
+  if (!ts.length) return "";
   // the plain "rumour" pill would only repeat the heading
-  return `<div class="lv"><h4>${rs.length > 1 ? "Rumours" : "Rumour"}</h4>` + rs.map(r => `<div class="prum"><p><b>${capFirst(rumTxt(r))}</b> ${r.state === "open" && r.kind !== "contract" && !["agreed", "reported"].includes(r.stage) ? "" : rumState(r)} ${certTag(r)}</p><p class="small">${rumBy(r)} · ${esc(day(r.said))}${rumFee(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a></p>${r.note ? `<p class="small">${esc(r.note)}${/[.!?]$/.test(r.note) ? "" : "."}</p>` : ""}</div>`).join("") + `</div>`;
+  const state = r => rumOpen(r) && r.kind !== "contract" && !["agreed", "reported"].includes(r.stage) ? "" : rumState(r);
+  const by = r => `${rumBy(r)} · ${esc(day(r.said))}${rumFee(r)} · <a href="${esc(r.src)}" target="_blank" rel="noopener">source ↗</a>`;
+  const note = r => r.note ? `${esc(r.note)}${/[.!?]$/.test(r.note) ? "" : "."}` : "";
+  return `<div class="lv"><h4>${ts.length > 1 ? "Rumours" : "Rumour"}</h4>` + ts.map(t => {
+    const r = t.c, more = t.rs.filter(x => x !== r), fee = r.lo == null && t.fee ? rumFee(t.fee) : "";
+    return `<div class="prum"><p><b>${capFirst(rumTxt(r))}</b> ${state(r)} ${certTag(r)}</p><p class="small">${by(r)}</p>${note(r) ? `<p class="small">${note(r)}</p>` : ""}`
+      + (more.length ? `<details class="cl"><summary>${more.length} more report${more.length > 1 ? "s" : ""}${fee}</summary><ul class="claims">${more.map(x => `<li>${rumTxt(x) === rumTxt(r) ? "" : `<b>${capFirst(rumTxt(x))}</b> `}${state(x)} ${certTag(x)}<small>${by(x)}</small>${note(x) ? `<small>${note(x)}</small>` : ""}</li>`).join("")}</ul></details>` : "") + `</div>`;
+  }).join("") + `</div>`;
 }
 function availDetail(n, a) {
   const c = n.ct;
