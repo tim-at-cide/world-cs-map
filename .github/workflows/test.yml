@@ -65,9 +65,9 @@ jobs:
           npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null
           npm install --silent --no-save --prefix /tmp/d3 d3@7.9.0
           export D3=/tmp/d3/node_modules/d3/dist/d3.min.js
-          node supabase/tests/addresses.js
-          node supabase/tests/leetify-card.js
-          node supabase/tests/season.js
-          node supabase/tests/hltv.js
-          node supabase/tests/opponents.js
-          node supabase/tests/page.js
+          # side by side, each with its own pages and page.js with its own database; the output comes test by test
+          declare -A PID
+          for T in page addresses season opponents leetify-card hltv; do node "supabase/tests/$T.js" > "/tmp/$T.log" 2>&1 & PID[$T]=$!; done
+          FAILED=0
+          for T in "${!PID[@]}"; do OK=0; wait "${PID[$T]}" || OK=1; echo "::group::$T"; cat "/tmp/$T.log"; echo "::endgroup::"; [ $OK = 0 ] || { echo "::error::$T failed"; FAILED=1; }; done
+          exit $FAILED
