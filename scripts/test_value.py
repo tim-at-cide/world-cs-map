@@ -1,5 +1,5 @@
 """Checks of the estimated value's rules: python3 scripts/test_value.py"""
-from build_value import band, claims, held_rank, open_top
+from build_value import band, claims, free_agent, held_rank, open_top
 
 ran = 0
 
@@ -22,6 +22,16 @@ check("but not for an older player", open_top(3, ["rank", "older"]), False)
 check("nor on the bench", open_top(3, ["rank", "bench"]), False)
 check("nor further down", open_top(11, ["rank"]), False)
 check("nor unranked", open_top(None, ["rank"]), False)
+
+check("free agent from a top 10 team", free_agent([12, 9, 8, 7], 1, 1, 25, "rifle"), (300_000, 750_000, ["rank", "free"], 7))
+check("same as on the bench", free_agent([40, 40, 40], 2, 2, 22, "awp")[:2], band(40, 22, "awp", benched=True)[:2])
+check("a short stay counts by its last place", free_agent([18], 0, 0, 25, "")[3], 18)
+check("worth less the longer it's been", [free_agent([18], g, g, 25, "")[1] for g in (6, 7, 13)], [750_000, 500_000, 250_000])
+check("too long ago: as unranked", free_agent([3, 3, 3], 25, 25, 25, "")[3], None)
+for a in (None, 18, 35):
+    for g in (None, 0, 9, 99):
+        lo, hi, _, _ = free_agent([], None, g, a, "")
+        assert lo < hi, (a, g, lo, hi)
 
 say = lambda kind, lo, hi=None, plus=False: {"kind": kind, "lo": lo, "hi": hi, "plus": plus}
 check("nothing said", claims(1_000_000, None, []), (1_000_000, None))

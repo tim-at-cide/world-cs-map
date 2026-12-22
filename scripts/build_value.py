@@ -1,4 +1,4 @@
-"""A rough estimated market value (buyout) for every signed player, for build_profiles.py.
+"""A rough estimated market value for every signed player and free agent, for build_profiles.py.
 
 Concept version (6 Dec 2026, Tim: "keep ranges rough, I want to show the concept now").
 Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a
@@ -7,7 +7,9 @@ role, being benched and a contract end that was announced publicly. The bands ar
 that the reported fees in data/transfers/ mostly land in them; `check()` scores that and the
 page shows the result next to the estimate, misses included.
 
-Free agents have no buyout ("free"); staff, retired and unclear players get no value.
+Free agents cost no buyout, but since 22 Dec 2026 they have a value too (Tim: "maybe they should still have an estimate
+value but be label free agent"): free_agent(), from the last ranked team they were on, less the longer ago that is.
+Staff, retired and unclear players get no value.
 
 Learning from reported fees (18 Dec 2026, Tim: "can't this be trained over time based on official transfer sums"):
   own_fee()  a player who was sold for a known amount: his range moves towards that fee
@@ -110,6 +112,25 @@ def band(rank: int | None, age: int | None, roles: str, benched: bool = False, m
     lo, hi = UNRANKED if rank is None else BANDS[band_no(rank)][1:]
     f, why = factors(age, roles, benched, months_left)
     return snap_down(lo * f), snap_up(hi * f), ["rank"] + why
+
+
+FREE_FADE = [(6, 0.5, "free"), (12, 0.35, "free6"), (10**9, 0.2, "free12")]   # months without a team like that: like the bench, then less
+FREE_MONTHS = 24        # a ranked team longer ago than this says nothing any more
+
+
+def free_agent(past: list[int], gap: int | None, idle: int | None, age: int | None, roles: str):
+    """(low, high, reasons, rank used or None) in EUR: what a free agent would be worth under contract. Signing them
+    costs no buyout. past: the last ranked team's places with the player in the 12 months up to the last table they
+    were in, oldest first. gap: months since that table. idle: months since the last match or team, for the unranked.
+    Always with an upper end: nobody is paying to keep them."""
+    ranked = bool(past) and gap is not None and gap <= FREE_MONTHS
+    rank = held_rank(past[-1], past) if ranked else None
+    months = gap if ranked else idle
+    fade, tag = next((f, t) for m, f, t in FREE_FADE if (10**9 if months is None else months) <= m)
+    lo, hi = UNRANKED if rank is None else BANDS[band_no(rank)][1:]
+    f, why = factors(age, roles)
+    lo, hi = snap_down(lo * f * fade), snap_up(hi * f * fade)
+    return lo, hi if hi > lo else int(LADDER[LADDER.index(lo) + 1]), ["rank"] + why + [tag], rank
 
 
 def factors(age: int | None, roles: str, benched: bool = False, months_left: int | None = None):

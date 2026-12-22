@@ -19,7 +19,7 @@ export function read(d, x, now = new Date()) {
     const r = (x.vrs || {})[a[1]], free = status === "free" || v === "free", b = a[16] || "", had = b && (now.getUTCMonth() + 1) * 100 + now.getUTCDate() >= +b.slice(5, 7) * 100 + +b.slice(8, 10);
     return {i, key, nick: a[0], name: a[15] || "", cc: a[1], country: d.countries[a[1]] || a[1], status, team: a[8] || "", kind: ct[1] || "", since: ct[0] || "", av, p6, rep, low, rank: e[0] ?? null,
       region: r == null || r < 0 ? null : r, age: b ? now.getUTCFullYear() - +b.slice(0, 4) - (had ? 0 : 1) : null, rawRoles: a[17] || "", roles: [...new Set((a[17] || "").toLowerCase().split(", ").filter(Boolean).map(y => ROLE[y] || y))],
-      lo: free ? 0 : v ? v[0] : null, hi: free ? 0 : v ? v[1] : null};
+      lo: free ? 0 : v ? v[0] : null, hi: free ? 0 : v ? v[1] : null, worth: free && Array.isArray(v) ? [v[0], v[1]] : null};
   });
   return ps;
 }
@@ -30,7 +30,7 @@ async function load() {
 }
 export const make = (d, x, m, now) => ({ps: read(d, x, now), edges: d.edges, m, updated: d.updated_at || d.updated});
 
-const eur = p => p.status === "free" ? "no buyout (free agent)" : p.lo == null ? "no estimate" : p.hi == null ? `EUR ${p.lo} or more` : `EUR ${p.lo}-${p.hi}`;
+const eur = p => p.status === "free" ? p.worth ? `EUR ${p.worth[0]}-${p.worth[1]} (free agent: no buyout to pay)` : "no buyout (free agent)" : p.lo == null ? "no estimate" : p.hi == null ? `EUR ${p.lo} or more` : `EUR ${p.lo}-${p.hi}`;
 const link = k => SITE + "#player=" + encodeURIComponent(k);
 const brief = p => ({player: p.nick, real_name: p.name || undefined, country: p.country, age: p.age ?? undefined, roles: p.rawRoles || undefined, status: p.status, team: p.team || undefined, team_valve_rank: p.rank ?? undefined,
   availability: p.av ? WORD[p.av] : "not known to be available", estimated_value: eur(p), page: link(p.key)});

@@ -33,7 +33,7 @@ from pathlib import Path
 
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, news_layer, page_key
-from build_value import CLAIM_MONTHS, age_on, band, band_no, check, claims, factors, held_rank, months_until, open_top, own_fee, shift
+from build_value import CLAIM_MONTHS, FREE_FADE, age_on, band, band_no, check, claims, factors, free_agent, held_rank, months_until, open_top, own_fee, shift
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -282,10 +282,30 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         return [r for m, (r, name) in series[idx[key]].items() if first < m <= last and strict_team(name) == t] if key in idx else []
     vcheck = check(F["fees"], by_key, rank_before, past_ranks)
     fit = vcheck["fit"]
-    value, n_val, anchored, priced = {}, 0, [], []
+    value, n_val, n_free, anchored, priced = {}, 0, 0, [], []
     for i, n in enumerate(nodes):
         if n["status"] == "free":
-            value[keys[i]] = "free"
+            past = sorted(series[i].items())          # by the last ranked team they were on
+            m, (_, vteam) = past[-1] if past else ("", (None, ""))
+            ago = lambda s: -months_until(s, today) if s else None
+            seen = max(n["last"] or "", (n["contract"] or [""])[0] or "")[:7]
+            places = [r for k, (r, t) in past if strict_team(t) == strict_team(vteam) and ago(k) < ago(m) + 12]
+            age = age_on(n["birth"], today)
+            lo, hi, why, rank = free_agent(places, ago(m), ago(seen), age, n["roles"])
+            if fit["on"]:
+                lo, hi = shift(lo, hi, fit["f"][band_no(rank)])
+            v = [lo, hi, ",".join(why)]
+            f_free = next(f for _, f, t in FREE_FADE if t == why[-1])
+            own = own_fee(F["moves"].get(page_key(n["page"])) if n["page"] else None, n["birth"], n["roles"], (lo, hi),
+                          factors(age, n["roles"])[0] * f_free, today, lambda t: False)
+            if own:
+                v = [own[0], own[1], v[2] + ",fee"]
+            if own or rank:
+                v += [own[2] if own else None, rank]
+            if rank:
+                v += [None, vteam, m]
+            value[keys[i]] = v
+            n_free += 1
         elif n["status"] in ("signed", "benched"):
             row = extra.get(keys[i]) or []
             c = n["contract"] or []
@@ -320,6 +340,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
                 v.pop()
             value[keys[i]] = v
             n_val += 1
+    print(f"Value for free agents: {n_free} players")
     print(f"Value from own fee: {len(anchored)} players ({'; '.join(anchored)})")
     print(f"Value from offers and asking prices: {'; '.join(priced) or 'none'}")
     print(f"Value bands: {'learned from' if fit['on'] else 'as set by hand,'} {fit['deals']} deals (needs {fit['need']}); "
@@ -354,7 +375,9 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         # key -> [low, high (null = no upper end), reasons, own fee or null: [fee low, fee high, month, certainty,
         # buyer, low and high without it], the team rank the band goes by when it isn't today's, or null, what has been
         # said about the price: [offer / asking / worth, low, high, as said, date, who, outlet, source, 1 = denied, note]]
-        # estimated value in EUR (build_value.py), cut after the last one that's there; or "free" for free agents
+        # estimated value in EUR (build_value.py), cut after the last one that's there.
+        # Free agents (status in data.json) have one too, though signing them costs no buyout: item 5 is then the rank of
+        # the last ranked team, followed by that team's name in Valve's table and the last month they were in it
         "val": value,
         # the bands checked against reported fees: n deals, how many fell inside, and each deal
         "val_check": vcheck,
