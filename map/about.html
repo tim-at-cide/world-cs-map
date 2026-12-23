@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{const t=localStorage.getItem("pp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>{let t;try{t=localStorage.getItem("pp-theme")}catch(e){}if(t!=="auto")document.documentElement.dataset.theme=t==="dark"?"dark":"light"}</script>
 <title>About · Playerpool</title>
 <meta name="description" content="What Playerpool is, where its data comes from and how the numbers are worked out.">
 <style>

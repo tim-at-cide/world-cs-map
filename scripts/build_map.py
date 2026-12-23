@@ -994,18 +994,20 @@ def main() -> None:
         "faceit_updated": (F["state"].get("finished_at") or "")[:10] if F else "",
         # when the FACEIT season started, its number, and how far down each region's ranking was read
         "season": [fc_start, season_no(fc_start)],
+        # how many matches the form figures (field 24) are from, as fetched for most of them
+        "window": Counter((F["form"].get(r[9]) or {}).get("w", 100) for r in rows if r[24]).most_common(1)[0][0] if F and any(r[24] for r in rows) else 0,
         "countries": dict(sorted(radar_cc.items())),
         # 0 nick, 1 cc, 2 age, 3 where (pool / lp / none), 4 map index or -1, 5 Liquipedia page,
         # 6 status, 7 team now or "Last: team", 8 roles, 9 FACEIT id, 10 FACEIT nickname, 11 Elo,
         # 12 level, 13 FACEIT region, 14 region rank, 15 country rank, 16 matches, 17 K/D,
         # 18 headshot %, 19 win %, 20 last match, 21 Elo change over 30 days, 22 FACEIT since,
-        # 23 how the FACEIT account was linked, 24 form from the last 100 FACEIT 5v5 matches
+        # 23 how the FACEIT account was linked, 24 form from the last "window" FACEIT 5v5 matches
         # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
         # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
         # headshot %, maps played 5+ times, K/D, swing between matches (cv), consistency 0-100
         # (share of talents who swing more)] or [] (under 20 such matches), 25 flags
         # ("new" = FACEIT account under 6 months old and not on Liquipedia), 26 from single
-        # matches (last 10, top 300 talents) [maps, rounds, opening duels per 100 rounds,
+        # matches (up to the last 50, highest Elo first) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
         # enemies flashed per round, flashes that blinded %, sniper share of kills %, role guess]
         # or [], 27 1 = the Elo is from an earlier season: the player isn't ranked in this one yet,

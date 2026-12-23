@@ -134,12 +134,22 @@ sums = [F.match_sums({"rounds": [{"round_stats": {"Rounds": str(m["Rounds"])}, "
 o = dict(zip(OPP_KEYS, pack_opponents({"c": [{"from": "s", "b": F.split_by_opponent([(3050, x) for x in sums[i:i + 10]])} for i in range(0, 50, 10)]}, "s")[0]))
 ok("exactly the form step's figures", all(o[k] == f[k] for k in ("n", "wr", "kd", "kr", "mk")) and abs(o["cv"] - f["cv"]) < .002, (o, f))
 ok("and ADR within a step", all(abs(o[k] - f[k]) <= 2 for k in ("adr", "lo", "hi", "adrl")), (o, f))
+many = [{**m, "Match Id": str(i)} for i, m in enumerate(real + [{**m, "ADR": 10, "Kills": 1, "Result": 0} for m in real])]      # 50 good ones, then 50 bad ones before that
+g = F.parse_form({"items": [{"stats": {"Game Mode": "5v5", **{k: str(v) for k, v in m.items()}}} for m in many]})
+ok("the form figures are from the last 50, the same stretch as the rest", g["n"] == 50 and all(g[k] == f[k] for k in ("adr", "lo", "wr", "kd", "cv")) and g["ids"] == [str(i) for i in range(F.DETAIL_N)], (g, f))
+ok("matches in 30 days still count them all", g["n30"] == 100, g["n30"])
 ok("nothing from another season", pack_opponents(det["t00"], ago(-1)) == [])
 ok("no match fetched twice", len(set(a.matches)) == len(a.matches) == 250, len(a.matches))
 ok("lifetime stats for every talent", all(life[p].get("m") == 900 for p in T))
 
 a, s, *_ = run()
 ok("nothing to do the same day", a.calls == 0, a.asked)
+old = F.load("form", {})
+for x in old.values():
+    x.pop("w", None)
+F.save("form", old)
+a, s, *_ = run()
+ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 36 and a.calls == 36, a.asked)
 
 # a week later: form and details again, the rest is left alone
 for f in ("rankings", "players", "details", "form", "detail"):
@@ -191,6 +201,39 @@ a, s, form, det, life = run(budget=200)
 ok("ten each first", sorted(d["maps"] for d in det.values()) == [10] * 10, [d["maps"] for d in det.values()])
 a, s, form, det, life = run(budget=110)
 ok("then the next ten, and stops in the middle", sorted(d["maps"] for d in det.values()) == [10] * 5 + [20] * 5, [d["maps"] for d in det.values()])
+
+# the highest Elo first, whatever their ADR; ten more wait behind the first ten of those a bit further down
+class Weak(Api):          # the lower the Elo, the higher the ADR, as when you meet weaker opponents
+    none = ()             # matches FACEIT gives no team Elo for
+
+    def get(self, path, params=None):
+        r = super().get(path, params)
+        a = path.strip("/").split("/")
+        if a[0] == "players" and a[2:] == ["games", "cs2", "stats"]:
+            for it in r["items"]:
+                it["stats"]["ADR"] = str(50 + int(a[1][1:]))
+        if a[0] == "matches" and len(a) == 2 and a[1] in self.none:
+            r["teams"]["faction1"]["stats"] = {}
+        return r
+
+
+was, Api, F.DETAIL_TOP = Api, Weak, 100
+F.save("form", {}); F.save("detail", {})
+run(budget=60)                                       # the form figures, and a few details
+F.save("detail", {})
+a, s, form, det, life = run(budget=100)
+got = sorted(det)
+ok("highest Elo first, not highest ADR", got and got == [p for p in T if p not in IDLE][:len(got)] and form["t38"]["adr"] > form["t00"]["adr"], got)
+F.save("detail", {})
+F.NEXT_TEN = 3
+a, s, form, det, life = run(budget=150)
+ok("the best get more, and the next ones aren't left out", [det[p]["maps"] for p in sorted(det)] == sorted((d["maps"] for d in det.values()), reverse=True) and det["t00"]["maps"] == 20 and det["t03"]["maps"] == 10, {p: d["maps"] for p, d in det.items()})
+F.NEXT_TEN, F.DETAIL_TOP = 3000, 10
+F.save("detail", {})
+Weak.none = {"t05:3"}                                # one of the ten doesn't say how strong the opponents were
+a, s, form, det, life = run(budget=11 * 20 + 10)
+ok("one unknown opponent: ten more at once, so there's something to show", det["t05"]["maps"] == 20 and all(d["maps"] == 10 for p, d in det.items() if p != "t05") and all(pack_opponents(d, S.season_start({}, date.today())) for d in det.values()), {p: d["maps"] for p, d in det.items()})
+Api = was
 
 # someone new comes before those who have had figures
 older("form", 7)
