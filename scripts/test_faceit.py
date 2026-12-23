@@ -225,10 +225,21 @@ a, s, form, det, life = run(budget=100)
 got = sorted(det)
 ok("highest Elo first, not highest ADR", got and got == [p for p in T if p not in IDLE][:len(got)] and form["t38"]["adr"] > form["t00"]["adr"], got)
 F.save("detail", {})
-F.NEXT_TEN = 3
+F.NEXT_TEN, F.FULL_TOP = 3, 0
 a, s, form, det, life = run(budget=150)
 ok("the best get more, and the next ones aren't left out", [det[p]["maps"] for p in sorted(det)] == sorted((d["maps"] for d in det.values()), reverse=True) and det["t00"]["maps"] == 20 and det["t03"]["maps"] == 10, {p: d["maps"] for p, d in det.items()})
-F.NEXT_TEN, F.DETAIL_TOP = 3000, 10
+# the FULL_TOP with the highest Elo get all their matches before anyone else gets a first ten (Tim, 23 Dec 2026: "I think we need more data")
+F.save("detail", {})
+F.NEXT_TEN, F.FULL_TOP = 3000, 3
+a, s, form, det, life = run(budget=11 * 20 + 10)
+maps = {p: d["maps"] for p, d in sorted(det.items())}
+ok("the very best get all of theirs first, then ten each for the others", [maps.get(p) for p in ("t00", "t01", "t02")] == [25] * 3 and len(maps) > 4 and set(list(maps.values())[3:]) == {10}, maps)
+F.save("detail", {})
+a, s, form, det, life = run(budget=120)
+maps = {p: d["maps"] for p, d in sorted(det.items())}
+ok("ten each among the best too, before twenty", set(maps) == {"t00", "t01", "t02"} and max(maps.values()) - min(maps.values()) <= 10, maps)
+F.FULL_TOP = 1000
+F.DETAIL_TOP = 10
 F.save("detail", {})
 Weak.none = {"t05:3"}                                # one of the ten doesn't say how strong the opponents were
 a, s, form, det, life = run(budget=11 * 20 + 10)

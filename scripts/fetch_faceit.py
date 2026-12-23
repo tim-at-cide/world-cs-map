@@ -98,6 +98,7 @@ RANK_TRY = 30     # this many players who are ranked must get a place before "no
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
 FORM_N = _int_env("FORM_N", 50)          # matches the form figures are from: the same as DETAIL_N, so that every stat covers the same stretch
 NEXT_TEN = _int_env("NEXT_TEN", 3000)      # ten more matches for a talent wait behind the first ten for those up to this many places lower
+FULL_TOP = _int_env("FULL_TOP", 1000)      # this many with the highest Elo get all of DETAIL_N before anyone else gets more
 OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (OPP_MIN in build_extras.py)
 CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (privacy.html states this number)
@@ -878,7 +879,9 @@ def run_full(client: Client) -> dict:
         # more a week than a short one. Newest first, ten at a time. A match two of them played is one call.
         # Highest Elo first since 23 Dec 2026 (Tim: "you want the highest elo players to have stats first"); by ADR
         # before, which put those who meet weak opponents first. Ten more count as NEXT_TEN places further down,
-        # so the best get theirs sooner and more of them, and the others aren't left without.
+        # so the best get theirs sooner and more of them, and the others aren't left without. Later the same day the
+        # FULL_TOP highest get all DETAIL_N before the others get more (Tim: "it says 10 on most of them ... I think we need
+        # more data"): with 20,000 calls a night there will never be 50 for everyone, and ten say little.
         # For this season's matches a second call gives the opponents' Elo; older ones were played on another
         # scale. Sums from before 20 Dec 2026 don't have it ("b"): those with a match from this season are redone.
         def elo_now(pid):   # last season's number can't be compared: those come last
@@ -915,7 +918,10 @@ def run_full(client: Client) -> dict:
             if opp and this_season[pid] & set(new):
                 known = sum(b["s"][0] for c in counted(pid) if c.get("from") == start for b in c["b"].values())
                 have = min(have, known) if known < OPP_NEED else have
-            return rank + NEXT_TEN * (have // CHUNK)
+            tens = have // CHUNK
+            if rank < FULL_TOP and elo_now(pid):   # all of theirs first, ten each at a time (nobody has a known Elo right after a reset)
+                return rank + FULL_TOP * tens
+            return FULL_TOP * (DETAIL_N // CHUNK + 1) + rank + NEXT_TEN * tens
 
         # is a team's rating really its Elo? One match each of the first 40, every night there's something to fetch
         if any(missing(pid)[1] for pid in top):
