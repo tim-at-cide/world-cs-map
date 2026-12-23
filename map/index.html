@@ -115,7 +115,7 @@ td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:rig
 .small{font-size:13.5px;color:var(--mut)}
 .cols1{margin:6px 0 0}.cols1 summary{font-size:14px!important;font-weight:600}.cols1 summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.cols1[open] summary::after{transform:rotate(225deg);margin-top:4px}.cols1 p{margin:0 0 8px;max-width:90ch}.profile .small a{color:inherit}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;color:var(--mut);font-size:14px;padding-top:12px;padding-bottom:14px}.foot .about{margin:0}.foot .about[open]{flex-basis:100%;order:3}.foot .about summary{font-weight:400;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:2px;padding:6px 0}
-.foot p{margin:0}.foot .thm{display:flex;align-items:center;gap:10px;margin-left:auto}.foot .seg button{font-size:13px;min-height:30px;padding:4px 11px}@media(max-width:700px){.foot .thm{display:none}.foot p{padding:4px 0}}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
+.foot p{margin:0}.foot .lnk{font:inherit;color:inherit;font-weight:400;padding:0;text-decoration:underline}@media(max-width:700px){.foot p{padding:4px 0}}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
 .about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding-top:8px}
 .plist{border-top:1px solid var(--line)}
@@ -686,7 +686,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 /* phones: compact header that hides on scroll, filters folded away, tables as cards */
 .views .cn{font-size:.82em}
 button,a,select,summary,label,input{touch-action:manipulation}
-.top .thm,.mnu,.mpg,.exp,.pho,.ptable .pn small.psub{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mnu,.mpg,.exp,.pho,.ptable .pn small.psub{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .seg2 .sm,.mtabs .sm,.mfil,.ftog,.msel{display:none}
 .top{transition:transform .25s ease}
 @media(max-width:700px){
@@ -698,7 +698,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .brand{font-size:19px;padding:4px 0}.brand svg{width:22px;height:22px}
   .views{display:none;position:absolute;top:100%;left:0;right:0;margin:0;width:auto;overflow:visible;padding:2px 14px 12px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.12)}.top.menu .views{display:grid}
   .views button,.mpg{display:flex;align-items:center;justify-content:space-between;gap:10px;font:650 18px "Archivo",sans-serif;color:var(--ink);text-align:left;padding:12px 2px;min-height:52px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
-  .views .thm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 4px;font:600 15px "Archivo",sans-serif;color:var(--mut)}.views .thm button{display:block;min-height:38px;padding:6px 14px;font-size:14px;border:0;border-radius:99px;color:var(--mut)}.views .thm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .views>.mpg{border-bottom:0}
   .views>button[aria-pressed=true]{color:var(--acct);background:none}.views>button:hover{background:none}.views button{justify-content:flex-start;gap:0}.views .lg{white-space:pre}.views .cn{font-size:14px;margin-left:8px}.views .ubadge{margin-left:10px}
   .seg2 .lg{display:none}.seg2 .sm,.mtabs .sm{display:inline}
   .band{padding-left:14px;padding-right:14px}
@@ -838,7 +838,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Playerpool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Playerpool</button>
   <!-- the game this page is about; becomes a game menu once a second game is added (see GAMES in the script) -->
   <span class="game" id="game" title="Counter-Strike 2">CS2</span><span class="hr"><button type="button" class="acct" id="acct" data-acc="open">Sign in</button><button type="button" class="mnu" id="mnu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
-  <nav class="views" id="nav" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button><button type="button" class="mpg" data-acc="page">Your page</button><div class="thm"></div></nav>
+  <nav class="views" id="nav" aria-label="Sections"><button type="button" data-view="players" aria-pressed="false">Players</button><button type="button" data-view="market" aria-pressed="false"><span class="lg">Market </span>News</button><button type="button" data-view="team" aria-pressed="false">Team<span class="lg"> Builder</span></button><button type="button" data-view="scouting" aria-pressed="false">Scouting</button><button type="button" class="mpg" data-acc="page">Your page</button></nav>
 </header>
 <main class="stage">
   <div class="map" id="map">
@@ -1016,7 +1016,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <canvas id="card" width="1200" height="675" hidden></canvas>
 </section>
 <footer class="band foot">
-  <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), Valve and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a>. <span id="upd"></span></p><p><a href="about.html">About</a></p><p><a href="privacy.html">Privacy</a></p><div class="thm"></div>
+  <p>Data from <a href="https://liquipedia.net/counterstrike/">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>), Valve and <a href="https://docs.faceit.com/docs/data-api/">FACEIT</a>. <span id="upd"></span></p><p><a href="about.html">About</a></p><p><a href="privacy.html">Privacy</a></p><p><button type="button" class="lnk" data-acc="wsset">Settings</button></p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -1296,8 +1296,9 @@ const calm = () => !exploring() && sheet();
 // light or dark: as the device, unless one is chosen (Tim, 22 Dec 2026). Set before the page is drawn by the small script at the top, here and on About and Privacy
 const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
 const themeNow = () => document.documentElement.dataset.theme || "";
+// chosen in one place: Your page, Settings (Tim, 23 Dec 2026), which is there signed out too
+const lookHTML = () => `<section class="grp"><h3>Light or dark mode</h3><div class="acset">${themeHTML()}<p class="small">Auto follows your device. Saved in this browser.</p></div></section>`;
 const themeHTML = () => `<div class="seg" role="group" aria-label="Light or dark">${[["", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<button type="button" data-th="${v}" aria-pressed="${themeNow() === v}">${l}</button>`).join("")}</div>`;
-document.querySelectorAll(".thm").forEach(x => { x.innerHTML = `<span>Look</span>${themeHTML()}`; });
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-th]"); if (!b) return; const v = b.dataset.th;
   if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
@@ -2128,10 +2129,10 @@ function setView(v, url) {
 }
 document.querySelectorAll(".views [data-view]").forEach(b => b.addEventListener("click", () => { compact(); setView(b.dataset.view); }));
 // phones: the sections are in a menu under the header
-const MI = {'players': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', 'market': '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>', 'team': '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="16" r="2.5"/>', 'scouting': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>'};
-const setMenu = on => { if (sheet()) for (const [k, p] of Object.entries(MI)) { const b = $(`.views [data-view=${k}]`); if (!b.querySelector("svg")) b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`); } $("#top").classList.toggle("menu", on); $("#mnu").setAttribute("aria-expanded", on); $("#mnu").setAttribute("aria-label", on ? "Close the menu" : "Menu"); };
+const MI = {'me': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1-2.4 3-3.5 5.5-3.5s4.5 1.1 5.5 3.5"/>', 'players': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', 'market': '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>', 'team': '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="16" r="2.5"/>', 'scouting': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>'};
+const setMenu = on => { if (sheet()) for (const [k, p] of Object.entries(MI)) { const b = $(k === "me" ? ".views .mpg" : `.views [data-view=${k}]`); if (!b.querySelector("svg")) b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`); } $("#top").classList.toggle("menu", on); $("#mnu").setAttribute("aria-expanded", on); $("#mnu").setAttribute("aria-label", on ? "Close the menu" : "Menu"); };
 $("#mnu").addEventListener("click", () => setMenu(!$("#top").classList.contains("menu")));
-document.addEventListener("click", ev => { if (!ev.target.closest("#mnu,.top .thm")) setMenu(false); });
+document.addEventListener("click", ev => { if (!ev.target.closest("#mnu")) setMenu(false); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("#top").classList.contains("menu")) { setMenu(false); $("#mnu").focus(); } });
 document.querySelectorAll(".findnav [data-find]").forEach(b => b.addEventListener("click", () => setView(b.dataset.find)));
 // #player=key opens a profile, #teampage=name a team's profile, #scout=1&s=… a shared scouting list, #view=market a tab; team links (#team=…&p=…) are handled by the team builder
@@ -4774,7 +4775,7 @@ ACC = (() => {
   const warn = () => `<p class="warn" role="alert"${note ? "" : " hidden"}>${esc(note)}</p>`;
   function renderMe() {
     const el = $("#me"); if (!el) return; document.title = "Your page · Playerpool";
-    if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lineups, scout reports and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p>${dcBtn()}</p>`}`; return; }
+    if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lineups, scout reports and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p>${dcBtn()}</p>${lookHTML()}`}`; return; }
     const id = mePerson || me, mine_ = id === me;
     if (!home || home.p !== id) loadHome();
     const H = home && home.p === id ? home : null, tw = A.team || {id: "", people: []}, pn = nameOf(id), nk = new Map((H ? H.pl : []).map(x => [x.player_key, x.nick]));
@@ -4786,7 +4787,7 @@ ACC = (() => {
     if (mine_ && meAcct) {   // Settings: which workspace you're in, everything about it, your account (Tim, 22 Dec 2026: "have all of these under the profile instead")
       main = `<section class="grp"><h3>Workspace</h3><p class="small mehint">Choose where you work. Players, reports and lineups you save go there.</p><ul class="wsl wpick">${teams.map(t => `<li${t.id === tw.id ? ' class="on"' : ""}><button type="button" data-acc="show" data-v="${esc(t.id)}" data-fk="w${esc(t.id)}" aria-current="${t.id === tw.id}"><i aria-hidden="true"></i><span><b>${t.personal ? LOCK : ""}${esc(wsName(t))}</b><small>${t.personal ? "Only you" : esc(t.people.length > 4 ? num(t.people.length, "person", "people") : t.people.map(p => p.id === me ? "You" : p.name).join(", "))}${H ? `, ${num(H.pl.filter(x => x.team_id === t.id && x.stage !== "passed").length, "player")}` : ""}</small></span>${t.id === tw.id ? `<em>You're here</em>` : unread(t.id) ? `<span class="red">${unread(t.id)} new</span>` : ""}</button></li>`).join("")}</ul><p><button type="button" class="btn sm" data-acc="new">Create or join one</button></p></section>
         ${tw.id && !tw.personal ? `<section class="grp"><h3>${esc(tw.name)}</h3>${peopleHTML()}</section>` : ""}
-        <section class="grp"><h3>Look</h3><div class="acset">${themeHTML()}<p class="small">Auto follows your device. Saved in this browser.</p></div></section>
+        ${lookHTML()}
         <section class="grp"><h3>Account</h3><div class="acset"><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>
         <p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button></p><p class="small">What's stored and who can see it: <a href="privacy.html#accounts">Privacy</a></p>
         <p><button type="button" class="lnk red" data-acc="gone">${armed === "gone" ? "Click again: your account and private workspace are deleted for good. What you added to shared workspaces stays there without your name" : "Delete my account"}</button></p></div></section>`;
