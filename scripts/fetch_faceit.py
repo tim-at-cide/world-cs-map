@@ -43,7 +43,9 @@ Settings (environment variables)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   DETAILS_DAYS     the same for talents' lifetime stats and for talents who don't play now (default 28)
   REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
-  COUNTRY_TOP      ranking depth per country (default 100)
+  COUNTRY_TO       a country gives everyone who'd be this high in its region (default "EU:12000,NA:2000,SA:2000,OCE:400,SEA:2000")
+  COUNTRY_MIN      ... but always its best this many (default 10)
+  COUNTRY_MAX      ... and never more than this (default 500)
   FACEIT_API_BASE  override the API address (local testing only)
 
 FACEIT data is FACEIT's, not Liquipedia's, so it lives in data/faceit/ and is not
@@ -55,8 +57,10 @@ import argparse
 import gzip
 import heapq
 import json
+import math
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -101,7 +105,13 @@ REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
 DETAILS_DAYS = float(os.environ.get("DETAILS_DAYS", "28") or 28)
 ACTIVE_DAYS = 45   # a talent who hasn't played for longer gets no recent form
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
-COUNTRY_TOP = _int_env("COUNTRY_TOP", 100)
+# How deep to read each country (23 Dec 2026, Tim: "weight it so country that has more players we do more than
+# top 100 ranks but for country with few player maybe top 10 is enough"; 100 for everyone before): everyone at least
+# as good as this place in their region, so a country gets as many as it has at that level.
+COUNTRY_TO = os.environ.get("COUNTRY_TO", "EU:12000,NA:2000,SA:2000,OCE:400,SEA:2000")
+COUNTRY_MIN = _int_env("COUNTRY_MIN", 10)
+COUNTRY_MAX = _int_env("COUNTRY_MAX", 500)
+COUNTRY_ANY = 100   # for each country while the Elo at that place isn't known (the first days of a season)
 PAGE = 100   # most rows FACEIT returns per call
 LEVEL10 = 2001   # FACEIT CS2 level 10 starts at this Elo
 
@@ -241,6 +251,39 @@ def parse_rank(it: dict) -> list | None:
         return None
     return [num(it.get("position")), pid, it.get("nickname") or "", (it.get("country") or "").lower(),
             num(it.get("faceit_elo")), num(it.get("game_skill_level") or it.get("skill_level"))]
+
+
+def depths(setting: str) -> dict:
+    """"EU:2000,NA:600" -> {"EU": 2000, "NA": 600}"""
+    return {a.strip().upper(): int(b) for a, b in (x.split(":") for x in setting.split(",") if ":" in x)}
+
+
+def around(place: int) -> dict:
+    """The page of a region's ranking with this place in the middle."""
+    return {"offset": max(0, place - 10), "limit": 20}
+
+
+def elo_at(r: dict | None):
+    """The Elo on that page (the middle one), or None when the ranking doesn't go that far."""
+    e = sorted(x[4] for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x and x[4])
+    return e[len(e) // 2] if e else None
+
+
+def elo_from_places(known: list, place: int):
+    """The same from [(place, Elo)] of players around there: a straight line through them. Not their middle one,
+    since hardly anyone just below the place is on our lists, and it would creep up night after night."""
+    near = [(math.log(p), e) for p, e in known if p and e and 0.7 * place <= p <= 1.3 * place]
+    if len(near) < 10 or len({x for x, _ in near}) < 2:
+        return None
+    line = statistics.linear_regression(*zip(*near))
+    return round(line.intercept + line.slope * math.log(place))
+
+
+def country_rows(rows: list, bar) -> list:
+    """The part of a country's ranking that's kept: everyone at the bar or above, at least COUNTRY_MIN."""
+    if bar is None:
+        return rows[:COUNTRY_ANY]
+    return rows[:min(COUNTRY_MAX, max(COUNTRY_MIN, sum((x[4] or 0) >= bar for x in rows)))]
 
 
 def parse_place(r: dict | None, pid: str):
@@ -574,8 +617,7 @@ def run_full(client: Client) -> dict:
 
     try:
         # 1. Rankings: cheap, and they are the radar's pool of players
-        regions = [(r.split(":")[0].strip().upper(), int(r.split(":")[1])) for r in REGION_TOP.split(",") if ":" in r]
-        for region, depth in regions:
+        for region, depth in depths(REGION_TOP).items():
             cur = rankings["regions"].get(region) or {}
             if not stale(cur.get("t"), RANK_DAYS):
                 continue
@@ -596,6 +638,21 @@ def run_full(client: Client) -> dict:
             done["ranking pages"] += 1
             print(f"  Ranking {region}: {len(items)} players", flush=True)
         save("rankings", rankings); save("elo", elo)
+
+        # The Elo a country's players need, per region. If FACEIT won't give that page of the ranking, it's worked out
+        # from the players whose place we know (3b asks for it weekly)
+        bars, began = {}, season_start(rankings, date.today())
+        def bar(region):
+            if region not in bars:
+                to = depths(COUNTRY_TO).get(region)
+                e = elo_at(client.get(f"/rankings/games/{GAME}/regions/{region}", around(to))) if to else None
+                if e is None and to:
+                    e = elo_from_places([(ranks[it[1]].get("pos"), it[4]) for b in rankings["countries"].values()
+                                         if b.get("region") == region and (b.get("t") or "") > began for it in b.get("items") or []
+                                         if (ranks.get(it[1], {}).get("t") or "") > began], to)
+                bars[region] = e
+                print(f"  Countries in {region}: " + (f"everyone from {e} Elo, about place {to}" if e is not None else f"the top {COUNTRY_ANY} of each"), flush=True)
+            return bars[region]
 
         # which FACEIT region each country plays in: linked players first, Liquipedia next
         seen = {}
@@ -619,22 +676,23 @@ def run_full(client: Client) -> dict:
                 lpr = lp_region.get(cc, Counter()).most_common(1)
                 tries = [LP_TO_FACEIT.get(lpr[0][0], "EU") if lpr else "EU"]
             tries += [r for r in ("EU", "NA", "SA", "SEA", "OCE") if r not in tries][:1]
+            bar(tries[0])        # first, so that no answer here isn't taken for a missing page of the country's
             items, used, was = [], "", down()
             for region in tries:
                 items = []
-                for off in range(0, COUNTRY_TOP, PAGE):
-                    r = client.get(f"/rankings/games/{GAME}/regions/{region}", {"country": cc, "offset": off, "limit": min(PAGE, COUNTRY_TOP - off)})
+                for off in range(0, COUNTRY_MAX, PAGE):
+                    r = client.get(f"/rankings/games/{GAME}/regions/{region}", {"country": cc, "offset": off, "limit": PAGE})
                     rows = [x for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x]
                     items += rows
-                    if len(rows) < min(PAGE, COUNTRY_TOP - off):
+                    if len(rows) < PAGE or bar(region) is None or len(country_rows(items, bar(region))) < len(items):
                         break
                 if items:
                     used = region
                     break
             if down() > was:
                 continue
-            rankings["countries"][cc] = {"t": TODAY, "region": used, "items": items}
-            note_rank(items)
+            note_rank(items)       # also those who aren't kept: a pro's Elo is as fresh from here as from their page
+            rankings["countries"][cc] = {"t": TODAY, "region": used, "items": country_rows(items, bar(used) if used else None)}
             done["country rankings"] += 1
         save("rankings", rankings); save("elo", elo)
 
@@ -981,6 +1039,7 @@ def run_sample(client: Client) -> None:
         "history": (f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}, parse_last),
         "ranking_eu": (f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
         "ranking_se": (f"/rankings/games/{GAME}/regions/EU", {"country": "se", "offset": 0, "limit": 3}, lambda r: [parse_rank(i) is not None for i in (r or {}).get("items") or []]),
+        **{f"ranking_{k.lower()}_deep": (f"/rankings/games/{GAME}/regions/{k}", around(v), lambda r, v=v: f"{elo_at(r)} Elo around place {v}") for k, v in depths(COUNTRY_TO).items()},
         "place": (f"/rankings/games/{GAME}/regions/EU/players/{pid}", None, lambda r: [x is not None for x in parse_place(r, pid)]),
         "search": ("/search/players", {"nickname": "s1mple", "game": GAME, "offset": 0, "limit": 3}, lambda r: len((r or {}).get("items") or [])),
     }
@@ -992,7 +1051,7 @@ def run_sample(client: Client) -> None:
         got = parse(r)
         if isinstance(got, dict):
             got = {k: v is not None and v != "" for k, v in got.items()}
-        elif isinstance(got, str):
+        elif isinstance(got, str) and not name.endswith("_deep"):   # those are no one's in particular
             got = bool(got)
         print(f"  {name}: fields {keys}; parser finds {got}")
 
@@ -1058,7 +1117,7 @@ def main() -> None:
     if not key:
         sys.exit("FACEIT_API_KEY is not set. Add it as a repository secret (Settings > Secrets and variables > Actions).")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    client = Client(key, 40 if mode == "sample" else MAX_REQUESTS)
+    client = Client(key, 50 if mode == "sample" else MAX_REQUESTS)
     print(f"FACEIT {mode} run: up to {client.max_requests} calls, {REQUEST_DELAY}s apart", flush=True)
     if mode == "sample":
         run_sample(client)

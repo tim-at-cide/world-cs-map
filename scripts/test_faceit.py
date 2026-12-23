@@ -339,5 +339,56 @@ older("rankings", 1)
 season()
 ok("a reading a night doesn't fill the history", [h[0] for h in F.load("elo", {})["a001"]] == [ago(9), ago(3), ago(0)], F.load("elo", {})["a001"])
 
+# how deep each country is read: as many as it has at the Elo of one place in the region (23 Dec 2026)
+F.OUT_DIR = tmp / "countries"
+F.COUNTRY_TO, F.REGION_TOP = "EU:1000", "EU:100"
+F.MAP_DATA.write_text(json.dumps({"nodes": [[f"P{cc}", cc] + [""] * 12 + [f"P{cc}"] + [""] * 8 for cc in ("ru", "se", "iq")]}))
+
+
+class Countries(Api):
+    """1,500 in Europe, an Elo point apart: ru has 1,200 and se 280 spread evenly, and iq the last 20."""
+    down = False
+    everyone = [(f"{'iq' if i >= 1480 else 'se' if i % 5 == 0 else 'ru'}{i}", 4000 - i) for i in range(1500)]
+
+    def get(self, path, params=None):
+        self.calls += 1
+        if "/players/" in path and "/rankings/" in path:
+            i = next(i for i, x in enumerate(self.everyone) if x[0] == path.split("/")[-1])
+            return {"position": i + 1, "items": []}
+        if "/rankings/" not in path:
+            return {"items": []}
+        if params["offset"] == 990 and self.down:
+            self.errors[503] = self.errors.get(503, 0) + 1
+            return None
+        cc = params.get("country")
+        self.asked[cc or "region"] += 1
+        rows = [x for x in self.everyone if not cc or x[0].startswith(cc)]
+        at = params["offset"]
+        return {"items": [{"player_id": p, "position": at + i + 1, "nickname": p, "country": p[:2], "faceit_elo": e, "game_skill_level": 10} for i, (p, e) in enumerate(rows[at:at + params["limit"]])]}
+
+
+def countries(down=False):
+    api = Countries()
+    api.down = down
+    with contextlib.redirect_stdout(io.StringIO()):
+        F.run_full(api)
+    return api, {cc: len(b["items"]) for cc, b in F.load("rankings", {})["countries"].items()}
+
+
+a, n = countries()
+ok("a big country stops at the most, a middling one at the bar, a small one keeps its best ten", n == {"ru": 500, "se": 200, "iq": 10}, n)
+ok("and no more pages than that takes", (a.asked["ru"], a.asked["se"], a.asked["iq"]) == (5, 3, 1), a.asked)
+older("rankings", 1)
+a, n = countries(down=True)
+ok("no answer about the bar: from the places we know", n["ru"] == 500 and 190 <= n["se"] <= 210 and n["iq"] == 10, n)
+for _ in range(8):        # and it doesn't creep when it stays that way
+    older("rankings", 1)
+    a, n = countries(down=True)
+ok("the same after more nights like that", 190 <= n["se"] <= 210, n)
+F.COUNTRY_TO = "EU:5000"
+older("rankings", 1)
+a, n = countries()
+ok("a ranking that doesn't go that far yet: 100 from each", n == {"ru": 100, "se": 100, "iq": 20} and a.asked["ru"] == 1, (n, a.asked))
+
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)
