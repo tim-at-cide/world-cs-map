@@ -136,7 +136,7 @@ try:
     check("their workspaces go too", psql("select (select count(*) from teams where personal_of is null) + (select count(*) from teams where personal_of not in (select id from profiles))"), "0")
     check("and nobody else's", psql("select count(*) from teams where personal_of is not null"), "2")
     # ---------- news, needs, reports, Discord, with the site's real files ----------
-    SITE = "https://tim-at-cide.github.io/world-cs-map/map/"
+    SITE = "https://playerpool.app/map/"
     files = {f: json.loads((HERE.parent.parent / "map" / f).read_text()) for f in ("data.json", "extra.json", "market.json")}
 
     def publish(fs):
@@ -332,7 +332,7 @@ try:
     # Leetify marks
     L = [f"00000000-0000-0000-0000-{i:012d}" for i in range(6)]
     row = lambda i, where="none", elo=3000: ["n", "se", None, where, -1, "", "", "", "", L[i], "n", elo]
-    radar = lambda rows: psql("delete from test.files where u like '%radar.json'; insert into test.files values ('https://tim-at-cide.github.io/world-cs-map/map/radar.json', $j$" + json.dumps({"rows": rows}) + "$j$)")
+    radar = lambda rows: psql("delete from test.files where u like '%radar.json'; insert into test.files values ('https://playerpool.app/map/radar.json', $j$" + json.dumps({"rows": rows}) + "$j$)")
     psql("""create table test.lt (pid text, ok boolean, has boolean, age interval);
       create or replace function private.ask_leetify(p text, out ok boolean, out has boolean, out age interval) language sql as $$ select ok, has, age from test.lt where pid = p $$""")
     psql("insert into test.lt values " + ",".join(f"('{L[i]}', true, {'true' if i in (0, 2, 3) else 'false'}, '0')" for i in range(6)))

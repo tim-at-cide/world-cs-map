@@ -111,7 +111,7 @@ let fails = 0; const ok = (n, c, x = "") => { if (!c) fails++; console.log((c ? 
   await a.reload(); await ready(a); await idle(a); await view(a, "scouting"); await idle(a); ok("back online: as it was", (await rows(a)) === 2 && /Shortlist\s+2\s/.test(await txt(a, "#sc .smain")));
   await a.selectOption("#sc [data-set=st]", "passed"); await idle(a); ok("passed leaves the list", (await rows(a)) === 1); await go2(a, "Passed on"); ok("and is under Passed on", (await rows(a)) === 1 && /Why did you pass/.test(await txt(a, "#sc .say"))); await a.selectOption("#sc [data-set=st]", "shortlist"); await idle(a); await go2(a, "All players");
   // ---- scout reports and news: the site's data arrives, then changes
-  const SITE = "https://tim-at-cide.github.io/world-cs-map/map/", files = Object.fromEntries(["data.json", "extra.json", "market.json"].map(f => [f, JSON.parse(fs.readFileSync(ROOT + "/map/" + f, "utf8"))]));
+  const SITE = "https://playerpool.app/map/", files = Object.fromEntries(["data.json", "extra.json", "market.json"].map(f => [f, JSON.parse(fs.readFileSync(ROOT + "/map/" + f, "utf8"))]));
   const tick = () => { psql("truncate test.files;" + Object.entries(files).map(([f, j]) => `insert into test.files values ('${SITE}${f}', $j$${JSON.stringify(j)}$j$);`).join("")); return psql("select private.tick()"); };
   ok("first data read", tick().startsWith("0 news"));
   const fitN = async p => parseInt(await txt(p, "#sfits h3")) || 0, slide = (p, k, x) => p.locator(`.spotf [name=${k}]`).evaluate((e, y) => { e.value = y; e.dispatchEvent(new Event("input", {bubbles: true})); }, String(x));

@@ -1,6 +1,6 @@
 # Playerpool – project context
 
-Playerpool (one word since 19 Dec 2026, Tim; Player Pool before that, World CS Map until 30 Nov 2026; the repo and web address keep `world-cs-map`) is Tim's fan project: an interactive map of professional Counter-Strike players and who they have played with. The aim is a scouting and team-building tool for esports general managers (contracts and availability, free agents, player profiles, player-to-player compatibility). Free data sources first.
+Playerpool (one word since 19 Dec 2026, Tim; Player Pool before that, World CS Map until 30 Nov 2026; the repo keeps `world-cs-map`; the web address is https://playerpool.app/map/ since Dec 2026, bought at Namecheap, and tim-at-cide.github.io/world-cs-map forwards there. Don't delete the `CNAME` file: GitHub Pages reads the domain from it) is Tim's fan project: an interactive map of professional Counter-Strike players and who they have played with. The aim is a scouting and team-building tool for esports general managers (contracts and availability, free agents, player profiles, player-to-player compatibility). Free data sources first.
 
 ## Status (30 Nov 2026)
 

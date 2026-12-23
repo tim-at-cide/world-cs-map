@@ -1,7 +1,7 @@
 // Playerpool for AI assistants (MCP over plain HTTP): read-only, no sign-in. It answers from the same files the site
 // publishes: Liquipedia (CC-BY-SA 3.0), Valve's standings and news reports with their sources. No FACEIT figures (their
 // terms) and nothing from anyone's workspace.
-const SITE = "https://tim-at-cide.github.io/world-cs-map/map/";
+const SITE = "https://playerpool.app/map/";
 const CREDIT = "Playerpool (" + SITE + "). Player and roster data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve's Regional Standings. Values and chances of leaving are Playerpool's rough estimates.";
 const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", benched: "benched", ending: "contract ending", trial: "on trial or standing in", likely: "likely to move"};
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
