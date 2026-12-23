@@ -134,6 +134,7 @@ th [data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 70%,
 .fband b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--acc)}
 .sfbox{flex-basis:100%;display:grid;gap:8px}
 .vsbox{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.vsbox[hidden]{display:none}
+@media (max-width:700px){.vsbox label:has(#rvs){flex:1 0 100%;flex-wrap:wrap}.vsbox #rvs{flex:1 0 100%;width:100%}}
 .vst{width:100%;margin-top:10px;border-collapse:collapse;font-size:15px}.vst th{font-weight:600;font-size:13px;color:var(--mut)}.vst th,.vst td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.vst th:first-child,.vst td:first-child{text-align:left;padding-left:0}.vst tr:last-child td{border-bottom:0}.vst th{white-space:normal;vertical-align:bottom}
 @media(max-width:600px){.vst{font-size:14px}.vst th,.vst td{padding:7px 3px}}
 #rsf{display:grid;gap:8px}#rsf:empty{display:none}
@@ -930,8 +931,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <label><input type="checkbox" id="rgem"> Has match stats</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
     <div class="vsbox" id="rvsbox" hidden>
-      <label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Sets what counts as strong in the column &quot;ADR vs&quot; and for the box next to it.">Strong opponents: <select id="rvs" aria-label="Strong opponents: average Elo of at least"></select></label>
-      <label><input type="checkbox" id="rvsonly"> Only count matches against them</label>
+      <label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level and every stat comes from the matches against teams at least that strong.">Filter on opponents' Elo: <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label>
       <span class="small" id="rvsnote" aria-live="polite"></span>
     </div>
     <div class="sfbox">
@@ -946,7 +946,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
     <p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
     <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
-    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches (shown from 10). <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least the Elo you choose under "Strong opponents". Tick <b>Only count matches against them</b> and every stat is worked out from those matches alone, for players with 10 or more. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Known for the same 3,000 talents as Impact, filled in night by night, and it starts over when FACEIT resets Elo.</p>
+    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches (shown from 10). <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and every stat is worked out from those matches alone, for players with 10 or more. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Known for the same 3,000 talents as Impact, filled in night by night, and it starts over when FACEIT resets Elo.</p>
     <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches of the 3,000 talents with the best recent ADR, filled in night by night. <b>Maps</b> says how many are counted so far: under about 20 says little. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount" class="vh" aria-live="polite"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn csv" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
@@ -2022,10 +2022,10 @@ const VALIAS = {list: "pro", radar: "upcoming", shortlist: "scouting", news: "ma
 const TITLES = {pro: "Players", upcoming: "Talents", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
 // the filters that go in the address: name there -> field, with the fields' values when nothing is chosen
 const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", available: "pend", region: "preg", level: "plvl", from: "pamin", to: "pamax"},
-  upcoming: {q: "rq", where: "rwhere", country: "rcc", region: "rreg", age: "rage", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem", vs: "rvs", only: "rvsonly"}};
-const FNONE = {plvl: "9999", rwhere: "out", rvs: "3000"};
-// what can count as a strong opponent on Talents: a team averaging at least this Elo
-$("#rvs").innerHTML = Array.from({length: 21}, (_, i) => 2000 + 100 * i).map(v => `<option value="${v}"${v === 3000 ? " selected" : ""}>${v.toLocaleString("en")}+ Elo</option>`).join("");
+  upcoming: {q: "rq", where: "rwhere", country: "rcc", region: "rreg", age: "rage", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem", vs: "rvs"}};
+const FNONE = {plvl: "9999", rwhere: "out"};
+// the levels in Filter on opponents' Elo on Talents: teams averaging at least this
+$("#rvs").innerHTML = `<option value="">Any opponents</option>` + Array.from({length: 21}, (_, i) => 2000 + 100 * i).map(v => `<option value="${v}">${v.toLocaleString("en")}+ Elo</option>`).join("");
 const wantF = {upcoming: null};   // filters from the address, waiting for the talents to load
 const sortOf = v => v === "pro" ? psort : rSort, SORT0 = {pro: "rank", upcoming: "-elo"};
 const sortTxt = o => (o.dir < 0 ? "-" : "") + o.k;
@@ -2044,6 +2044,7 @@ function setFilters(v, q) {
     if (el.type === "checkbox") el.checked = q.get(k) === "1";
     else { el.value = q.get(k) ?? none; if (el.tagName === "SELECT" && el.selectedIndex < 0) el.value = none; }
   }
+  if (v === "upcoming" && q.get("only") === "1" && !q.has("vs")) $("#rvs").value = "3000";   // links from when there was a box to tick (20 to 23 Dec 2026)
   const m = /^(-?)([a-z0-9]+)$/.exec(q.get("sort") || SORT0[v]), col = m && (v === "pro" ? COLS : RCOLS).find(c => c.k === m[2] && c.sort);
   if (col) { const o = {k: m[2], dir: m[1] ? -1 : 1}; if (v === "pro") psort = o; else { rSort = o; rSortSet = rSortSet || q.has("sort"); } }
 }
@@ -3088,7 +3089,7 @@ function oppCard(r) {
   const rows = [["Everyone", vsRow(r.pid, 0)]];
   for (let L = 2000; L <= 5000; L += 200) { const v = vsRow(r.pid, L); if (v && v.n < rows[rows.length - 1][1].n) rows.push([`${fmtN(L)}+ Elo`, v]); }
   const p = v => v == null ? "–" : v + "%";
-  return `<section class="pcard oppcard"><h3>Against strong opponents</h3><table class="vst"><thead><tr><th>Other team</th><th>Matches</th><th>Won</th><th>ADR</th><th>K/D</th><th>Openings won</th></tr></thead><tbody>${rows.map(([l, v]) =>
+  return `<section class="pcard oppcard"><h3>By opponents' Elo</h3><table class="vst"><thead><tr><th>Other team</th><th>Matches</th><th>Won</th><th>ADR</th><th>K/D</th><th>Openings won</th></tr></thead><tbody>${rows.map(([l, v]) =>
     `<tr><td>${l}</td><td>${v.n}</td><td>${p(v.wr)}</td><td>${v.adr ?? "–"}</td><td>${v.kd != null ? v.kd.toFixed(2) : "–"}</td><td>${p(v.opw)}</td></tr>`).join("")}</tbody></table>
     <p class="small" style="margin-top:12px">This season's FACEIT matches, at most the last 50, by the other team's average Elo (${fmtN(a[0][2])} on average). Levels with under 10 matches aren't shown.</p></section>`;
 }
@@ -3918,23 +3919,23 @@ const STATK = ["elo", "chg", "opp", "n30", "wr", "adr", "adrs", "lo", "cons", "a
 const statCol = k => RCOLS.find(c => c.k === k);
 const statName = k => k === "elo" ? "FACEIT Elo" : k === "chg" ? "Climb (Elo, 30 days)" : k === "n30" ? VSON ? "Matches" : "Matches (30 days)" : k === "opp" ? "Opponent Elo" : k === "cl" ? "Clutch %" : statCol(k).l;
 const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: rSF, mix: rMix})); } catch (e) {} };
-// Strong opponents (20 Dec 2026, Tim: "default is against everyone, and then you can choose only against above x elo and that
+// Filter on opponents' Elo (called Strong opponents until 23 Dec 2026; 20 Dec 2026, Tim: "default is against everyone, and then you can choose only against above x elo and that
 // adjusts the stats"). opponents.json: FACEIT id -> rows [from, matches, ...], each for every level above the row before, up to its
-// own. r.vs = the row for the chosen level; with the box ticked r.f and r.d are made from it, so the columns, ranges, mix and CSV
+// own. r.vs = the row for the chosen level (3,000 for the ADR vs column when none is); with one chosen r.f and r.d are made from it, so the columns, ranges, mix and CSV
 // follow. Only on Talents: everywhere else r.f and r.d are the ones against everyone (r.f0, r.d0).
 const vsLvl = () => +$("#rvs").value || 3000, vsTxt = () => `${fmtN(vsLvl())}+`;
 function loadOpp() {
   return oppP = oppP || fetch(dataUrl("opponents.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({keys: [], rows: {}})).then(d => {
     OPP = d; const tops = Object.values(d.rows).map(a => a[a.length - 1][0]);
-    $("#rvsbox").hidden = !tops.length; if (!tops.length) $("#rvsonly").checked = false;
-    for (const o of $("#rvs").options) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(tops.filter(t => t >= +o.value).length)})`;
+    $("#rvsbox").hidden = !tops.length; if (!tops.length) $("#rvs").value = "";
+    for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(tops.filter(t => t >= +o.value).length)})`;
     setVs(); if (document.body.dataset.view === "upcoming") renderRadar();
   });
 }
 const vsRow = (pid, L) => { const a = OPP && OPP.rows[pid], x = a && a.find(x => x[0] >= L); return x ? Object.fromEntries(OPP.keys.map((k, i) => [k, x[i]])) : null; };
 function setVs() {
   if (!R || !OPP) return;
-  const L = vsLvl(), on = $("#rvsonly").checked && document.body.dataset.view === "upcoming", sig = L + (on ? "only" : ""); if (sig === vsSig) return;
+  const L = vsLvl(), on = !!$("#rvs").value && document.body.dataset.view === "upcoming", sig = L + (on ? "only" : ""); if (sig === vsSig) return;
   vsSig = sig; VSON = on;
   // consistency as in the build: the share of the players at this level whose stats swing more between matches
   const cvs = !on ? [] : rAll.map(r => vsRow(r.pid, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
@@ -3995,7 +3996,7 @@ const RCOLS = [
   {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from the last 100 matches (100+ means all of them). Shows how active the player is right now."},
   {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of the last 100 FACEIT matches won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means the player lifts their teams."},
   {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last 100. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
-  {k: "adrs", l: "ADR vs 3,000+", n: 1, sort: r => r.vs ? r.vs.adr ?? null : null, first: -1, g: "form", cell: r => r.vs ? `${fv(r.vs.adr)} <span class="lvl">${r.vs.n}</span>` : "", tip: "Damage per round in a typical match this season where the other team's average Elo was at least what you choose under Strong opponents. The small number is how many such matches: 10 at least, and the more the better."},
+  {k: "adrs", l: "ADR vs 3,000+", n: 1, sort: r => r.vs ? r.vs.adr ?? null : null, first: -1, g: "form", cell: r => r.vs ? `${fv(r.vs.adr)} <span class="lvl">${r.vs.n}</span>` : "", tip: "Damage per round in a typical match this season where the other team's average Elo was at least 3,000. The small number is how many such matches: 10 at least, and the more the better."},
   {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of matches. A high number is a high floor: even the off days are decent."},
   {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between games, compared with the other talents. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
   {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in lost matches. Hard to pad: it shows who still does damage when their team is losing."},
@@ -4073,7 +4074,7 @@ function rFiltered() {
 function renderRadar() {
   if (!R) return;
   loadLeetifyOn(); if (document.body.dataset.view === "upcoming") loadOpp(); setVs();
-  if ($("#rvsonly").checked && !OPP) { $("#rcount").textContent = "Loading…"; return; }
+  if ($("#rvs").value && !OPP) { $("#rcount").textContent = "Loading…"; return; }
   if (VSON && rSort.k === "adrs") rSort = {k: "adr", dir: rSort.dir};
   if (rSort.k === "mix" && !rMix.length) rSort = {k: "elo", dir: -1};
   const col = RCOLS.find(c => c.k === rSort.k);
@@ -4135,7 +4136,7 @@ $("#radar").addEventListener("click", ev => {
   else if (b.id === "rsfadd") { rSF.push({k: rGrp === "imp" ? "opw" : "adr", min: "", max: ""}); saveSF(); renderRadar(); const ins = document.querySelectorAll('#rsf [data-sf="min"]'); if (ins.length) ins[ins.length - 1].focus(); }
   else if (b.dataset.sfdel) { rSF.splice(+b.dataset.sfdel, 1); saveSF(); renderRadar(); }
   else if (b.dataset.mixdel) { rMix = rMix.filter(k => k !== b.dataset.mixdel); saveSF(); renderRadar(); }
-  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; $("#rvs").value = "3000"; $("#rvsonly").checked = false; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = PAGE(); renderRadar(); }
+  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; $("#rvs").value = ""; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = PAGE(); renderRadar(); }
   else if (b.id === "rcsv") {
     const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "stats_from_matches_against", "opponent_elo", "strong_opponents_from_elo", "matches_vs_strong", "adr_vs_strong", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
@@ -4286,7 +4287,7 @@ for (const box of document.querySelectorAll("#players>.pfilters,#avail>.pfilters
   const b = document.createElement("button"); b.type = "button"; b.className = "btn ftog"; b.setAttribute("aria-expanded", "false");
   box.querySelector("input[type=search]").after(b);
   const upd = () => {
-    const n = [...box.querySelectorAll("select")].filter(x => (x.id === "rvs" ? x.value !== FNONE.rvs : x.selectedIndex > 0) && !x.classList.contains("sfk") && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length + (box.querySelector("#rmixc") ? box.querySelectorAll("#rmixc .mixc").length : 0)
+    const n = [...box.querySelectorAll("select")].filter(x => x.selectedIndex > 0 && !x.classList.contains("sfk") && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length + (box.querySelector("#rmixc") ? box.querySelectorAll("#rmixc .mixc").length : 0)
       + [...box.querySelectorAll("input[type=number]")].filter(x => x.value).length + [...box.querySelectorAll("input[type=checkbox]")].filter(x => x.checked).length;
     b.innerHTML = `Filters${n ? ` <b>${n}</b>` : ""}`;
   };
