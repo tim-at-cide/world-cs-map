@@ -352,7 +352,10 @@ class Countries(Api):
 
     def get(self, path, params=None):
         self.calls += 1
-        if "/rankings/" not in path or "/players/" in path:
+        if "/players/" in path and "/rankings/" in path:
+            i = next(i for i, x in enumerate(self.everyone) if x[0] == path.split("/")[-1])
+            return {"position": i + 1, "items": []}
+        if "/rankings/" not in path:
             return {"items": []}
         if params["offset"] == 990 and self.down:
             self.errors[503] = self.errors.get(503, 0) + 1
@@ -377,7 +380,11 @@ ok("a big country stops at the most, a middling one at the bar, a small one keep
 ok("and no more pages than that takes", (a.asked["ru"], a.asked["se"], a.asked["iq"]) == (5, 3, 1), a.asked)
 older("rankings", 1)
 a, n = countries(down=True)
-ok("no answer about the bar: last night's", n == {"ru": 500, "se": 200, "iq": 10}, n)
+ok("no answer about the bar: from the places we know", n["ru"] == 500 and 190 <= n["se"] <= 210 and n["iq"] == 10, n)
+for _ in range(8):        # and it doesn't creep when it stays that way
+    older("rankings", 1)
+    a, n = countries(down=True)
+ok("the same after more nights like that", 190 <= n["se"] <= 210, n)
 F.COUNTRY_TO = "EU:5000"
 older("rankings", 1)
 a, n = countries()

@@ -57,8 +57,10 @@ import argparse
 import gzip
 import heapq
 import json
+import math
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -265,6 +267,16 @@ def elo_at(r: dict | None):
     """The Elo on that page (the middle one), or None when the ranking doesn't go that far."""
     e = sorted(x[4] for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x and x[4])
     return e[len(e) // 2] if e else None
+
+
+def elo_from_places(known: list, place: int):
+    """The same from [(place, Elo)] of players around there: a straight line through them. Not their middle one,
+    since hardly anyone just below the place is on our lists, and it would creep up night after night."""
+    near = [(math.log(p), e) for p, e in known if p and e and 0.7 * place <= p <= 1.3 * place]
+    if len(near) < 10 or len({x for x, _ in near}) < 2:
+        return None
+    line = statistics.linear_regression(*zip(*near))
+    return round(line.intercept + line.slope * math.log(place))
 
 
 def country_rows(rows: list, bar) -> list:
@@ -627,16 +639,17 @@ def run_full(client: Client) -> dict:
             print(f"  Ranking {region}: {len(items)} players", flush=True)
         save("rankings", rankings); save("elo", elo)
 
-        # the Elo a country's players need, per region. When FACEIT doesn't answer, last time's (if it's this season's)
-        bars, was_bar = {}, rankings.setdefault("bars", {})
+        # The Elo a country's players need, per region. If FACEIT won't give that page of the ranking, it's worked out
+        # from the players whose place we know (3b asks for it weekly)
+        bars, began = {}, season_start(rankings, date.today())
         def bar(region):
             if region not in bars:
-                was, to = down(), depths(COUNTRY_TO).get(region)
+                to = depths(COUNTRY_TO).get(region)
                 e = elo_at(client.get(f"/rankings/games/{GAME}/regions/{region}", around(to))) if to else None
-                if e is not None:
-                    was_bar[region] = {"t": TODAY, "elo": e}
-                elif down() > was and (was_bar.get(region) or {}).get("t", "") > season_start(rankings, date.today()):
-                    e = was_bar[region]["elo"]
+                if e is None and to:
+                    e = elo_from_places([(ranks[it[1]].get("pos"), it[4]) for b in rankings["countries"].values()
+                                         if b.get("region") == region and (b.get("t") or "") > began for it in b.get("items") or []
+                                         if (ranks.get(it[1], {}).get("t") or "") > began], to)
                 bars[region] = e
                 print(f"  Countries in {region}: " + (f"everyone from {e} Elo, about place {to}" if e is not None else f"the top {COUNTRY_ANY} of each"), flush=True)
             return bars[region]
@@ -663,6 +676,7 @@ def run_full(client: Client) -> dict:
                 lpr = lp_region.get(cc, Counter()).most_common(1)
                 tries = [LP_TO_FACEIT.get(lpr[0][0], "EU") if lpr else "EU"]
             tries += [r for r in ("EU", "NA", "SA", "SEA", "OCE") if r not in tries][:1]
+            bar(tries[0])        # first, so that no answer here isn't taken for a missing page of the country's
             items, used, was = [], "", down()
             for region in tries:
                 items = []
