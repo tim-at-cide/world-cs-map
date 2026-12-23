@@ -12,12 +12,13 @@ function setup(keys = {LEETIFY_API_KEY: "L", FACEIT_API_KEY: "F"}) {
     if (u.endsWith("radar.json")) return j(200, {rows: Array.from({length: s.on}, (_, i) => { const a = []; a[9] = id(i); return a; })});
     if (u.includes("faceit")) { if (o.headers.Authorization !== "Bearer F") return j(401, {}); const n = +u.slice(-12); return j(200, n === 5 ? {} : {steam_id_64: steam(n)}); }
     if (o.headers._leetify_key !== "L") return j(401, {}); return j(...s.lt(u.slice(-17))); };
-  const h = make({get: k => keys[k], fetch: f, now: () => s.t}); s.get = async (p, m = "GET") => { const r = await h(new Request("https://x/leetify?p=" + p, {method: m})); return {st: r.status, b: await r.json(), cc: r.headers.get("cache-control"), o: r.headers.get("access-control-allow-origin")}; };
+  const h = make({get: k => keys[k], fetch: f, now: () => s.t}); s.get = async (p, m = "GET", from = "https://playerpool.app") => { const r = await h(new Request("https://x/leetify?p=" + p, {method: m, headers: {origin: from}})); return {st: r.status, b: await r.json(), cc: r.headers.get("cache-control"), o: r.headers.get("access-control-allow-origin")}; };
   s.asked = () => s.log.filter(u => u.includes("leetify.com")).length; return s;
 }
 let s = setup(), a = await s.get(id(1));
 ok("numbers as Leetify gives them, and nothing else", JSON.stringify(a.b.leetify) === JSON.stringify({rating: 1.96, aim: 88.6, utility: 70.2, steam: steam(1), r: {aim: 88.6, utility: 70.2, positioning: 60.5, clutch: 0.12}, s: {reaction_time_ms: 497.2, preaim: 7.97}}), a);
-ok("only the site may read it", a.o === "https://tim-at-cide.github.io", a);
+ok("the site may read it", a.o === "https://playerpool.app", a); a = await s.get(id(1), "GET", "https://tim-at-cide.github.io"); ok("on its old address too", a.o === "https://tim-at-cide.github.io", a);
+a = await s.get(id(1), "GET", "https://playerpool.app.example.com"); ok("nobody else may", a.o === "https://playerpool.app", a);
 await s.get(id(1)); ok("asked once, then kept", s.asked() === 1);
 s.t += 4 * 36e5; a = await s.get(id(1)); ok("the browser keeps it only for what is left of the 8 hours", a.cc === "private, max-age=" + 3.5 * 3600 && s.asked() === 1, a);
 s.t += 3.6 * 36e5; await s.get(id(1)); ok("asked again before 8 hours", s.asked() === 2);

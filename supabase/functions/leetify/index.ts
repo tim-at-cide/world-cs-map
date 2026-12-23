@@ -2,7 +2,8 @@
 // Leetify's rules: nothing is kept longer than 8 hours, no history, numbers as Leetify gives them. So answers live in this
 // function's memory only, never in the database or the repo, and the browser may keep one for what is left of the 8 hours.
 // Secrets in Supabase: LEETIFY_API_KEY, and FACEIT_API_KEY to find the player's Steam ID.
-const SITE = "https://tim-at-cide.github.io/world-cs-map/map/", ORIGIN = "https://tim-at-cide.github.io";
+const SITE = "https://playerpool.app/map/";
+const ORIGINS = ["https://playerpool.app", "https://tim-at-cide.github.io"];   // the site's addresses, which may read the answers
 const KEEP = 7.5 * 36e5, PER_MINUTE = 50, MAX = 2000;   // Leetify allows 8 hours and 60 calls a minute
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -42,7 +43,8 @@ export function make(env: Env) {
     return pick(await l.json(), steam);
   }
   return async (q: Request): Promise<Response> => {
-    const out = (status: number, body: unknown, age = 0) => new Response(JSON.stringify(body), {status, headers: {"content-type": "application/json", "access-control-allow-origin": ORIGIN,
+    const from = q.headers.get("origin") || "", origin = ORIGINS.includes(from) ? from : ORIGINS[0];
+    const out = (status: number, body: unknown, age = 0) => new Response(JSON.stringify(body), {status, headers: {"content-type": "application/json", "access-control-allow-origin": origin, vary: "Origin",
       "cache-control": age > 0 ? "private, max-age=" + Math.floor(age / 1000) : "no-store"}});
     if (q.method !== "GET") return out(405, {error: "GET only"});
     const p = new URL(q.url).searchParams.get("p") || "";
