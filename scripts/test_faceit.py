@@ -46,7 +46,9 @@ at = lambda pid: int(pid[1:]) if pid in T else 0   # the pro is as good as t00, 
 
 class Api:
     """Answers like FACEIT. Counts what was asked."""
-    def __init__(self, budget=None, bump=0, played=0):
+    def __init__(self, budget=None, bump=0, played=0, cap=None):
+        if cap:
+            self.max_requests = cap
         self.calls, self.budget, self.bump, self.errors, self.asked = 0, budget, bump, {}, collections.Counter()
         self.played, self.matches = played, []
 
@@ -239,7 +241,13 @@ F.save("detail", {})
 a, s, form, det, life = run(budget=120)
 maps = {p: d["maps"] for p, d in sorted(det.items())}
 ok("ten each among the best too, before twenty", set(maps) == {PRO, "t00", "t01"} and max(maps.values()) - min(maps.values()) <= 10, maps)
-F.FULL_TOP = 1000
+# the calls kept for lifetime stats go to more matches when those don't need them
+F.save("detail", {})
+F.FULL_TOP, reserve = 1000, F.RESERVE
+F.RESERVE = 300
+a, s, form, det, life = run(cap=400)
+ok("no calls left lying: what lifetime stats don't need goes to more matches", 340 <= a.calls <= 400 and s["stopped"] == "" and all(len(set(i for c in d["c"] for i in c["ids"])) in (10, 20, 25) for d in det.values()), (a.calls, s["stopped"]))
+F.RESERVE = reserve
 F.DETAIL_TOP = 10
 F.save("detail", {})
 Weak.none = {"t05:3"}                                # one of the ten doesn't say how strong the opponents were

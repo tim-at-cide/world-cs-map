@@ -36,7 +36,7 @@ Modes
 Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
-  MAX_REQUESTS     calls per run (default 20000)
+  MAX_REQUESTS     calls per run (default 40000)
   GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
   DETAIL_TOP       talents who get single-match details, highest Elo first (default 10000: all of them)
   DETAIL_N         ... from this many of their latest matches (default 50)
@@ -89,7 +89,7 @@ def _int_env(name: str, default: int) -> int:
 
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
-MAX_REQUESTS = _int_env("MAX_REQUESTS", 20000)
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 40000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 10000)   # talents a run who get single-match details, highest Elo first: all of them
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
@@ -886,7 +886,7 @@ def run_full(client: Client) -> dict:
         # before, which put those who meet weak opponents first. Ten more count as NEXT_TEN places further down,
         # so the best get theirs sooner and more of them, and the others aren't left without. Later the same day the
         # FULL_TOP highest get all DETAIL_N before the others get more (Tim: "it says 10 on most of them ... I think we need
-        # more data"): with 20,000 calls a night there will never be 50 for everyone, and ten say little.
+        # more data"): with 20,000 calls a night there would never be 50 for everyone, and ten say little (40,000 since that evening).
         # For this season's matches a second call gives the opponents' Elo; older ones were played on another
         # scale. Sums from before 20 Dec 2026 don't have it ("b"): those with a match from this season are redone.
         def elo_now(pid):   # last season's number can't be compared: those come last
@@ -942,27 +942,30 @@ def run_full(client: Client) -> dict:
             if missing(pid)[1]:
                 heapq.heappush(todo, (place(pid, rank), rank, pid))
         cap = getattr(client, "max_requests", None)
-        while todo and not (cap and client.calls >= cap - RESERVE):
-            _, rank, pid = heapq.heappop(todo)
-            new = missing(pid)[1][:CHUNK]
-            for mid in new:
-                if mid not in got:
-                    got[mid] = match_sums(client.get(f"/matches/{mid}/stats"), want)
-            last, now = set(form[pid]["ids"][:DETAIL_N]), set(new)
-            chunks = [c for c in (detail.get(pid) or {}).get("c") or [] if last & set(c["ids"]) and not now & set(c["ids"])]
-            add = {"ids": new, "s": add_up([got[m].get(pid) for m in new])}
-            if opp:
-                add["b"] = split_by_opponent([(rating(m).get(pid, (None, None))[1], got[m].get(pid)) for m in new if m in this_season[pid]])
-                add["from"] = start
-            detail[pid] = sum_detail(chunks + [add])
-            done["talent details"] += 1
-            if missing(pid)[1]:
-                heapq.heappush(todo, (place(pid, rank), rank, pid))
-            if done["talent details"] % 300 == 0:
-                flush()
-                print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)
-        got.clear()
-        rated.clear()
+
+        def fill(keep):
+            """Ten matches at a time, in turn, until only `keep` calls are left."""
+            while todo and not (cap and client.calls >= cap - keep):
+                _, rank, pid = heapq.heappop(todo)
+                new = missing(pid)[1][:CHUNK]
+                for mid in new:
+                    if mid not in got:
+                        got[mid] = match_sums(client.get(f"/matches/{mid}/stats"), want)
+                last, now = set(form[pid]["ids"][:DETAIL_N]), set(new)
+                chunks = [c for c in (detail.get(pid) or {}).get("c") or [] if last & set(c["ids"]) and not now & set(c["ids"])]
+                add = {"ids": new, "s": add_up([got[m].get(pid) for m in new])}
+                if opp:
+                    add["b"] = split_by_opponent([(rating(m).get(pid, (None, None))[1], got[m].get(pid)) for m in new if m in this_season[pid]])
+                    add["from"] = start
+                detail[pid] = sum_detail(chunks + [add])
+                done["talent details"] += 1
+                if missing(pid)[1]:
+                    heapq.heappush(todo, (place(pid, rank), rank, pid))
+                if done["talent details"] % 300 == 0:
+                    flush()
+                    print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)
+
+        fill(RESERVE)
         for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff]:
             del detail[pid]
         flush()
@@ -1009,6 +1012,10 @@ def run_full(client: Client) -> dict:
             if done["details"] % 100 == 0:
                 flush()
                 print(f"  {done['details']} radar details so far ({client.calls} calls)", flush=True)
+
+        # 6. What's left of the calls goes to more match details. Until 23 Dec 2026 a night stopped at about
+        # 16,000 of its 20,000, because step 5 often has next to nothing due
+        fill(2 * CHUNK + 10)   # ten matches take at most twice as many calls, so none are left half done
     except BudgetSpent:
         stopped = f"call budget of {MAX_REQUESTS} used"
     except RateLimited:
