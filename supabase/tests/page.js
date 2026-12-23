@@ -29,12 +29,13 @@ const FAKE = `window.supabase = {createClient: (u, k, o) => { const key = o.auth
     onAuthStateChange: f => { cbs.push(f); init.then(() => f("INITIAL_SESSION", user && {user})); },
     getSession: async () => (await init, {data: {session: user && {user}}, error: null}), signOut: async () => { user = null; localStorage.removeItem(key); fire("SIGNED_OUT"); return {data: {}, error: null}; },
     signInWithOAuth: async p => { window.__oauth = p; location.href = p.options.redirectTo + "?code=" + window.name; return {data: {}, error: null}; }}}; }};`;
+const {watch} = require("./contrast.js"), bads = [];   // every text read against what's behind it, all the way through
 let fails = 0; const ok = (n, c, x = "") => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : "  " + x)); };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])).replace(/\/$/, "/index.html"); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": {".html": "text/html", ".js": "text/javascript", ".json": "application/json"}[path.extname(f)] || "application/octet-stream"}); r.end(b); }); }).listen(8123);
   const br = await chromium.launch(), BASE = "http://localhost:8123/map/", mk = async (nm, vp) => {
     const uid = nm ? psql(`insert into auth.users (raw_user_meta_data) values ('{"full_name": ${JSON.stringify(nm).replace(/'/g, "''")}}') returning id`) : "";
-    const c = await br.newContext({viewport: vp || {width: 1280, height: 900}, permissions: ["clipboard-read", "clipboard-write"]}), p = await c.newPage(); p.uid = uid; p.errs = []; p.ext = [];
+    const c = await br.newContext({viewport: vp || {width: 1280, height: 900}, permissions: ["clipboard-read", "clipboard-write"]}); bads.push(await watch(c)); const p = await c.newPage(); p.uid = uid; p.errs = []; p.ext = [];
     p.on("pageerror", e => { if (/Access is denied for this doc/.test(e.message)) return; p.errs.push(e.message); console.log("  pageerror:", e.message.slice(0, 300)); }); p.on("requestfailed", r => r.url().startsWith("http://localhost") && console.log("  failed:", r.url())); p.on("request", r => { if (!r.url().startsWith("http://localhost")) p.ext.push(r.url()); });
     await c.exposeFunction("__api", async (u, q) => { p.api = Date.now(); const r = api(u, q); p.api = Date.now(); return r; }); await c.addInitScript(n => { if (n) window.name = n; }, uid);
     await c.route(u => !u.href.startsWith("http://localhost"), r => { const u = r.request().url(); return u.includes("/d3/") ? r.fulfill({path: D3, contentType: "text/javascript"}) : u.includes("supabase-js@2.120.1/dist/umd/supabase.js") ? r.fulfill({body: FAKE, contentType: "text/javascript", headers: {"access-control-allow-origin": "*"}}) : r.abort(); });
@@ -196,5 +197,6 @@ let fails = 0; const ok = (n, c, x = "") => { if (!c) fails++; console.log((c ? 
   }
   const e = await mk(""); await e.goto(BASE + "?error=access_denied&error_description=x"); await e.waitForTimeout(800); ok("cancelled on Discord", (await txt(e, "dialog")).includes("cancelled"));
   for (const [n, p] of [["anna", a], ["bo", b], ["cia", c]]) ok("no script errors: " + n, !p.errs.length, p.errs.join(" | "));
+  const dim = [...new Set(bads.flatMap(f => f()))]; ok("every text can be read, light and dark", !dim.length, "\n      " + dim.join("\n      "));
   await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
