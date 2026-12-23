@@ -19,8 +19,12 @@ on:
   # First turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
   # A night run only fetches and keeps the data in the cache. The morning's Liquipedia and Valve
   # runs restore it and rebuild the map, so there's no extra commit a day.
+  # Done by the morning (23 Dec 2026, Tim: "run every night instead so it is done in the morning"): GitHub started
+  # this 6 to 7 hours late on 20-23 Dec, so 02:41 UTC became 10 in Sweden. 15:41 UTC (16:41 in Sweden in winter)
+  # means about 23, and with up to 6 hours of fetching it's done before the morning's rebuild around 07:30.
+  # If GitHub is on time one day, it runs in the evening instead, which is fine too.
   schedule:
-    - cron: "41 2 * * *"
+    - cron: "41 15 * * *"
 
 permissions:
   contents: write
