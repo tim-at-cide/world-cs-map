@@ -3004,12 +3004,12 @@ function leetifyCard(pid) {
   return `<section class="pcard ltcard"><h3>Leetify</h3><div class="facts">${cells.map(([x, l, f]) => `<div><b>${LTF[f](x)}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small ltby"><a class="ltlogo" href="https://leetify.com/" target="_blank" rel="noopener" aria-label="Data Provided by Leetify"><img class="onl" src="map/leetify-on-light.png" alt="" width="125" height="52"><img class="ond" src="map/leetify-on-dark.png" alt="" width="122" height="52"></a><a href="https://leetify.com/app/profile/${encodeURIComponent(v.steam)}" target="_blank" rel="noopener"><b>View on Leetify</b></a><span>The numbers can differ from those on Leetify's own page.</span></p></section>`;
 }
-// the open profile's FACEIT account, for the players whose FACEIT numbers are shown
+// the open profile's FACEIT account, for the players whose Leetify numbers are shown
 const ltPid = () => { const n = KEY.get(profKey), r = n ? null : radarRow(profKey); return n ? upcoming(n) && n.fc[0] : r && r.pid; };
 // on a phone your side comes after the facts: this jumps there
 const sideJump = k => `<button type="button" class="btn jump" data-pfside="1">${inTeam() && !ACC.team.personal ? esc(ACC.team.name) : "Your notes"} ↓</button>`;
 const pfFoot = `<p class="small" style="margin-top:6px">Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
-// FACEIT matters for players still breaking through, not for established pros:
+// still breaking through, not an established pro. FACEIT is on every profile (23 Dec 2026, Tim: "I want it for all players"); Leetify only on these:
 // hidden for anyone with 10+ Valve-ranked matches in the last 12 months or on a top-30 team now
 const upcoming = n => !((n.res.length && n.res[4] >= 10) || (n.rank && n.rank <= 30));
 let drawnK = "";
@@ -3043,7 +3043,7 @@ function drawProfile() {
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
-      ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${r && r.f ? formCard(r) + oppCard(r) : ""}${leetifyCard(n.fc[0])}` : ""}
+      <section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${r && r.f ? formCard(r) + oppCard(r) : ""}${upcoming(n) ? leetifyCard(n.fc[0]) : ""}
       ${askHTML(n)}
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${n.nick} · Playerpool`;
