@@ -14,11 +14,11 @@ What it collects
             the date of the last match, for radar players first
   elo       one Elo reading per account per day it was seen, to show who is rising;
             readings older than ELO_KEEP_DAYS are deleted on every run
-  form      summary figures from the last 100 matches of every level 10 player in the
+  form      summary figures from the last FORM_N matches of every level 10 player in the
             rankings outside the pro pool who played in the last 45 days: win %, ADR and its spread,
             ADR in losses, recent trend, kills and multi-kills per round, activity. Only
             the figures are kept; dropped after 60 days without a refresh
-  detail    for the top DETAIL_TOP of them by typical ADR: opening duels, clutches,
+  detail    for the top DETAIL_TOP of them by Elo: opening duels, clutches,
             utility and AWP share from about their last DETAIL_N matches, one call per match.
             A match is fetched once: sums of ten are kept, and only new matches are added.
             For this season's matches also the opposing team's Elo (one more call a match),
@@ -38,7 +38,7 @@ Settings (environment variables)
   REQUEST_DELAY    seconds between calls (default 0.25)
   MAX_REQUESTS     calls per run (default 20000)
   GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
-  DETAIL_TOP       talents who get single-match details (default 3000)
+  DETAIL_TOP       talents who get single-match details, highest Elo first (default 10000: all of them)
   DETAIL_N         ... from this many of their latest matches (default 50)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   DETAILS_DAYS     the same for talents' lifetime stats and for talents who don't play now (default 28)
@@ -66,7 +66,7 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from faceit_season import ELO_SLACK, PLACEMENTS, epoch, find_reset, list_end, listed, season_start
+from faceit_season import ELO_SLACK, PLACEMENTS, elo_is_old, epoch, find_reset, list_end, listed, season_start
 
 API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
 GAME = "cs2"
@@ -87,11 +87,14 @@ def _int_env(name: str, default: int) -> int:
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
 MAX_REQUESTS = _int_env("MAX_REQUESTS", 20000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
-DETAIL_TOP = _int_env("DETAIL_TOP", 3000)   # talents a run who get single-match details
+DETAIL_TOP = _int_env("DETAIL_TOP", 10000)   # talents a run who get single-match details, highest Elo first: all of them
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
 RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
 RANK_TRY = 30     # this many players who are ranked must get a place before "no place" is believed
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
+FORM_N = _int_env("FORM_N", 50)          # matches the form figures are from: the same as DETAIL_N, so that every stat covers the same stretch
+NEXT_TEN = _int_env("NEXT_TEN", 3000)      # ten more matches for a talent wait behind the first ten for those up to this many places lower
+OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (OPP_MIN in build_extras.py)
 CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (map/privacy.html states this number)
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
@@ -280,7 +283,9 @@ def _when(v) -> str:
 
 
 def parse_form(o: dict | None) -> dict:
-    """Summary figures from a player's last 100 matches (/players/{id}/games/cs2/stats).
+    """Summary figures from a player's last FORM_N matches (/players/{id}/games/cs2/stats gives 100;
+    the rest only count towards how many there were in 30 days). 50 since 23 Dec 2026 (Tim: "align the stats and
+    how many matches they are determined on"): 100 before, while opening duels and opponents were from 50.
     Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
     Fields confirmed by the sample run of 18 Dec 2026."""
     ms = []
@@ -302,6 +307,8 @@ def parse_form(o: dict | None) -> dict:
     if ms[0]["d"] < day_back(ACTIVE_DAYS):               # not playing now: no figures, only when it was
         return {"n": 0, "last": ms[0]["d"], "t": TODAY}
     since30 = date.fromordinal(date.today().toordinal() - 30).isoformat()
+    n30, ids = sum(1 for m in ms if m["d"] >= since30), [m for m in ms if m["id"]][:DETAIL_N]
+    ms = ms[:FORM_N]
     adr = [m["adr"] for m in ms if m["adr"] is not None]
     lost = [m["adr"] for m in ms if not m["w"] and m["adr"] is not None]
     recent, before = adr[:20], adr[20:]
@@ -320,8 +327,9 @@ def parse_form(o: dict | None) -> dict:
     cvs = [c for c in (cv(adr), cv([m["k"] / m["r"] for m in ms]), cv([m["k"] / max(m["de"], 1) for m in ms]),
                        cv([m["mk"] / m["r"] for m in ms])) if c is not None]
     return {
-        "n": len(ms),                                            # 5v5 matches looked at (up to 100)
-        "n30": sum(1 for m in ms if m["d"] >= since30),          # of them in the last 30 days
+        "n": len(ms),                                            # 5v5 matches looked at (up to FORM_N)
+        "w": FORM_N,                                             # so older figures from another stretch are redone
+        "n30": n30,                                              # matches in the last 30 days (100 = 100 or more)
         "wr": round(100 * sum(m["w"] for m in ms) / len(ms)),    # win %
         "adr": _pct(adr, 0.5), "lo": _pct(adr, 0.1), "hi": _pct(adr, 0.9),   # median, worst 10%, best 10%
         "adrl": _pct(lost, 0.5) if len(lost) >= 10 else None,    # median ADR in lost matches
@@ -335,8 +343,8 @@ def parse_form(o: dict | None) -> dict:
         # multi-kill rounds between matches; lower = steadier
         "cv": round(sum(cvs) / len(cvs), 3) if len(cvs) == 4 else None,
         "first": ms[-1]["d"], "last": ms[0]["d"], "t": TODAY,
-        "ids": [m["id"] for m in ms if m["id"]][:DETAIL_N],      # for the detail step; not shown
-        "idd": [m["d"] for m in ms if m["id"]][:DETAIL_N],       # and the day of each
+        "ids": [m["id"] for m in ids],                           # for the detail step; not shown
+        "idd": [m["d"] for m in ids],                            # and the day of each
     }
 
 
@@ -502,7 +510,7 @@ def run_full(client: Client) -> dict:
     rankings = load("rankings", {"regions": {}, "countries": {}})
     details = load("details", {})      # pid -> stats + last match
     elo = load("elo", {})              # pid -> [[date, elo], ...]
-    form = load("form", {})            # pid -> summary of the last 100 matches (talents' form)
+    form = load("form", {})            # pid -> summary of the last FORM_N matches (talents' form)
     ranks = load("ranks", {})          # pid -> place in the region for those outside the lists {"pos", "t"}; pos None = not ranked this season
     detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
     done = Counter()
@@ -752,7 +760,7 @@ def run_full(client: Client) -> dict:
             del ranks[pid]
         flush()
 
-        # 4. Recent form: the last 100 matches of every level 10 player outside the pro pool
+        # 4. Recent form: the last FORM_N matches of every level 10 player outside the pro pool
         # (since 19 Dec 2026; before that only 1,500, so the lower half never had any).
         # Never looked at first, then longest ago (20 Dec 2026, Tim: all players should get their turn),
         # then fastest climbers, then by Elo. One call each; it also
@@ -767,11 +775,11 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] > start and x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None and h[-1][0] > start else 0
 
-        def form_due(pid):   # also when the figures are from before 20 Dec 2026, without the day of each match
+        def form_due(pid):   # also when the figures are from before 20 Dec 2026, without the day of each match, or from another stretch than FORM_N
             f = form.get(pid) or {}
             if f and not f.get("n"):                  # hadn't played for a while: look again now and then
                 return stale(f.get("t"), DETAILS_DAYS)
-            return stale(f.get("t")) or bool(f.get("n") and ("last" not in f or "idd" not in f))
+            return stale(f.get("t")) or bool(f.get("n") and ("last" not in f or "idd" not in f or f.get("w") != FORM_N))
 
         cands = []
         for pid, rk_elo in ranked.items():
@@ -807,15 +815,22 @@ def run_full(client: Client) -> dict:
         flush()
 
         # 4b. Single-match details (18 Dec 2026: last 10 matches of the top 300 talents; since 19 Dec
-        # the last 50 of the top 3,000): the talents with the best recent form (typical ADR, 20+
-        # matches, 5+ in the last 30 days), one call per match. Each match is fetched once and
-        # added to what's kept, so the long window costs no more a week than a short one. Newest
-        # first, ten at a time, and those with the fewest matches so far always go first, so
-        # everyone has ten before anyone gets twenty. A match two of them played is one call.
+        # the last 50): every talent who plays (20+ matches, 5+ in the last 30 days), one call per
+        # match. Each match is fetched once and added to what's kept, so the long window costs no
+        # more a week than a short one. Newest first, ten at a time. A match two of them played is one call.
+        # Highest Elo first since 23 Dec 2026 (Tim: "you want the highest elo players to have stats first"); by ADR
+        # before, which put those who meet weak opponents first. Ten more count as NEXT_TEN places further down,
+        # so the best get theirs sooner and more of them, and the others aren't left without.
         # For this season's matches a second call gives the opponents' Elo; older ones were played on another
         # scale. Sums from before 20 Dec 2026 don't have it ("b"): those with a match from this season are redone.
+        def elo_now(pid):   # last season's number can't be compared: those come last
+            pl = players.get(pid) or {}
+            e = pl.get("elo") or ranked.get(pid) or 0
+            return 0 if elo_is_old(pid, e, pl.get("region") or "", pl.get("t") or "", rankings, ranks, start, now_listed) else e
+
+        now_listed = listed(rankings, start)
         top = sorted((p for p, f in form.items() if (f.get("n") or 0) >= 20 and (f.get("n30") or 0) >= 5 and f.get("ids")),
-                     key=lambda p: -(form[p].get("adr") or 0))[:DETAIL_TOP]
+                     key=lambda p: (-elo_now(p), p))[:DETAIL_TOP]
         want, got, rated, todo = set(top), {}, {}, []
         this_season = {pid: {i for i, d in zip(form[pid]["ids"], form[pid].get("idd") or []) if d > start} for pid in top}
 
@@ -835,6 +850,15 @@ def run_full(client: Client) -> dict:
             have = {i for c in counted(pid) for i in c["ids"]}
             return sum(i in have for i in ids), [i for i in ids if i not in have]
 
+        def place(pid, rank):
+            """Where in the queue the next ten are. Matches that don't say how strong the opponents were (or from last
+            season) don't count while there are newer ones to get: someone with nine that do shows nothing."""
+            have, new = missing(pid)
+            if opp and this_season[pid] & set(new):
+                known = sum(b["s"][0] for c in counted(pid) if c.get("from") == start for b in c["b"].values())
+                have = min(have, known) if known < OPP_NEED else have
+            return rank + NEXT_TEN * (have // CHUNK)
+
         # is a team's rating really its Elo? One match each of the first 40, every night there's something to fetch
         if any(missing(pid)[1] for pid in top):
             pairs = []
@@ -846,9 +870,8 @@ def run_full(client: Client) -> dict:
             print(f"  Is a team's rating its Elo? {opp_check}", flush=True)
 
         for rank, pid in enumerate(top):
-            have, new = missing(pid)
-            if new:
-                heapq.heappush(todo, (have // CHUNK, rank, pid))
+            if missing(pid)[1]:
+                heapq.heappush(todo, (place(pid, rank), rank, pid))
         cap = getattr(client, "max_requests", None)
         while todo and not (cap and client.calls >= cap - RESERVE):
             _, rank, pid = heapq.heappop(todo)
@@ -864,9 +887,8 @@ def run_full(client: Client) -> dict:
                 add["from"] = start
             detail[pid] = sum_detail(chunks + [add])
             done["talent details"] += 1
-            have, new = missing(pid)
-            if new:
-                heapq.heappush(todo, (have // CHUNK, rank, pid))
+            if missing(pid)[1]:
+                heapq.heappush(todo, (place(pid, rank), rank, pid))
             if done["talent details"] % 300 == 0:
                 flush()
                 print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)

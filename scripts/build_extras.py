@@ -200,7 +200,7 @@ def pack_form(f: dict | None) -> list:
     return [f.get(k) for k in FORM_KEYS] if f and (f.get("n") or 0) >= FORM_MIN_MATCHES else []
 
 
-# Field 26 (18 Dec 2026): from single-match stats of the last 10 matches, top 300 talents.
+# Field 26 (18 Dec 2026): from single-match stats of up to the last 50 matches, highest Elo first.
 DETAIL_KEYS = ("maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp")
 DETAIL_MIN_MAPS = 5
 
@@ -264,7 +264,8 @@ def guess_roles(rows: list) -> None:
         for r in have:
             r[26].append("")
         return
-    rank = lambda vals: {id(r): sum(1 for v in vals if v < x) / len(vals) for r, x in zip(have, vals)}
+    from bisect import bisect_left
+    rank = lambda vals: (lambda up: {id(r): bisect_left(up, x) / len(up) for r, x in zip(have, vals)})(sorted(vals))
     op = rank([dict(zip(DETAIL_KEYS, r[26]))["op"] or 0 for r in have])
     ut = rank([(dict(zip(DETAIL_KEYS, r[26]))["ud"] or 0) / 10 + (dict(zip(DETAIL_KEYS, r[26]))["ef"] or 0) for r in have])
     for r in have:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{const t=localStorage.getItem("pp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>{let t;try{t=localStorage.getItem("pp-theme")}catch(e){}if(t!=="auto")document.documentElement.dataset.theme=t==="dark"?"dark":"light"}</script>
 <title>Playerpool</title>
 <meta name="description" content="Every pro Counter-Strike player: who they have played with, who is available and who is moving. Scout, compare and build your lineup.">
 <meta property="og:type" content="website">
@@ -929,7 +929,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <label><input type="checkbox" id="rgem"> Has match stats</label>
     <button type="button" class="btn" id="rreset">Clear filters</button>
     <div class="vsbox" id="rvsbox" hidden>
-      <label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level and every stat comes from the matches against teams at least that strong.">Filter on opponents' Elo: <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label>
+      <label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level to see the players who meet teams at least that strong, with every stat from those matches.">Filter on opponents' Elo: <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label>
       <span class="small" id="rvsnote" aria-live="polite"></span>
     </div>
     <div class="sfbox">
@@ -943,9 +943,9 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country. Some are second accounts. Ages come from Liquipedia.</p>
     <p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
     <p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
-    <p><b>Match stats</b> come from each player's last 100 FACEIT 5v5 matches, refreshed weekly (shown from 20 matches). <b>Matches</b> in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
-    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches (shown from 10). <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and every stat is worked out from those matches alone, for players with 10 or more. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Known for the same 3,000 talents as Impact, filled in night by night, and it starts over when FACEIT resets Elo.</p>
-    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches of the 3,000 talents with the best recent ADR, filled in night by night. <b>Maps</b> says how many are counted so far: under about 20 says little. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+    <p><b>Match stats</b> come from each player's last <span class="winn">50</span> FACEIT 5v5 matches, refreshed weekly (shown from 20 matches), every stat from the same ones. <b>In 30 days</b> how many matches they played in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, highest Elo first, and it starts over when FACEIT resets Elo.</p>
+    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night. The higher a player's Elo, the sooner and the more matches. <b>Maps</b> says how many are counted so far: under about 20 says little. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount" class="vh" aria-live="polite"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn csv" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
@@ -1291,16 +1291,16 @@ let mapWH = "";
 const ro = new ResizeObserver(() => { const wh = `${map.clientWidth}x${map.clientHeight}`; if (!D || wh === mapWH) return; mapWH = wh; size(); draw(); }); ro.observe(map);
 // the start page on a phone shows a calm map (Tim, 22 Dec 2026: the full one is "too much and too complex" there), see drawCalm()
 const calm = () => !exploring() && sheet();
-// light or dark: as the device, unless one is chosen (Tim, 22 Dec 2026). Set before the page is drawn by the small script at the top, here and on About and Privacy
+// light unless dark or auto (as the device) is chosen (Tim, 23 Dec 2026: the beige look "as default"; the device decided for a day before that). Set before the page is drawn by the small script at the top, here and on About and Privacy
 const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-const themeNow = () => document.documentElement.dataset.theme || "";
+const themeNow = () => document.documentElement.dataset.theme || "auto";
 // chosen in one place: Your page, Settings (Tim, 23 Dec 2026), which is there signed out too
 const lookHTML = () => `<section class="grp"><h3>Light or dark mode</h3><div class="acset">${themeHTML()}<p class="small">Auto follows your device. Saved in this browser.</p></div></section>`;
-const themeHTML = () => `<div class="seg" role="group" aria-label="Light or dark">${[["", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<button type="button" data-th="${v}" aria-pressed="${themeNow() === v}">${l}</button>`).join("")}</div>`;
+const themeHTML = () => `<div class="seg" role="group" aria-label="Light or dark">${[["light", "Light"], ["dark", "Dark"], ["auto", "Auto"]].map(([v, l]) => `<button type="button" data-th="${v}" aria-pressed="${themeNow() === v}">${l}</button>`).join("")}</div>`;
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-th]"); if (!b) return; const v = b.dataset.th;
-  if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
-  try { if (v) localStorage.setItem("pp-theme", v); else localStorage.removeItem("pp-theme"); } catch (e) {}
+  if (v !== "auto") document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("pp-theme", v); } catch (e) {}
   document.querySelectorAll("[data-th]").forEach(x => x.setAttribute("aria-pressed", x.dataset.th === v));
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readCol(); draw(); });
@@ -3690,7 +3690,8 @@ const touch = () => matchMedia("(pointer:coarse)").matches;
 const refocus = b => { if (b && !(b.tagName === "SELECT" && touch())) b.focus({preventScroll: true}); };
 function keepFocus(el, f) {
   const a = document.activeElement, k = a && el.contains(a) ? a.dataset.fk : "", y = el.querySelector(".spanel"), top = y ? y.scrollTop : 0;
-  f(); if (k) refocus(el.querySelector(`[data-fk="${CSS.escape(k)}"]`));
+  const sel = k && a.tagName === "TEXTAREA" ? [a.selectionStart, a.selectionEnd] : null;
+  f(); const b = k && el.querySelector(`[data-fk="${CSS.escape(k)}"]`); if (b) refocus(b); if (b && sel) b.setSelectionRange(...sel);   // a note being written goes on where it was
   const z = el.querySelector(".spanel"); if (z) z.scrollTop = top;
 }
 const wideSC = () => matchMedia("(min-width:901px)").matches;
@@ -3903,13 +3904,13 @@ document.addEventListener("scroll", hideTip, true); document.addEventListener("c
 // ================= Talent radar: young players and the best FACEIT players outside the pro pool =================
 let OPP = null, oppP = null, vsSig = "", VSON = false;   // before setView() can need them
 let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = PAGE0, rTimer = null, rP = null;
-// recent form (18 Dec 2026): radar.json fields 24-25, from the last 100 FACEIT 5v5 matches; sortable stats, no combined score (Tim)
+// recent form (18 Dec 2026): radar.json fields 24-25, from the last R.window FACEIT 5v5 matches (100 until 23 Dec 2026, then 50 like the rest); sortable stats, no combined score (Tim)
 const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd", "cv", "cons"];
 const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
 let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "imp" : "form"; } catch (e) { return "form"; } })();
 const fv = x => x ?? "";
 // all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
-const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 && f.n >= 100 ? "100+" : String(f.n30);
+const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 ? "100+" : String(f.n30);
 const newTag = r => { const t = (r.flags.includes("new") ? `<span class="gch new" title="New FACEIT account: often a second account">New account</span>` : "") + ltTag(r); return t && `<span class="gems">${t}</span>`; };
 // stat ranges and the mix sort (18 Dec 2026, Tim: "filter on ranges and sort on combinations of stats, like high win % and high ADR")
 let rSF = [], rMix = [], rSortSet = false, rPctC = null;
@@ -3925,33 +3926,36 @@ const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: 
 const vsLvl = () => +$("#rvs").value || 3000, vsTxt = () => `${fmtN(vsLvl())}+`;
 function loadOpp() {
   return oppP = oppP || fetch(dataUrl("opponents.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({keys: [], rows: {}})).then(d => {
-    OPP = d; const tops = Object.values(d.rows).map(a => a[a.length - 1][0]);
-    $("#rvsbox").hidden = !tops.length; if (!tops.length) $("#rvs").value = "";
-    for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(tops.filter(t => t >= +o.value).length)})`;
+    OPP = d; const met = rAll.filter(r => d.rows[r.pid]), any = met.length > 0;
+    $("#rvsbox").hidden = !any; if (!any) $("#rvs").value = "";
+    for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(met.filter(r => vsFor(r, +o.value)).length)})`;
     setVs(); if (document.body.dataset.view === "upcoming") renderRadar();
   });
 }
 const vsRow = (pid, L) => { const a = OPP && OPP.rows[pid], x = a && a.find(x => x[0] >= L); return x ? Object.fromEntries(OPP.keys.map((k, i) => [k, x[i]])) : null; };
+// Who's in the list at a level, and from which matches (23 Dec 2026, Tim: a player whose opponents averaged over 3,000 was gone at 2,500+): with
+// ten matches counted, one weaker team left nine. Now anyone averaging the level is in; with under 10 matches at it, their figures are from the
+// highest level they do have 10 at (v.from < L, shown under Matches). So Opp. Elo in the list is never under the level.
+const vsFor = (r, L) => vsRow(r.pid, L) || (r.opp0 && r.opp0[0] >= L && OPP.rows[r.pid] ? vsRow(r.pid, OPP.rows[r.pid][OPP.rows[r.pid].length - 1][0]) : null);
 function setVs() {
   if (!R || !OPP) return;
   const L = vsLvl(), on = !!$("#rvs").value && document.body.dataset.view === "upcoming", sig = L + (on ? "only" : ""); if (sig === vsSig) return;
   vsSig = sig; VSON = on;
   // consistency as in the build: the share of the players at this level whose stats swing more between matches
-  const cvs = !on ? [] : rAll.map(r => vsRow(r.pid, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
+  const cvs = !on ? [] : rAll.map(r => vsFor(r, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
   const steady = v => v.cv == null || cvs.length < 20 ? null : Math.round(100 * (cvs.length - d3.bisectRight(cvs, v.cv)) / cvs.length);
   for (const r of rAll) {
-    const v = r.vs = vsRow(r.pid, L);
+    const v = r.vs = on ? vsFor(r, L) : vsRow(r.pid, L);
     r.f = !on ? r.f0 : v && {n: v.n, n30: v.n, wr: v.wr, adr: v.adr, lo: v.lo, hi: v.hi, adrl: v.adrl, kd: v.kd, kr: v.kr, mk: v.mk, cons: steady(v)};
     r.opp = !on ? r.opp0 : v && [v.opp, v.n];
     r.d = !on ? r.d0 : v && {maps: v.n, rounds: v.rounds, op: v.op, opw: v.opw, cl: v.cl, cln: v.cln, ud: v.ud, ef: v.ef, fs: v.fs, awp: v.awp, role: r.d0 ? r.d0.role : ""};
   }
-  statCol("adrs").l = `ADR vs ${vsTxt()}`; rPctC = null; sfSig = ""; rCoverage();
-  $("#rvsnote").textContent = on ? "Every stat is from those matches: this season's, at most the last 50." : "";
+  statCol("adrs").l = `ADR vs ${vsTxt()}`; statCol("n30").l = on ? "Matches" : "In 30 days"; rPctC = null; sfSig = ""; rCoverage();
 }
 // what a column says in that view: the same stat, from other matches
-const VSTIP = {n30: "How many such matches there are, at most the last 50. The fewer, the less the stats say.", wr: "Share of them won.", opp: "Those teams' average Elo.", adr: "Damage per round in a typical one (the median). The bar runs from the worst 10% to the best 10%.", lo: "ADR in the worst 10% of them. Shaky under about 30 matches.", cons: "How steady the player is from match to match: the share of the players at this level whose ADR, K/R, K/D and multi-kills swing more. Shaky under about 30 matches.", adrl: "ADR in a typical lost one. Shown from 5 losses.", kd: "Kills per death.", kr: "Kills per round.",
+const VSTIP = {n30: "How many matches the stats are from, at most the last 50. The fewer, the less they say. An Elo next to it: the player has under 10 matches at the chosen level, so matches down to that Elo are counted.", wr: "Share of them won.", opp: "Those teams' average Elo.", adr: "Damage per round in a typical one (the median). The bar runs from the worst 10% to the best 10%.", lo: "ADR in the worst 10% of them. Shaky under about 30 matches.", cons: "How steady the player is from match to match: the share of the players at this level whose ADR, K/R, K/D and multi-kills swing more. Shaky under about 30 matches.", adrl: "ADR in a typical lost one. Shown from 5 losses.", kd: "Kills per death.", kr: "Kills per round.",
   mk: "Rounds with 2 or more kills, per 100 rounds.", dm: "How many such matches there are, at most the last 50.", op: "Opening duels taken per 100 rounds.", opw: "Share of opening duels won.", cl: "1v1 and 1v2 situations won, and how many were played.", ud: "Damage from HE grenades and molotovs per round.", ef: "Enemies blinded by the player's flashes per round.", awp: "Share of kills with a sniper rifle."};
-const tipOf = c => VSON && VSTIP[c.k] ? `Only this season's matches against teams averaging ${vsTxt()} Elo. ${VSTIP[c.k]}` : c.tip;
+const tipOf = c => VSON && VSTIP[c.k] ? `Only this season's matches against teams averaging ${vsTxt()} Elo. ${VSTIP[c.k]}` : (c.tip || "").replaceAll("{N}", R && R.window || 100);
 // each stat's values among talents outside the pool, sorted, for percentiles and medians
 function pctCache() {
   if (rPctC) return rPctC;
@@ -3989,19 +3993,19 @@ const RCOLS = [
   {k: "nick", l: "Player", sort: r => r.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Under it: their FACEIT nickname when it differs, and their role."},
   {k: "cc", l: "Country", sort: r => RC(r.cc).toLowerCase() || null, first: 1, hm: 1, tip: "Country from Liquipedia, else from FACEIT."},
   {k: "age", l: "Age", n: 1, sort: r => r.age ?? null, first: 1, tip: "From Liquipedia. Blank when Liquipedia has no birth date for the player."},
-  {k: "elo", l: "FACEIT", n: 1, sort: r => r.old ? null : r.elo ?? null, first: -1, tip: "FACEIT Elo now, with the level after it (level 10 starts at 2,001 Elo). \"Last season\" means the player hasn't been ranked since FACEIT's latest Elo reset, so the number can't be compared and is sorted last."},
+  {k: "elo", l: "FACEIT", n: 1, sort: r => r.old ? null : r.elo ?? null, first: -1, tip: "FACEIT Elo now. Everyone in this list is level 10, which starts at 2,001 Elo. \"Last season\" means the player hasn't been ranked since FACEIT's latest Elo reset, so the number can't be compared and is sorted last."},
   {k: "chg", l: "Climb", n: 1, sort: r => r.chg ?? null, first: -1, tip: "How much the player's FACEIT Elo changed over about 30 days. Needs readings at least 3 weeks apart in the same season, so it starts over when FACEIT resets Elo."},
-  {k: "opp", l: "Opp. Elo", n: 1, sort: r => r.opp ? r.opp[0] : null, first: -1, g: "form", cell: r => r.opp ? fmtN(r.opp[0]) : "", tip: "Average FACEIT Elo of the teams the player has met this season, at most their last 50 matches. Shown from 10 matches. The higher, the more their other stats are worth."},
-  {k: "n30", l: "Matches", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) : "", tip: "FACEIT 5v5 matches in the last 30 days, counted from the last 100 matches (100+ means all of them). Shows how active the player is right now."},
-  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of the last 100 FACEIT matches won. Matchmaking pushes most players towards 50%, so 55% or more over 100 matches means the player lifts their teams."},
-  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last 100. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
+  {k: "opp", l: "Opp. Elo", n: 1, sort: r => r.opp ? r.opp[0] : null, first: -1, g: "form", cell: r => r.opp ? `${fmtN(r.opp[0])} <span class="lvl">${r.opp[1]}</span>` : "", tip: "Average FACEIT Elo of the teams the player has met this season, at most their last 50 matches. The small number is how many matches have been counted so far (10 at least): the fewer, the rougher. The higher the Elo, the more their other stats are worth."},
+  {k: "n30", l: "In 30 days", n: 1, sort: r => r.f ? r.f.n30 ?? null : null, first: -1, g: "form", cell: r => r.f ? n30Txt(r.f) + (VSON && r.vs.from < vsLvl() ? ` <span class="lvl">${fmtN(r.vs.from)}+</span>` : "") : "", tip: "How many FACEIT 5v5 matches the player played in the last 30 days (100+ means 100 or more). Shows how active they are. The other stats here come from the last {N} matches."},
+  {k: "wr", l: "Win %", n: 1, sort: r => r.f ? r.f.wr ?? null : null, first: -1, g: "form", cell: r => r.f ? r.f.wr != null ? r.f.wr + "%" : "" : "", tip: "Share of the last {N} FACEIT matches won. Matchmaking pushes most players towards 50%, so 55% or more means the player lifts their teams."},
+  {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last {N}. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
   {k: "adrs", l: "ADR vs 3,000+", n: 1, sort: r => r.vs ? r.vs.adr ?? null : null, first: -1, g: "form", cell: r => r.vs ? `${fv(r.vs.adr)} <span class="lvl">${r.vs.n}</span>` : "", tip: "Damage per round in a typical match this season where the other team's average Elo was at least 3,000. The small number is how many such matches: 10 at least, and the more the better."},
-  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of matches. A high number is a high floor: even the off days are decent."},
-  {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between games, compared with the other talents. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
-  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in lost matches. Hard to pad: it shows who still does damage when their team is losing."},
-  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over the last 100 matches."},
-  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over the last 100 matches."},
-  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds. Shows how often the player wins rounds on their own."},
+  {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of the last {N} matches. A high number is a high floor: even the off days are decent."},
+  {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between the last {N} matches, compared with the other talents. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
+  {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in the lost ones of the last {N} matches. Hard to pad: it shows who still does damage when their team is losing."},
+  {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over the last {N} matches."},
+  {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over the last {N} matches."},
+  {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds, over the last {N} matches. Shows how often the player wins rounds on their own."},
   {k: "role", l: "Role", sort: r => r.d && r.d.role ? r.d.role : null, first: 1, g: "imp", cell: r => r.d ? fv(r.d.role) : "", tip: "A guess from up to the last 50 matches: AWP (a quarter of the player's kills with a sniper), Entry (takes more opening duels than 70% of these players), Support (lots of utility, few opening duels), else Rifler."},
   {k: "dm", l: "Maps", n: 1, sort: r => r.d ? r.d.maps ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.maps) : "", tip: "How many of the player's latest FACEIT maps the Impact numbers are counted from, about 50 at most. The more maps, the more the numbers say; under about 20 says little."},
   {k: "op", l: "Openings", n: 1, sort: r => r.d ? r.d.op ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.op) : "", tip: "Opening duels (the first fight of a round) taken per 100 rounds, up to the last 50 matches. High means the player is usually the one going in first."},
@@ -4026,6 +4030,7 @@ function loadRadar() {
       f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
       d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, a[26][i]])) : null, old: a[27] === 1, opp: a[28] && a[28].length ? a[28] : null, hltv: a[29] || "", vs: null}));
     for (const r of rAll) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }
+    document.querySelectorAll(".winn").forEach(e => { e.textContent = d.window || 100; });
     const REGN = {EU: "Europe", NA: "North America", SA: "South America", OCE: "Oceania", SEA: "Asia"};
     const regs = [...new Set(rAll.map(r => r.region).filter(Boolean))].sort((a, b) => rAll.filter(r => r.region === b && r.where !== "pool").length - rAll.filter(r => r.region === a && r.where !== "pool").length);
     $("#rreg").insertAdjacentHTML("beforeend", regs.map(g => `<option value="${esc(g)}">${esc(REGN[g] ? `${REGN[g]} (${g})` : g)} (${rAll.filter(r => r.region === g && r.where !== "pool").length})</option>`).join(""));
@@ -4093,7 +4098,7 @@ function renderRadar() {
   $("#rbody").innerHTML = rRows.slice(0, rShow).map(r => {
     const k = r.ni >= 0 ? pKey(N[r.ni]) : r.pid ? "fc:" + r.pid : "", ti = r.ni >= 0 ? r.ni : "@" + k;
     const add = (k ? starBtn(k, r.nick) : "") + (k ? addBtn(k, ti, r.nick, "radd", inL) : "") + expBtn(r.nick);
-    const sc = RCOLS.find(c => c.k === rSort.k), bits = [r.elo != null ? `${fmtN(r.elo)} Elo` : "", ...(r.f && rGrp === "form" ? [r.f.adr != null ? `${fv(r.f.adr)} ADR` : "", r.f.wr != null ? `${r.f.wr}% won` : ""] : r.d && rGrp === "imp" ? [r.d.role || "", r.d.opw != null ? `${r.d.opw}% openings won` : ""] : []), sc && sc.g && !["adr", "wr", "role", "opw"].includes(sc.k) && sc.cell(r) ? `${esc(sc.l)} ${String(sc.cell(r)).replace(/<[^>]*>/g, " ").trim()}` : "", rMix.length && mixOf(r) != null ? `Mix ${mixOf(r)}` : ""].filter(Boolean);
+    const sc = RCOLS.find(c => c.k === rSort.k), bits = [r.elo != null ? `${fmtN(r.elo)} Elo` : "", ...(r.f && rGrp === "form" ? [r.f.adr != null ? `${fv(r.f.adr)} ADR` : "", r.f.wr != null ? `${r.f.wr}% won` : ""] : r.d && rGrp === "imp" ? [r.d.role || "", r.d.opw != null ? `${r.d.opw}% openings won` : ""] : []), sc && sc.g && !["adr", "wr", "role", "opw"].includes(sc.k) && sc.cell(r) ? `${esc(sc.l)} ${String(sc.cell(r)).replace(/<span class="lvl">([^<]*)<\/span>/g, "($1)").replace(/<[^>]*>/g, " ").trim()}` : "", rMix.length && mixOf(r) != null ? `Mix ${mixOf(r)}` : ""].filter(Boolean);
     const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
     const who = k ? profLink(k, name) : r.page ? `<a class="lnk" href="${lpUrl(r.page)}" target="_blank" rel="noopener">${name}</a>` : `<span class="lnk">${name}</span>`;
     const sub = [r.fnick && r.fnick.toLowerCase() !== r.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", roleTxt(r.roles), r.how === "name" ? "matched by nickname" : ""].filter(Boolean).join(" · ");
@@ -4103,7 +4108,7 @@ function renderRadar() {
     if (rGrp === "form" && rSort.k === "elo" && !rMix.length) { const o = standOut(r, 85).L[0]; if (o) bits.splice(1, 9, `<span class="sot">${o.l}</span>`); }   // sorted by anything else, the row shows that number
     return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${bits.join(" · ")}</small>${newTag(r)}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
-      + `<td class="n">${eloCell(r.elo, r.lvl, r.old)}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
+      + `<td class="n">${eloCell(r.elo, null, r.old)}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
       + stats
       + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : r.old ? `<span class="small" title="${esc(OLDTIP())}">not ranked yet</span>` : ""}</td>`
       + ($("#rwhere").value === "out" ? "" : `<td><span class="where ${r.where}">${WHERE[r.where]}</span></td>`)
@@ -4111,7 +4116,9 @@ function renderRadar() {
       + `<td class="hm">${esc(day(r.last))}</td></tr>`;
   }).join("") || `<tr><td class="none" colspan="${VIS.length}">No players match these filters. <button type="button" class="btn" data-rclear="1">Clear filters</button></td></tr>`;
   const shown = Math.min(rShow, rRows.length);
-  $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${VSON ? ` with 10+ matches against ${vsTxt()} Elo` : ""}${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
+  const few = VSON ? rRows.filter(r => r.vs.from < vsLvl()).length : 0;
+  $("#rvsnote").textContent = !VSON ? "" : `Every stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
+  $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${VSON ? ` with opponents at ${vsTxt()} Elo` : ""}${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
   $("#rmore").hidden = shown >= rRows.length;
   syncUrl("upcoming"); syncFinds();
 }
@@ -4137,11 +4144,11 @@ $("#radar").addEventListener("click", ev => {
   else if (b.dataset.mixdel) { rMix = rMix.filter(k => k !== b.dataset.mixdel); saveSF(); renderRadar(); }
   else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; $("#rvs").value = ""; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = PAGE(); renderRadar(); }
   else if (b.id === "rcsv") {
-    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "stats_from_matches_against", "opponent_elo", "strong_opponents_from_elo", "matches_vs_strong", "adr_vs_strong", "liquipedia_page", "faceit_profile"];
+    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "stats_from_matches_against", "opponent_elo", "opponent_elo_matches", "strong_opponents_from_elo", "matches_vs_strong", "adr_vs_strong", "liquipedia_page", "faceit_profile"];
     const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.old ? "yes" : "", r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
       ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.cons, r.f.kr, r.f.mk] : Array(12).fill("")),
-      ...(r.d ? [r.d.maps, r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(9).fill("")), VSON ? `${vsLvl()}+ Elo` : "everyone", r.opp ? r.opp[0] : "", vsLvl(), r.vs ? r.vs.n : "", r.vs ? r.vs.adr : "", r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
+      ...(r.d ? [r.d.maps, r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(9).fill("")), VSON ? `${Math.min(r.vs.from, vsLvl())}+ Elo` : "everyone", r.opp ? r.opp[0] : "", r.opp ? r.opp[1] : "", VSON ? Math.min(r.vs.from, vsLvl()) : vsLvl(), r.vs ? r.vs.n : "", r.vs ? r.vs.adr : "", r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
     a.download = "playerpool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();
     $("#rmsg").textContent = `Downloaded ${rRows.length} players. FACEIT numbers from FACEIT; player data from Liquipedia, CC-BY-SA 3.0.`;
@@ -4512,7 +4519,7 @@ ACC = (() => {
     h += `<ol class="slog">${sh.map(x => `<li>${x.news ? NEWSI : ava(nameOf(x.id))}<div><p class="lh">${x.h}, ${esc(ago(x.at))}${x.l || ""}</p>${x.b ? `<p>${esc(x.b)}</p>` : ""}${x.s ? `<p class="small">${x.s}</p>` : ""}${x.x || ""}</div></li>`).join("")}</ol>${H.length > 8 ? `<p class="slm"><button type="button" class="btn sm" data-sc="logall">${SC.log ? "Show the latest" : `Show all ${H.length}`}</button></p>` : ""}${!H.length ? `<p class="slog small">Nothing written about ${esc(it.nick)} yet.</p>` : ""}`;
     if (listErr) h += `<p class="warn in" role="alert">${esc(listErr)}</p>`;
     if (!ed) return h + `<p class="say small">You can read this workspace, but not change it.</p>`;
-    return h + `<div class="say" data-say="${esc(k)}"><label for="say${++sayN}">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say${sayN}" data-cd="t" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
+    return h + `<div class="say" data-say="${esc(k)}"><label for="say${++sayN}">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say${sayN}" data-cd="t" data-fk="say:${esc(k)}" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
       <div class="vrow" role="group" aria-label="Verdict"><span class="small">Verdict</span>${Object.entries(VERD).map(([v, l]) => `<button type="button" class="btn sm" data-cv="${v}" aria-pressed="${d.v === v}">${l}</button>`).join("")}</div>
       <label class="fld bsd"${d.v ? "" : " hidden"}>Based on<input data-cd="b" maxlength="200" value="${esc(d.b || "")}" placeholder="For example 4 demos on Nuke and Mirage" autocomplete="off"></label>
       <div class="prow2">${t.personal ? `<span class="small">Only you can see it</span>` : `<label class="fld in">Seen by<select data-cd="o">${opt("", t.name, !d.o)}${opt("1", "Only me", d.o)}</select></label>`}<button type="button" class="btn pri" data-post="${esc(k)}">Post</button></div></div>`;
