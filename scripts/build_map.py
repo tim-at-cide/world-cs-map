@@ -916,10 +916,10 @@ def main() -> None:
         if page and page in w_players:
             return
         rows.append([nick, cc, age, cat, ni, page or "", status, team, roles] + faceit_cols(pid) + [how]
-                    + [pack_form(F["form"].get(pid)) if F and pid and cat != "pool" else []])
-        rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid and cat != "pool" else [],
+                    + [pack_form(F["form"].get(pid)) if F and pid else []])
+        rows[-1] += [[], pack_detail(F["detail"].get(pid)) if F and pid else [],
                      1 if old_elo(pid) else 0, []]   # 25 flags (filled later), 26 detail, 27 last season's Elo, 28 opponents
-        vs = pack_opponents(F["detail"].get(pid), fc_start) if F and pid and cat != "pool" else []
+        vs = pack_opponents(F["detail"].get(pid), fc_start) if F and pid else []
         if vs:
             opponents[pid] = vs
             rows[-1][28] = [vs[0][2], vs[0][1]]

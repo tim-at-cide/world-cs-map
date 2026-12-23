@@ -98,7 +98,7 @@ RANK_TRY = 30     # this many players who are ranked must get a place before "no
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
 FORM_N = _int_env("FORM_N", 50)          # matches the form figures are from: the same as DETAIL_N, so that every stat covers the same stretch
 NEXT_TEN = _int_env("NEXT_TEN", 3000)      # ten more matches for a talent wait behind the first ten for those up to this many places lower
-FULL_TOP = _int_env("FULL_TOP", 1000)      # this many with the highest Elo get all of DETAIL_N before anyone else gets more
+FULL_TOP = _int_env("FULL_TOP", 1400)      # this many with the highest Elo (about 1,000 talents and 400 pros) get all of DETAIL_N before anyone else gets more
 OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (OPP_MIN in build_extras.py)
 CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (privacy.html states this number)
@@ -819,7 +819,8 @@ def run_full(client: Client) -> dict:
             del ranks[pid]
         flush()
 
-        # 4. Recent form: the last FORM_N matches of every level 10 player outside the pro pool
+        # 4. Recent form: the last FORM_N matches of every level 10 player, pros too since 23 Dec 2026
+        # (Tim: "include the pros so they get stats as well, just include them in the queue in the same way")
         # (since 19 Dec 2026; before that only 1,500, so the lower half never had any).
         # Never looked at first, then longest ago (20 Dec 2026, Tim: all players should get their turn),
         # then fastest climbers, then by Elo. One call each; it also
@@ -842,13 +843,17 @@ def run_full(client: Client) -> dict:
 
         cands = []
         for pid, rk_elo in ranked.items():
-            if pid in map_pids or pid in excl or (players.get(pid, {}).get("nick") or "").lower() in excl:
+            if pid in excl or (players.get(pid, {}).get("nick") or "").lower() in excl:
                 continue
             e = players.get(pid, {}).get("elo") or rk_elo
             if (e or 0) < LEVEL10:
                 continue
             if form_due(pid):
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(e or 0), pid))
+        for pid in map_pids - set(ranked):   # pros who aren't in any of the ranking lists we read
+            pl = players.get(pid) or {}
+            if pid not in excl and (pl.get("nick") or "").lower() not in excl and (pl.get("elo") or 0) >= LEVEL10 and form_due(pid):
+                cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -pl["elo"], pid))
         for page, pg in people.items():   # young Liquipedia players outside the pool
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
             if (pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"])
@@ -869,12 +874,12 @@ def run_full(client: Client) -> dict:
                 print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
         # forget figures for players who left the candidates long ago (no permanent copies)
         cutoff = date.fromordinal(date.today().toordinal() - 60).isoformat()
-        for pid in [p for p, f in form.items() if (f.get("t") or "") < cutoff or p in map_pids]:
+        for pid in [p for p, f in form.items() if (f.get("t") or "") < cutoff]:
             del form[pid]
         flush()
 
         # 4b. Single-match details (18 Dec 2026: last 10 matches of the top 300 talents; since 19 Dec
-        # the last 50): every talent who plays (20+ matches, 5+ in the last 30 days), one call per
+        # the last 50): every talent and pro who plays (20+ matches, 5+ in the last 30 days), one call per
         # match. Each match is fetched once and added to what's kept, so the long window costs no
         # more a week than a short one. Newest first, ten at a time. A match two of them played is one call.
         # Highest Elo first since 23 Dec 2026 (Tim: "you want the highest elo players to have stats first"); by ADR
@@ -958,7 +963,7 @@ def run_full(client: Client) -> dict:
                 print(f"  {done['talent details']} times ten matches so far ({client.calls} calls)", flush=True)
         got.clear()
         rated.clear()
-        for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff or p in map_pids]:
+        for pid in [p for p, d in detail.items() if (d.get("t") or "") < cutoff]:
             del detail[pid]
         flush()
 

@@ -258,14 +258,16 @@ def guess_roles(rows: list) -> None:
     """Appends a role guess to field 26 (when it has figures): AWP when 25%+ of his kills
     are with a sniper; else Entry when he takes opening duels more often than 70% of the
     others; else Support when his utility (damage and enemies flashed) beats 70% of the
-    others and he takes fewer opening duels than most; else Rifler."""
+    others and he takes fewer opening duels than most; else Rifler. The others are the talents,
+    for pros too, so that pros coming and going don't change a talent's role."""
     have = [r for r in rows if r[26]]
-    if len(have) < 20:
+    tal = [r for r in have if r[3] != "pool"]
+    if len(tal) < 20:
         for r in have:
             r[26].append("")
         return
     from bisect import bisect_left
-    rank = lambda vals: (lambda up: {id(r): bisect_left(up, x) / len(up) for r, x in zip(have, vals)})(sorted(vals))
+    rank = lambda vals: (lambda up: {id(r): bisect_left(up, x) / len(up) for r, x in zip(have, vals)})(sorted(x for r, x in zip(have, vals) if r[3] != "pool"))
     op = rank([dict(zip(DETAIL_KEYS, r[26]))["op"] or 0 for r in have])
     ut = rank([(dict(zip(DETAIL_KEYS, r[26]))["ud"] or 0) / 10 + (dict(zip(DETAIL_KEYS, r[26]))["ef"] or 0) for r in have])
     for r in have:

@@ -41,6 +41,7 @@ F.REGION_TOP, F.DETAIL_TOP, F.DETAIL_N, F.OPP_CHECK = "EU:60", 10, 25, 8
 T = [f"t{i:02d}" for i in range(40)]            # t00 has the highest Elo; every tenth one has stopped playing
 IDLE = {p for p in T if int(p[1:]) % 10 == 9}
 DAY = 86400
+at = lambda pid: int(pid[1:]) if pid in T else 0   # the pro is as good as t00, and first in the ranking
 
 
 class Api:
@@ -64,7 +65,7 @@ class Api:
         if a[0] == "matches" and len(a) == 2:      # the match itself: each team's rating
             self.asked["rating"] += 1
             pid, i = a[1].split(":")
-            own, them = self.ratings(int(pid[1:]), int(i))
+            own, them = self.ratings(at(pid), int(i))
             return {"teams": {"faction1": {"roster": [{"player_id": "x"}], "stats": {"rating": them}}, "faction2": {"roster": [{"player_id": pid}], "stats": {"rating": own}}}}
         if a[0] == "matches":
             self.asked["match"] += 1
@@ -76,7 +77,7 @@ class Api:
         if a[2:] == ["games", "cs2", "stats"]:
             self.asked["form"] += 1
             first = time.time() - (100 if pid in IDLE else 1) * DAY
-            return {"items": [{"stats": {"Rounds": "20", "Result": str(i % 2), "ADR": str(100 - int(pid[1:]) + i % 5), "Kills": str(15 + i % 4), "Deaths": "14", "Headshots": "7",
+            return {"items": [{"stats": {"Rounds": "20", "Result": str(i % 2), "ADR": str(100 - at(pid) + i % 5), "Kills": str(15 + i % 4), "Deaths": "14", "Headshots": "7",
                                          "Double Kills": str(1 + i % 3), "Map": "de_nuke", "Match Finished At": str(int((first - i * DAY / 2) * 1000)), "Match Id": f"{pid}:{i - self.played}"}} for i in range(40)]}
         if a[2:3] == ["stats"]:
             self.asked["lifetime " + ("pro" if pid == PRO else "talent")] += 1
@@ -85,7 +86,7 @@ class Api:
             self.asked["history " + ("pro" if pid == PRO else "talent")] += 1
             return {"items": [{"finished_at": time.time()}]}
         self.asked["account"] += 1
-        return {"player_id": pid, "nickname": pid, "country": "se", "games": {"cs2": {"faceit_elo": 2500, "skill_level": 10, "region": "EU"}}, "activated_at": "2019-01-01"}
+        return {"player_id": pid, "nickname": pid, "country": "se", "games": {"cs2": {"faceit_elo": 3000 + self.bump - (0 if pid == PRO else 10 + 10 * at(pid)), "skill_level": 10, "region": "EU"}}, "activated_at": "2019-01-01"}
 
 
 def run(**k):
@@ -109,14 +110,14 @@ a, s, form, det, life = run(budget=30)
 ok("stops at its budget and keeps its progress", "budget" in s["stopped"] and 20 < len(form) < 40, (s["stopped"], len(form)))
 before = set(form)
 a, s, form, det, life = run()
-ok("the next night goes on where it stopped", a.asked["form"] == 40 - len(before) and not s["stopped"], a.asked)
+ok("the next night goes on where it stopped", a.asked["form"] == 41 - len(before) and not s["stopped"], a.asked)
 ok("a team's rating is taken for its Elo when it's near the players'", s["opponents"]["ok"] is True, s["opponents"])
 ok("the opponents' Elo, once a match", a.asked["rating"] == a.asked["match"], a.asked)
-ok("every talent has been looked at", set(form) == set(T), set(T) - set(form))
+ok("every talent has been looked at", set(form) == {PRO, *T}, {PRO, *T} - set(form))
 ok("recent form only for those who play", {p for p in T if form[p]["n"]} == set(T) - IDLE, "")
 ok("their last match is known without asking again", all(life[p]["last"] for p in T) and not a.asked["history talent"], a.asked)
-ok("no one from the pro pool among the talents", PRO not in form)
-ok("match details for the best recent form", set(det) == set([p for p in T if p not in IDLE][:10]) and all(d["maps"] == 25 and d["rounds"] == 500 and d["op"] == 20 and d["opw"] == 50 for d in det.values()), sorted(det))
+ok("pros too, in the same queue (Tim, 23 Dec 2026)", form[PRO]["n"] == 40 and det[PRO]["maps"] == 25 and pack_opponents(det[PRO], S.season_start({}, date.today())), form.get(PRO))
+ok("match details for the best recent form", set(det) == set([PRO] + [p for p in T if p not in IDLE][:9]) and all(d["maps"] == 25 and d["rounds"] == 500 and d["op"] == 20 and d["opw"] == 50 for d in det.values()), sorted(det))
 vs = [dict(zip(OPP_KEYS, r)) for r in pack_opponents(det["t00"], S.season_start({}, date.today()))]
 ok("stats split by the opponents' Elo", [v["from"] for v in vs] == [2600, 3100] and vs[0]["n"] == 25 and vs[1]["n"] == 13 and vs[1]["opp"] == 3150, vs)
 ok("only the strong ones: their own figures", (vs[1]["wr"], vs[1]["adr"], vs[1]["kd"], vs[1]["kr"], vs[1]["mk"], vs[1]["opw"], vs[1]["adrl"]) == (0, 61, .5, .5, 15, 50, 61), vs[1])
@@ -149,13 +150,13 @@ for x in old.values():
     x.pop("w", None)
 F.save("form", old)
 a, s, *_ = run()
-ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 36 and a.calls == 36, a.asked)
+ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 37 and a.calls == 37, a.asked)
 
 # a week later: form and details again, the rest is left alone
 for f in ("rankings", "players", "details", "form", "detail"):
     older(f, 7)
 a, s, form, det, life = run(bump=50, played=4)
-ok("a week later: recent form again for those who play", a.asked["form"] == 36, a.asked)
+ok("a week later: recent form again for those who play", a.asked["form"] == 37, a.asked)
 ok("and only the matches that are new", a.asked["match"] == 40 and all(":-" in m for m in a.matches), a.asked)
 ok("added to the ones before", all(d["maps"] == 29 and d["op"] == 20 for d in det.values()), [d["maps"] for d in det.values()])
 ok("but not talents' lifetime stats", not a.asked["lifetime talent"] and a.asked["lifetime pro"] == 1, a.asked)
@@ -165,7 +166,7 @@ for f in ("rankings", "players", "details", "form", "detail"):
     older(f, 30)
 a, s, form, det, life = run(played=30)
 ok("old matches fall away", all(25 <= d["maps"] < 35 for d in det.values()) and a.asked["match"] == 250, ([d["maps"] for d in det.values()], a.asked))
-ok("a month later: everything", a.asked["lifetime talent"] == 40 and a.asked["form"] == 40, a.asked)
+ok("a month later: everything", a.asked["lifetime talent"] == 40 and a.asked["form"] == 41, a.asked)
 
 # figures from before the opponents' Elo was kept are redone, and nothing is counted twice
 d = F.load("detail", {})
@@ -211,7 +212,7 @@ class Weak(Api):          # the lower the Elo, the higher the ADR, as when you m
         a = path.strip("/").split("/")
         if a[0] == "players" and a[2:] == ["games", "cs2", "stats"]:
             for it in r["items"]:
-                it["stats"]["ADR"] = str(50 + int(a[1][1:]))
+                it["stats"]["ADR"] = str(50 + at(a[1]))
         if a[0] == "matches" and len(a) == 2 and a[1] in self.none:
             r["teams"]["faction1"]["stats"] = {}
         return r
@@ -223,21 +224,21 @@ run(budget=60)                                       # the form figures, and a f
 F.save("detail", {})
 a, s, form, det, life = run(budget=100)
 got = sorted(det)
-ok("highest Elo first, not highest ADR", got and got == [p for p in T if p not in IDLE][:len(got)] and form["t38"]["adr"] > form["t00"]["adr"], got)
+ok("highest Elo first, not highest ADR", got and got == [p for p in [PRO] + T if p not in IDLE][:len(got)] and form["t38"]["adr"] > form["t00"]["adr"], got)
 F.save("detail", {})
 F.NEXT_TEN, F.FULL_TOP = 3, 0
 a, s, form, det, life = run(budget=150)
-ok("the best get more, and the next ones aren't left out", [det[p]["maps"] for p in sorted(det)] == sorted((d["maps"] for d in det.values()), reverse=True) and det["t00"]["maps"] == 20 and det["t03"]["maps"] == 10, {p: d["maps"] for p, d in det.items()})
+ok("the best get more, and the next ones aren't left out", [det[p]["maps"] for p in sorted(det)] == sorted((d["maps"] for d in det.values()), reverse=True) and det[PRO]["maps"] == 20 and det["t02"]["maps"] == 10, {p: d["maps"] for p, d in det.items()})
 # the FULL_TOP with the highest Elo get all their matches before anyone else gets a first ten (Tim, 23 Dec 2026: "I think we need more data")
 F.save("detail", {})
 F.NEXT_TEN, F.FULL_TOP = 3000, 3
 a, s, form, det, life = run(budget=11 * 20 + 10)
 maps = {p: d["maps"] for p, d in sorted(det.items())}
-ok("the very best get all of theirs first, then ten each for the others", [maps.get(p) for p in ("t00", "t01", "t02")] == [25] * 3 and len(maps) > 4 and set(list(maps.values())[3:]) == {10}, maps)
+ok("the very best get all of theirs first, then ten each for the others", [maps.get(p) for p in (PRO, "t00", "t01")] == [25] * 3 and len(maps) > 4 and set(list(maps.values())[3:]) == {10}, maps)
 F.save("detail", {})
 a, s, form, det, life = run(budget=120)
 maps = {p: d["maps"] for p, d in sorted(det.items())}
-ok("ten each among the best too, before twenty", set(maps) == {"t00", "t01", "t02"} and max(maps.values()) - min(maps.values()) <= 10, maps)
+ok("ten each among the best too, before twenty", set(maps) == {PRO, "t00", "t01"} and max(maps.values()) - min(maps.values()) <= 10, maps)
 F.FULL_TOP = 1000
 F.DETAIL_TOP = 10
 F.save("detail", {})

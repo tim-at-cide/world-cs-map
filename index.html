@@ -923,7 +923,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <select id="rcc" aria-label="Country"><option value="">All countries</option></select>
     <select id="rreg" aria-label="FACEIT region"><option value="">Any FACEIT region</option></select>
     <select id="rage" aria-label="Age"><option value="">Any age</option><option value="17">17 or younger</option><option value="19">19 or younger</option><option value="21">21 or younger</option><option value="23">23 or younger</option></select>
-    <select id="rlvl" aria-label="FACEIT Elo"><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000">3,000+ Elo</option><option value="3500">3,500+ Elo</option><option value="4000">4,000+ Elo</option></select>
+    <select id="rlvl" aria-label="FACEIT Elo, at least"></select>
     <select id="rrole" aria-label="Role (guess)"><option value="">Any role</option><option value="AWP">AWP</option><option value="Entry">Entry</option><option value="Support">Support</option><option value="Rifler">Rifler</option></select>
     <label><input type="checkbox" id="ract"> Active last 30 days</label>
     <label><input type="checkbox" id="rgem"> Has match stats</label>
@@ -940,12 +940,12 @@ button,a,select,summary,label,input{touch-action:manipulation}
     </div>
   </div>
   <details class="gemhow"><summary>About this list</summary>
-    <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool"). FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country. Some are second accounts. Ages come from Liquipedia.</p>
+    <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool" or "Everyone"), with the same stats. Percentages like "better than 90%" and Consistency always compare with the talents. FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country. Some are second accounts. Ages come from Liquipedia.</p>
     <p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
     <p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
     <p><b>Match stats</b> come from each player's last <span class="winn">50</span> FACEIT 5v5 matches, refreshed weekly (shown from 20 matches), every stat from the same ones. <b>In 30 days</b> how many matches they played in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
-    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, the 1,000 with the highest Elo first, and it starts over when FACEIT resets Elo.</p>
-    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night: the 1,000 players with the highest Elo first, then the rest. <b>Maps</b> says how many are counted so far. Under 20 says little, so those numbers are grey. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, the 1,400 with the highest Elo first, and it starts over when FACEIT resets Elo.</p>
+    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night: the 1,400 players with the highest Elo first, pros included, then the rest. <b>Maps</b> says how many are counted so far. Under 20 says little, so those numbers are grey. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Support when their utility beats 70% and they take fewer opening duels than most, else Rifler · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
   <div class="phead"><span id="rcount" class="vh" aria-live="polite"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn csv" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
@@ -1004,7 +1004,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
         <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option>Anchor</option></select>
         <select id="sreg" aria-label="Region"><option value="">Any region</option><option value="keep">Keep the lineup's region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option></select>
-        <select id="selo" aria-label="FACEIT Elo" hidden><option value="">Any Elo</option><option value="2500">2,500+ Elo</option><option value="3000" selected>3,000+ Elo</option><option value="3500">3,500+ Elo</option></select>
+        <select id="selo" aria-label="FACEIT Elo, at least" hidden></select>
         <select id="sage" aria-label="Age"><option value="">Any age</option><option value="21">21 or younger</option><option value="24">24 or younger</option><option value="27">27 or younger</option></select>
       </div>
       <div class="cfil tpk" id="twant" role="group" aria-label="Strong in" hidden></div>
@@ -2025,6 +2025,9 @@ const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", avai
 const FNONE = {plvl: "9999", rwhere: "out"};
 // the levels in Filter on opponents' Elo on Talents: teams averaging at least this
 $("#rvs").innerHTML = `<option value="">Any opponents</option>` + Array.from({length: 21}, (_, i) => 2000 + 100 * i).map(v => `<option value="${v}">${v.toLocaleString("en")}+ Elo</option>`).join("");
+// the player's own Elo, in the same steps (23 Dec 2026, Tim: "filter on elo with 100 elo granularity steps as for opponents elo"), on Talents and in the Team Builder
+function eloSteps(id, top, more = () => "") { const s = $(id), v = s.value; s.innerHTML = `<option value="">Any Elo</option>` + Array.from({length: Math.max(0, Math.floor(top / 100) - 20)}, (_, i) => 2100 + 100 * i).map(v => `<option value="${v}">${v.toLocaleString("en")}+ Elo${more(v)}</option>`).join(""); s.value = v; if (s.selectedIndex < 0) s.value = ""; }
+eloSteps("#rlvl", 4000); eloSteps("#selo", 4000); $("#selo").value = "3000";   // up to the highest anyone has, once the talents have loaded (rCoverage)
 const wantF = {upcoming: null};   // filters from the address, waiting for the talents to load
 const sortOf = v => v === "pro" ? psort : rSort, SORT0 = {pro: "rank", upcoming: "-elo"};
 const sortTxt = o => (o.dir < 0 ? "-" : "") + o.k;
@@ -3040,7 +3043,7 @@ function drawProfile() {
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
-      ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${leetifyCard(n.fc[0])}` : ""}
+      ${upcoming(n) ? `<section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${r && r.f ? formCard(r) + oppCard(r) : ""}${leetifyCard(n.fc[0])}` : ""}
       ${askHTML(n)}
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${n.nick} · Playerpool`;
@@ -3926,7 +3929,7 @@ const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: 
 const vsLvl = () => +$("#rvs").value || 3000, vsTxt = () => `${fmtN(vsLvl())}+`;
 function loadOpp() {
   return oppP = oppP || fetch(dataUrl("opponents.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({keys: [], rows: {}})).then(d => {
-    OPP = d; const met = rAll.filter(r => d.rows[r.pid]), any = met.length > 0;
+    OPP = d; const met = rAll.filter(r => r.where !== "pool" && d.rows[r.pid]), any = met.length > 0;
     $("#rvsbox").hidden = !any; if (!any) $("#rvs").value = "";
     for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(met.filter(r => vsFor(r, +o.value)).length)})`;
     setVs(); if (document.body.dataset.view === "upcoming") renderRadar();
@@ -3942,7 +3945,7 @@ function setVs() {
   const L = vsLvl(), on = !!$("#rvs").value && document.body.dataset.view === "upcoming", sig = L + (on ? "only" : ""); if (sig === vsSig) return;
   vsSig = sig; VSON = on;
   // consistency as in the build: the share of the players at this level whose stats swing more between matches
-  const cvs = !on ? [] : rAll.map(r => vsFor(r, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
+  const cvs = !on ? [] : rAll.filter(r => r.where !== "pool").map(r => vsFor(r, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
   const steady = v => v.cv == null || cvs.length < 20 ? null : Math.round(100 * (cvs.length - d3.bisectRight(cvs, v.cv)) / cvs.length);
   for (const r of rAll) {
     const v = r.vs = on ? vsFor(r, L) : vsRow(r.pid, L);
@@ -4052,6 +4055,7 @@ function rCoverage() {
   const out = rAll.filter(r => r.where !== "pool");
   rEmpty = new Set(RCOLS.filter(c => c.k !== "mix" && c.sort && out.length && !out.some(r => c.sort(r) != null)).map(c => c.k));
   const aged = out.filter(r => r.age != null).length >= out.length / 10; $("#rage").hidden = !aged; if (!aged) $("#rage").value = "";
+  const top = d3.max(rAll, r => r.old ? 0 : r.elo) || 4000; eloSteps("#rlvl", top, v => ` (${fmtN(out.filter(r => !r.old && r.elo >= v).length)})`); eloSteps("#selo", top);
   for (const o of $("#rrole").options) if (o.value) o.textContent = `${o.value} (${out.filter(r => r.d && r.d.role === o.value).length})`;
   $("#rrole").options[0].textContent = `Any role (known for ${fmtN(out.filter(r => r.d && r.d.role).length)})`;
 }
