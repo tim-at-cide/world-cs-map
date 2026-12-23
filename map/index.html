@@ -3692,7 +3692,8 @@ const touch = () => matchMedia("(pointer:coarse)").matches;
 const refocus = b => { if (b && !(b.tagName === "SELECT" && touch())) b.focus({preventScroll: true}); };
 function keepFocus(el, f) {
   const a = document.activeElement, k = a && el.contains(a) ? a.dataset.fk : "", y = el.querySelector(".spanel"), top = y ? y.scrollTop : 0;
-  f(); if (k) refocus(el.querySelector(`[data-fk="${CSS.escape(k)}"]`));
+  const sel = k && a.tagName === "TEXTAREA" ? [a.selectionStart, a.selectionEnd] : null;
+  f(); const b = k && el.querySelector(`[data-fk="${CSS.escape(k)}"]`); if (b) refocus(b); if (b && sel) b.setSelectionRange(...sel);   // a note being written goes on where it was
   const z = el.querySelector(".spanel"); if (z) z.scrollTop = top;
 }
 const wideSC = () => matchMedia("(min-width:901px)").matches;
@@ -4520,7 +4521,7 @@ ACC = (() => {
     h += `<ol class="slog">${sh.map(x => `<li>${x.news ? NEWSI : ava(nameOf(x.id))}<div><p class="lh">${x.h}, ${esc(ago(x.at))}${x.l || ""}</p>${x.b ? `<p>${esc(x.b)}</p>` : ""}${x.s ? `<p class="small">${x.s}</p>` : ""}${x.x || ""}</div></li>`).join("")}</ol>${H.length > 8 ? `<p class="slm"><button type="button" class="btn sm" data-sc="logall">${SC.log ? "Show the latest" : `Show all ${H.length}`}</button></p>` : ""}${!H.length ? `<p class="slog small">Nothing written about ${esc(it.nick)} yet.</p>` : ""}`;
     if (listErr) h += `<p class="warn in" role="alert">${esc(listErr)}</p>`;
     if (!ed) return h + `<p class="say small">You can read this workspace, but not change it.</p>`;
-    return h + `<div class="say" data-say="${esc(k)}"><label for="say${++sayN}">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say${sayN}" data-cd="t" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
+    return h + `<div class="say" data-say="${esc(k)}"><label for="say${++sayN}">${(slGet(k) || {}).st === "passed" ? "Why did you pass? It's kept for next time" : `Add a note on ${esc(it.nick)}`}</label><textarea id="say${sayN}" data-cd="t" data-fk="say:${esc(k)}" maxlength="4000" rows="2" placeholder="What did you see?">${esc(d.t || "")}</textarea>
       <div class="vrow" role="group" aria-label="Verdict"><span class="small">Verdict</span>${Object.entries(VERD).map(([v, l]) => `<button type="button" class="btn sm" data-cv="${v}" aria-pressed="${d.v === v}">${l}</button>`).join("")}</div>
       <label class="fld bsd"${d.v ? "" : " hidden"}>Based on<input data-cd="b" maxlength="200" value="${esc(d.b || "")}" placeholder="For example 4 demos on Nuke and Mirage" autocomplete="off"></label>
       <div class="prow2">${t.personal ? `<span class="small">Only you can see it</span>` : `<label class="fld in">Seen by<select data-cd="o">${opt("", t.name, !d.o)}${opt("1", "Only me", d.o)}</select></label>`}<button type="button" class="btn pri" data-post="${esc(k)}">Post</button></div></div>`;
