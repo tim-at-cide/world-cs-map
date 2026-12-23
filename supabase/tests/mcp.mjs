@@ -4,7 +4,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../"), tmp
 const {make, call, answer, handle, rumours, TOOLS} = await import(pathToFileURL(tmp)), J = f => JSON.parse(fs.readFileSync(R + "map/" + f)), d = J("data.json"), x = J("extra.json"), m = J("market.json"), D = make(d, x, m);
 let bad = 0; const ok = (n, c, i = "") => { if (!c) bad++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(i).slice(0, 400))); };
 // against avail() on the page
-const src = fs.readFileSync(R + "map/index.html", "utf8"), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
+const src = fs.readFileSync(R + "index.html", "utf8"), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const av = new Function("D", "R", "mon", "pctTxt", cut("const in6 =", "\n") + "\n" + cut("const thisMonth =", "\n") + "\n" + cut("const repLow =", "\n") + "\n" + cut("const dayN =", "// Who could be had") + "\n" + cut("const LIKELY =","\n")+"\n"+cut("function avail(n)", "\nconst AVK") + "\nreturn avail;")(d, null, s => s, s => s);
 let diff = 0; d.nodes.forEach((a, i) => { const p = D.ps[i], r = av({status: a[7], ct: a[21] || [], last: a[9], rep: p.rep, repQ: "", p6: p.p6, fc: []}); if ((r ? r.k : null) !== p.av) diff++; }); ok("says the same as the page about who's available", !diff, diff);
 const s = call(D, "search_players", {role: "awp", region: "Europe", max_age: 22, max_value_eur: 200000}); ok("search", s.found > 3 && s.players.every(p => p.age <= 22 && /awp/i.test(p.roles)), s);

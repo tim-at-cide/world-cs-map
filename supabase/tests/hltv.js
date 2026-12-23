@@ -7,7 +7,7 @@ yes[29] = "Some Nick"; no[29] = "";
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(path.basename(f) === "radar.json" ? JSON.stringify(radar) : fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
 (async () => {
-  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/map/`, errs = [];
+  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, errs = [];
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
   const c = await br.newContext({viewport: {width: 1280, height: 850}}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
   await c.route(u => !u.href.startsWith("http://localhost"), r => new URL(r.request().url()).pathname.includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort());

@@ -2,7 +2,7 @@
 // Leetify's rules: nothing is kept longer than 8 hours, no history, numbers as Leetify gives them. So answers live in this
 // function's memory only, never in the database or the repo, and the browser may keep one for what is left of the 8 hours.
 // Secrets in Supabase: LEETIFY_API_KEY, and FACEIT_API_KEY to find the player's Steam ID.
-const SITE = "https://playerpool.app/map/";
+const SITE = "https://playerpool.app/";
 const ORIGINS = ["https://playerpool.app", "https://tim-at-cide.github.io"];   // the site's addresses, which may read the answers
 const KEEP = 7.5 * 36e5, PER_MINUTE = 50, MAX = 2000;   // Leetify allows 8 hours and 60 calls a minute
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -26,7 +26,7 @@ export function make(env: Env) {
   // only players on the site, so this can't be used as a free way into Leetify, and anyone taken off the site is gone here too
   async function onSite(p: string) {
     if (!listed || env.now() - listedAt > 36e5) {
-      const r = await env.fetch(SITE + "radar.json"); if (!r.ok) throw new Error("site " + r.status);
+      const r = await env.fetch(SITE + "map/radar.json"); if (!r.ok) throw new Error("site " + r.status);
       listed = new Set((await r.json()).rows.map((a: any[]) => a[9]).filter(Boolean)); listedAt = env.now();
     }
     return listed.has(p);

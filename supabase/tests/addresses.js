@@ -5,7 +5,7 @@ const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", 
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
 (async () => {
-  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/map/`;
+  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`;
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]}), c = await br.newContext({viewport: {width: 1440, height: 900}}), p = await c.newPage(), errs = [];
   p.on("pageerror", e => errs.push(e.message));
   await c.route(u => !u.href.startsWith("http://localhost"), r => r.request().url().includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort());
@@ -41,6 +41,9 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   ok("team page: one chance per player, no long texts", /May leave, 6 mo/.test(tp) && !/12 mo\b/.test(tp) && !/HLTV is the place|An estimate, not a contract date/.test(tp), tp.slice(0, 300));
   await p.click("#teamprof details.menu summary"); await p.click("#teamprof [data-tmap]"); await w(800); ok("and Show on the map still works from its menu", (await st()).v === "map", await st());
   await go("#view=map"); const b = await p.locator("#cv").boundingBox(); let seen = ""; for (let i = 0; i < 80; i++) { await p.mouse.move(b.x + b.width * (.15 + .01 * i), b.y + b.height * .45); seen = seen || await p.evaluate(() => +document.querySelector("#tip").style.opacity ? document.querySelector("#tip").textContent : ""); } ok("pointing at the map names the player or pair", !!seen);
+  // the pages were in /map until 23 Dec 2026
+  await go("map/#player=Donk"); let o = await st(); ok("an old player link still opens the player", o.v === "profile" && o.h === "#player=Donk" && p.url() === BASE + "#player=Donk", [p.url(), o]);
+  await p.goto(BASE + "map/privacy.html#removal"); await p.waitForURL(BASE + "privacy.html#removal"); ok("and the old privacy page", /Privacy/.test(await p.title()), await p.title());
   ok("no script errors", !errs.length, errs.slice(0, 3));
   await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
