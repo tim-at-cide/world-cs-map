@@ -136,7 +136,7 @@ try:
     check("their workspaces go too", psql("select (select count(*) from teams where personal_of is null) + (select count(*) from teams where personal_of not in (select id from profiles))"), "0")
     check("and nobody else's", psql("select count(*) from teams where personal_of is not null"), "2")
     # ---------- news, needs, reports, Discord, with the site's real files ----------
-    SITE = "https://playerpool.app/map/"
+    SITE = "https://playerpool.app/map/"   # where the data files are
     files = {f: json.loads((HERE.parent.parent / "map" / f).read_text()) for f in ("data.json", "extra.json", "market.json")}
 
     def publish(fs):

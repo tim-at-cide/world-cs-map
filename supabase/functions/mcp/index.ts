@@ -1,13 +1,13 @@
 // Playerpool for AI assistants (MCP over plain HTTP): read-only, no sign-in. It answers from the same files the site
 // publishes: Liquipedia (CC-BY-SA 3.0), Valve's standings and news reports with their sources. No FACEIT figures (their
 // terms) and nothing from anyone's workspace.
-const SITE = "https://playerpool.app/map/";
+const SITE = "https://playerpool.app/";
 const CREDIT = "Playerpool (" + SITE + "). Player and roster data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve's Regional Standings. Values and chances of leaving are Playerpool's rough estimates.";
 const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", benched: "benched", ending: "contract ending", trial: "on trial or standing in", likely: "likely to move"};
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
 let cache = null, cachedAt = 0;
 
-// the same rule as avail() in map/index.html
+// the same rule as avail() in index.html
 const days = s => s ? Date.parse(s.slice(0, 10) + "T00:00:00Z") / 864e5 : null;
 export function read(d, x, now = new Date()) {
   const ref = days((d.valve && d.valve.to) || now.toISOString()), half = new Date(now); half.setMonth(half.getMonth() + 6); const in6 = half.toISOString().slice(0, 7);
@@ -25,7 +25,7 @@ export function read(d, x, now = new Date()) {
 }
 async function load() {
   if (cache && Date.now() - cachedAt < 36e5) return cache;
-  const [d, x, m] = await Promise.all(["data.json", "extra.json", "market.json"].map(async f => { const r = await fetch(SITE + f); if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
+  const [d, x, m] = await Promise.all(["data.json", "extra.json", "market.json"].map(async f => { const r = await fetch(SITE + "map/" + f); if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
   cache = make(d, x, m); cachedAt = Date.now(); return cache;
 }
 export const make = (d, x, m, now) => ({ps: read(d, x, now), edges: d.edges, m, updated: d.updated_at || d.updated});
@@ -36,7 +36,7 @@ const brief = p => ({player: p.nick, real_name: p.name || undefined, country: p.
   availability: p.av ? WORD[p.av] : "not known to be available", estimated_value: eur(p), page: link(p.key)});
 const same = (a, b) => a.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") === b.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const num = (v, lo, hi, def) => Number.isFinite(+v) && v !== null && v !== "" ? Math.min(hi, Math.max(lo, Math.round(+v))) : def;
-// one rumour per player, kind and teams, however many outlets repeat it, like rumRows() in map/index.html: the newest word
+// one rumour per player, kind and teams, however many outlets repeat it, like rumRows() in index.html: the newest word
 // decides where it stands, and the certainty is the highest among the reports that agree with it
 const SURE = {low: 0, medium: 1, high: 2};
 export function rumours(list, keep = () => true) {

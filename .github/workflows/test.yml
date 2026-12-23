@@ -6,7 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["map/*.html", "scripts/**", "supabase/**", ".github/workflows/test.yml"]
+    paths: ["*.html", "map/*.html", "scripts/**", "supabase/**", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:

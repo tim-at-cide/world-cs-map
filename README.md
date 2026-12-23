@@ -6,13 +6,13 @@ A free, non-commercial fan project: a map of professional Counter-Strike players
 
 ## The map
 
-[`map/`](map/) – Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. `map/index.html` loads `map/data.json`; open it through a web server (or GitHub Pages) rather than straight from disk.
+[`map/`](map/) – Counter-Strike pros and active free agents, grouped by nationality, with a line for every pair who shared a roster at any point in their careers. `index.html` loads `map/data.json`; open it through a web server (or GitHub Pages) rather than straight from disk.
 
 Who is on it: everyone on a Valve top-150 roster since 2024, everyone on the current Liquipedia roster of a team those players have played for (academies and other teams outside Valve's ranking), plus active free agents who left one of those teams in the last 12 months.
 
 The home page is the map, behind a short intro with a player search and a player in the spotlight; click or press *Explore the map* to use it. Tabs: **Players**, with two lists: *Pros* (everyone in the pro scene now, a sortable table with one set of filters: availability, status, role, region, team level, age) and *Talents* (the best FACEIT players outside the pro pool and young players, sortable by their recent FACEIT match stats, from `map/radar.json`), each with CSV download; **Market News** (tables of confirmed moves and benchings, rumours, and transfer fees, each row with its source, and how certain it is for rumours and fees); **Team Builder** (start from scratch, or fill in players from a real team; click an empty slot or press *Replace* to get ranked candidates with the reasons in words, plus chemistry, roles, Valve region and an estimated team value); and **Scouting** (everyone you're scouting in one list, with a stage, notes, side-by-side compare and CSV export; signed in, also *scout reports*: named lists you fill with pros and talents from anywhere on the site, alone or with others in a workspace). Signed out, the list is kept in your browser only.
 
-Every player has a **profile** with its own link (`map/#player=<Liquipedia page>`): availability first, a rough estimated value, then role, age, current and best team rank, team results with and without him, a career timeline, the team's Valve rank month by month, FACEIT numbers, links to his HLTV stats and X account, and who to ask about him (coaches and former teammates who worked with him longest, with the years and their X accounts).
+Every player has a **profile** with its own link (`https://playerpool.app/#player=<Liquipedia page>`): availability first, a rough estimated value, then role, age, current and best team rank, team results with and without him, a career timeline, the team's Valve rank month by month, FACEIT numbers, links to his HLTV stats and X account, and who to ask about him (coaches and former teammates who worked with him longest, with the years and their X accounts).
 
 Each player shows when they joined their team, loans, benchings and the **chance they leave their team within 6 and 12 months**. Real contract dates aren't public in Counter-Strike, so the chance is learned from Liquipedia roster history since 2019. It uses time on the team, team level, region, the player's earlier stints and teammates leaving, and it's checked against what really happened: see [docs/contract-backtest.md](docs/contract-backtest.md). Contract ends that were announced publicly are kept by hand in `data/contracts/reported.csv` and shown with their source.
 
@@ -60,7 +60,7 @@ It runs every morning when the day's transfer news is pushed to `data/transfers/
 
 ## Privacy
 
-[`map/privacy.html`](map/privacy.html) says what the site shows about players, what it stores about visitors (nothing beyond your own browser), and how a player can ask to be left out.
+[`privacy.html`](privacy.html) says what the site shows about players, what it stores about visitors (nothing beyond your own browser), and how a player can ask to be left out.
 
 ## Docs
 

@@ -1,6 +1,6 @@
 // does private.take_data agree with avail() on the page?
 // Needs a local Postgres on /tmp/pg:5544.
-const fs=require("fs"),{spawnSync}=require("child_process"),R=require("path").join(__dirname,"../../"),J=f=>JSON.parse(fs.readFileSync(R+"map/"+f));const src=fs.readFileSync(R+"map/index.html","utf8");
+const fs=require("fs"),{spawnSync}=require("child_process"),R=require("path").join(__dirname,"../../"),J=f=>JSON.parse(fs.readFileSync(R+"map/"+f));const src=fs.readFileSync(R+"index.html","utf8");
 const psql=(q,d="avx")=>{const r=spawnSync("psql",[`host=/tmp/pg port=5544 user=postgres dbname=${d}`,"-XqAt","-v","ON_ERROR_STOP=1"],{input:q,encoding:"utf8",maxBuffer:1e8});if(r.status)throw Error(r.stderr);return r.stdout.trim()};
 psql("drop database if exists avx with (force)","postgres");psql("create database avx","postgres");psql(fs.readFileSync(R+"supabase/tests/stub.sql","utf8"));for(const f of fs.readdirSync(R+"supabase/migrations").sort())psql(fs.readFileSync(R+(f.includes("jobs")?"supabase/tests/stub_jobs.sql":"supabase/migrations/"+f),"utf8"));
 const d=J("data.json"),x=J("extra.json");psql(`select private.take_data($j$${JSON.stringify(d)}$j$,$j$${JSON.stringify(x)}$j$,'{}')`);

@@ -3,96 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>{let t;try{t=localStorage.getItem("pp-theme")}catch(e){}if(t!=="auto")document.documentElement.dataset.theme=t==="dark"?"dark":"light"}</script>
-<title>Privacy · Playerpool</title>
-<meta name="description" content="What Playerpool shows about players, where it comes from, what it stores about visitors, and how to be left out.">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0c0e11);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--land:light-dark(#f0eee8,#1a1d21)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,4vw,48px) max(5vw,18px) 64px}
-main{max-width:46em}
-a{color:inherit}
-h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:8px 0 6px}
-h2{font-size:21px;margin:34px 0 6px}
-p,li{margin:0 0 10px}
-ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
-.mut{color:var(--mut)}
-.box{background:var(--land);border-radius:14px;padding:16px 18px;margin:16px 0}
-.box p:last-child{margin:0}
-</style>
+<title>Playerpool</title>
+<!-- the pages were in /map until 23 Dec 2026: this sends old links on, with the player, team or list after the # -->
+<meta property="og:site_name" content="Playerpool">
+<meta property="og:title" content="Playerpool: every pro CS player and who they've played with">
+<meta property="og:image" content="https://playerpool.app/map/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://playerpool.app/privacy.html">
+<script>location.replace("../privacy.html" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=../privacy.html"></noscript>
 </head>
 <body>
-<main>
-<p><a href="./">← Playerpool</a></p>
-<h1>Privacy</h1>
-<p class="mut">Last updated 22 December 2026</p>
-
-<p>Playerpool is a free, non-commercial fan project about professional Counter-Strike, run by Tim Fors Elington as a private person. It has no ads and no paid features. You can use it without an account; signing in is for saving your scouting to your account and sharing workspaces with others. Questions about this page: message <a href="https://x.com/tforselington">@tforselington on X</a>, or open an issue on <a href="https://github.com/tim-at-cide/world-cs-map/issues">GitHub</a> (issues there are public).</p>
-
-<h2>What Playerpool shows about players</h2>
-<p>Public information about players' careers and their FACEIT matches, and estimates Playerpool works out from it:</p>
-<ul>
-  <li><b>From <a href="https://liquipedia.net/counterstrike/">Liquipedia</a></b> (licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>): nickname, real name, nationality, birth date, roles, teams with join and leave dates, transfers, status, prize money, and a link to the X account listed there.</li>
-  <li><b>From <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve's Regional Standings</a></b>: team ranks, lineups in ranked matches, and the region Valve places each country in.</li>
-  <li><b>From the <a href="https://docs.faceit.com/docs/data-api/">FACEIT Data API</a></b>: public FACEIT information for players whose account is linked on their Liquipedia profile or found by their Steam ID or nickname, and for the top of FACEIT's public rankings: FACEIT nickname, level, Elo, ranking position, whether the player is ranked in the current season, lifetime matches, K/D, headshot and win percentages, and the date of the last match.</li>
-  <li><b>Recent FACEIT match stats, for talents outside the pro pool</b>: figures summed up from a player's last 50 to 100 matches (matches played in the last 30 days, win percentage, ADR in typical, good, bad and lost matches and how it is trending, kills per death, kills and multi-kills per round, maps played). For those who play regularly, also sums from about their last 50 matches: opening duels, clutches, utility damage, flashes and the share of kills with a sniper rifle, and the same stats for this season's matches split by how strong the opposing teams were (their average Elo). Those are only shown for 10 matches or more together. Single matches are not shown.</li>
-  <li><b>From the <a href="https://leetify.com/">Leetify</a> API</b>, for players outside the established pros who are registered on Leetify and haven't hidden their profile there: their ratings (overall, per side, Aim, Utility, Positioning, Opening, Clutch), a few stats on aim, opening duels, trades and flashbangs, and a link to their Leetify profile.</li>
-  <li><b>Worked out by Playerpool</b>, with estimates labelled as such:
-    <ul>
-      <li>links between players who shared a roster, a chemistry score, and the rank of the current or last team</li>
-      <li>the chance that a player leaves their team within 6 and 12 months, from public roster history. An open rumour can change it, and the profile then says so and links to the source. It is not contract information</li>
-      <li>a market value, as a rough range from the team's rank over the last year, the player's age and role, whether they are benched, any reported contract end, and transfer fees, offers and asking prices that have been published</li>
-      <li>a role for some talents, guessed from their FACEIT match stats</li>
-    </ul></li>
-  <li><b>Reported contract ends</b>: from the team, the player, a news site or an insider, always with a link to the source. Those that come from rumours or insiders are marked as low confidence.</li>
-  <li><b>Reported transfer fees and rumoured moves</b>: only what a team, player or news site has published, always with who said it and a link to the source, and always labelled as official, reported, rumour or denied. Dollar amounts are shown in euros at the European Central Bank's rate for the month.</li>
-</ul>
-<p>Playerpool shows no photos, no contact details other than the public X account above, and nothing about players' private lives.</p>
-
-<h2>FACEIT data</h2>
-<p>Playerpool is not affiliated with, endorsed by or a partner of FACEIT. FACEIT data is fetched every night, and each player's own figures about once a week. What is fetched is kept in a cache that is not public, carries over from one update to the next and is deleted after seven days without use. It also holds earlier Elo readings, to show who is climbing; those older than 400 days are deleted at each update. The recent match stats are kept there only as summed-up figures, and dropped after 60 days without an update. Only what the site shows, and the few fields it needs to show it, is published, as part of the site's files. FACEIT stats come from FACEIT matches, not professional matches.</p>
-
-<h2>Leetify data</h2>
-<p>Playerpool is not affiliated with, endorsed by or a partner of Leetify. Leetify data is fetched when someone opens a player's profile, using the Steam ID on the player's FACEIT account. It is kept for at most eight hours, in the server's memory and in the visitor's browser, and isn't saved in the site's files or its database. For the talents with the highest FACEIT Elo, the database also keeps whether they have stats on Leetify, yes or no, to mark them in the Talents list. Each answer is wiped after seven and a half hours. Hide your profile on Leetify, or ask to be left out below, and it is gone from here within eight hours of that taking effect.</p>
-
-<h2>AI assistants</h2>
-<p>Playerpool can be connected to AI assistants such as Claude, which can then look up players, teams, availability and transfer news. They get the same public information as the site shows about pros, without any FACEIT data and without anything from people's lists, notes or workspaces. The requests go through Supabase, which receives the assistant's IP address. If a player is taken off the site, they're gone from there too.</p>
-
-<h2 id="removal">Being left out, or getting something corrected</h2>
-<div class="box">
-<p><b>Are you a player and want to be left out?</b> Ask and your FACEIT and Leetify numbers come off Playerpool and your account leaves the Talents list, at the next data update (usually within a week). No reason needed.</p>
-<p>One limit to know about: the site's files are in a public project on GitHub, which keeps earlier versions. After you're taken off, your numbers are gone from the site and from every new version, but they can still be found in old ones. If that matters to you, say so when you ask.</p>
-<p>Send a direct message to <a href="https://x.com/tforselington">@tforselington on X</a> with your nickname and, if you have one, your FACEIT nickname or Liquipedia page. If you don't mind it being public, you can also <a href="https://github.com/tim-at-cide/world-cs-map/issues/new">open an issue on GitHub</a>.</p>
-<p>A transfer fee or rumour that is wrong, or that you'd rather not have on your profile, comes off at the next update if you ask the same way. Tell us if a team or player has denied a figure, so the denial can be shown next to it.</p>
-<p>Career information (teams, dates, roles, nationality) comes from Liquipedia. If it's wrong there, it's best corrected on Liquipedia itself, and Playerpool picks up the fix at the next update. Tell us too if you'd like us to check sooner.</p>
-</div>
-
-<h2>What Playerpool stores about you as a visitor</h2>
-<ul>
-  <li><b>No cookies, analytics or tracking.</b></li>
-  <li><b>Your own scouting list, notes and lineup are saved in your own browser</b> (local storage), and the site doesn't send them anywhere. They stay on that device and in that browser, unless you copy a link to share: a team link holds the team, and a scouting list link holds the players and your labels, plus your notes if you tick "with my notes". Anyone with the link can read what's in it. So is your choice of light or dark, and, until you close the tab, where you were on each page. To remove it all, clear the site data for this website in your browser.</li>
-  <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
-  <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
-  <li><b>Leetify numbers.</b> When you open the profile of a player who isn't an established pro, your browser asks Playerpool's server function at <a href="https://supabase.com/privacy">Supabase</a> for them, also when you aren't signed in. Supabase receives your IP address and which player it was. The Talents list asks Supabase which players have stats on Leetify, the same for everyone. Leetify doesn't get your IP address from this.</li>
-</ul>
-
-<h2 id="accounts">If you sign in</h2>
-<p>Nothing in this section applies if you don't sign in.</p>
-<ul>
-  <li><b>What is stored.</b> You sign in with Discord, which gives Playerpool your Discord ID, name, email address and a link to your profile picture. Added to that are the name you show others, your private workspace, the shared workspaces you're in, and what's saved in them: tracked players with their stage, who's on them and who added them, your scout reports, what they're for and who's in them, notes and verdicts, questions to each other, lineups, what you say you do there, and a history of what was changed, by whom and when. Playerpool also keeps when you last looked at the news in each workspace, to show what's new; nobody else sees that.</li>
-  <li><b>What it's used for.</b> Signing you in and showing you, and the people you share a workspace with, what's saved there. It isn't sold, used for advertising or used to rate players on the site.</li>
-  <li><b>Who can see it.</b> Only you see your private workspace. In a shared workspace, its members see your name and what you add there, notes included, except notes you set to "Only me". They don't see your email address. Nobody else sees any of it. Tim Fors Elington, who runs the site, can technically reach the database to keep it working.</li>
-  <li><b>What was already in this browser.</b> A list and notes you saved before signing in stay in the browser. They are only sent to your private workspace if you press "Bring in … from this browser".</li>
-  <li><b>Where it is.</b> In a database at <a href="https://supabase.com/privacy">Supabase</a>, on servers in London. A daily safety copy also goes to a second database at Supabase, on servers in Stockholm, in case the first is lost. Supabase handles the data for Playerpool and receives your IP address when you use your account. The sign-in code is loaded from jsDelivr. You stay signed in through a token in your browser, removed when you sign out.</li>
-  <li><b>How long.</b> Until you delete it. "Delete my account" on your page removes your account and your private workspace at once. What you added to shared workspaces stays there without your name, so delete it first if you don't want that; notes set to "Only me" are deleted with your account, or when you leave the workspace. A shared workspace with nobody left in it is deleted with everything in it. The daily safety copies hold the workspaces, plus members' names and Discord IDs so a workspace can be given back to the right people. They are kept for seven days, so what you delete is gone from them within a week. If the first database is lost, the last copies are kept until it has been put back.</li>
-  <li><b>Your rights.</b> You can ask for a copy of what's stored about you, or to have it corrected or deleted, by message to <a href="https://x.com/tforselington">@tforselington on X</a>. You can also complain to your data protection authority, in Sweden <a href="https://www.imy.se/en/">IMY</a>.</li>
-</ul>
-<p><b>Are you a player?</b> People who sign in can write notes and verdicts about players they scout, for themselves or a shared workspace. Ask the same way if you want to know whether there are any about you. If you write notes: keep them to the game, and leave out health, family and other private matters.</p>
-
-<h2>Changes</h2>
-<p>If this page changes, the date at the top changes too. The site's code, and the history of this page, are public on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
-</main>
+<p><a href="../privacy.html">Open Playerpool</a></p>
 </body>
 </html>

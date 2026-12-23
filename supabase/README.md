@@ -17,7 +17,7 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 
 ## Settings
 
-- Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/map/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).
+- Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
 - Email sign-in waits for an email provider: Supabase's own sender is for testing only.
 - The free plan pauses a project after a week without use and has no backups, so there are copies, see below.
