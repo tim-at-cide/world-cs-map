@@ -77,8 +77,8 @@ Playerpool (one word since 19 Dec 2026, Tim; Player Pool before that, World CS M
   - The message at the bottom has a × and leaves by itself after a choice in it. A menu is never given focus again after a choice on touch screens (`refocus()`), because iPhones then open it again. `details.menu` boxes move inside the screen when they'd open outside.
   - The map panel on phones: the whole bar opens and hides it, and it starts at the top.
   - Long filters can be searched (`openFind()`, countries for now; also by the name in the visitor's language and in Swedish); the hidden select keeps the value. Availability has five short choices, the rest under More.
-  - The text at the bottom is on its own page, `map/about.html`. The footer has the credit, About, Privacy and light or dark.
-  - Light or dark (`themeHTML()`, `pp-theme`): in the phone menu, the footer on computers and Your page → Settings; Auto follows the device. Use `isDark()`, never the media query, in code that draws.
+  - The text at the bottom is on its own page, `map/about.html`. The footer has the credit, About, Privacy and Settings.
+  - Light or dark (`themeHTML()`, `pp-theme`): only under Your page → Settings (Tim, 23 Dec 2026; it was in the phone menu and the footer for a night), and on Your page signed out; the footer links there. Auto follows the device. Use `isDark()`, never the media query, in code that draws.
   - "How sure is it?" is above the rumours, folded.
   - Not built: pages for coaches, a mark for Leetify that explains itself, a next step on each page.
 - **The look (23 Dec 2026, Tim after pictures: "yes build it"; where other lines here differ, this wins).** The page has three levels: `--bg` (the page), `--card` (anything on it) and `--pop` (menus on top). New surfaces use `--card`, not `--bg`.
