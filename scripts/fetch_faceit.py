@@ -36,7 +36,7 @@ Modes
 Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
-  MAX_REQUESTS     calls per run (default 40000)
+  MAX_REQUESTS     calls per run (default 80000)
   GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
   DETAIL_TOP       talents who get single-match details, highest Elo first (default 10000: all of them)
   DETAIL_N         ... from this many of their latest matches (default 50)
@@ -89,7 +89,7 @@ def _int_env(name: str, default: int) -> int:
 
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
-MAX_REQUESTS = _int_env("MAX_REQUESTS", 40000)
+MAX_REQUESTS = _int_env("MAX_REQUESTS", 80000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 10000)   # talents a run who get single-match details, highest Elo first: all of them
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
@@ -886,7 +886,7 @@ def run_full(client: Client) -> dict:
         # before, which put those who meet weak opponents first. Ten more count as NEXT_TEN places further down,
         # so the best get theirs sooner and more of them, and the others aren't left without. Later the same day the
         # FULL_TOP highest get all DETAIL_N before the others get more (Tim: "it says 10 on most of them ... I think we need
-        # more data"): with 20,000 calls a night there would never be 50 for everyone, and ten say little (40,000 since that evening).
+        # more data"): with 20,000 calls a night there would never be 50 for everyone, and ten say little (80,000 since that evening).
         # For this season's matches a second call gives the opponents' Elo; older ones were played on another
         # scale. Sums from before 20 Dec 2026 don't have it ("b"): those with a match from this season are redone.
         def elo_now(pid):   # last season's number can't be compared: those come last
