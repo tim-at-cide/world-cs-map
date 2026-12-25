@@ -76,7 +76,7 @@ jobs:
           export D3=/tmp/d3/node_modules/d3/dist/d3.min.js
           # side by side, each with its own pages and page.js with its own database; the output comes test by test
           declare -A PID
-          for T in page contrast addresses flows season opponents leetify-card hltv thin pros unclear; do node "supabase/tests/$T.js" > "/tmp/$T.log" 2>&1 & PID[$T]=$!; done
+          for T in page contrast addresses flows season opponents leetify-card hltv thin pros unclear league; do node "supabase/tests/$T.js" > "/tmp/$T.log" 2>&1 & PID[$T]=$!; done
           FAILED=0
           for T in "${!PID[@]}"; do OK=0; wait "${PID[$T]}" || OK=1; echo "::group::$T"; cat "/tmp/$T.log"; echo "::endgroup::"; [ $OK = 0 ] || { echo "::error::$T failed"; FAILED=1; }; done
           exit $FAILED

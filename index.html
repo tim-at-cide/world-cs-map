@@ -821,7 +821,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
 @media(min-width:1001px) and (max-width:1400px){.lsearch{flex-basis:190px}#prole{max-width:136px;text-overflow:ellipsis}#pend{max-width:164px}#rlvl{max-width:140px;text-overflow:ellipsis}.fmore :is(#prole,#pend,#rlvl){max-width:100%}.fmain #pamin,.fmain #pamax{width:4.7em;padding-left:12px;padding-right:8px}
-  #players .ptable .pn small{max-width:9em}#players .ptable td.tn{max-width:8.6em}#players .bw{max-width:4.6em}#players .fband{width:42px}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
+  #players .ptable .pn small{max-width:9em}#players .ptable td.tn{max-width:8.6em}#players .bw{max-width:4.6em}#players .fband{width:32px}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
 @media(min-width:701px) and (max-width:1200px){.fmore{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
   .lsub{font-size:14px}.fchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}.fchip,.fchips .lnk{flex:none}#players{padding-top:14px}#fprosl{margin-left:0}.dtab th,.dtab td{font-size:14px;padding-right:6px}.dtab :is(th,td):first-child{width:20%}.pfilters.fold.fopen .fmain{display:grid;gap:8px}.pfilters.fold>.fbtn{display:none}.pfilters.fold.fopen .fmore{display:grid;grid-template-columns:minmax(0,1fr);padding:14px}.fg{justify-items:stretch}.fg .vsbox,.fg .vsbox label{justify-items:stretch}.pfilters.fold .sbtn{display:none}
@@ -4300,7 +4300,7 @@ function drawChips() {
 }
 function dropChip(k) {
   if (k === "age") { fSet("pamin", ""); fSet("pamax", ""); } else if (k === "mix") rMix = []; else if (/^sf\d+$/.test(k)) rSF.splice(+k.slice(2), 1); else fSet(k, "");
-  saveSF(); lShow = PAGE(); renderList();
+  saveSF(); lShow = PAGE(); renderList(); const b = $("#fchips button") || $("#fbtn"); if (document.activeElement === document.body && b) b.focus({preventScroll: true});
 }
 function clearList() { for (const id of LFALL) fSet(id, ""); lPctC = null; lSig = "clear"; layFilters(); fillCounts(); rSF = []; rMix = []; saveSF(); lShow = PAGE(); lSort[lv] = {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1}; $("#pqres").hidden = true; renderList(); }
 // ---- the search: everyone, whatever list you're in and whatever is filtered, by list
