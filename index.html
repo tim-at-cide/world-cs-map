@@ -1041,8 +1041,12 @@ const lpUrl = p => "https://liquipedia.net/counterstrike/" + encodeURIComponent(
 const updTxt = d => { const t = d.updated_at && new Date(d.updated_at); return t && !isNaN(t) ? `${t.toLocaleDateString("en-GB", {day: "numeric", month: "short", ...(t.getFullYear() === new Date().getFullYear() ? {} : {year: "numeric"})})}, ${t.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}` : d.updated; };
 const mon = s => s ? new Date(s.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(nick);
+// in the line of links under the name; the nickname only when it's another one there (CEMEN_FLAWLY is s1nside)
+const fcLink = (fnick, nick, how) => fnick ? `<a href="${fcUrl(fnick)}" target="_blank" rel="noopener"${how === "name" ? ` title="Matched by nickname, so check it"` : ""}>FACEIT${fnick.toLowerCase() !== nick.toLowerCase() ? ` (${esc(fnick)})` : ""} ↗</a>` : "";
 // HLTV has no free data feed, so the profile links to a search for the nickname
 const hltvUrl = nick => "https://www.hltv.org/search?query=" + encodeURIComponent(nick);
+// a pro's own page there when we've been given it (extra.json hl, data/accounts.csv), else the search
+const hltvOf = n => { const h = (X.hl || {})[pKey(n)]; return h ? "https://www.hltv.org/player/" + h : hltvUrl(n.nick); };
 const xOf = k => (X.x || {})[k] || "";
 const xUrl = h => "https://x.com/" + encodeURIComponent(h);
 const fmtN = v => v == null || v === "" ? "" : Number(v).toLocaleString("en");
@@ -3037,7 +3041,7 @@ function drawProfile() {
   const xb = xOf(k) ? `<a href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="The player's X account, as listed on Liquipedia">@${esc(xOf(k))} ↗</a>` : "";
   el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
       <p class="meta">${[esc(roleTxt(n.roles).split(", ")[0]), a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(", ")}${n.name ? `. ${esc(n.name)}` : ""}</p>
-      <p class="pflk"><a href="${hltvUrl(n.nick)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>${lp}${xb}</p></div>
+      <p class="pflk"><a href="${hltvOf(n)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>${lp}${fcLink((r && r.fnick) || n.fc[1], n.nick, n.fc[4])}${xb}</p></div>
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, n.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">Add to a lineup</button>`}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfmap="${n.i}">Show on the map</button><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
@@ -3046,7 +3050,7 @@ function drawProfile() {
       <section class="pcard"><h3>About the player</h3><div class="facts">
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age unknown"}</span></div>
-        <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS) for ${esc(NAME[n.cc] || "this country")}</span></div>
+        <div><b>${esc(reg) || "–"}</b><span>Valve region (VRS)${n.cc === "xx" ? "" : ` for ${esc(NAME[n.cc] || "this country")}`}</span></div>
         <div><b>${n.rank ? "#" + n.rank : "–"}</b><span>${n.rank ? `${TEAMST.includes(n.status) && n.now ? teamBtn(n.now, esc(n.vteam)) : esc(n.vteam)}'s rank now (Valve, ${esc(day(X.vrs_date))})` : "team rank now: no ranked team"}</span></div>
         <div><b>${n.best < 999 ? "#" + n.best : "–"}</b><span>best team rank${n.bteam ? `: ${esc(n.bteam)}, ${mon(n.bdate)}` : ""}</span></div>
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
@@ -3112,8 +3116,8 @@ function radarProfile(k, sn, r, backB) {
   const line = st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "No team listed.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
-      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${r && r.hltv ? `
-      <p class="pflk"><a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener">Stats on HLTV ↗</a></p>` : ""}</div>
+      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${r && (r.hltv || r.fnick) ? `
+      <p class="pflk">${r.hltv ? `<a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>` : ""}${fcLink(r.fnick, sn.nick, r.how)}</p>` : ""}</div>
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${sn.fnick ? `<a class="btn" href="${fcUrl(sn.fnick)}" target="_blank" rel="noopener">FACEIT ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>

@@ -33,6 +33,9 @@ jobs:
       - name: HLTV links
         run: python scripts/test_hltv.py
 
+      - name: Who joins the pro pool, and whose FACEIT account is whose
+        run: python scripts/test_pool.py
+
       - name: FACEIT fetch
         run: python scripts/test_faceit.py
 
