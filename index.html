@@ -1226,7 +1226,7 @@ function boot(d, x) {
   D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
     page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0,
-    ct:a[21] || [], fc:a[22] || [], res:a[23] || []}));
+    ct:a[21] || [], fc:a[22] || [], res:a[23] || [], fl:a[24] || ""}));
   for (const n of N) {
     const e = X.p[pKey(n)] || [];
     const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
@@ -3235,6 +3235,8 @@ function fillFilters() {
   for (const id of ["#prole"]) $(id).insertAdjacentHTML("beforeend", roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""));
 }
 const PLAYING = ["signed", "benched", "free"];
+// in the list without asking: also an unclear status with a FACEIT match in the last 30 days (data.json field 24; Tim, 25 Dec 2026)
+const inScene = n => PLAYING.includes(n.status) || !!n.fl;
 // phones: a row is one line, and this opens the rest of it (22 Dec 2026, Tim: "each row is too thick … a little arrow where you can press and get more information")
 const expBtn = nick => `<button type="button" class="exp" data-exp="1" aria-expanded="false" aria-label="More about ${esc(nick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-exp]"); if (b) b.setAttribute("aria-expanded", b.closest("tr").classList.toggle("opn")); });
@@ -3253,8 +3255,10 @@ function filtered() {
     if (pend === "6" || pend === "12") { const m = +pend, d = new Date(); d.setMonth(d.getMonth() + m); const lim = d.toISOString().slice(0, 7);
       if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 >= LIKELY : n.p12 >= LIKELY12))) return false; }
     if (cc && n.cc !== cc) return false;
-    if (!st && !PLAYING.includes(n.status)) return false;   // default: the players in the scene now
-    if (st === "any" && n.status === "unknown") return false;   // unclear players are hidden unless asked for
+    // default: the players in the scene now; unclear ones only when they play on FACEIT. A search by name finds everyone
+    const named = q.length > 1 && (n.nick.toLowerCase().includes(q) || n.name.toLowerCase().includes(q));
+    if (!st && !inScene(n) && !named) return false;
+    if (st === "any" && n.status === "unknown" && !n.fl && !named) return false;
     if (st && st !== "all" && st !== "any" && n.status !== st) return false;
     if (role && !roleTxt(n.roles).split(", ").includes(role)) return false;
     if (n.best > lv) return false;
@@ -3281,7 +3285,7 @@ function renderTable() {
     const psub = `<small class="psub"><span class="st ${n.status}"><i></i></span>${n.status === "signed" ? "" : `<b class="${n.status === "free" ? "fr" : n.status === "benched" ? "bn" : ""}">${esc(ST[n.status])}</b> `}${esc(n.now || "")}${av && av.k !== "idle" ? ` <b class="hot">${esc(AVK[av.k])}</b>` : ""}</small>`;
     return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}${addBtn(pKey(n), n.i, n.nick, "padd", inL)}${expBtn(n.nick)}</td>`
       + `<td class="pn">${profLink(pKey(n), `<span class="fl" title="${esc(NAME[n.cc] || "")}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}${psub}${repMarkEl(pKey(n))}</td>`
-      + `<td class="dup"><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : ""}</td>`
+      + `<td class="dup"><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : n.fl ? `<span class="av avsub" title="Last FACEIT match we've seen: ${esc(day(n.fl))}">Active on FACEIT</span>` : ""}</td>`
       + `<td class="tn dup" title="${esc(n.now || "")}">${nowTeam(n)}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
       + `<td class="n">${a === "" ? "" : a}</td>`
@@ -3292,7 +3296,7 @@ function renderTable() {
       + `<td class="n w2" data-pl="Against top 30 teams">${n.res.length && n.res[6] ? `<span class="dk">${wl(n.res[7], n.res[6])}</span><span class="pho">${n.res[7]} won, ${n.res[6] - n.res[7]} lost</span>` : ""}</td></tr>`;
   }).join("");
   if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
-  const st = $("#pst").value, hid = st === "all" ? 0 : N.filter(n => st ? n.status === "unknown" : !PLAYING.includes(n.status)).length;
+  const st = $("#pst").value, inList = new Set(pRows), hid = st === "all" ? 0 : N.filter(n => !inList.has(n) && (st ? n.status === "unknown" && !n.fl : !inScene(n))).length;
   $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} ${st ? "with an unclear status" : "coaches, inactive or unclear"} hidden: see Status)` : ""}${pShow < pRows.length ? `, showing the first ${pShow}` : ""}`;
   $("#pmore").hidden = pShow >= pRows.length;
   syncUrl("pro"); syncFinds();
@@ -3750,7 +3754,7 @@ function renderShortlist() {
 function addRes() {
   const box = $("#rres"), sp = repNow(); if (!box || !sp) return; const q = (SC.q || "").trim().toLowerCase(); box.hidden = q.length < 2; if (box.hidden) return;
   const hit = L => L.filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[2] - b[2]), seen = new Set();
-  const S = hit(SL.map(x => { const it = slItem(x); return [hitOf(q, it.nick, it.name), it, 0]; })), P = hit(N.filter(n => n.status !== "unknown" && !slHas(pKey(n))).map(n => [hitOf(q, n.nick, n.name), slItem({k: pKey(n)}), n.best]));
+  const S = hit(SL.map(x => { const it = slItem(x); return [hitOf(q, it.nick, it.name), it, 0]; })), P = hit(N.filter(n => !slHas(pKey(n))).map(n => [hitOf(q, n.nick, n.name), slItem({k: pKey(n)}), n.best]));
   const T = R ? hit(rAll.filter(r => r.where !== "pool" && r.pid && !slHas("fc:" + r.pid)).map(r => [hitOf(q, r.nick, r.fnick), slItem({k: "fc:" + r.pid}), -(r.elo || 0)])) : [];
   const part = (l, L, n) => { L = L.filter(x => !seen.has(x[1].k) && seen.add(x[1].k)).slice(0, n); return L.length ? `<p class="sgh">${l}</p>` + L.map(([, it]) => { const on = inRep(it.k, sp.id); return `<button type="button" data-sc="addby" data-v="${esc(it.k)}"${on ? " disabled" : ""}><span class="fl">${flag(it.cc)}</span><span><b>${esc(it.nick)}</b> <small>${esc(subOf(it))}</small></span><small>${on ? "In it" : "Add"}</small></button>`; }).join("") : ""; };
   box.innerHTML = part("Scouted", S, 5) + part("Pros", P, 5) + part("Talents", T, 5) + (R ? "" : `<p>Looking through the talents…</p>`) || `<p>No player by that name</p>`;

@@ -63,6 +63,7 @@ OUT = ROOT / "map" / "data.json"
 
 FREE_AGENT_WINDOW = 365     # days since leaving a team, for active free agents
 UPCOMING_MAX_ROSTER_DAYS = 365   # Up and coming: less than this much roster time in a whole career
+UNCLEAR_ACTIVE_DAYS = 30            # a FACEIT match this recently puts a player with an unclear status in the Players list
 MIN_OVERLAP_DAYS = 14       # shorter shared roster time doesn't make a link
 STINT_GAP_DAYS = 31         # breaks shorter than this don't count as a new stint
 RECENT_DAYS = 365
@@ -1051,6 +1052,14 @@ def main() -> None:
             if not excluded & {pid.lower(), fnick.lower()}:
                 nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
         print(f"FACEIT accounts found by nickname in the rankings: {len(got)}")
+
+    # unclear status, but still playing: they're in the Players list like the active ones (Tim, 25 Dec 2026)
+    if F:
+        for n in nodes:
+            last = (F["details"].get(n["faceit"][0]) or {}).get("last") or "" if n["faceit"] else ""
+            if n["status"] == "unknown" and last >= (today - timedelta(days=UNCLEAR_ACTIVE_DAYS)).isoformat():
+                n["faceit_last"] = last
+        print(f"Status unclear but active on FACEIT: {sum('faceit_last' in n for n in nodes)}")
 
     # 1. map players who are young or have FACEIT numbers
     for i, n in enumerate(nodes):
