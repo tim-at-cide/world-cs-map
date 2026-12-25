@@ -93,9 +93,9 @@ brutmonster,Brutmonster,ba,lp,signed,Hype Tech,awp,2001-08-20,43
 huNter-,HuNter-,ba,lp,signed,G2 Esports,"igl, lurk",1996-01-03,1
 NiKo,NiKo,ba,lp,signed,Team Falcons,"igl, entry",1997-02-16,1
 simke,Simke,ba,lp,free,Last: Zero Tenacity,rifle,2004-06-11,43
-Chuckyy,Chuckyy,be,lp,free,Last: OG,awp,2002-01-28,65
+Chuckyy,Chuckyy,be,lp,signed,GenOne,awp,2002-01-28,65
 CrePoW,CrePoW,be,lp,signed,DETONATE,igl,2001-07-09,88
-Keoz,Keoz,be,lp,signed,GenOne,"igl, rifle",2000-12-29,59
+Keoz,Keoz,be,lp,free,Last: GenOne,"igl, rifle",2000-12-29,59
 n0te,N0te,be,lp,benched,Ninjas in Pyjamas,rifle,2006-02-02,27
 Nexius,Nexius,be,lp,signed,Nexus Gaming,rifle,2003-12-19,65
 Nivera,Nivera,be,lp,free,Last: FUT Esports,"rifle, awp",2001-06-10,77
@@ -147,7 +147,7 @@ delboNi,DelboNi,br,lp,free,Last: Keyd Stars,rifle,1997-12-03,65
 desh,Desh,br,lp,free,Last: Keyd Stars,awp,1999-04-12,65
 destiny,Destiny,br,lp,signed,Galorys,entry,1997-07-03,54
 detr0ittJ,Detr0ittJ,br,lp,signed,Galorys,"awper, igl",2000-06-18,78
-diozera,Diozera,br,lp,benched,ODDIK,rifler,2007-02-26,51
+diozera,Diozera,br,lp,free,Last: ODDIK,rifler,2007-02-26,51
 divine,Divine_(Brazilian_player),br,lp,signed,BARCA esports,awp,2004-12-06,61
 doc,Doc,br,lp,signed,DENDELE CS,rifler,2002-09-20,28
 dok,Dok,br,lp,free,Last: 2Game Esports,rifler,1995-12-01,143
@@ -217,7 +217,7 @@ Misfit,Misfit,br,lp,free,Last: KRÜ Esports,awp,2002-07-14,54
 MITHPUTTINI,MITHPUTTINI,br,lp,unknown,Last: Team Reapers,,,122
 mlhzin,Mlhzin,br,lp,free,Last: Fluxo W7M,rifler,2005-09-09,50
 n1cks,N1cks,br,lp,free,Last: RED Canids Academy,awp,2005-02-07,36
-n1ssim,N1ssim,br,lp,benched,Legacy,rifler,2001-04-27,2
+n1ssim,N1ssim,br,lp,free,Last: Legacy,rifler,2001-04-27,2
 naitte,Naitte,br,lp,signed,Turma do Pagode,rifler,1997-11-05,47
 nardes,Nardes,br,lp,benched,ODDIK,awp,2003-06-07,51
 NEKIZ,NEKIZ,br,lp,free,Last: ODDIK,entry,1995-11-17,28
@@ -344,7 +344,7 @@ rigoN,RigoN,ch,lp,free,Last: Eternal Fire,entry,1999-10-07,18
 xReal,XReal,ch,lp,signed,Hermine Esports Club,entry,1999-06-09,
 alexer,Alexer,cl,lp,free,Last: Dusty Roots,rifler,2004-03-29,118
 dav1deuS,Dav1deuS,cl,lp,benched,Fluxo W7M,rifler,2000-06-07,11
-HUASOPEEK,HUASOPEEK,cl,lp,free,Last: 9z Team,entry,2003-04-29,4
+HUASOPEEK,HUASOPEEK,cl,lp,signed,Legacy,entry,2003-04-29,4
 2X2X,2X2X,cn,lp,free,Last: Kaleido Gaming,rifler,2004-10-28,72
 3gl,3gl,cn,lp,signed,Avengers (Chinese team),awp,,79
 4ever,4ever,cn,lp,signed,BORING PLAYER,,,
@@ -672,11 +672,11 @@ Diviiii,Diviiii,fr,lp,free,Last: ALGO Esports,awp,2003-06-05,119
 Djoko,Djoko,fr,lp,signed,GenOne,entry,1997-04-16,12
 drac,Drac,fr,lp,signed,Leo Team,rifle,1998-09-09,100
 eSx-,ESx-,fr,lp,signed,MOUZ NXT,,,137
-Ex3rcice,Ex3rcice,fr,lp,free,Last: OG,rifle,2000-02-04,8
+Ex3rcice,Ex3rcice,fr,lp,signed,GenOne,igl,2000-02-04,8
 Graviti,Graviti,fr,lp,signed,ENVY,rifle,2003-11-08,8
 hAdji,HAdji,fr,lp,retired,,rifle,1995-11-03,26
 HippoV,,fr,lookup,unknown,No ranked match since Jan 2025 (last: GenOne),,,112
-JACKZ,JACKZ,fr,lp,free,Last: FUT Esports,coach,1992-07-07,4
+JACKZ,JACKZ,fr,lp,staff,GenOne,coach,1992-07-07,4
 Katkame,Katkame,fr,lp,signed,Vitality Academy,awp,2009-11-20,
 KraKratz,KraKratz,fr,lp,signed,Against All authority,,,
 Kursy,Kursy,fr,lp,signed,ENVY,"rifle, awp",2001-08-17,14
