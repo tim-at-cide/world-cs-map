@@ -31,6 +31,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from accounts import by_hand
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, news_layer, page_key
 from build_value import CLAIM_MONTHS, FREE_FADE, age_on, band, band_no, check, claims, factors, free_agent, held_rank, months_until, open_top, own_fee, shift
@@ -358,6 +359,14 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             if m:
                 xh[keys[i]] = m.group(1)
 
+    # ---- the players' own pages on HLTV, for the few we've been given (data/accounts.csv)
+    hltv = {}
+    hand = by_hand(root)
+    for i, n in enumerate(nodes):
+        row = hand.get(n["page"] or f"nick:{n['nick']}|{n['cc']}")
+        if row and re.fullmatch(r"\d+/[^/\s]+", row["hltv"]):
+            hltv[keys[i]] = row["hltv"]
+
     vrs = (V or {}).get("regions") or {}
     built = datetime.now(timezone.utc).isoformat(timespec="minutes")
     out = {
@@ -383,6 +392,8 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         "val_check": vcheck,
         # key -> the player's X handle, as listed on his Liquipedia page
         "x": xh,
+        # key -> "<id>/<name>" of the player's own page on HLTV, where we've been given it (data/accounts.csv)
+        "hl": hltv,
         # key -> [% chance of leaving within 6 months, within 12, with the news; kind of news (move / leave /
         # listed), its certainty, said, who, outlet, source]: players with an open rumour (build_fees.news_layer)
         "nw": news,
