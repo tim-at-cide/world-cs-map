@@ -5,7 +5,10 @@
 // terms). What the person has saved themself comes from the database with their own token, so its rules decide.
 const SITE = "https://playerpool.app/";
 const CREDIT = "Playerpool (" + SITE + "). Player and roster data from Liquipedia, CC-BY-SA 3.0; team ranks from Valve's Regional Standings. Values and chances of leaving are Playerpool's rough estimates.";
-const BASE = "https://izgxecebxoflmlitnmgh.supabase.co", SELF = BASE + "/functions/v1/mcp", KEY = "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-";   // public by design, as in index.html
+const BASE = "https://izgxecebxoflmlitnmgh.supabase.co", SELF = BASE + "/functions/v1/mcp";
+// the project's public key, which Supabase gives every function
+const env = k => typeof Deno === "undefined" ? "" : Deno.env.get(k) || "";
+const KEY = (() => { try { const k = JSON.parse(env("SUPABASE_PUBLISHABLE_KEYS")); return k.default || Object.values(k)[0]; } catch (e) { return env("SUPABASE_ANON_KEY"); } })();
 const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", benched: "benched", ending: "contract ending", trial: "on trial or standing in", likely: "likely to move"};
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
 let cache = null, cachedAt = 0;
@@ -223,6 +226,7 @@ async function gate(req) {
   let k = known.get(token);
   if (!k || Date.now() - k[1] > 3e4) {
     let r; try { r = await rest("ai_on", {}, token); } catch (e) { return {no: 503}; }
+    if (r.status === 401 && /api key/i.test(await r.clone().text())) return {no: 503};   // ours, not theirs: signing in again wouldn't help
     if (r.status === 401 || r.status === 403) { known.delete(token); return {no: 401}; } if (!r.ok) return {no: 503};   // the database checks the token
     if (known.size > 500) known.clear(); known.set(token, k = [await r.json() === true, Date.now()]);
   }
@@ -236,6 +240,8 @@ const send = (b, status = 200, more = {}) => new Response(b === null ? null : JS
 export async function handle(req) {
   if (req.method === "OPTIONS") return send(null, 204);
   if (req.method === "GET" && /\/(\.well-known\/)?oauth-protected-resource\/?$/.test(new URL(req.url).pathname)) return send(META);
+  if (req.method === "GET" && /\/health\/?$/.test(new URL(req.url).pathname)) {   // can it ask the database, and is sign-in on
+    const r = await fetch(BASE + "/rest/v1/rpc/leetify_on", {method: "POST", headers: {apikey: KEY, "Content-Type": "application/json"}, body: "{}"}).catch(() => null); return send({database: !!r && r.ok, sign_in: await signInNeeded()}, r && r.ok ? 200 : 503); }
   if (req.method !== "POST") return new Response("Playerpool's MCP server. Add this address as a custom connector in an AI assistant.", {status: 405, headers: {...CORS, Allow: "POST, OPTIONS"}});
   const {me, no} = await gate(req);
   if (no === 401) return send({jsonrpc: "2.0", id: null, error: {code: -32001, message: "Sign in to Playerpool"}}, 401, {"WWW-Authenticate": `Bearer resource_metadata="${SELF}/oauth-protected-resource"`});
