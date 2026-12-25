@@ -96,10 +96,11 @@ const out = {
   //     spells [[team, first match, last match, matches, wins, vs top 30, wins vs top 30,
   //              team rank before (-1 = before Valve's first snapshot), after (or now), best while on the ranked roster
   //              (0 = unranked), still there 1/0]]]
+  // 24 only for an unclear status: the day of the last FACEIT match, when it's recent enough for the Players list
   nodes: g.nodes.map((n, i) => { const [x, y] = pos.get(i); return [
     n.nick, n.cc, n.est, n.tier, n.best, n.bteam, n.bdate, n.status, n.now, n.last, n.m,
     r1(x), r1(y), n.r, n.page, n.name, n.birth, n.roles, n.natsrc, n.cc2, n.earn,
-    n.contract || [], n.faceit || [], n.res || []]; }),
+    n.contract || [], n.faceit || [], n.res || [], ...(n.faceit_last ? [n.faceit_last] : [])]; }),
   edges: g.edges,
   // team builder: [nick, cc, Liquipedia page, name, team now, last team, [[player index, months coached]]]
   coaches: g.coaches || [],
