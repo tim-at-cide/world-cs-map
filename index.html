@@ -4385,7 +4385,7 @@ ACC = (() => {
   let sb = null, libP = null, me = null, name = "", teams = [], notes = new Map(), drafts = {}, mine = null, synced = new Map();
   let queue = Promise.resolve(), pending = 0, loaded = 0, invite = "", inviteTeam = null, note = "", armed = "", links = {}, listErr = "", seq = 0, radarP = false, back = false, welcome = false;
   let lineups = [], cur = null, home = null, homeAll = false, copied = "", mePerson = "", meAcct = false;
-  let ai = null, grants = [], connect = "", conn = null, conWas = false;   // the AI connection: on or off, which apps have it, and one that asks for it
+  let ai = null, grants = [], connect = "", conn = null, conWas = false, connAt = 0, toSettings = false;   // the AI connection: on or off, which apps have it, and one that asks for it
   let feed = [], newsAll = false, needs = [], fitsBy = new Map(), asks = [], logs = new Map(), seenBy = new Map(), tdrafts = {};
   try { cur = JSON.parse(ls.get("pp-lineup") || "null"); } catch (e) {}
 
@@ -4872,19 +4872,25 @@ ACC = (() => {
     setConnect(m[1]); history.replaceState(null, "", location.pathname + location.search); return true;
   }
   const leaveTo = u => { if (/^(?!javascript:|data:|vbscript:|blob:)[a-z][a-z0-9+.-]*:/i.test(u || "")) location.assign(u); else throw new Error("The assistant's address looks wrong. Start again from there."); };
+  // Claude's and ChatGPT's own addresses. With the setting on they connect without a question (Tim, 25 Dec 2026: "dont
+  // need this, just have it in the settings"). Anyone can register an app with any name, so all others still ask:
+  // otherwise a link would be enough to read someone's notes.
+  const knownApp = u => { try { const x = new URL(u); return x.protocol === "https:" && (["claude.ai", "claude.com"].includes(x.host) && x.pathname === "/api/mcp/auth_callback" || x.host === "chatgpt.com" && x.pathname.startsWith("/connector")); } catch (e) { return false; } };
+  const letIn = async id => { const d = await must(sb.auth.oauth.approveAuthorization(id, {skipBrowserRedirect: true})); setConnect(""); leaveTo(d.redirect_url); };
   async function checkConnect() {
-    welcome = false; conWas = true; if (!dlg.open) dlg.showModal();
+    welcome = false; conWas = true; conn = null; connAt = Date.now(); if (!dlg.open) dlg.showModal(); draw();
     try {
-      ai = await must(sb.rpc("ai_on")) === true; const d = await must(sb.auth.oauth.getAuthorizationDetails(connect));
-      if (d.redirect_url && !d.authorization_id && ai) { setConnect(""); leaveTo(d.redirect_url); return; }   // said yes before
-      conn = d;
+      ai = await must(sb.rpc("ai_on")) === true; if (!ai) { conn = {off: true}; return; }
+      const d = await must(sb.auth.oauth.getAuthorizationDetails(connect));
+      if (d.redirect_url && !d.authorization_id) { setConnect(""); leaveTo(d.redirect_url); }   // connected before
+      else if (knownApp(d.redirect_uri)) await letIn(d.authorization_id); else conn = d;
     } catch (e) { const gone = !/No connection/.test(oops(e)); note = gone ? "This request has expired. Start again from your assistant." : oops(e); if (gone) setConnect(""); }
   }
   const hostOf = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.host : x.protocol + "//"; } catch (e) { return ""; } };
-  const connCard = () => { const h = hostOf(conn.redirect_uri || conn.redirect_url), local = /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h);
-    return `<p>It can look up players and teams for you, and read what you've saved here: scouted players, reports, notes and lineups, also in workspaces you share. It can't change anything.</p>
-      <p>${h ? `You'll be sent to <b>${local ? "an app on this computer" : esc(h)}</b>. ` : ""}Only allow this if you just started it yourself.</p>
-      <p class="acts"><button type="button" class="btn pri" data-acc="aiyes">${ai ? "Allow" : "Turn on and allow"}</button><button type="button" class="btn" data-acc="aino">Cancel</button></p><p class="small">You're signed in as ${esc(name)}. You can turn it off on your page, under Settings. <a href="privacy.html#ai">Privacy</a></p>`; };
+  const connCard = () => { if (conn.off) return `<p>Turn on the AI connection under Settings, and it connects.</p><p class="acts"><button type="button" class="btn pri" data-acc="aiset">Go to Settings</button></p>`;
+    const h = hostOf(conn.redirect_uri), local = /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h);
+    return `<p>It could read what you've saved here, but not change anything.</p><p>${h ? `You'll be sent to <b>${local ? "an app on this computer" : esc(h)}</b>. ` : ""}Only allow this if you just started it yourself.</p>
+      <p class="acts"><button type="button" class="btn pri" data-acc="aiyes">Allow</button><button type="button" class="btn" data-acc="aino">Cancel</button></p>`; };
 
   // ---- the window: sign in, welcome, create or join
   const dcBtn = () => `<button type="button" class="btn dcb" data-acc="discord">${DISCORD}Continue with Discord</button>`;
@@ -4892,9 +4898,9 @@ ACC = (() => {
     const b = $("#acct"); b.textContent = me ? name || "Your page" : "Sign in"; b.title = me ? "Your page: your lineups, scout reports and settings" : "Sign in to save your scouting and share it"; b.dataset.acc = me ? "page" : "open";
     if (!dlg.open) return;
     const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`;
-    dlg.innerHTML = !me ? `${x}<h2>${connect ? "Connect your AI assistant" : invite ? "You're invited to a workspace" : "Sign in to Playerpool"}</h2><p>${connect ? "Sign in first. Then you choose whether to allow it." : invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
+    dlg.innerHTML = !me ? `${x}<h2>${connect ? "Connect your AI assistant" : invite ? "You're invited to a workspace" : "Sign in to Playerpool"}</h2><p>${connect ? "Sign in to connect it to your account." : invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
         <p class="small">Playerpool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite || connect ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
-      : connect || (note && !inviteTeam && conWas) ? `${x}<h2>${conn ? `Connect ${esc(((conn.client || {}).name || "an AI assistant").slice(0, 60))}?` : "Connect your AI assistant"}</h2>${warn()}${conn ? connCard() : connect ? `<p class="small">Loading…</p>` : ""}`
+      : connect || (note && !inviteTeam && conWas) ? `${x}<h2>${conn && conn.off ? "The AI connection is off" : conn ? `Connect ${esc(((conn.client || {}).name || "an AI assistant").slice(0, 60))}?` : "Connect your AI assistant"}</h2>${warn()}${conn ? connCard() : note ? "" : `<p class="small">Connecting…</p>`}`
       : `${x}<h2>${inviteTeam ? "You're invited" : welcome ? `Welcome${name ? ", " + esc(name) : ""}` : "Create or join a workspace"}</h2>${warn()}${inviteTeam ? joinCard() : `${welcome ? `<p>Your private workspace is ready. Only you can see the players, notes and lineups you save there.</p><p><button type="button" class="btn pri" data-acc="close">Start looking around</button></p><h3 class="or">Scouting with others?</h3>` : `<p>A shared workspace has one list, notes and lineups for everyone in it. Your private workspace stays private.</p>`}
         <form class="accf" data-f="team"><label>Create a shared workspace <input name="v" maxlength="60" required placeholder="Name, e.g. your team" autocomplete="off"></label><button class="btn">Create</button></form>
         <form class="accf" data-f="join"><label>Join one you're invited to <input name="v" required placeholder="Paste the invite link" autocomplete="off"></label><button class="btn">Continue</button></form>${welcome ? `<p class="small">You can do this any time from your page.</p>` : ""}`}`;
@@ -4943,10 +4949,11 @@ ACC = (() => {
       }
       if (a === "discord") { el.disabled = true; await lib(); await must(sb.auth.signInWithOAuth({provider: "discord", options: {redirectTo: location.origin + location.pathname}})); return; }
       if (a === "out") { await must(sb.auth.signOut({scope: "local"})); return; }
-      if (a === "ai") { if (ai === !!v) return; el.disabled = true; await setAI(!!v); copied = ""; if (ai) toastEl.classList.remove("on"); else toast("<span>The AI connection is off. Assistants can't reach your account any more.</span>"); }
+      if (a === "aiset") { toSettings = true; dlg.close(); mePerson = ""; meAcct = true; setView("me"); loadAI(); return; }
+      if (a === "ai") { if (ai === !!v) return; el.disabled = true; await setAI(!!v); copied = ""; if (ai && connect) { if (Date.now() - connAt < 54e4) await checkConnect(); else setConnect(""); } if (ai) toastEl.classList.remove("on"); else toast("<span>The AI connection is off. Assistants can't reach your account any more.</span>"); }
       if (a === "aicopy") { copied = ""; try { await navigator.clipboard.writeText(AIURL); copied = "ai"; } catch (e) { const i = $("#me .aiu input"); if (i) i.select(); return; } }
       if (a === "aidrop") { el.disabled = true; await must(sb.auth.oauth.revokeGrant({clientId: v})); grants = grants.filter(g => g.client.id !== v); }
-      if (a === "aiyes") { el.disabled = true; if (!ai) await setAI(true); const d = conn.authorization_id ? await must(sb.auth.oauth.approveAuthorization(conn.authorization_id, {skipBrowserRedirect: true})) : conn; setConnect(""); leaveTo(d.redirect_url); return; }
+      if (a === "aiyes") { el.disabled = true; await letIn(conn.authorization_id); return; }
       if (a === "aino") { el.disabled = true; const d = conn && conn.authorization_id ? await must(sb.auth.oauth.denyAuthorization(conn.authorization_id, {skipBrowserRedirect: true})).catch(() => null) : null; setConnect(""); if (d && d.redirect_url) leaveTo(d.redirect_url); else dlg.close(); return; }
       if (a === "nojoin") { setInvite(""); if (dlg.open) { dlg.close(); } }
       if (a === "join") { const id = await must(sb.rpc("join_team", {token: invite})); setInvite(""); await loadTeams(); home = null; loadLineups(); dlg.close(); openList(id); SC.v = "all"; setView("scouting"); return; }
@@ -4976,7 +4983,7 @@ ACC = (() => {
     redraw();
   });
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-view-go2]"); if (b) setView(b.dataset.viewGo2); });
-  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; conWas = false; if (connect) setConnect(""); drawScope(); });
+  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; conWas = false; if (connect && !toSettings) setConnect(""); toSettings = false; drawScope(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
 
   // an invite (#invite=…) is taken out of the address at once and kept in this tab while signing in
