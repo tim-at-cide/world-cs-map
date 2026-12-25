@@ -69,6 +69,14 @@ P = {"ru": 0, "ua": 0, "cn": 2, "br": 1, "lt": 0, "no": 0}
 pros = [(0, "k0gaz", "ru", 0), (1, "Netty", "ru", 0), (2, "Lewis", "ua", 0), (3, "Same", "ua", 0), (4, "w0rld", "ru", 0), (5, "Taken1", "ua", 0), (6, "tw1ns", "ru", 0), (7, "b1gcap", "ru", 0)]
 ok("accounts by nickname", accounts.by_nickname(pros, acc, {"6"}, {}, P), {0: "1", 1: "2", 3: "4"})
 ok("not when two people have the nickname", accounts.by_nickname(pros[:1], acc, set(), {"k0gaz": 2}, P), {})
+# by Steam ID: a = the account on the profile, b = the other one with their Steam ID
+on = {"b1": 3400, "b2": 3300, "a2": 3200, "b3": 1900, "b4": 3100, "b5": 3000, "b6": 3500, "a7": 3000, "c1": 3600, "b8": 2900, "c8": 3000}
+steam = {pid: {"steam": "s" + pid[1]} for pid in on if pid != "c1" and pid[0] != "a"} | {"c1": {"steam": ""}, "a7": {"steam": "s7"}}
+own = {"Unused": "a1", "Both": "a2", "Low": "a3", "Newer": "a4", "ByHand": "a6", "Same": "a7", "Two": "a8"}
+pages = {"s1": "Unused", "s2": "Both", "s3": "Low", "s4": "Newer", "s5": "None_yet", "s6": "ByHand", "s7": "Same", "s8": "Two"}
+played = {"a1": "2026-09-01", "b1": "2026-12-20", "a4": "2026-12-22", "b4": "2026-12-01"}
+ok("accounts by Steam ID", accounts.by_steam(on, steam, pages, own, lambda p: played.get(p, "2026-12-10" if p[0] in "bc" else ""), {"ByHand"}),
+   ({"Unused": "b1", "None_yet": "b5", "Two": "c8"}, 9, 4))
 hand = accounts.by_hand()
 ok("every row by hand has something to say", [k for k, r in hand.items() if not (r["faceit_id"] or r["hltv"]) or not r["source"]], [])
 ok("no FACEIT account twice", len({r["faceit_id"] for r in hand.values() if r["faceit_id"]}), sum(1 for r in hand.values() if r["faceit_id"]))

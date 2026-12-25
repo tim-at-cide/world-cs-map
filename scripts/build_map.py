@@ -1005,6 +1005,33 @@ def main() -> None:
         if page:
             seen_page.add(page)
 
+    # the account someone on Liquipedia plays on, by the Steam ID on their profile (accounts.by_steam)
+    plays_on = {}
+    if F:
+        def last_match(pid):
+            return (F["form"].get(pid) or {}).get("last") or (F["details"].get(pid) or {}).get("last") or ""
+        own = {page: fid for page, p in P.items() if (fid := profile_faceit(p)[0])}
+        for key, lk in F["links"].items():
+            if lk.get("pid") and key in P:
+                own.setdefault(key, lk["pid"])
+        plays_on, by_sid, second = accounts.by_steam({pid: a[2] for pid, a in ranked.items()}, F["players"], page_of_steam, own, last_match, hand)
+        for page, pid in list(plays_on.items()):
+            nick = lambda x: ((F["players"].get(x) or {}).get("nick") or (ranked.get(x) or ("",))[0]).lower()
+            if excluded & ({page.lower(), pid.lower(), nick(pid)} | ({own[page].lower(), nick(own[page])} if own.get(page) else set())):
+                del plays_on[page]      # asked to be left out, under either account
+        moved = 0
+        for page, pid in plays_on.items():
+            i = node_of_page.get(page)
+            if i is not None:
+                fnick, _, elo, lvl = ranked[pid]
+                fp = F["players"][pid]
+                nodes[i]["faceit"] = [pid, fp.get("nick") or fnick, fp["elo"] if fp.get("elo") is not None else elo,
+                                      fp["lvl"] if fp.get("lvl") is not None else lvl, "steam"] + ([1] if old_elo(pid) else [])
+                moved += 1
+        known = sum(bool((F["players"].get(pid) or {}).get("steam")) for pid in ranked)
+        print(f"Steam IDs: known for {known:,} of {len(ranked):,} ranked accounts, {by_sid:,} belong to someone on Liquipedia. "
+              f"{len(plays_on)} get an account they didn't have or play on now ({moved} of them on the map), {second} are a second account and stay out")
+
     # pros without an account whose nickname one of the ranked accounts has
     if F:
         ranked_as = {pid: (a[0], a[1], a[2], a[3], (region_pos.get(pid) or ("",))[0]) for pid, a in ranked.items()}
@@ -1042,9 +1069,9 @@ def main() -> None:
             continue
         st, team = lp_now(page)
         fid = profile_faceit(p)[0]
-        pid = fid or next((k for k, v in page_of_pid.items() if v == page), "")
+        pid = plays_on.get(page) or fid or next((k for k, v in page_of_pid.items() if v == page), "")
         add_row(p.get("id") or page, lp_cc(p) or "xx", age, "lp", -1, page, st, team, lp_roles(page), pid,
-                "liquipedia" if fid else pid_how.get(pid, ""))
+                "steam" if page in plays_on else "liquipedia" if fid else pid_how.get(pid, ""))
     # 3. the top of FACEIT's rankings that isn't in yet
     for pid, (fnick, fcc, elo, lvl) in ranked.items():
         if pid in seen_pid:
