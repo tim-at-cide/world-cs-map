@@ -40,7 +40,7 @@ jobs:
         run: python scripts/test_faceit.py
 
       - name: AI connection
-        run: node supabase/tests/mcp.mjs
+        run: node --experimental-strip-types supabase/tests/mcp.mjs
 
       - name: Leetify stats
         run: node --experimental-strip-types supabase/tests/leetify.mjs

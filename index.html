@@ -1094,7 +1094,7 @@ function idleFree(n) {
 }
 // Who could be had: active free agents, benched players, reported ends within 6 months, trials, LIKELY%+ chance of moving.
 // 65 since 19 Dec 2026: about half of all pros leave within 6 months, so 50% was just average and tagged 4 in 10 of them.
-// The same number is in private.take_data() and supabase/functions/mcp/index.ts (supabase/tests/avail.js checks the first).
+// The same number is in private.take_data() and supabase/functions/mcp/data.ts (supabase/tests/avail.js checks the first).
 const LIKELY = 65, LIKELY12 = 80;
 function avail(n) {
   if (n.status === "free") return idleFree(n) ? null : {k: "free", t: "Free agent"};
