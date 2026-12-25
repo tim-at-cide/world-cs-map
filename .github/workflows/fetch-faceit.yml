@@ -1,11 +1,18 @@
 name: Fetch FACEIT data
-# Trial branch only: counts league matches and pugs for about 110 players, prints totals, saves nothing
+# Trial branch only (25 Dec 2026). Prints totals, saves nothing, never touches the site.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "Which test"
+        type: choice
+        options: [both, faceit, cito]
+        default: both
 permissions:
   contents: read
 jobs:
   split:
+    if: inputs.what != 'cito'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -17,3 +24,15 @@ jobs:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.1"
         run: python scripts/test_split.py
+  cito:
+    if: inputs.what != 'faceit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - env:
+          CITO_API_KEY: ${{ secrets.CITO_API_KEY }}
+        run: python scripts/test_cito.py
