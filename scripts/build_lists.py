@@ -2,9 +2,9 @@
 
 Tim: one database, three ways to look at it. A player can be in more than one.
   Pros       on a team in Valve's top 150, or 5+ ranked matches for one in the last 6 months, or 20+ ranked matches for any team
-  Tier 3     has a team career, and the team (or the last one) is outside the top 100, or isn't a pro by the rule above
+  Low tier   has a team career, and the team (or the last one) is outside the top 100, or isn't a pro by the rule above
   Prospects  only known from FACEIT
-Someone we know from Liquipedia but not from the pro pool is in Tier 3.
+Someone we know from Liquipedia but not from the pro pool is in Low tier.
 
 Reads what the build has already written (map/data.json, extra.json, careers.json, radar.json) and data/valve/vrs.json.gz, and
 writes map/lists.json. No FACEIT figures go in, so it can be run by itself and committed: python scripts/build_lists.py
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PRO_RANK = 150       # Pros: the team is at least this high
 PRO_MIN = 5          # ... or this many ranked matches in MONTHS for such a team
 PRO_ANY = 20         # ... or this many for any team
-T3_RANK = 100        # Tier 3: the team is below this
+LOW_RANK = 100        # Low tier: the team is below this
 MONTHS = 6
 OVERLAP = 21         # days on two teams at once before one of them is someone else's
 MIXED = ["ru ua by kz uz kg md am az ge", "rs ba hr mk me si al xk bg", "dk se no fi", "us ca"]      # countries that often share teams
@@ -133,11 +133,11 @@ def build_lists(root: Path = ROOT) -> dict:
         last = now(ms[-1][1]) if ms and not rank else None
         pro = bool(rank and rank <= PRO_RANK) or top >= PRO_MIN or len(six) >= PRO_ANY
         level = rank or last
-        t3 = not pro or not (level and level <= T3_RANK)
+        low = not pro or not (level and level <= LOW_RANK)
         best = min((m for m in ms if m[0] >= year and m[3] and m[4] > 0), key=lambda m: (m[4], [-int(x) for x in m[0].split("-")]), default=None)
-        p[key] = [pro + 2 * t3, len(six), top, last or 0] + ([best[2], best[4], best[0]] if best else [])
+        p[key] = [pro + 2 * low, len(six), top, last or 0] + ([best[2], best[4], best[0]] if best else [])
         if status not in ("staff", "retired"):
-            count["pros"] += pro; count["tier 3"] += t3; count["both"] += pro and t3
+            count["pros"] += pro; count["low tier"] += low; count["both"] += pro and low
 
     # Prospects whose nickname has played ranked matches that aren't anyone's we know: probably the same person, but a
     # nickname is no proof, so they're only listed for someone to look at, never joined
@@ -163,11 +163,11 @@ def build_lists(root: Path = ROOT) -> dict:
     old = root / "map" / "lists.json"
     if not any(r[3] == "none" for r in rows) and old.exists():      # a build without FACEIT, on someone's own computer: keep what we had
         maybe = json.loads(old.read_text(encoding="utf-8")).get("maybe", {})
-    count["tier 3"] += sum(r[3] == "lp" for r in rows)
+    count["low tier"] += sum(r[3] == "lp" for r in rows)
     count["prospects"] = sum(r[3] == "none" for r in rows)
-    out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, T3_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe}
+    out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Player lists: {count['pros']:,} pros, {count['tier 3']:,} tier 3 ({count['both']:,} in both), {count['prospects']:,} prospects, "
+    print(f"Player lists: {count['pros']:,} pros, {count['low tier']:,} low tier ({count['both']:,} in both), {count['prospects']:,} prospects, "
           f"{count['maybe']} of them with a nickname from ranked matches. {len(fix)} players had a namesake's matches")
     return out
 

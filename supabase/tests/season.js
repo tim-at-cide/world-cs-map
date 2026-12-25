@@ -21,9 +21,9 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await p.click('#phr [data-sort="elo"]'); ok("nor the lowest", !/last season/.test((await elo())[0])); await p.click('#phr [data-sort="elo"]');
   await p.fill("#pq", tal[0]); await p.waitForTimeout(400); ok("marked, with no place yet", (await elo()).some(t => /9,876 ?last season/.test(t) && /not ranked yet/.test(t)), await elo()); await p.screenshot({path: "/tmp/season-talents.png"});
   await p.selectOption("#rlvl", "4000"); await p.waitForTimeout(300); ok("doesn't pass the Elo filter", !(await elo()).some(t => /9,876/.test(t)), await elo());
-  await p.selectOption("#rlvl", ""); await p.fill("#pq", ""); await p.click('[data-find="tier3"]'); await p.waitForTimeout(400); await p.click('#phr [data-sort="elo"]'); ok("Tier 3: the same", !/last season/.test((await elo())[0]));
-  for (const g of ["tier3", "pro", "upcoming"]) {   // sorting by a number column broke the list on 22 Dec 2026
-    await p.click(`[data-find="${g}"]`); await p.waitForTimeout(400); if (g === "pro") await p.click("#sbtn"); if (g === "tier3") await p.click("#sbtn"); await p.waitForTimeout(400); const ks = await p.locator("#phr [data-sort]").evaluateAll(b => b.map(x => x.dataset.sort)), bad = [];
+  await p.selectOption("#rlvl", ""); await p.fill("#pq", ""); await p.click('[data-find="low"]'); await p.waitForTimeout(400); await p.click('#phr [data-sort="elo"]'); ok("Low tier: the same", !/last season/.test((await elo())[0]));
+  for (const g of ["low", "pro", "upcoming"]) {   // sorting by a number column broke the list on 22 Dec 2026
+    await p.click(`[data-find="${g}"]`); await p.waitForTimeout(400); if (g === "pro") await p.click("#sbtn"); if (g === "low") await p.click("#sbtn"); await p.waitForTimeout(400); const ks = await p.locator("#phr [data-sort]").evaluateAll(b => b.map(x => x.dataset.sort)), bad = [];
     for (const k of ks) { const e0 = errs.length; await p.click(`#phr [data-sort="${k}"]`); if (errs.length > e0 || !(await p.locator(`#phr th[aria-sort] [data-sort="${k}"]`).count()) || (await p.locator("#pbody tr").count()) < 50) bad.push(k); }
     ok(`${g} sorts by all ${ks.length} columns`, ks.length > 20 && !bad.length, bad); }
   await go(p, "#player=fc:" + tal[9], "#profile .facts"); await p.waitForFunction(() => /Elo, last season/.test(document.querySelector("#profile").innerText)); ok("profile says so", /not ranked in Season 10 yet/.test(await p.locator("#profile").innerText())); await p.screenshot({path: "/tmp/season-profile.png"});

@@ -1,7 +1,7 @@
 """Checks of the three player lists: python3 scripts/test_lists.py (part of it reads the real files in map/)"""
 import json
 
-from build_lists import PRO_ANY, PRO_MIN, PRO_RANK, ROOT, T3_RANK, kin, matches_of, namesakes, same_team
+from build_lists import PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, kin, matches_of, namesakes, same_team
 
 ran = 0
 
@@ -31,7 +31,7 @@ check("found under the name in Valve's lineups", (len(ms), used), (2, {("ateam",
 d = json.loads((ROOT / "map" / "lists.json").read_text(encoding="utf-8"))
 nodes = {n[14] or f"{n[0]}|{n[1]}": n for n in json.loads((ROOT / "map" / "data.json").read_text(encoding="utf-8"))["nodes"]}
 rank = {k: v[0] for k, v in json.loads((ROOT / "map" / "extra.json").read_text(encoding="utf-8"))["p"].items()}
-check("the rules the page describes", d["rules"][:4], [PRO_RANK, PRO_MIN, PRO_ANY, T3_RANK])
+check("the rules the page describes", d["rules"][:4], [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK])
 known = {k: v for k, v in d["p"].items() if k in nodes}
 check("everyone is in a list", all(v[0] in (1, 2, 3) for v in known.values()))
 check("nearly everyone on the map is here", len(known) > 0.95 * len(nodes))
