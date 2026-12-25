@@ -2969,10 +2969,10 @@ const SEAS = () => R && R.season && R.season[1] ? `Season ${R.season[1]}` : "thi
 const OLDTIP = () => `From before FACEIT's latest Elo reset. The player isn't ranked in ${SEAS()} yet, so it can't be compared with the others.`;
 const eloCell = (elo, lvl, old) => elo == null ? "" : old ? `<span class="elo-old" title="${esc(OLDTIP())}">${fmtN(elo)}<small>last season</small></span>` : `${fmtN(elo)} <span class="lvl">${lvl || ""}</span>`;
 const eloTxt = it => it.elo == null ? "" : `${fmtN(it.elo)} Elo${it.old ? " last season" : ""}`;
-// FACEIT: level and Elo from the map; more from the talent radar once it has loaded
+// FACEIT: level and Elo from the map (the link is under the player's name, only there); more from the talent radar once it has loaded
 function faceitCard(fc, r) {
   if (!fc && !r) return `<p class="meta">No FACEIT account linked.</p>`;
-  const nick = (r && r.fnick) || (fc && fc[1]) || "", lvl = (r && r.lvl) ?? (fc && fc[3]), elo = (r && r.elo) ?? (fc && fc[2]);
+  const lvl = (r && r.lvl) ?? (fc && fc[3]), elo = (r && r.elo) ?? (fc && fc[2]);
   const how = (r && r.how) || (fc && fc[4]);
   const old = r ? r.old : fc[5] === 1;
   const cells = [[elo != null ? fmtN(elo) : "–", old ? "Elo, last season" : `Elo${lvl ? `, level ${lvl}` : ""}`]];
@@ -2986,7 +2986,7 @@ function faceitCard(fc, r) {
     if (r.last) cells.push([esc(day(r.last)), "last match"]);
   }
   return `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-    <p class="small" style="margin-top:12px">${nick ? `<a href="${fcUrl(nick)}" target="_blank" rel="noopener">${esc(nick)} on FACEIT ↗</a> · ` : ""}${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
+    <p class="small" style="margin-top:12px">${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
 }
 // Leetify: asked for live when a profile opens, kept only in this tab (their rules: at most 8 hours, no copies, numbers and
 // names as they have them, their logo and a link). The card is there from the start and says whether the player has stats.
@@ -3121,9 +3121,9 @@ function radarProfile(k, sn, r, backB) {
   const line = st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "No team listed.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
-      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${r && (r.hltv || r.fnick) ? `
-      <p class="pflk">${r.hltv ? `<a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>` : ""}${fcLink(r.fnick, sn.nick, r.how)}</p>` : ""}</div>
-    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${sn.fnick ? `<a class="btn" href="${fcUrl(sn.fnick)}" target="_blank" rel="noopener">FACEIT ↗</a>` : ""}</div></div>
+      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${(r && r.hltv) || sn.fnick ? `
+      <p class="pflk">${r && r.hltv ? `<a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>` : ""}${fcLink(sn.fnick, sn.nick, sn.how)}</p>` : ""}</div>
+    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here.</p></section>
