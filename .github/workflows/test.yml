@@ -36,6 +36,9 @@ jobs:
       - name: Who joins the pro pool, and whose FACEIT account is whose
         run: python scripts/test_pool.py
 
+      - name: Who is in which list, and whose ranked matches are whose
+        run: python scripts/test_lists.py
+
       - name: FACEIT fetch
         run: python scripts/test_faceit.py
 

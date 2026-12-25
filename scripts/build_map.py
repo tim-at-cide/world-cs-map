@@ -52,6 +52,7 @@ import accounts
 import valve_pool
 from faceit_season import elo_is_old, listed, season_no, season_start
 from build_fees import contract_rumours
+from build_lists import build_lists
 from build_profiles import build_profiles
 from build_results import load_vrs, team_results
 
@@ -1215,6 +1216,7 @@ def main() -> None:
     print(f"Review: {len(review)} rows in data/build/match_review.csv")
 
     subprocess.run(["node", str(ROOT / "scripts" / "layout" / "layout.mjs"), str(BUILD_DIR / "graph.json"), str(OUT)], check=True)
+    build_lists(ROOT)      # which list each player is in; reads the finished files
 
 
 if __name__ == "__main__":

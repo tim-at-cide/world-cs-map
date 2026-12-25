@@ -16,9 +16,10 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const hl = () => p.locator('#profile a[href*="hltv.org"]').evaluateAll(a => a.map(x => x.href));
   await go("#player=fc:" + yes[9], "#profile .facts"); ok("profile on HLTV: link", (await hl()).join() === "https://www.hltv.org/search?query=Some%20Nick", await hl()); await none("profile"); await p.screenshot({path: "/tmp/hltv-yes.png"});
   await go("#player=fc:" + no[9], "#profile .facts"); ok("no profile on HLTV: no link", !(await hl()).length, await hl()); await none("profile without"); await p.screenshot({path: "/tmp/hltv-no.png"});
-  const cols = () => p.locator("#rhr th").count(), cells = () => p.locator("#rbody tr").first().locator("td").count();
-  await go("#view=upcoming", "#rbody tr"); ok("Talents: as many cells as columns", await cols() === await cells(), [await cols(), await cells()]); await none("Talents"); await p.screenshot({path: "/tmp/hltv-list.png"});
-  await p.selectOption("#rwhere", "all"); await p.waitForTimeout(400); ok("Everyone: as many cells as columns", await cols() === await cells(), [await cols(), await cells()]); ok("and says who's a pro", await p.locator("#rbody .where.pool").count() > 0);
-  await go("#view=upcoming&where=none", "#rbody tr"); ok("an old link with that filter shows the talents", await p.inputValue("#rwhere") === "out");
+  const cols = () => p.locator("#phr th").count(), cells = () => p.locator("#pbody tr").first().locator("td").count();
+  await go("#view=upcoming", "#pbody tr"); ok("Talents: as many cells as columns", await cols() === await cells(), [await cols(), await cells()]); await none("Talents"); await p.screenshot({path: "/tmp/hltv-list.png"});
+  for (const v of ["pro", "tier3", "upcoming"]) for (const more of [1, 2]) { await p.click(`[data-find="${v}"]`); await p.click("#sbtn"); await p.waitForTimeout(500); ok(v + (more === 1 ? " with More stats" : " without") + ": as many cells as columns", await cols() === await cells(), [await cols(), await cells()]); }
+  await go("#view=upcoming&where=none", "#pbody tr"); ok("an old link with that filter shows the prospects", await p.locator('[data-find="upcoming"][aria-pressed="true"]').count() === 1);
+  await go("#view=upcoming&where=pool", "#pbody td.pn"); ok("and one to the pros shows the pros", await p.locator('[data-find="pro"][aria-pressed="true"]').count() === 1);
   ok("no script errors", !errs.length, errs); await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
 })();

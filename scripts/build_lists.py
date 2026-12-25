@@ -1,0 +1,176 @@
+"""Which list each player is in on the Players page, and what the lists need from Valve's ranked matches (25 Dec 2026).
+
+Tim: one database, three ways to look at it. A player can be in more than one.
+  Pros       on a team in Valve's top 150, or 5+ ranked matches for one in the last 6 months, or 20+ ranked matches for any team
+  Tier 3     has a team career, and the team (or the last one) is outside the top 100, or isn't a pro by the rule above
+  Prospects  only known from FACEIT
+Someone we know from Liquipedia but not from the pro pool is in Tier 3.
+
+Reads what the build has already written (map/data.json, extra.json, careers.json, radar.json) and data/valve/vrs.json.gz, and
+writes map/lists.json. No FACEIT figures go in, so it can be run by itself and committed: python scripts/build_lists.py
+
+It also takes out a namesake's matches. Valve's lineups only have nicknames: the French "rain" on aAa played while the Norwegian
+rain was on 100 Thieves, and the results of both ended up on one profile.
+"""
+from __future__ import annotations
+
+import bisect
+import json
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from accounts import own_word
+from build_results import load_vrs, team_key
+
+ROOT = Path(__file__).resolve().parent.parent
+PRO_RANK = 150       # Pros: the team is at least this high
+PRO_MIN = 5          # ... or this many ranked matches in MONTHS for such a team
+PRO_ANY = 20         # ... or this many for any team
+T3_RANK = 100        # Tier 3: the team is below this
+MONTHS = 6
+OVERLAP = 21         # days on two teams at once before one of them is someone else's
+MIXED = ["ru ua by kz uz kg md am az ge", "rs ba hr mk me si al xk bg", "dk se no fi", "us ca"]      # countries that often share teams
+MAYBE = 5            # ranked matches under a prospect's nickname before we ask whether it's them
+
+
+def ranks(vrs):
+    """(snapshot dates, for each: team key -> best rank)"""
+    out = []
+    for d in vrs["snapshots"]:
+        r = {}
+        for rank, _, team, _ in vrs["standings"][d]:
+            k = team_key(team)
+            r[k] = min(rank, r.get(k, 9999))
+        out.append(r)
+    return vrs["snapshots"], out
+
+
+def kin(cc):
+    return next((m for m in MIXED if cc and cc in m.split()), cc)
+
+
+def same_team(a: str, b: str) -> bool:
+    a, b = team_key(a), team_key(b)
+    return a == b or min(len(a), len(b)) >= 4 and (a in b or b in a)
+
+
+def namesakes(spells, career, own=lambda i: False) -> set[int]:
+    """Indexes of the spells that are someone else's: on another team for weeks while playing for one Liquipedia has him on.
+    own(index) = he does belong there: a national team, a mix with teammates."""
+    on = [any(same_team(s[0], c[0]) for c in career) for s in spells]
+    out = set()
+    for i, s in enumerate(spells):
+        if on[i] or own(i):
+            continue
+        for j, t in enumerate(spells):
+            if j == i or not on[j] or t[3] <= s[3]:
+                continue
+            lo, hi = max(s[1], t[1]), min(s[2], t[2])
+            if lo < hi and (date.fromisoformat(hi) - date.fromisoformat(lo)).days >= OVERLAP:
+                out.add(i)
+    return out
+
+
+def matches_of(spells, by_team, nicks):
+    """[(day, team, opponent, won, opponent's rank)] of these spells, and the names used in the lineups."""
+    out, used = [], set()
+    for team, a, b, n, *_ in spells:
+        ms = [m for m in by_team.get(team_key(team), []) if a <= m[0] <= b]
+        # the name with exactly as many matches there as the spell: the player's own first, he may have changed it since
+        c = Counter(x for m in ms for x in m[4])
+        mine = next((x for x in nicks if c.get(x) == n), None) or next((x for x in nicks if c.get(x)), None)
+        if not mine:
+            # (dev1ce plays as device: the most alike of those with as many matches)
+            like = max(((SequenceMatcher(None, x, nicks[0]).ratio(), x) for x, k in c.items() if k == n), default=(0, ""))
+            mine = like[1] if like[0] >= 0.6 else None
+        if mine:
+            used.add((team_key(team), mine))
+            out += [(m[0], team, m[1], m[2], m[3]) for m in ms if mine in m[4]]
+    return sorted(out), used
+
+
+def build_lists(root: Path = ROOT) -> dict:
+    read = lambda f: json.loads((root / "map" / f).read_text(encoding="utf-8"))
+    nodes, extra, careers, rows = read("data.json")["nodes"], read("extra.json"), read("careers.json")["p"], read("radar.json")["rows"]
+    vrs = load_vrs(root)
+    snaps, rk = ranks(vrs)
+    at = lambda team, day: rk[max(bisect.bisect_right(snaps, day) - 1, 0)].get(team_key(team), 9999)
+    now = lambda team: rk[-1].get(team_key(team))
+    by_team = defaultdict(list)
+    for day, team, opp, won, lineup, opp_rank in vrs["matches"]:
+        by_team[team_key(team)].append((day, opp, won, opp_rank, {x.lower() for x in lineup}))
+    newest = date.fromisoformat(max(m[0] for m in vrs["matches"]))
+    half, year = (newest - timedelta(days=183)).isoformat(), (newest - timedelta(days=365)).isoformat()
+
+    nick_n = Counter(n[0].lower() for n in nodes)
+    land = {n[0].lower(): n[1] for n in nodes if nick_n[n[0].lower()] == 1 and n[1] != "xx"}      # nickname -> country
+
+    p, fix, taken, mates, count = {}, {}, set(), defaultdict(Counter), Counter()
+    for n in nodes:
+        key = n[14] or f"{n[0]}|{n[1]}"
+        res, status, rank = n[23] or [], n[7], (extra["p"].get(key) or [None])[0]
+        spells = res[8] if len(res) > 8 else []
+        nicks = [n[0].lower(), key.replace("_", " ").lower()]
+        crew = [{x for m in by_team.get(team_key(t[0]), []) if t[1] <= m[0] <= t[2] for x in m[4]} - set(nicks) for t in spells]
+        stints = (careers.get(key) or {}).get("s") or []
+        sure = [any(same_team(t[0], c[0]) for c in stints) for t in spells]
+        # someone from a team we know he was on is there too, or someone who plays with his countrymen
+        own = lambda i: any(crew[i] & crew[j] for j in range(len(spells)) if j != i and sure[j]) or any(kin(land.get(x)) == kin(n[1]) for x in crew[i])
+        drop = namesakes(spells, stints, own)
+        ms, used = matches_of([s for i, s in enumerate(spells) if i not in drop], by_team, nicks)
+        taken |= used
+        for team, _ in used:
+            mates[team][n[1]] += 1
+        if drop:                             # the profile's totals without them: [the first eight numbers, which spells to leave out]
+            gone = matches_of([spells[i] for i in drop], by_team, nicks)[0]
+            rec = lambda L: [len(L), sum(m[3] for m in L), sum(0 < m[4] <= 30 for m in L), sum(m[3] for m in L if 0 < m[4] <= 30)]
+            fix[key] = [[a - b for a, b in zip(res[:8], rec(gone) + rec([m for m in gone if m[0] >= year]))], sorted(drop)]
+        six = [m for m in ms if m[0] >= half]
+        # a team that changed its name (ENCE, ex-ENCE) counts with its rank now when that's better
+        top = sum(min(at(m[1], m[0]), now(m[1]) or 9999) <= PRO_RANK for m in six)
+        last = now(ms[-1][1]) if ms and not rank else None
+        pro = bool(rank and rank <= PRO_RANK) or top >= PRO_MIN or len(six) >= PRO_ANY
+        level = rank or last
+        t3 = not pro or not (level and level <= T3_RANK)
+        best = min((m for m in ms if m[0] >= year and m[3] and m[4] > 0), key=lambda m: (m[4], [-int(x) for x in m[0].split("-")]), default=None)
+        p[key] = [pro + 2 * t3, len(six), top, last or 0] + ([best[2], best[4], best[0]] if best else [])
+        if status not in ("staff", "retired"):
+            count["pros"] += pro; count["tier 3"] += t3; count["both"] += pro and t3
+
+    # Prospects whose nickname has played ranked matches that aren't anyone's we know: probably the same person, but a
+    # nickname is no proof, so they're only listed for someone to look at, never joined
+    known = Counter(n[0].lower() for n in nodes) + Counter(r[0].lower() for r in rows if r[3] == "lp")
+    names = Counter((r[10] or r[0]).lower() for r in rows if r[3] == "none")
+    seen = defaultdict(list)
+    for day, team, opp, won, lineup, _ in vrs["matches"]:
+        if day >= year:
+            for x in lineup:
+                if (team_key(team), x.lower()) not in taken:
+                    seen[x.lower()].append((day, team, x))
+    maybe = {}
+    for r in rows:
+        nick = (r[10] or r[0]) if r[3] == "none" else ""
+        ms = seen.get(nick.lower(), [])
+        if len(ms) < MAYBE or known[nick.lower()] or names[nick.lower()] > 1:
+            continue
+        team, times = Counter(m[1] for m in ms).most_common(1)[0]
+        home = mates[team_key(team)][r[1]] >= 2
+        if times >= MAYBE and (home or own_word(nick) and any(m[2] == nick for m in ms)):
+            maybe[r[9]] = [team, times, max(m[0] for m in ms if m[1] == team), 1 if home else 0]
+            count["maybe"] += 1
+    old = root / "map" / "lists.json"
+    if not any(r[3] == "none" for r in rows) and old.exists():      # a build without FACEIT, on someone's own computer: keep what we had
+        maybe = json.loads(old.read_text(encoding="utf-8")).get("maybe", {})
+    count["tier 3"] += sum(r[3] == "lp" for r in rows)
+    count["prospects"] = sum(r[3] == "none" for r in rows)
+    out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, T3_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe}
+    (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Player lists: {count['pros']:,} pros, {count['tier 3']:,} tier 3 ({count['both']:,} in both), {count['prospects']:,} prospects, "
+          f"{count['maybe']} of them with a nickname from ranked matches. {len(fix)} players had a namesake's matches")
+    return out
+
+
+if __name__ == "__main__":
+    build_lists()
