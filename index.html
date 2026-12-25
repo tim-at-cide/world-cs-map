@@ -568,7 +568,7 @@ details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{
 .fld select,.pplr select,.ccsel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}.fld select,.setg .pplr select{padding-right:36px}
 @media(min-width:1000px){.sfr{position:sticky;top:18px;align-self:start;max-height:calc(100dvh - 36px);overflow:auto}}.sfr h3{margin:0 0 10px;font:800 20px "Archivo",sans-serif;font-stretch:108%}.ease{background:light-dark(#faf9f6,#15181c);border-radius:12px;padding:12px 14px;margin:0 0 10px}.ease p{margin:0 0 8px;font-size:14px;color:var(--mut)}.ease .chp{min-height:38px;padding:6px 13px;font-size:14px}
 .sfr li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.4fr) 2em minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.sfr li small{display:block;color:var(--mut);font-size:13px}.sfr li>span:last-child{color:var(--mut)}.sfr .small{margin:12px 0 0}
-.mepage{max-width:900px;margin:0 auto}.meh{display:flex;align-items:center;gap:16px;margin:4px 0 18px}.meh h2{margin:0;font:800 28px/1.15 "Archivo",sans-serif;font-stretch:112%;overflow-wrap:anywhere}.meh p{margin:2px 0 0}.mepage .metabs{justify-content:flex-start;gap:26px;margin-bottom:22px}.mehint{margin:10px 0 4px}
+.mepage{max-width:900px;margin:0 auto}.meh{display:flex;align-items:center;gap:16px;margin:4px 0 18px}.meh h2{margin:0;font:800 28px/1.15 "Archivo",sans-serif;font-stretch:112%;overflow-wrap:anywhere}.meh p{margin:2px 0 0}.mepage .metabs{justify-content:flex-start;gap:26px;margin-bottom:22px}.mehint{margin:10px 0 4px}.aiu{display:block;margin:16px 0 0;font-weight:600}.acset .aiu+.acts{margin:10px 0 12px}@media (min-width:701px){.views svg{display:none}}.aig{list-style:none;margin:0 0 14px;padding:0}.aig small{display:block;color:var(--mut);font-size:13.5px}.aig li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-bottom:1px solid var(--line);padding:7px 0}
 .wpick li{border-bottom:1px solid var(--line)}.wpick li>button:first-child{border-bottom:0;justify-content:flex-start;gap:13px;min-height:60px;font-weight:400}.wpick i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--off)}.wpick .on i{border:6px solid var(--acc)}.wpick li>button>span:nth-of-type(1){flex:1}.wpick em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--mut)}
 .ovg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}.mepage .ovg .grp>h3{align-items:center;border:0;padding:0 0 4px}.ovn{margin-left:auto;font-size:14.5px;color:var(--acct);padding:8px 0}.ovg ul{display:grid;gap:10px}
 .ovc{display:grid;gap:3px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;cursor:pointer}.ovc:hover{border-color:var(--ink)}.ovc>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ovc b{font-size:16.5px;overflow-wrap:anywhere}.ovc em{flex:none;font-style:normal;font-size:14px;color:var(--mut)}.ovc>span+span{font-size:14.5px;overflow-wrap:anywhere}.ovc small{font-size:13px;color:var(--mut)}
@@ -4385,6 +4385,7 @@ ACC = (() => {
   let sb = null, libP = null, me = null, name = "", teams = [], notes = new Map(), drafts = {}, mine = null, synced = new Map();
   let queue = Promise.resolve(), pending = 0, loaded = 0, invite = "", inviteTeam = null, note = "", armed = "", links = {}, listErr = "", seq = 0, radarP = false, back = false, welcome = false;
   let lineups = [], cur = null, home = null, homeAll = false, copied = "", mePerson = "", meAcct = false;
+  let ai = null, grants = [], connect = "", conn = null, conWas = false;   // the AI connection: on or off, which apps have it, and one that asks for it
   let feed = [], newsAll = false, needs = [], fitsBy = new Map(), asks = [], logs = new Map(), seenBy = new Map(), tdrafts = {};
   try { cur = JSON.parse(ls.get("pp-lineup") || "null"); } catch (e) {}
 
@@ -4409,14 +4410,15 @@ ACC = (() => {
 
   async function onUser(u) {
     if ((u && u.id) === me || (!u && !me)) return;
-    me = u ? u.id : null; home = null; lineups = []; feed = []; needs = []; fitsBy = new Map(); asks = []; logs = new Map(); seenBy = new Map(); mePerson = ""; meAcct = false;
+    me = u ? u.id : null; home = null; lineups = []; feed = []; needs = []; fitsBy = new Map(); asks = []; logs = new Map(); seenBy = new Map(); mePerson = ""; meAcct = false; ai = null; grants = []; conn = null;
     if (!me) { openList(null); teams = []; name = ""; links = {}; setCur(null); draw(); rerender(); return; }
     try {
       await loadTeams(); const last = ls.get("pp-team"), pw = teams.find(t => t.personal);
       openList(teams.some(t => t.id === last) ? last : pw ? pw.id : teams.length ? teams[0].id : null);
       loadLineups(); loadFeed();
     } catch (e) { note = oops(e); }
-    if (invite) await checkInvite();
+    if (connect) await checkConnect();
+    else if (invite) await checkInvite();
     else if (back && !ls.get("pp-welcomed") && !teams.some(t => !t.personal)) { welcome = true; if (!dlg.open) dlg.showModal(); }
     if (back) ls.set("pp-welcomed", "1");
     back = false; draw(); rerender();
@@ -4824,6 +4826,7 @@ ACC = (() => {
     if (mine_ && meAcct) {   // Settings: which workspace you're in, everything about it, your account (Tim, 22 Dec 2026: "have all of these under the profile instead")
       main = `<section class="grp"><h3>Workspace</h3><p class="small mehint">Choose where you work. Players, reports and lineups you save go there.</p><ul class="wsl wpick">${teams.map(t => `<li${t.id === tw.id ? ' class="on"' : ""}><button type="button" data-acc="show" data-v="${esc(t.id)}" data-fk="w${esc(t.id)}" aria-current="${t.id === tw.id}"><i aria-hidden="true"></i><span><b>${t.personal ? LOCK : ""}${esc(wsName(t))}</b><small>${t.personal ? "Only you" : esc(t.people.length > 4 ? num(t.people.length, "person", "people") : t.people.map(p => p.id === me ? "You" : p.name).join(", "))}${H ? `, ${num(H.pl.filter(x => x.team_id === t.id && x.stage !== "passed").length, "player")}` : ""}</small></span>${t.id === tw.id ? `<em>You're here</em>` : unread(t.id) ? `<span class="red">${unread(t.id)} new</span>` : ""}</button></li>`).join("")}</ul><p><button type="button" class="btn sm" data-acc="new">Create or join one</button></p></section>
         ${tw.id && !tw.personal ? `<section class="grp"><h3>${esc(tw.name)}</h3>${peopleHTML()}</section>` : ""}
+        ${aiHTML()}
         ${lookHTML()}
         <section class="grp"><h3>Account</h3><div class="acset"><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>
         <p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button></p><p class="small">What's stored and who can see it: <a href="privacy.html#accounts">Privacy</a></p>
@@ -4845,14 +4848,53 @@ ACC = (() => {
     keepFocus(el, () => { el.innerHTML = `${warn()}${mine_ ? joinCard() : `<button type="button" class="back" data-acc="wsset">← Your page</button>`}<div class="meh">${ava(pn, "big" + (mine_ ? " nw" : ""))}<div><h2>${esc(pn)}</h2><p class="small">${mine_ && A.team ? `Working in ${A.team.personal ? "your private workspace" : esc(A.team.name)}` : esc([job, tw.name].filter(Boolean).join(", "))}</p></div></div>${mine_ ? `<div class="mtabs metabs" role="group" aria-label="Your page">${tab("over", "Overview")}${tab("set", "Settings")}</div>` : ""}<div class="mem">${main}</div>`; });
   }
 
+  // ---- the AI connection (MCP), off until someone turns it on (25 Dec 2026, Tim). What it can reach: supabase/migrations/*_ai_sign_in.sql
+  const AIURL = URL_ + "/functions/v1/mcp";
+  async function loadAI() {
+    const u = me; if (!u) return;
+    try { const x = await must(sb.rpc("ai_on")) === true; if (u !== me) return; ai = x; grants = x ? await must(sb.auth.oauth.listGrants()).catch(() => []) || [] : []; } catch (e) { return; }
+    if (u === me && document.body.dataset.view === "me" && meAcct && !typing()) renderMe();
+  }
+  const aiHTML = () => `<section class="grp"><h3>AI connection</h3><div class="acset"><p class="small">Ask Claude, or another AI assistant, about players and teams, and about what you've saved here.</p>
+        <div class="seg" role="group" aria-label="AI connection"><button type="button" data-acc="ai" data-v="" data-fk="ai0" aria-pressed="${ai === false}"${ai == null ? " disabled" : ""}>Off</button><button type="button" data-acc="ai" data-v="1" data-fk="ai1" aria-pressed="${ai === true}"${ai == null ? " disabled" : ""}>On</button></div>
+        ${ai ? `<label class="aiu">Address to paste in your assistant <input readonly value="${AIURL}"></label><p class="acts"><button type="button" class="btn" data-acc="aicopy">${copied === "ai" ? "Copied" : "Copy the address"}</button></p>
+        <p class="small">In Claude: Settings, Connectors, Add custom connector. Then sign in with this account.</p>
+        ${grants.length ? `<h4>Connected</h4><ul class="aig">${grants.map(g => `<li><span>${esc((g.client || {}).name || "An app")}<small>Since ${esc(when(g.granted_at || ""))}</small></span><button type="button" class="lnk" data-acc="aidrop" data-v="${esc((g.client || {}).id)}">Disconnect</button></li>`).join("")}</ul>` : ""}
+        <p class="small">It can read your scouted players, reports, notes and lineups, also in workspaces you share. It can't change anything. <a href="privacy.html#ai">Privacy</a></p>` : ""}</div></section>`;
+  async function setAI(on) {
+    if (!on) for (const g of grants) await must(sb.auth.oauth.revokeGrant({clientId: g.client.id})).catch(() => {});   // off is off for them all, also if it's turned on again
+    ai = await must(sb.rpc("set_ai", {turn_on: on})) === true; if (!ai) grants = [];
+  }
+  // an assistant that wants in (#connect=…, from connect.html): kept in this tab while signing in, like an invite
+  function setConnect(v) { connect = v; ss.set("pp-connect", v || null); if (!v) conn = null; }
+  function takeConnect() {
+    const m = /[#&]connect=([\w-]{8,200})$/.exec(location.hash); if (!m) return false;
+    setConnect(m[1]); history.replaceState(null, "", location.pathname + location.search); return true;
+  }
+  const leaveTo = u => { if (/^(?!javascript:|data:|vbscript:|blob:)[a-z][a-z0-9+.-]*:/i.test(u || "")) location.assign(u); else throw new Error("The assistant's address looks wrong. Start again from there."); };
+  async function checkConnect() {
+    welcome = false; conWas = true; if (!dlg.open) dlg.showModal();
+    try {
+      ai = await must(sb.rpc("ai_on")) === true; const d = await must(sb.auth.oauth.getAuthorizationDetails(connect));
+      if (d.redirect_url && !d.authorization_id && ai) { setConnect(""); leaveTo(d.redirect_url); return; }   // said yes before
+      conn = d;
+    } catch (e) { const gone = !/No connection/.test(oops(e)); note = gone ? "This request has expired. Start again from your assistant." : oops(e); if (gone) setConnect(""); }
+  }
+  const hostOf = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.host : x.protocol + "//"; } catch (e) { return ""; } };
+  const connCard = () => { const h = hostOf(conn.redirect_uri || conn.redirect_url), local = /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h);
+    return `<p>It can look up players and teams for you, and read what you've saved here: scouted players, reports, notes and lineups, also in workspaces you share. It can't change anything.</p>
+      <p>${h ? `You'll be sent to <b>${local ? "an app on this computer" : esc(h)}</b>. ` : ""}Only allow this if you just started it yourself.</p>
+      <p class="acts"><button type="button" class="btn pri" data-acc="aiyes">${ai ? "Allow" : "Turn on and allow"}</button><button type="button" class="btn" data-acc="aino">Cancel</button></p><p class="small">You're signed in as ${esc(name)}. You can turn it off on your page, under Settings. <a href="privacy.html#ai">Privacy</a></p>`; };
+
   // ---- the window: sign in, welcome, create or join
   const dcBtn = () => `<button type="button" class="btn dcb" data-acc="discord">${DISCORD}Continue with Discord</button>`;
   function draw() {
     const b = $("#acct"); b.textContent = me ? name || "Your page" : "Sign in"; b.title = me ? "Your page: your lineups, scout reports and settings" : "Sign in to save your scouting and share it"; b.dataset.acc = me ? "page" : "open";
     if (!dlg.open) return;
     const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`;
-    dlg.innerHTML = !me ? `${x}<h2>${invite ? "You're invited to a workspace" : "Sign in to Playerpool"}</h2><p>${invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
-        <p class="small">Playerpool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
+    dlg.innerHTML = !me ? `${x}<h2>${connect ? "Connect your AI assistant" : invite ? "You're invited to a workspace" : "Sign in to Playerpool"}</h2><p>${connect ? "Sign in first. Then you choose whether to allow it." : invite ? "Sign in to see who invited you and join." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
+        <p class="small">Playerpool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite || connect ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
+      : connect || (note && !inviteTeam && conWas) ? `${x}<h2>${conn ? `Connect ${esc(((conn.client || {}).name || "an AI assistant").slice(0, 60))}?` : "Connect your AI assistant"}</h2>${warn()}${conn ? connCard() : connect ? `<p class="small">Loading…</p>` : ""}`
       : `${x}<h2>${inviteTeam ? "You're invited" : welcome ? `Welcome${name ? ", " + esc(name) : ""}` : "Create or join a workspace"}</h2>${warn()}${inviteTeam ? joinCard() : `${welcome ? `<p>Your private workspace is ready. Only you can see the players, notes and lineups you save there.</p><p><button type="button" class="btn pri" data-acc="close">Start looking around</button></p><h3 class="or">Scouting with others?</h3>` : `<p>A shared workspace has one list, notes and lineups for everyone in it. Your private workspace stays private.</p>`}
         <form class="accf" data-f="team"><label>Create a shared workspace <input name="v" maxlength="60" required placeholder="Name, e.g. your team" autocomplete="off"></label><button class="btn">Create</button></form>
         <form class="accf" data-f="join"><label>Join one you're invited to <input name="v" required placeholder="Paste the invite link" autocomplete="off"></label><button class="btn">Continue</button></form>${welcome ? `<p class="small">You can do this any time from your page.</p>` : ""}`}`;
@@ -4879,8 +4921,8 @@ ACC = (() => {
       if (a === "noask") { asks = asks.filter(x => x.id !== v); rerender(); run(() => must(sb.from("asks").delete().eq("id", v))); return; }
       if (a === "goto") { const i = v.indexOf(" "); openList(v.slice(0, i)); openProfile(v.slice(i + 1), true); return; }
       if (a === "person") { mePerson = v === me ? "" : v; meAcct = homeAll = false; if (document.body.dataset.view === "me") { renderMe(); window.scrollTo({top: 0}); } else { keepPerson = true; setView("me"); } return; }
-      if (a === "metab") { meAcct = v === "set"; mePerson = ""; renderMe(); return; }
-      if (a === "wsset") { mePerson = ""; meAcct = true; setView("me"); return; }   // from Scouting or a colleague's page
+      if (a === "metab") { meAcct = v === "set"; mePerson = ""; copied = ""; renderMe(); if (meAcct) loadAI(); return; }
+      if (a === "wsset") { mePerson = ""; meAcct = true; setView("me"); loadAI(); return; }   // from Scouting or a colleague's page
       if (a === "gorep") return void openReport("report:" + v);
       if (a === "newrep") { openReport("edit:"); return; }
       if (a === "lfresh") { const x = cur && lineups.find(y => y.id === cur.id); if (x && isOpen(x)) $("#tclear").click(); setCur(null); setView("team"); return; }
@@ -4901,6 +4943,11 @@ ACC = (() => {
       }
       if (a === "discord") { el.disabled = true; await lib(); await must(sb.auth.signInWithOAuth({provider: "discord", options: {redirectTo: location.origin + location.pathname}})); return; }
       if (a === "out") { await must(sb.auth.signOut({scope: "local"})); return; }
+      if (a === "ai") { if (ai === !!v) return; el.disabled = true; await setAI(!!v); copied = ""; if (ai) toastEl.classList.remove("on"); else toast("<span>The AI connection is off. Assistants can't reach your account any more.</span>"); }
+      if (a === "aicopy") { copied = ""; try { await navigator.clipboard.writeText(AIURL); copied = "ai"; } catch (e) { const i = $("#me .aiu input"); if (i) i.select(); return; } }
+      if (a === "aidrop") { el.disabled = true; await must(sb.auth.oauth.revokeGrant({clientId: v})); grants = grants.filter(g => g.client.id !== v); }
+      if (a === "aiyes") { el.disabled = true; if (!ai) await setAI(true); const d = conn.authorization_id ? await must(sb.auth.oauth.approveAuthorization(conn.authorization_id, {skipBrowserRedirect: true})) : conn; setConnect(""); leaveTo(d.redirect_url); return; }
+      if (a === "aino") { el.disabled = true; const d = conn && conn.authorization_id ? await must(sb.auth.oauth.denyAuthorization(conn.authorization_id, {skipBrowserRedirect: true})).catch(() => null) : null; setConnect(""); if (d && d.redirect_url) leaveTo(d.redirect_url); else dlg.close(); return; }
       if (a === "nojoin") { setInvite(""); if (dlg.open) { dlg.close(); } }
       if (a === "join") { const id = await must(sb.rpc("join_team", {token: invite})); setInvite(""); await loadTeams(); home = null; loadLineups(); dlg.close(); openList(id); SC.v = "all"; setView("scouting"); return; }
       if (a === "invite") {
@@ -4921,7 +4968,7 @@ ACC = (() => {
     if (f.dataset.f === "title") { try { note = ""; await must(sb.from("team_members").update({title: f.elements.v.value.trim()}).eq("team_id", A.team.id).eq("user_id", me)); await loadTeams(); home = null; toast("<span>Saved.</span>"); } catch (e) { note = oops(e); } if (document.activeElement) document.activeElement.blur(); redraw(); return; }
     const v = f.elements.v.value.trim(); if (!v) return; note = ""; if (document.activeElement) document.activeElement.blur();
     try {
-      if (f.dataset.f === "team") { const id = await must(sb.rpc("create_team", {team_name: v})); await loadTeams(); home = null; openList(id); dlg.close(); SHARED = null; SC.v = "all"; mePerson = ""; meAcct = true; setView("me"); }
+      if (f.dataset.f === "team") { const id = await must(sb.rpc("create_team", {team_name: v})); await loadTeams(); home = null; openList(id); dlg.close(); SHARED = null; SC.v = "all"; mePerson = ""; meAcct = true; setView("me"); loadAI(); }
       else if (f.dataset.f === "wsname") { await must(sb.from("teams").update({name: v}).eq("id", A.team.id)); await loadTeams(); toast("<span>Saved.</span>"); }
       else if (f.dataset.f === "join") { const m = /[0-9a-f]{64}/.exec(v); if (m) { setInvite(m[0]); await checkInvite(); } else note = "That doesn't look like an invite link. It ends with a long code after #invite=."; }
       else { await must(sb.from("profiles").update({display_name: v}).eq("id", me)); await loadTeams(); home = null; toast("<span>Saved.</span>"); }
@@ -4929,7 +4976,7 @@ ACC = (() => {
     redraw();
   });
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-view-go2]"); if (b) setView(b.dataset.viewGo2); });
-  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; drawScope(); });
+  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; conWas = false; if (connect) setConnect(""); drawScope(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
 
   // an invite (#invite=…) is taken out of the address at once and kept in this tab while signing in
@@ -4938,7 +4985,7 @@ ACC = (() => {
     setInvite(m[1]); history.replaceState(null, "", location.pathname + location.search); return true;
   }
   async function boot() {
-    const fresh = takeInvite(), hq = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(hq.has("error_description") ? location.hash.slice(1) : location.search); back = q.has("code"); invite = invite || ss.get("pp-invite") || "";
+    const asks_ = takeConnect(), fresh = takeInvite() || asks_, hq = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(hq.has("error_description") ? location.hash.slice(1) : location.search); back = q.has("code"); invite = invite || ss.get("pp-invite") || ""; connect = connect || ss.get("pp-connect") || "";
     if (q.has("error") || q.has("error_code")) {   // cancelled on Discord, or sign-in isn't set up
       note = q.get("error") === "access_denied" ? "Sign-in was cancelled." : `Sign-in didn't work: ${(q.get("error_description") || "unknown error").slice(0, 200)}`;
       history.replaceState(null, "", location.pathname); dlg.showModal();
@@ -4950,7 +4997,7 @@ ACC = (() => {
       draw();
     }
   }
-  window.addEventListener("hashchange", () => { if (takeInvite()) { if (me) checkInvite().then(draw); else open(); } });
+  window.addEventListener("hashchange", () => { if (takeConnect()) { if (me) checkConnect().then(draw); else open(); } else if (takeInvite()) { if (me) checkInvite().then(draw); else open(); } });
   const again = () => { if (!document.hidden && A.team && Date.now() - loaded > 15000) { refresh(); if (document.body.dataset.view === "team") loadLineups(); if (Date.now() - feedT > 3e5) loadFeed(); } };
   document.addEventListener("visibilitychange", again); window.addEventListener("focus", again); setInterval(again, 60000);
   let keepPerson = false;

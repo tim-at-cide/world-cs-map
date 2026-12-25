@@ -57,8 +57,15 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 <h2>Leetify data</h2>
 <p>Playerpool is not affiliated with, endorsed by or a partner of Leetify. Leetify data is fetched when someone opens a player's profile, using the Steam ID on the player's FACEIT account. It is kept for at most eight hours, in the server's memory and in the visitor's browser, and isn't saved in the site's files or its database. For the talents with the highest FACEIT Elo, the database also keeps whether they have stats on Leetify, yes or no, to mark them in the Talents list. Each answer is wiped after seven and a half hours. Hide your profile on Leetify, or ask to be left out below, and it is gone from here within eight hours of that taking effect.</p>
 
-<h2>AI assistants</h2>
-<p>Playerpool can be connected to AI assistants such as Claude, which can then look up players, teams, availability and transfer news. They get the same public information as the site shows about pros, without any FACEIT data and without anything from people's lists, notes or workspaces. The requests go through Supabase, which receives the assistant's IP address. If a player is taken off the site, they're gone from there too.</p>
+<h2 id="ai">AI assistants</h2>
+<p>People with an account can connect an AI assistant, such as Claude, to Playerpool. It's off until you turn it on under Settings on your page, and each assistant has to be allowed by you.</p>
+<ul>
+  <li><b>What it can read.</b> The same public information about pros and teams as the site shows, without any FACEIT or Leetify data. And what you can see when you're signed in: your scouted players, scout reports, notes, verdicts and lineups, in your private workspace and in shared ones, with the names of the people in them. Notes that others set to "Only me" never come along. It can't change anything.</li>
+  <li><b>Where it goes.</b> To the assistant you connected, when it asks. What that company does with it is up to its own terms, so if you're in a shared workspace, check that the others are fine with it. The requests go through Supabase, which receives the assistant's IP address.</li>
+  <li><b>What is stored.</b> That you turned it on and when, and at Supabase which assistants you've allowed. Playerpool doesn't keep what was asked.</li>
+  <li><b>Turning it off.</b> Disconnect one assistant, or turn it all off, under Settings. It stops within a minute. What an assistant has already read stays with it.</li>
+</ul>
+<p>If a player is taken off the site, they're gone from there too.</p>
 
 <h2 id="removal">Being left out, or getting something corrected</h2>
 <div class="box">
