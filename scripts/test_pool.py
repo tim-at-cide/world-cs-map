@@ -69,6 +69,12 @@ P = {"ru": 0, "ua": 0, "cn": 2, "br": 1, "lt": 0, "no": 0}
 pros = [(0, "k0gaz", "ru", 0), (1, "Netty", "ru", 0), (2, "Lewis", "ua", 0), (3, "Same", "ua", 0), (4, "w0rld", "ru", 0), (5, "Taken1", "ua", 0), (6, "tw1ns", "ru", 0), (7, "b1gcap", "ru", 0)]
 ok("accounts by nickname", accounts.by_nickname(pros, acc, {"6"}, {}, P), {0: "1", 1: "2", 3: "4"})
 ok("not when two people have the nickname", accounts.by_nickname(pros[:1], acc, set(), {"k0gaz": 2}, P), {})
+# signs ignored, when two teammates are from the account's country
+sw = {"1": ("-Aaaaa", "se", 3000, 10, "EU"), "2": ("bbbbb_", "se", 3000, 10, "EU"), "3": ("Ccccc", "se", 3000, 10, "EU"), "4": ("ddddd", "no", 3000, 10, "EU"), "5": ("-eeeee-", "ua", 3000, 10, "EU"), "6": ("fffff", "ua", 3000, 10, "EU"), "7": ("ab-", "ua", 3000, 10, "EU")}
+lone = [(0, "aaaaa", "", "X"), (1, "bbbbb", "", "X"), (2, "ccccc", "", "X"), (3, "ddddd", "", "X"), (4, "eeeee", "ua", "Y"), (5, "fffff", "ru", "Y"), (6, "ab", "", "Y")]
+ok("by teammates", accounts.by_teammates(lone, sw, set(), {}, {"Y": ["ua", "ua", "ua", "ru"]}), {0: "1", 1: "2", 2: "3", 4: "5"})
+ok("not with one teammate, or a namesake", accounts.by_teammates(lone, sw, {"3"}, {"eeeee": 2}, {"Y": ["ua", "ua", "ua", "ru"]}), {})
+ok("the player's own country isn't a teammate's", accounts.by_teammates(lone[4:5], sw, set(), {}, {"Y": ["ua", "ua"]}), {})
 # by Steam ID: a = the account on the profile, b = the other one with their Steam ID
 on = {"b1": 3400, "b2": 3300, "a2": 3200, "b3": 1900, "b4": 3100, "b5": 3000, "b6": 3500, "a7": 3000, "c1": 3600, "b8": 2900, "c8": 3000}
 steam = {pid: {"steam": "s" + pid[1]} for pid in on if pid != "c1" and pid[0] != "a"} | {"c1": {"steam": ""}, "a7": {"steam": "s7"}}

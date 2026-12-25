@@ -1051,6 +1051,23 @@ def main() -> None:
             if not excluded & {pid.lower(), fnick.lower()}:
                 nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
         print(f"FACEIT accounts found by nickname in the rankings: {len(got)}")
+        # the same with signs ignored (-wazak), for those whose teammates are from the account's country
+        taken |= set(got.values())
+        bare, lands = defaultdict(set), defaultdict(list)
+        for k, v in nicks.items():
+            bare[accounts.plain(k)] |= v
+        known = lambda n: n["natsrc"] in ("lp", "lookup")
+        on_team = lambda n: n["now"] if n["status"] in ("signed", "benched") else ""
+        for n in nodes:
+            if on_team(n) and known(n):
+                lands[on_team(n)].append(n["cc"])
+        got = accounts.by_teammates([(i, n["nick"], n["cc"] if known(n) else "", on_team(n)) for i, n in enumerate(nodes) if not n["faceit"] and on_team(n)],
+                                    ranked_as, taken, {k: len(v) for k, v in bare.items()}, lands)
+        for i, pid in got.items():
+            fnick, fcc, elo, lvl, _ = ranked_as[pid]
+            if not excluded & {pid.lower(), fnick.lower()}:
+                nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
+        print(f"FACEIT accounts found by nickname and the teammates' country: {len(got)}")
 
     # 1. map players who are young or have FACEIT numbers
     for i, n in enumerate(nodes):
