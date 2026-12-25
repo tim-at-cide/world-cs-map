@@ -410,5 +410,36 @@ older("rankings", 1)
 a, n = countries()
 ok("a ranking that doesn't go that far yet: 100 from each", n == {"ru": 100, "se": 100, "iq": 20} and a.asked["ru"] == 1, (n, a.asked))
 
+# pros without an account, found in their teammates' FACEIT teams; and when FACEIT refuses, the night goes on
+F.OUT_DIR = tmp / "faceit-teams"
+F.OUT_DIR.mkdir()
+F.COUNTRY_TO, F.REGION_TOP = "EU:12000", "EU:60"
+def pro(nick, team, pid=""):
+    return [nick, "", "", "", "", "", "", "signed", team] + [""] * 5 + [nick, *[""] * 7, [pid, nick, 3000, 10, "name"] if pid else []]
+F.MAP_DATA.write_text(json.dumps({"nodes": [pro("one", "Org", "t01"), pro("two", "Org", "t02"), pro("Lost.One", "Org"), pro("alone", "Small", "t03"), pro("noone", "Small")]}))
+
+
+class Teams(Api):
+    def get(self, path, params=None):
+        if path.endswith("/teams"):
+            self.asked["teams"] += 1
+            if self.refuse:
+                sys.exit("FACEIT refused the key (HTTP 403)")
+            return {"items": [{"team_id": "T", "name": "Org", "game": "cs2", "members": [{"user_id": u, "nickname": n, "country": "se"} for u, n in (("t01", "one"), ("t02", "two"), ("t30", "lost_one"))]}]}
+        return super().get(path, params)
+
+
+for refuse in (True, False):
+    a = Teams()
+    a.refuse = refuse
+    with contextlib.redirect_stdout(io.StringIO()):
+        s = F.run_full(a)
+    if refuse:
+        ok("teams refused: the rest of the night goes on", s["gem_forms"] > 20 and not F.load("links", {}).get("Lost.One", {}).get("pid"), s)
+    else:
+        lk = F.load("links", {})
+        ok("found in a teammate's team", (lk["Lost.One"]["pid"], lk["Lost.One"]["how"]) == ("t30", "team") and not lk.get("noone", {}).get("pid"), lk)
+        ok("one call per teammate, and only where two have an account", a.asked["teams"] == 2, a.asked)
+
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)

@@ -77,6 +77,18 @@ pages = {"s1": "Unused", "s2": "Both", "s3": "Low", "s4": "Newer", "s5": "None_y
 played = {"a1": "2026-09-01", "b1": "2026-12-20", "a4": "2026-12-22", "b4": "2026-12-01"}
 ok("accounts by Steam ID", accounts.by_steam(on, steam, pages, own, lambda p: played.get(p, "2026-12-10" if p[0] in "bc" else ""), {"ByHand"}),
    ({"Unused": "b1", "None_yet": "b5", "Two": "c8"}, 9, 4))
+# by the FACEIT teams of their teammates
+team = lambda tid, name, *who: [tid, name, [[w, n, "ua"] for w, n in who]]
+api = {"items": [{"team_id": "T", "name": "Org", "game": "cs2", "members": [{"user_id": "m1", "nickname": "Mate", "country": "UA"}, {"nickname": "no id"}]}, {"team_id": "O", "game": "dota2"}, "odd"]}
+ok("FACEIT's answer", (accounts.parse_teams(api), accounts.parse_teams(None), accounts.parse_teams({"items": None})), ([["T", "Org", [["m1", "Mate", "ua"]]]], [], []))
+org = team("T", "Org", ("m1", "a"), ("m2", "b"), ("m3", "c"), ("x1", "-Hidden-"), ("x2", "xSimilar99"), ("x3", "someone"))
+lone = {"H": ("hidden", "Org"), "S": ("similar", "Org"), "Z": ("zzz", "Org"), "Q": ("solo", "Two"), "W": ("wolf", "One")}
+mates = {"Org": {"m1", "m2", "m3"}, "Two": {"n1", "n2", "n3"}, "One": {"o1", "o2"}}
+seen = {"m1": [org], "n1": [team("U", "Two", ("n1", "a"), ("n2", "b"), ("n3", "c"), ("y1", "other"))], "o1": [team("V", "Friends", ("o1", "a"), ("w1", "wolf"))]}
+got, check = accounts.by_team(lone, mates, seen, set())
+ok("found with the same nickname in a teammate's team, not in a team with one mate", got, {"H": "x1"})
+ok("to check by hand", sorted((k, pid, why) for k, pid, _, _, why in check), [("Q", "y1", "the only one left"), ("S", "x2", "similar nickname")])
+ok("not someone else's account", accounts.by_team(lone, mates, seen, {"x1", "x2", "y1"}), ({}, []))
 hand = accounts.by_hand()
 ok("every row by hand has something to say", [k for k, r in hand.items() if not (r["faceit_id"] or r["hltv"]) or not r["source"]], [])
 ok("no FACEIT account twice", len({r["faceit_id"] for r in hand.values() if r["faceit_id"]}), sum(1 for r in hand.values() if r["faceit_id"]))

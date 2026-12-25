@@ -87,3 +87,48 @@ def by_steam(ranked, players, page_of_steam, linked, last, by_hand_pages=(), lev
         else:
             second += 1
     return out, seen, second
+
+
+def parse_teams(o, game="cs2"):
+    """/players/{id}/teams -> [[team id, name, [[id, nickname, country], ...]], ...], this game's only."""
+    out = []
+    for t in (o or {}).get("items") or [] if isinstance(o, dict) else []:
+        if isinstance(t, dict) and t.get("team_id") and (t.get("game") or game) == game:
+            who = [[m.get("user_id"), m.get("nickname") or "", (m.get("country") or "").lower()] for m in t.get("members") or [] if isinstance(m, dict) and m.get("user_id")]
+            out.append([t["team_id"], t.get("name") or "", who])
+    return out
+
+
+def by_team(missing, mates, teams, taken):
+    """Accounts of pros without one, from the FACEIT teams their teammates are in (25 Dec 2026, Tim said yes to a small trial).
+
+    missing: key -> (nickname, team). mates: team -> FACEIT ids of its players who have an account. teams: id -> parse_teams().
+    taken: ids that are someone else's. Only a FACEIT team with two or more of the mates counts as the same team.
+    Returns (key -> id when a member has the player's nickname, [(key, id, nickname, FACEIT team, why)] for a person to
+    check: a nickname that contains the other, or the only one left on both sides with three or more mates there)."""
+    plain = lambda x: "".join(c for c in x.lower() if c.isalnum())
+    lone = defaultdict(list)
+    for key, (_, team) in missing.items():
+        lone[team].append(key)
+    sure, maybe = defaultdict(set), {}
+    for team, keys in lone.items():
+        rosters = {t[0]: t for pid in mates.get(team, ()) for t in teams.get(pid) or []}
+        for tid, name, who in rosters.values():
+            here = {m[0] for m in who} & set(mates[team])
+            if len(here) < 2:
+                continue
+            left = [m for m in who if m[0] not in taken and m[0] not in mates[team]]
+            for key in keys:
+                nick = plain(missing[key][0])
+                same = [m for m in left if nick and plain(m[1]) == nick]
+                near = [m for m in left if min(len(nick), len(plain(m[1]))) >= 4 and (nick in plain(m[1]) or plain(m[1]) in nick)]
+                if len(same) == 1:
+                    sure[key].add(same[0][0])
+                elif len(near) == 1:
+                    maybe.setdefault(key, (key, near[0][0], near[0][1], name, "similar nickname"))
+                elif len(keys) == 1 and len(left) == 1 and len(here) >= 3:
+                    maybe.setdefault(key, (key, left[0][0], left[0][1], name, "the only one left"))
+    found = {k: next(iter(v)) for k, v in sure.items() if len(v) == 1}
+    twice = {pid for pid in found.values() if list(found.values()).count(pid) > 1}
+    found = {k: pid for k, pid in found.items() if pid not in twice}
+    return found, [m for k, m in maybe.items() if k not in found]
