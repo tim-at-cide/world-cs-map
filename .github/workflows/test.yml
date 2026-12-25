@@ -42,6 +42,9 @@ jobs:
       - name: FACEIT fetch
         run: python scripts/test_faceit.py
 
+      - name: League matches
+        run: python scripts/test_league.py
+
       - name: AI connection
         run: node --experimental-strip-types supabase/tests/mcp.mjs
 

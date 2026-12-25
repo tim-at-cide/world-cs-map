@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = quick check that the key works, full = refresh links, rankings and stats"
+        description: "league = only league matches (ESEA, qualifiers), sample = quick check that the key works, full = refresh links, rankings and stats"
         type: choice
-        options: [sample, full]
-        default: full
+        options: [league, full, sample]
+        # full again before this goes to main: on the branch player-lists only league runs are started by hand
+        default: league
       max_calls:
-        description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
+        description: "Most API calls this run (a league run uses at most 60,000 of them). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
         default: "80000"
   # Every night since 19 Dec 2026 (Tim: more FACEIT stats for talents), weekly before that. FACEIT
@@ -55,8 +56,46 @@ jobs:
         with:
           node-version: "22"
 
+      # League matches by themselves (25 Dec 2026): scripts/fetch_league.py, with a cache of its own. Only map/league.json is committed
+      - name: Restore league data
+        if: inputs.mode == 'league'
+        uses: actions/cache/restore@v6
+        with:
+          path: data/faceit/league.json.gz
+          key: league-faceit-${{ github.run_id }}
+          restore-keys: league-faceit-
+
+      - name: Fetch league matches
+        if: inputs.mode == 'league'
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          REQUEST_DELAY: "0.1"
+          MAX_REQUESTS: ${{ fromJSON(inputs.max_calls || '60000') > 60000 && '60000' || inputs.max_calls }}
+        run: |
+          python scripts/test_league.py
+          python scripts/fetch_league.py
+
+      - name: Keep league data in the Actions cache
+        if: always() && inputs.mode == 'league'
+        uses: actions/cache/save@v6
+        with:
+          path: data/faceit/league.json.gz
+          key: league-faceit-${{ github.run_id }}
+
+      - name: Save the league figures to the repo
+        if: inputs.mode == 'league'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add map/league.json
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "League figures from FACEIT"
+          git pull --rebase
+          git push
+
       # Raw FACEIT data lives in the Actions cache, never in the repo (FACEIT's terms)
       - name: Restore FACEIT data
+        if: inputs.mode != 'league'
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -66,6 +105,7 @@ jobs:
           restore-keys: faceit-
 
       - name: Fetch from FACEIT
+        if: inputs.mode != 'league'
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.1"
@@ -73,7 +113,7 @@ jobs:
         run: python scripts/fetch_faceit.py --mode "${{ inputs.mode || 'full' }}"
 
       - name: Keep FACEIT data in the Actions cache
-        if: always() && inputs.mode != 'sample'
+        if: always() && inputs.mode != 'sample' && inputs.mode != 'league'
         uses: actions/cache/save@v6
         with:
           path: |
