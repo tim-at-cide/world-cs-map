@@ -546,6 +546,8 @@ details.menu{position:relative}details.menu>summary{list-style:none;display:inli
 .pkf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 16px 14px}.pkf .fld{flex:1;max-width:160px}.pkf .lnk{font-size:14px;font-weight:600;color:var(--mut);padding:11px 0;text-align:right;overflow-wrap:anywhere}
 .saveto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;font-size:14.5px;color:var(--mut)}.saveto[hidden]{display:none}.saveto label{display:flex;align-items:center;gap:8px;white-space:nowrap}.saveto select{font:650 15px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;max-width:17em;min-width:0;text-overflow:ellipsis}.saveto.on select{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .rbox{grid-column:1/-1}.rbox .chps{gap:6px}.rch{display:inline-flex;align-items:center;max-width:100%;border:1px solid light-dark(#cfccc4,#3a3f46);border-radius:99px}.rch button{font:600 14px/1.25 "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:8px 2px 8px 13px;min-height:38px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.rch button:hover{color:var(--acct)}.rch .x{flex:none;width:34px;padding:0;text-align:center;font-size:17px;color:var(--mut)}.rch button:only-child{padding-right:13px}.chp2{font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px dashed light-dark(#b9b5ab,#4a5058);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}.chp2:hover{border-color:var(--ink)}
+.ptable .pn small.rin{display:block;font-weight:600;color:var(--acct)}.ptable .pn small.rin:empty{display:none}
+.saveto select{-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
 .pnm small.inr{font-size:13px;font-weight:600;color:var(--ink);opacity:.82}
 .radd{position:relative;max-width:420px;margin:0 0 18px}.radd input{width:100%;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 18px;min-height:44px}
 .spotf.one{grid-template-columns:minmax(0,560px)}.sfl textarea{font:500 15.5px/1.45 "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;resize:vertical}.sfl .half{max-width:240px}.ck.sug{align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:13px 16px}.ck.sug b{display:block}.ck.sug small{color:var(--mut);font-size:14px}.ck.sug input{margin-top:2px}
@@ -732,7 +734,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .ptable tr.opn{padding-bottom:14px}.ptable tr:not(.opn)>td:not(.pn):not(.ad):not(.none),.ptable td.dup{display:none!important}
   .exp{display:grid;place-items:center;width:36px;height:40px;margin-right:-8px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer}.exp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.exp[aria-expanded=true] svg{transform:rotate(180deg)}
   .ptable .ad .star,.ptable .ad .add{width:38px;height:38px}.csv{display:none}
-  .ptable .pn small:not(.psub){display:none}.ptable .pn small.psub{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.psub .st{margin-right:6px}.psub b{font-weight:600;color:var(--ink)}.psub b.hot{color:var(--acct)}
+  .ptable .pn small:not(.psub,.rin){display:none}.ptable .pn small.psub{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.psub .st{margin-right:6px}.psub b{font-weight:600;color:var(--ink)}.psub b.hot{color:var(--acct)}
   .ptable td.pn{position:relative}.ptable td.pn .lnk::after{content:"";position:absolute;inset:-7px 0}
   .ptable tbody tr:hover{background:none}
   .ptable td,.ptable td:first-child{display:block;padding:0;border:0;white-space:normal;max-width:none!important;width:auto;text-align:left;overflow:visible}
@@ -2115,7 +2117,7 @@ function setView(v, url) {
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
   $("#findnav").hidden = !FINDV.includes(v);
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
-  if (FINDV.includes(v)) { if (ACC) drawSaveTo(); redrawAdds(); } closePick();
+  if (FINDV.includes(v)) { if (ACC) drawSaveTo(); redrawAdds(); if (SC_TO) redrawAllStars(); } closePick();
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
   // every page has its own address, so refresh, Back and a copied link land where you were
   if (url !== false && v !== "profile" && v !== "teamprof") {
@@ -2695,12 +2697,15 @@ const listName = () => inTeam() ? ACC.listName() : "your list";
 // scout reports (19 Dec 2026, Tim: "a pool with all scouted players but also connected to a specific scout report"): a player can be in several.
 // SC_TO is the one that ☆ saves straight into while you look around, chosen over the lists under Players
 let SC_TO = "";
-const repOf = id => inTeam() ? ACC.needs.find(n => n.id === id) || null : null, repTo = () => canEdit() ? repOf(SC_TO) : null;
+const repOf = id => inTeam() ? ACC.needs.find(n => n.id === id) || null : null, repTo = () => canEdit() && FINDV.includes(document.body.dataset.view) ? repOf(SC_TO) : null;   // only in the lists, where the line above them says so
 const inRep = (k, id) => ((slGet(k) || {}).rp || []).includes(id), repsOf = k => inTeam() ? ACC.needs.filter(n => inRep(k, n.id)) : [];
 const repN = id => SL.reduce((c, x) => c + (x.rp || []).includes(id), 0);
 const starOn = (k, wide) => { const r = !wide && repTo(); return r ? inRep(k, r.id) : slHas(k); };
 const starLabel = (on, wide, k) => { if (!wide) return on ? "★" : "☆"; if (!inTeam()) return on ? "★ Saved" : "☆ Save to your list"; const L = on ? repsOf(k) : []; return !on ? "☆ Scout" : L.length > 1 ? `★ In ${L.length} scout reports` : L.length ? `★ In ${L[0].name}` : "★ Scouted"; };
-const starTip = (on, nick, k) => { const r = repTo(); return !inTeam() ? `${on ? "Remove" : "Save"} ${nick} ${on ? "from" : "to"} your list` : r ? `${on ? "Take" : "Add"} ${nick} ${on ? "out of" : "to"} ${r.name}` : on ? `Remove ${nick} from your scouted players` : `Add ${nick} to your scouted players`; };
+const starTip = (on, nick, k) => { const r = repTo(); return !inTeam() ? `${on ? "Remove" : "Save"} ${nick} ${on ? "from" : "to"} your list` : on ? `Scout reports for ${nick}` : r ? `Add ${nick} to ${r.name}` : `Add ${nick} to your scouted players`; };
+// under the name in Pros and Talents: which reports a player is in already. While one is being filled, the others
+const repMark = k => { const x = inTeam() ? slGet(k) : null, r = repTo(); if (!x) return ""; const in_ = r && inRep(k, r.id), L = repsOf(k).filter(n => n !== r); return L.length ? `${in_ ? "Also in" : "In"} ${L.length > 1 ? L.length + (in_ ? " others" : " scout reports") : L[0].name}` : r && !in_ ? "Scouted" : ""; };
+const repMarkEl = k => `<small class="rin" data-rin="${esc(k)}" title="${esc(orL(repsOf(k).map(n => n.name), "and"))}">${esc(repMark(k))}</small>`;
 const starBtn = (k, nick, wide) => { const on = starOn(k, wide); return `<button type="button" class="${wide ? "btn pri" : "star"}" data-star="${esc(k)}"${wide ? ' data-wide="1"' : ""} aria-pressed="${on}" aria-label="${esc(starTip(on, nick, k))}" title="${esc(starTip(on, nick, k))}">${esc(starLabel(on, wide, k))}</button>`; };
 // a talent-radar player outside the map is kept with what the radar showed when starred
 const radarRow = k => k.startsWith("fc:") && R ? rAll.find(x => "fc:" + x.pid === k) || null : null;
@@ -2710,11 +2715,10 @@ function snapOf(k) {
 }
 const slSnap = k => (slGet(k) || {}).s || null;
 const nickOf = k => KEY.get(k)?.nick || radarRow(k)?.nick || slSnap(k)?.nick || OUTN.get(k)?.nick || (ACC && ACC.nick(k)) || k;
-function redrawStars(k) {
-  const nick = nickOf(k);
-  document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`).forEach(b => { const w = b.dataset.wide, on = starOn(k, w), t = starTip(on, nick, k), l = starLabel(on, w, k); if (b.closest("#toast") || (b.textContent === l && b.title === t)) return; b.setAttribute("aria-pressed", on); b.textContent = l; b.title = t; b.setAttribute("aria-label", t); });
-}
-const redrawAllStars = () => { for (const k of new Set([...document.querySelectorAll("[data-star]")].map(b => b.dataset.star))) redrawStars(k); };
+function drawStar(b) { const k = b.dataset.star, w = b.dataset.wide, on = starOn(k, w), t = starTip(on, nickOf(k), k), l = starLabel(on, w, k); if (b.closest("#toast") || (b.textContent === l && b.title === t)) return; b.setAttribute("aria-pressed", on); b.textContent = l; b.title = t; b.setAttribute("aria-label", t); }
+function drawMark(m) { const k = m.dataset.rin, l = repMark(k); if (m.textContent !== l) m.textContent = l; m.title = orL(repsOf(k).map(n => n.name), "and"); }
+function redrawStars(k) { const q = CSS.escape(k); document.querySelectorAll(`[data-star="${q}"]`).forEach(drawStar); document.querySelectorAll(`[data-rin="${q}"]`).forEach(drawMark); }
+const redrawAllStars = () => { document.querySelectorAll("[data-star]").forEach(drawStar); document.querySelectorAll("[data-rin]").forEach(drawMark); };
 function redrawList() { const v = document.body.dataset.view; if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); }
 function addOne(k, more) {
   if (slHas(k)) return;
@@ -2723,22 +2727,24 @@ function addOne(k, more) {
 function putIn(k, id, more) { addOne(k, more); const x = slGet(k); if (!x.rp.includes(id)) x.rp = [...x.rp, id]; }
 function takeOut(k, id) { const x = slGet(k); if (x && x.rp) x.rp = x.rp.filter(i => i !== id); }
 const noEdit = () => toast(`<span>You can read ${esc(ACC.team.name)}, but not change it. Choose your private workspace in your settings to save players there.</span>`);
-// ☆ saves to all scouted players and opens a menu to choose reports as well; while you fill a report it goes straight in. ★ removes at once, with Undo;
-// in a shared workspace it asks first, since that removes the player for everyone (Tim, 22 Dec 2026)
+// ☆ saves to all scouted players and opens the menu to choose reports; while you fill a report it goes straight in. ★ always opens that menu, so someone
+// you scout already goes into another report the same way (Tim, 25 Dec 2026; ★ used to remove). Removing is in the menu: with Undo, and in a shared
+// workspace it asks first, since that removes the player for everyone (Tim, 22 Dec 2026)
 function starClick(b, k) {
   if (!canEdit()) return noEdit();
   if (!inTeam() || b.closest("#toast")) return toggleStar(k);
   const r = repTo(), w = b.dataset.wide;
   if (r && !w && !inRep(k, r.id)) {
     const had = slHas(k); putIn(k, r.id); saveSL(); redrawStars(k); redrawList();
-    toast(`<span><b>${esc(nickOf(k))} added to ${esc(r.name)}</b><small>${esc(nOf(repN(r.id), "player"))} in it now</small></span><button type="button" class="lnk" data-sc="unput">Undo</button>`, {k, id: r.id, had}); drawSaveTo(); return;
+    toast(`<span><b>${esc(nickOf(k))} added to ${esc(r.name)}</b><small>${esc(nOf(repN(r.id), "player"))} in it now</small></span>${ACC.needs.length > 1 ? `<button type="button" class="lnk" data-sc="morerep">Other reports</button>` : ""}<button type="button" class="lnk" data-sc="unput">Undo</button>`, {k, id: r.id, had}); drawSaveTo(); return;
   }
-  if (r && !w) { takeOut(k, r.id); saveSL(); redrawStars(k); redrawList(); drawSaveTo(); toast(`<span><b>${esc(nickOf(k))} taken out of ${esc(r.name)}</b><small>Still one of your scouted players</small></span><button type="button" class="lnk" data-sc="reput">Undo</button>`, {k, id: r.id}); return; }
-  if (slHas(k)) {
-    if (ACC.team.personal) return toggleStar(k);
-    closePick(); const L = repsOf(k); toast(`<span><b>Remove ${esc(nickOf(k))} from ${esc(ACC.team.name)}?</b><small>For everyone${L.length ? `, also from ${esc(orL(L.map(n => n.name), "and"))}` : ""}. Notes stay.</small></span><button type="button" class="btn sm" data-sc="rmall" data-v="${esc(k)}">Remove</button><button type="button" class="lnk" data-sc="keep">Keep</button>`, {ms: 15000}); return;
-  }
+  if (slHas(k)) return openPick(k, b);
   addOne(k); saveSL(); redrawStars(k); openPick(k, b, true); redrawList();
+}
+function askRemove(k) {
+  if (!canEdit()) return noEdit();
+  if (!inTeam() || ACC.team.personal) return toggleStar(k);
+  const L = repsOf(k); toast(`<span><b>Remove ${esc(nickOf(k))} from ${esc(ACC.team.name)}?</b><small>For everyone${L.length ? `, also from ${esc(orL(L.map(n => n.name), "and"))}` : ""}. Notes stay.</small></span><button type="button" class="btn sm" data-sc="rmall" data-v="${esc(k)}">Remove</button><button type="button" class="lnk" data-sc="keep">Keep</button>`, {ms: 15000});
 }
 const nOf = (n, one) => `${n} ${n === 1 ? one : one + "s"}`;
 function toggleStar(k) {
@@ -2831,12 +2837,12 @@ pickEl.addEventListener("change", ev => {
   }
   const id = ev.target.dataset.pkr; if (!id) return;
   if (ev.target.checked) putIn(pickK, id); else takeOut(pickK, id);
-  saveSL(); redrawStars(pickK); redrawList(); drawPick();
+  saveSL(); redrawStars(pickK); redrawList(); drawPick(); drawSaveTo();
 });
 pickEl.addEventListener("submit", ev => {
   ev.preventDefault(); const f = ev.target, v = f.elements.v.value.trim(); if (!v) return;
   if (pickM === "line") { f.elements.v.value = ""; ACC.newLineup(v, pickK); redrawLines(); drawPick(); placePick(); return; }
-  const id = ACC.newReport({name: v}); f.elements.v.value = ""; putIn(pickK, id); saveSL(); redrawStars(pickK); redrawList(); drawPick(); placePick();
+  const id = ACC.newReport({name: v}); f.elements.v.value = ""; putIn(pickK, id); saveSL(); redrawStars(pickK); redrawList(); drawPick(); placePick(); drawSaveTo();
 });
 pickEl.addEventListener("click", ev => {
   const b = ev.target.closest("[data-pk]"); if (!b) return; const k = pickK;
@@ -2850,17 +2856,20 @@ pickEl.addEventListener("click", ev => {
     closePick(); redrawTeam(); toast(`<span><b>New lineup with ${esc(nickOf(k))}</b><small>1 of 5 players</small></span>${LUGO}${luUndo}`, {sv});
   } else if (b.dataset.pk === "toswap") { swapId = b.dataset.v; pickM = "swap"; drawPick(); placePick(); }
   else if (b.dataset.pk === "lines") { pickM = "line"; drawPick(); placePick(); }
-  else if (b.dataset.pk === "close") closePick(true); else if (b.dataset.pk === "team") { closePick(); compact(); setView("team"); } else { closePick(); toggleStar(k); }
+  else if (b.dataset.pk === "close") closePick(true); else if (b.dataset.pk === "team") { closePick(); compact(); setView("team"); } else { closePick(); askRemove(k); }
 });
 document.addEventListener("pointerdown", ev => { if (!pickEl.hidden && !pickEl.contains(ev.target) && !ev.target.closest("[data-star],[data-pickr],[data-line]")) closePick(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !pickEl.hidden) { ev.stopPropagation(); closePick(true); } });
 window.addEventListener("resize", () => { if (!pickEl.hidden) placePick(); });
-// over Pros and Talents: ☆ saves to all scouted players. Only while you fill a report (Find players on it) is there a line that says so
+// over Pros and Talents: ☆ saves to all scouted players. Only while you fill a report (Find players on it) is there a line that says so,
+// and there you switch to another report without leaving the list (Tim, 25 Dec 2026)
 function drawSaveTo() {
-  const el = $("#saveto"), r = inTeam() && canEdit() ? repTo() : null; if (!el) return; el.hidden = !r; if (!r) { el.innerHTML = ""; return; }
-  el.innerHTML = `<span>☆ adds to <b>${esc(r.name)}</b> <small>(${repN(r.id)})</small></span><button type="button" class="btn sm" data-sc="filled" data-v="${esc(r.id)}">Done</button>`;
+  const el = $("#saveto"), r = inTeam() && canEdit() ? repTo() : null; if (!el) return; el.hidden = !r;
+  const h = !r ? "" : (ACC.needs.length > 1 ? `<label class="on">☆ adds to<select id="fillto">${ACC.needs.map(n => opt(n.id, `${n.name} (${repN(n.id)})`, n === r)).join("")}</select></label>` : `<span>☆ adds to <b>${esc(r.name)}</b> <small>(${repN(r.id)})</small></span>`) + `<button type="button" class="btn sm" data-sc="filled" data-v="${esc(r.id)}">Done</button>`;
+  if (drawSaveTo.h !== h) { drawSaveTo.h = h; el.innerHTML = h; }   // left alone while the list of reports is open
 }
-function openReport(v) { SHARED = null; SC.v = v; SC.open = false; SC.sel = ""; SC.ed = null; SC.fits = SC.hid = false; setView("scouting"); }
+document.addEventListener("change", ev => { if (ev.target.id !== "fillto") return; SC_TO = ev.target.value; closePick(); hideToast(); redrawAllStars(); drawSaveTo(); const s = $("#fillto"); if (s) refocus(s); });
+function openReport(v) { SHARED = null; SC.v = v; SC.open = false; SC.sel = ""; SC.ed = null; SC.fits = SC.hid = SC.oldA = false; SC.oldO = SC.selV = null; setView("scouting"); }
 
 const profLink = (k, html) => `<button type="button" class="lnk" data-prof="${esc(k)}">${html}</button>`;
 
@@ -3266,7 +3275,7 @@ function renderTable() {
     const a = age(n.birth), av = n.status === "free" && idleFree(n) ? {k: "idle"} : ["free", "benched"].includes(n.status) ? null : avail(n);
     const psub = `<small class="psub"><span class="st ${n.status}"><i></i></span>${n.status === "signed" ? "" : `<b class="${n.status === "free" ? "fr" : n.status === "benched" ? "bn" : ""}">${esc(ST[n.status])}</b> `}${esc(n.now || "")}${av && av.k !== "idle" ? ` <b class="hot">${esc(AVK[av.k])}</b>` : ""}</small>`;
     return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}${addBtn(pKey(n), n.i, n.nick, "padd", inL)}${expBtn(n.nick)}</td>`
-      + `<td class="pn">${profLink(pKey(n), `<span class="fl" title="${esc(NAME[n.cc] || "")}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}${psub}</td>`
+      + `<td class="pn">${profLink(pKey(n), `<span class="fl" title="${esc(NAME[n.cc] || "")}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}${psub}${repMarkEl(pKey(n))}</td>`
       + `<td class="dup"><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : ""}</td>`
       + `<td class="tn dup" title="${esc(n.now || "")}">${nowTeam(n)}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
       + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
@@ -3602,10 +3611,10 @@ function sigOf(it) {
 }
 const verdLabel = L => L.length ? ` aria-label="Verdicts: ${esc(L.map(v => `${v.name} ${VERD[v.v].toLowerCase()}`).join(", "))}" role="img"` : "";
 function rowHTML(it, o = {}) {
-  const [sig, hot] = SHARED ? [it.note ? esc(it.note.slice(0, 90)) : "", 0] : o.sig || sigOf(it), V = inTeam() && !SHARED ? ACC.verdicts(it.k) : [], sp = repNow(), rp = SHARED || o.fit ? [] : repsOf(it.k).filter(n => n !== sp), inR = rp.length ? `<small class="inr">${sp ? "Also in " : ""}${esc(orL(rp.map(n => n.name), "and"))}</small>` : "";
+  const [sig, hot] = o.add ? ["", 0] : SHARED ? [it.note ? esc(it.note.slice(0, 90)) : "", 0] : o.sig || sigOf(it), V = inTeam() && !SHARED ? ACC.verdicts(it.k) : [], sp = repNow(), rp = SHARED || o.fit ? [] : repsOf(it.k).filter(n => n !== sp), inR = rp.length ? `<small class="inr">${o.add ? "In " : sp ? "Also in " : ""}${esc(orL(rp.map(n => n.name), "and"))}</small>` : "";
   return `<li class="prow${SC.sel === it.k ? " on" : ""}">`
     + `<button type="button" class="ppick" data-sc="pick" data-v="${esc(it.k)}" data-fk="p${esc(it.k)}" aria-current="${SC.sel === it.k}"><span class="pnm"><b><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</b><small>${esc(subOf(it))}</small>${inR}</span><span class="sig${hot ? " hot" : ""}">${sig}</span></button>`
-    + (o.fit ? `<span class="fita"><button type="button" class="btn sm" data-sc="watch" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>Add</button><button type="button" class="lnk" data-sc="nofit" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>${o.hidden ? "Bring back" : "Not for us"}</button></span>`
+    + (o.add ? `<span class="fita"><button type="button" class="btn sm" data-sc="addold" data-v="${esc(it.k)}" data-fk="a${esc(it.k)}" aria-label="Add ${esc(it.nick)} to ${esc(sp.name)}">Add</button></span>` : o.fit ? `<span class="fita"><button type="button" class="btn sm" data-sc="watch" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>Add</button><button type="button" class="lnk" data-sc="nofit" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>${o.hidden ? "Bring back" : "Not for us"}</button></span>`
       : inTeam() && !ACC.team.personal && !SHARED ? `<span class="pow">${it.ow ? esc(ACC.who(it.ow) === "you" ? "You" : ACC.who(it.ow)) : ""}</span><span class="vds"${verdLabel(V)}>${V.slice(-4).map(verdDot).join("")}</span>` : V.length ? `<span class="vds"${verdLabel(V)}>${V.map(verdDot).join("")}</span>` : "") + `</li>`;
 }
 const grp = (name, n, rows, hint = "") => `<section class="grp"><h3>${name} <span>${n}</span>${hint ? `<small>${hint}</small>` : ""}</h3><ul>${rows}</ul></section>`;
@@ -3664,14 +3673,23 @@ function listHTML() {
     if (SC.hid && off.length) h += grp("Said no to", off.length, off.map(line).join("")) + `<p class="gact"><button type="button" class="lnk" data-sc="hid">Hide them</button></p>`;
     else if (on.length) h += `<details class="fitd" data-fitd${SC.fitO ? " open" : ""}><summary><b>Could fit this report</b><span>${on.length}</span></summary><p class="small">Pros who match what the report looks for: ${esc(lowF(repBrief(sp)))}</p><ul>${show.map(line).join("")}</ul><p class="gact">${on.length > 6 ? `<button type="button" class="btn sm" data-sc="fits" data-fk="fits">${SC.fits ? "Show the first 6" : `Show all ${on.length}`}</button>` : ""}${off.length ? `<button type="button" class="lnk" data-sc="hid">Show ${off.length} you said no to</button>` : ""}</p></details>`;
   }
-  if (sp && !L.length) { h += `<div class="empty2"><p><b>Nobody in it yet.</b> Press Find players: while you look through Pros and Talents, every ☆ adds to this report.</p></div>`; }
+  const old = sp && !SHARED ? oldHTML(sp, !L.length) : "";
+  if (sp && !L.length) { h += `<div class="empty2"><p><b>Nobody in it yet.</b> Press Find players: while you look through Pros and Talents, every ☆ adds to this report.${old ? " Or add players you scout already." : ""}</p></div>`; }
   else if (!L.length && !SHARED) h += SC.v === "passed" ? `<p class="empty2">Nobody yet. Set a player's stage to Passed and write why: it's here when the name comes up again.</p>`
     : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a pro or a talent anywhere on the site${t ? ", and choose which scout report they're for" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Build scout report</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
   if (SHARED && !L.length) h += `<p class="empty2">This link has no players in it. It may have been cut off when it was pasted.</p>`;
+  if (L.length) h += old;
   if (sp && !SHARED) h += canEdit() ? `<p class="rend"><button type="button" class="btn${L.length ? "" : " pri"}" data-sc="fill" data-v="${esc(sp.id)}">Find players</button><button type="button" class="btn" data-sc="go" data-v="edit:${esc(sp.id)}">Edit scout report</button></p>`
     : sp.about || sp.decide_by ? `<details class="fitd"><summary><b>About this report</b></summary><p>${esc(sp.about)}</p>${sp.decide_by ? `<p class="small">Decide by ${niceDay(sp.decide_by)}</p>` : ""}</details>` : "";
+  if (!L.length) h += old;
   if (SC.v === "all" && !SHARED) h += moreRow();
   return h;
+}
+// people you scout already who aren't in this report: open while it's empty, folded after that (Tim, 25 Dec 2026)
+const oldOnes = sp => SL.filter(x => x.st !== "passed" && !inRep(x.k, sp.id));
+function oldHTML(sp, empty) {
+  const L = oldOnes(sp); if (!L.length || !canEdit()) return ""; const on = SC.oldO ?? empty, show = SC.oldA ? L : L.slice(0, 6);
+  return `<details class="fitd" data-oldd${on ? " open" : ""}><summary><b>Add from your scouted players</b><span>${L.length}</span></summary><ul>${show.map(x => rowHTML(slItem(x), {add: 1})).join("")}</ul>${L.length > 6 ? `<p class="gact"><button type="button" class="btn sm" data-sc="olda" data-fk="olda">${SC.oldA ? "Show the first 6" : `Show all ${L.length}`}</button></p>` : ""}</details>`;
 }
 const repBox = k => { const t = inTeam() ? ACC.team : null, L = repsOf(k), ed = canEdit(); return !t ? "" : `<div class="fld rbox"><span>Scout reports</span><div class="chps">${L.map(n => `<span class="rch"><button type="button" data-sc="openrep" data-v="${esc(n.id)}" data-fk="o${esc(n.id)}">${esc(n.name)}</button>${ed ? `<button type="button" class="x" data-sc="takeout" data-v="${esc(n.id + " " + k)}" aria-label="Take ${esc(nickOf(k))} out of ${esc(n.name)}">×</button>` : ""}</span>`).join("")}${ed ? `<button type="button" class="chp2" data-pickr="${esc(k)}" data-fk="pickr">+ ${L.length ? "Add" : "Add to a scout report"}</button>` : L.length ? "" : `<span class="small">None</span>`}</div></div>`; };
 // ---- one player's side: what the team thinks, says and has done. The same in Scouting and on the profile
@@ -3690,7 +3708,7 @@ function panelHTML(k, inScout) {
   else set = `<div class="sets">${stageSel(k)}${ownerSel(k)}${repBox(k)}</div>`;
   const body = shared && !on ? (shared.note ? `<div class="slog"><p class="small">The sender's note</p><p>${esc(shared.note)}</p></div>` : "")
     : t ? ACC.sideHTML(k, it) : `<div class="say"><label for="say${++sayN}">Your notes</label><textarea class="note" id="say${sayN}" data-note="${esc(k)}" placeholder="What did you see?">${esc(NOTES[k] || "")}</textarea><p class="small">Saved as you type, in this browser only. <button type="button" class="lnk und" data-acc="open">Sign in</button> to give verdicts and scout with others.</p></div>`;
-  return head + (set ? `<div class="spset">${set}</div>` : `<div class="spset no"></div>`) + (inScout ? factsHTML(it) + `<p class="stadd">${inTeam() ? lineBtn(k, " sm") : inFive(k) ? `<button type="button" class="btn sm" data-view-go2="team">In your lineup ✓</button>` : `<button type="button" class="btn sm" data-tadd="${esc(k)}">Add to a lineup</button>`}</p>` : "") + body + (on && ed ? `<p class="sprm"><button type="button" class="lnk" data-star="${esc(k)}">Remove from ${t && !t.personal ? "Scouting" : "your list"}</button></p>` : "");
+  return head + (set ? `<div class="spset">${set}</div>` : `<div class="spset no"></div>`) + (inScout ? factsHTML(it) + `<p class="stadd">${inTeam() ? lineBtn(k, " sm") : inFive(k) ? `<button type="button" class="btn sm" data-view-go2="team">In your lineup ✓</button>` : `<button type="button" class="btn sm" data-tadd="${esc(k)}">Add to a lineup</button>`}</p>` : "") + body + (on && ed ? `<p class="sprm"><button type="button" class="lnk" data-sc="askrm" data-v="${esc(k)}">Remove from ${t && !t.personal ? "Scouting" : "your list"}</button></p>` : "");
 }
 // ---- drawing it all. What has focus (data-fk) gets it back, so the keyboard works after every change
 const touch = () => matchMedia("(pointer:coarse)").matches;
@@ -3712,7 +3730,7 @@ function renderShortlist() {
   const isList = SHARED || ["all", "passed"].includes(SC.v) || SC.v.startsWith("report:"), withSide = isList || SC.v === "new";
   if (isList && wideSC()) {   // there's always someone to the right on a big screen: keep the choice while it's in the list
     const L = shownList(), sp = repNow(), F = sp ? ACC.fits(sp.id) : [];
-    if (!L.some(x => x.k === SC.sel) && !F.some(x => x.player_key === SC.sel)) { const s = STORD.concat("passed").flatMap(q => L.filter(x => x.st === q)); SC.sel = s.length ? s[0].k : F.length ? (F.find(x => !x.hidden && !slHas(x.player_key)) || F[0]).player_key : ""; }
+    if (!L.some(x => x.k === SC.sel) && !F.some(x => x.player_key === SC.sel) && !(sp && SC.selV === SC.v && slHas(SC.sel))) { const s = STORD.concat("passed").flatMap(q => L.filter(x => x.st === q)); SC.sel = s.length ? s[0].k : F.length ? (F.find(x => !x.hidden && !slHas(x.player_key)) || F[0]).player_key : ""; }
   }
   const side = withSide && SC.sel && (wideSC() || SC.open);
   keepFocus(el, () => {
@@ -3742,13 +3760,13 @@ document.addEventListener("keydown", ev => {
 });
 const curList = () => SHARED ? SHARED.items : SL;
 function pickOne(k) {
-  SC.sel = k; SC.log = false;
+  SC.sel = k; SC.selV = SC.v; SC.log = false;
   if (!wideSC() && !SC.open) { SC.open = true; history.pushState({sc: 1}, "", location.href); }
   renderShortlist(); if (!wideSC()) window.scrollTo({top: 0});
 }
 function goSC(v) {
   if (v === "new" && SC.v !== "new" && inTeam()) ACC.readNews();
-  SC.v = v; SC.open = false; SC.fits = SC.hid = false; SC.ed = null; SC.q = ""; if (v === "new") SC.sel = "";
+  SC.v = v; SC.open = false; SC.fits = SC.hid = SC.oldA = false; SC.oldO = SC.selV = null; SC.ed = null; SC.q = ""; if (v === "new") SC.sel = "";
   renderShortlist(); window.scrollTo({top: 0});
 }
 // ---- building a scout report: a name is enough. It can also look for players: what you need on the left, who fits on the right
@@ -3864,7 +3882,7 @@ function listCSV() {
   a.download = "playerpool-scouting.csv"; document.body.append(a); a.click(); a.remove();
   toast(`<span>Saved ${L.length} ${L.length === 1 ? "player" : "players"} with ${tm && !ACC.team.personal ? "everyone's" : "your"} notes${tm && !ACC.team.personal ? ", without those only you can see" : ""}.</span>`);
 }
-document.addEventListener("click", ev => { const m = ev.target.closest("[data-fitd]>summary"); if (m) SC.fitO = !m.parentNode.open; });
+document.addEventListener("click", ev => { const m = ev.target.closest("[data-fitd]>summary"); if (m) SC.fitO = !m.parentNode.open; const o = ev.target.closest("[data-oldd]>summary"); if (o) SC.oldO = !o.parentNode.open; });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pickr]"); if (b) openPick(b.dataset.pickr, b); });
 document.addEventListener("click", ev => {
   for (const m of document.querySelectorAll("details.menu[open]")) if (!m.contains(ev.target)) m.open = false;
@@ -3875,11 +3893,13 @@ document.addEventListener("click", ev => {
     fits: () => { SC.fits = !SC.fits; renderShortlist(); }, hid: () => { SC.hid = !SC.hid; renderShortlist(); },
     watch: () => { if (!sp) return; const m = ACC.fits(sp.id).find(x => x.player_key === v); if (m && m.hidden) ACC.hideFit(sp.id, v, false); putIn(v, sp.id, KEY.has(v) ? {} : {s: {nick: m && m.nick}}); saveSL(); renderShortlist(); },
     addby: () => { if (!sp) return; putIn(v, sp.id); SC.q = ""; SC.sel = v; saveSL(); renderShortlist(); const i = $("#radd"); if (i) i.focus({preventScroll: true}); },
+    addold: () => { if (!sp) return; SC.oldO = true; putIn(v, sp.id); saveSL(); renderShortlist(); const i = document.querySelector("[data-oldd] [data-sc=addold]"); if (i) i.focus({preventScroll: true}); }, olda: () => { SC.oldA = !SC.oldA; renderShortlist(); },
+    morerep: () => { const {k} = toastO, s = [...document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`)].find(x => x.offsetWidth && !x.closest("#toast")); hideToast(); if (k && slHas(k)) openPick(k, s || null); }, askrm: () => askRemove(v),
     fill: () => { SC_TO = v; setView("players"); }, filled: () => { SC_TO = ""; redrawAllStars(); openReport("report:" + v); },
     rmall: () => { toastEl.classList.remove("on"); clearTimeout(toastT); if (slHas(v)) toggleStar(v); }, keep: () => { toastEl.classList.remove("on"); clearTimeout(toastT); }, openrep: () => openReport("report:" + v),
     takeout: () => { const i = v.indexOf(" "), id = v.slice(0, i), k = v.slice(i + 1), n = repOf(id); takeOut(k, id); saveSL(); redrawStars(k); redrawList(); toast(`<span><b>${esc(nickOf(k))} taken out of ${esc(n ? n.name : "the report")}</b><small>Still one of your scouted players</small></span><button type="button" class="lnk" data-sc="reput">Undo</button>`, {k, id}); },
     reput: () => { const {k, id} = toastO; if (k && repOf(id)) { putIn(k, id); saveSL(); redrawStars(k); redrawList(); } toastEl.classList.remove("on"); },
-    unput: () => { const {k, id, had} = toastO; if (k) { if (had) takeOut(k, id); else SL = SL.filter(x => x.k !== k); saveSL(); redrawStars(k); redrawList(); } toastEl.classList.remove("on"); },
+    unput: () => { const {k, id, had} = toastO; if (k) { if (had) takeOut(k, id); else SL = SL.filter(x => x.k !== k); saveSL(); redrawStars(k); redrawList(); drawSaveTo(); } toastEl.classList.remove("on"); },
     nofit: () => { if (!sp) return; const m = ACC.fits(sp.id).find(x => x.player_key === v); if (m) { ACC.hideFit(sp.id, v, !m.hidden); if (SC.sel === v) SC.sel = ""; if (SC.open) { SC.open = false; if (history.state && history.state.sc) history.back(); } renderShortlist(); } },
     undel: () => { const x = toastO.was; if (x && !slHas(x.k)) { SL.push(x); saveSL(); redrawStars(x.k); redrawList(); } toastEl.classList.remove("on"); },
     csv: () => { listCSV(); },
@@ -4114,7 +4134,7 @@ function renderRadar() {
     const stats = VIS.filter(c => c.g).map(c => `<td class="${[c.n ? "n" : "", c.cls || "", c.g === "imp" && thin(r.d) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(r)}</td>`).join("");
     const mx = rMix.length ? mixOf(r) : null;
     if (rGrp === "form" && rSort.k === "elo" && !rMix.length) { const o = standOut(r, 85).L[0]; if (o) bits.splice(1, 9, `<span class="sot">${o.l}</span>`); }   // sorted by anything else, the row shows that number
-    return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${bits.join(" · ")}</small>${newTag(r)}</td>`
+    return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${bits.join(" · ")}</small>${newTag(r)}${k ? repMarkEl(k) : ""}</td>`
       + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
       + `<td class="n">${eloCell(r.elo, null, r.old)}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
       + stats
