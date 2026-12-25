@@ -58,3 +58,32 @@ def by_nickname(pros, accounts, taken, people, part_of):
             if fnick == nick and part is not None and plays == part and (part_of.get(flag, plays) != plays or own_word(nick)):
                 out[i] = pids[0]
     return out
+
+
+def by_steam(ranked, players, page_of_steam, linked, last, by_hand_pages=(), level10=2001):
+    """Which ranked FACEIT account a person on Liquipedia plays on, going by the Steam ID on their profile
+    (25 Dec 2026, Tim: "Do this"). Every FACEIT account has exactly one Steam ID, so it's proof, unlike a nickname.
+
+    ranked: ids in the rankings -> Elo. players: id -> {"steam": ...}. linked: page -> the account on the profile.
+    last: id -> last match, "" when not known. Returns (page -> id, how many were seen, how many are a second account).
+
+    The account on the profile stays, unless it isn't ranked, and the one with their Steam ID is level 10 and has been
+    played since. A second account next to one in use is only counted: it's nobody's business, and not a talent."""
+    out, seen, second = {}, 0, 0
+    for pid, elo in ranked.items():
+        page = page_of_steam.get((players.get(pid) or {}).get("steam") or "")
+        if not page:
+            continue
+        seen += 1
+        own = linked.get(page)
+        if own == pid or page in by_hand_pages:
+            continue
+        if not own or own not in ranked and (elo or 0) >= level10 and last(pid) > last(own):
+            if page not in out or (elo or 0) > (ranked.get(out[page]) or 0):
+                second += page in out
+                out[page] = pid
+            else:
+                second += 1
+        else:
+            second += 1
+    return out, seen, second
