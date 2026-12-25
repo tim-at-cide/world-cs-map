@@ -48,6 +48,8 @@ from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, c
                           add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, OPP_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
+import accounts
+import valve_pool
 from faceit_season import elo_is_old, listed, season_no, season_start
 from build_fees import contract_rumours
 from build_profiles import build_profiles
@@ -319,6 +321,38 @@ def load_complement():
     return countries, players, edges, clusters
 
 
+def team_from_lineups(nodes, res, newest, stints) -> int:
+    """Where Liquipedia doesn't say what team someone is on (no page, or only rosters they've left), it's the team
+    they've played three or more ranked matches for since, the last within valve_pool.ACTIVE_DAYS. Someone Liquipedia
+    calls active without a team stays a free agent: many below the top play in mixes while they look for one, and
+    others stand in (jL for Vitality, 25 Dec 2026). Only the last team is updated then, and only when Liquipedia
+    doesn't keep that team's roster. (The two files the pool started from have a team too, but from Nov 2026.)"""
+    n = 0
+    since = (date.fromisoformat(newest) - timedelta(days=valve_pool.ACTIVE_DAYS)).isoformat()
+    on = Counter(norm_team(s["team"]) for sts in stints.values() for s in sts if s["current"] and s["type"] == "player" and not s.get("moves"))
+    kept = {t for t, k in on.items() if t and k >= 3}
+    listed = lambda t: any(t == x or min(len(t), len(x)) > 3 and (t in x or x in t) for x in kept)
+    for i, r in res.items():
+        p, sp = nodes[i], max(r[8], key=lambda s: s[2])
+        need = {"unknown": 3, "free": 10, "signed": 99999 if p["page"] else 3}.get(p["status"])
+        if not need or sp[3] < need or sp[2] < since:
+            continue
+        # matches for a team often go on for some days after the announcement
+        left = max((s["end"] for s in stints.get(p["page"], []) if s["end"] and s["type"] == "player"), default=None)
+        if left and (date.fromisoformat(sp[2]) - left).days < 7:
+            continue
+        if valve_pool.MIX.match(sp[0]):
+            new = ("free", f"Playing in mixes ({sp[0]})")
+        elif p["status"] == "free":
+            new = ("free", p["now"] if listed(norm_team(sp[0])) or p["now"].startswith("Playing in mixes") else f"Last: {sp[0]}")
+        else:
+            new = ("signed", sp[0])
+        if (p["status"], p["now"]) != new:
+            p["status"], p["now"] = new
+            p["team_key"], n = norm_team(sp[0]), n + 1
+    return n
+
+
 # ------------------------------------------------------------------- build
 
 def main() -> None:
@@ -336,6 +370,11 @@ def main() -> None:
     P_ROSTER: dict[str, dict] = {}
     stints_by_player = read_stints(squad, P, today)
     transfers = load_gz("transfer") if (LP_DIR / "transfer.json.gz").exists() else []
+    # who came to a team in Valve's standings since the two files the pool started from (valve_pool.py)
+    VRS = load_vrs(ROOT)
+    newcomers, new_links = valve_pool.newcomers(VRS, valve) if VRS else ({}, {})
+    valve.update(newcomers)
+    valve_edges.update({k: e for k, e in new_links.items() if k not in valve_edges})
     from_profiles = profile_stints(stints_by_player, P, squad, transfers, today)
     print(f"Open stints added from player profiles (team page stores no roster): {len(from_profiles)}")
     (BUILD_DIR / "profile_stints.txt").write_text("\n".join(sorted(from_profiles)) + "\n", encoding="utf-8")
@@ -362,6 +401,19 @@ def main() -> None:
                           "name": latest(info["names"]), "nationality": latest(info["nats"]),
                           "type": "player", "status": "", "roster_only": True}
     PEOPLE = {**P_ROSTER, **P}
+    with gzip.open(COMP_DIR / "valve_standings.json.gz", "rt", encoding="utf-8") as fh:
+        vpart = json.load(fh).get("regions") or {}       # country -> 0 Europe, 1 Americas, 2 Asia
+    mates = valve_pool.mates_of(newcomers, VRS) if newcomers else {}
+    also = valve_pool.same_teams(VRS, transfers, stints_by_player, norm, norm_team, team_name, parse_date) if VRS else {}
+    print(f"Teams Valve and Liquipedia name differently: {len(also)}")
+    for v in newcomers.values():
+        v["lp_team"] = also.get(v["team"], "")
+        v["teams"] |= {also[t] for t in v["teams"] if t in also}
+    moved, by_moves, move_stints = valve_pool.transfer_people(newcomers, transfers, PEOPLE, norm, norm_team,
+                                                              lambda t: t.replace(" ", "_"), parse_date, today,
+                                                              mates, valve, C.code, vpart)
+    PEOPLE.update(by_moves)
+    stints_by_player.update(move_stints)
     print(f"Liquipedia people: {len(P):,} with a player row, {len(P_ROSTER):,} only in rosters")
 
     # ---- match Valve players to Liquipedia pages
@@ -383,6 +435,20 @@ def main() -> None:
         vt = {norm_team(t) for t in v["teams"] if t}
         return len({t for t in vt if t and any(t == x or (len(t) > 3 and (t in x or x in t)) for x in lp_teams)})
 
+    F = load_faceit(ROOT)     # data/faceit/, from scripts/fetch_faceit.py; None in local builds
+    if newcomers:
+        page_of = dict(moved)
+        for key, v in newcomers.items():
+            hits = [(team_hits(v, c), c) for c in by_nick.get(norm(v["nick"]), ()) if c in PEOPLE]
+            if key not in page_of and hits and max(hits)[0]:
+                page_of[key] = max(hits)[1]
+        flags = defaultdict(set)
+        for block in list((F or {}).get("rankings", {}).get("regions", {}).values()) + list((F or {}).get("rankings", {}).get("countries", {}).values()):
+            for _, _, fnick, fcc, _, _ in block.get("items") or []:
+                flags[fnick].add(fcc)
+        who = valve_pool.who_they_are(newcomers, valve, mates, page_of, PEOPLE, C.code, {n: next(iter(c)) for n, c in flags.items() if len(c) == 1}, vpart)
+        print(f"New in Valve's standings: {len(newcomers)} players; nationality " + ", ".join(f"{k} {n}" for k, n in who.items()))
+
     def plausible(v, page):
         """A match needs the same nationality or at least one shared team."""
         p = PEOPLE.get(page)
@@ -396,6 +462,8 @@ def main() -> None:
         if lp_cc(p) == v["cc"]:
             sc += 3
         sc += 2 * team_hits(v, page)
+        if v.get("new") and moved.get("vrs:" + v["nick"].lower()) == page:
+            sc += 5         # Liquipedia's transfer table has this nickname joining or leaving the team
         if (p.get("status") or "").lower() == "active":
             sc += 1
         if any(s["end"] and s["end"].year >= 2022 for s in stints_by_player.get(page, [])):
@@ -409,11 +477,13 @@ def main() -> None:
     match: dict[str, str | None] = {k: None for k in valve}
     options = []
     cands_of = {}
+    # a page someone in the first pool could have isn't for a newcomer to take: then it's the same player renamed
+    had = {c for v in valve.values() if not v.get("new") for c in by_nick.get(norm(v["nick"]), ()) if plausible(v, c)}
     for key, v in valve.items():
         cands = sorted(c for c in by_nick.get(norm(v["nick"]), set()) if c in PEOPLE)
         cands_of[key] = cands
         for c in cands:
-            options.append((candidate_score(v, c), 1 if lp_cc(PEOPLE[c]) == v["cc"] else 0, team_hits(v, c), v["tier"], key, c))
+            options.append((candidate_score(v, c) - (20 if v.get("new") and c in had else 0), 1 if lp_cc(PEOPLE[c]) == v["cc"] else 0, team_hits(v, c), v["tier"], key, c))
     # strongest first; ties go to the same nationality, then more shared teams, then
     # the higher-ranked Valve player, then names, so every build gives the same result
     options.sort(key=lambda o: (-o[0], -o[1], -o[2], -o[3], o[4], o[5]))
@@ -432,7 +502,7 @@ def main() -> None:
             continue
         for c in sorted(cands_of[key], key=lambda c: (-candidate_score(v, c), c)):
             other = used.get(c)
-            if other and valve[other]["cc"] == v["cc"] and norm(valve[other]["nick"]) != norm(v["nick"]) and plausible(v, c):
+            if other and (valve[other]["cc"] == v["cc"] or v.get("new") and team_hits(v, c)) and norm(valve[other]["nick"]) != norm(v["nick"]) and plausible(v, c):
                 alias[key] = other
                 break
     review = []
@@ -460,11 +530,13 @@ def main() -> None:
 
     # ---- pool: Valve pro pool + active free agents
     pool: dict[str, dict] = {}      # node id -> info
+    # a women's team by name, unless a men's team has the same one (norm_team drops "Academy" and the like)
+    w_names = {norm_team(team_name(t)) for t in w_teams} - {norm_team(team_name(s["team"])) for pg, sts in stints_by_player.items() if pg not in w_players for s in sts if s["current"]}
     w_out = 0
     for key, v in valve.items():
         if key in alias:
             continue
-        if match[key] in w_players:
+        if match[key] in w_players or v.get("new") and w_names & {norm_team(v["team"]), norm_team(v.get("lp_team") or v["team"])}:
             w_out += 1
             continue
         nid = match[key] or f"valve:{key}"
@@ -478,7 +550,7 @@ def main() -> None:
         a["tier"], a["r"] = max(a["tier"], b["tier"]), max(a["r"], b["r"])
         a["m"] += b["m"]
         a["last"] = max(a["last"] or "", b["last"] or "")
-    pro_teams = {s["team"] for nid, info in pool.items() if info["page"] for s in stints_by_player.get(info["page"], [])}
+    pro_teams = {s["team"] for nid, info in pool.items() if info["page"] and not info["valve"].get("new") for s in stints_by_player.get(info["page"], [])}
 
     added = 0
     for page, p in P.items():
@@ -514,7 +586,10 @@ def main() -> None:
     print(f"Women's circuit left out: {len(w_teams)} teams, {len(w_players):,} players ({w_out} were in the Valve pool); teams in data/build/womens_teams.txt")
 
     # ---- contracts: learned from every stint on a pro team since 2019 (contract_model.py)
-    est = Estimator(Roster(stints_by_player, P, pro_teams - w_teams, today), today)
+    # the newcomers' teams now count too, or their teammates couldn't be seen
+    new_teams = {s["team"] for info in pool.values() if info["page"] and (info["valve"] or {}).get("new")
+                 for s in stints_by_player.get(info["page"], []) if s["current"] and s["type"] == "player"}
+    est = Estimator(Roster(stints_by_player, P, (pro_teams | new_teams) - w_teams, today), today)
     print(f"Contract estimates learned from {est.n['stints']:,} stints on pro teams, {est.n['player_months']:,} player-months, {est.n['moves']:,} moves")
     reported = load_reported(ROOT / "data" / "contracts" / "reported.csv")
     rumoured_ends = contract_rumours(ROOT / "data" / "transfers" / "rumours.csv")   # low confidence
@@ -529,7 +604,7 @@ def main() -> None:
     tidx = transfer_index(transfers, norm, norm_team, parse_date)
 
     # ---- FACEIT (data/faceit/, from scripts/fetch_faceit.py)
-    F = load_faceit(ROOT)
+    hand = accounts.by_hand(ROOT)      # data/accounts.csv
     # players who asked to be left out: FACEIT nickname or id, or Liquipedia page, one per line.
     # They get no FACEIT numbers on the map and no row on the talent radar.
     excl_file = ROOT / "data" / "faceit" / "exclude.txt"
@@ -550,7 +625,9 @@ def main() -> None:
         if not F and not page:
             return []
         pid, how = "", ""
-        if page and page in P:
+        if key in hand and hand[key]["faceit_id"]:
+            pid, how = hand[key]["faceit_id"], "hand"
+        if not pid and page and page in P:
             pid = profile_faceit(P[page])[0]
             how = "liquipedia" if pid else ""
         if not pid and F:
@@ -624,7 +701,7 @@ def main() -> None:
             earnings = int(float(p.get("earnings") or 0))
         else:
             nick, cc = v["nick"], v["cc"]
-            nat_src = "est" if v["est"] else "lookup"
+            nat_src = "est" if v["est"] else "none" if cc == "xx" else "lookup"
             others, roles, name, birth, earnings = [], [], "", None, 0
             status = {"signed": "signed", "free": "free"}.get(v["status"], "unknown")
             now = v["now"]
@@ -686,7 +763,6 @@ def main() -> None:
 
     # ---- team results with each player in the lineup (Valve ranked matches)
     vrs_summary = None
-    VRS = load_vrs(ROOT)
     if VRS:
         node_page = {index[nid]: info["page"] for nid, info in pool.items() if info["page"]}
 
@@ -700,6 +776,7 @@ def main() -> None:
             nodes[i]["res"] = r
             nodes[i]["m"] = r[0]                               # fresher than the earlier maps' count
             nodes[i]["last"] = max(sp[2] for sp in r[8])
+        print(f"Team now from Valve's lineups: {team_from_lineups(nodes, res, vrs_summary['to'], stints_by_player)} players")
         print(f"Team results: {len(res):,} map players with Valve ranked matches ({vrs_summary['from']} to {vrs_summary['to']}, "
               f"snapshot {vrs_summary['snapshot']}); lineup names not on the map {vrs_summary['unmatched_nicks']:,}, "
               f"ambiguous {vrs_summary['ambiguous_nicks']:,}")
@@ -754,7 +831,7 @@ def main() -> None:
     lp_pairs = set(pair_spans)
     extra = 0
     for key, ve in valve_edges.items():
-        ka, kb = tuple(key)
+        ka, kb = sorted(key)
         ia, ib = vmatch.get(ka), vmatch.get(kb)
         if ia is None or ib is None:
             continue
@@ -928,6 +1005,26 @@ def main() -> None:
         if page:
             seen_page.add(page)
 
+    # pros without an account whose nickname one of the ranked accounts has
+    if F:
+        ranked_as = {pid: (a[0], a[1], a[2], a[3], (region_pos.get(pid) or ("",))[0]) for pid, a in ranked.items()}
+        taken = {n["faceit"][0] for n in nodes if n["faceit"]} | set(page_of_pid)
+        nicks = defaultdict(set)
+        for page, p in PEOPLE.items():
+            for x in (p.get("id") or "", page.split("_(")[0]):
+                nicks[x.lower()].add(page)
+        for n in nodes:
+            nicks[n["nick"].lower()].add(n["page"] or n["id"])
+        got = accounts.by_nickname([(i, n["nick"], n["cc"] if n["natsrc"] in ("lp", "lookup") else "", vpart.get(n["cc"], (pool[n["id"]]["valve"] or {}).get("part")))
+                                    for i, n in enumerate(nodes)
+                                    if not n["faceit"] and n["status"] in ("signed", "benched", "free") or not n["faceit"] and n["last"] >= (today - timedelta(days=180)).isoformat()],
+                                   ranked_as, taken, {k: len(v) for k, v in nicks.items()}, vpart)
+        for i, pid in got.items():
+            fnick, fcc, elo, lvl, _ = ranked_as[pid]
+            if not excluded & {pid.lower(), fnick.lower()}:
+                nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
+        print(f"FACEIT accounts found by nickname in the rankings: {len(got)}")
+
     # 1. map players who are young or have FACEIT numbers
     for i, n in enumerate(nodes):
         age = age_on(n["birth"], today)
@@ -1038,7 +1135,8 @@ def main() -> None:
         "updated": today.strftime("%-d %b %Y"),
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "lastdata": today.isoformat(),
-        "countries": {cc: C.names[cc] for cc in sorted({n["cc"] for n in nodes} | {c[1] for c in coaches}) if cc in C.names},
+        "countries": {cc: C.names[cc] for cc in sorted({n["cc"] for n in nodes} | {c[1] for c in coaches}) if cc in C.names}
+                     | ({"xx": "Country not known"} if any(n["cc"] == "xx" for n in nodes) else {}),
         "old_clusters": old_clusters,
         "nodes": nodes,
         "edges": edges,

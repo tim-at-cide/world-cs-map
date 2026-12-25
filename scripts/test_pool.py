@@ -1,0 +1,76 @@
+"""Who joins the pro pool from Valve's standings (scripts/valve_pool.py) and which FACEIT account is whose
+(scripts/accounts.py), on made-up players."""
+from datetime import date
+
+import accounts
+import valve_pool as vp
+
+fails = 0
+
+
+def ok(what, got, want):
+    global fails
+    if got != want:
+        fails += 1
+        print("FAIL ", what, "got", got, "want", want)
+
+
+norm = lambda s: "".join(c for c in s.lower() if c.isalnum())
+day = lambda s: date.fromisoformat(s[:10]) if s else None
+page = lambda t: t.replace(" ", "_")
+CC = {"Ukraine": "ua", "Russia": "ru", "Lithuania": "lt", "Norway": "no", "Brazil": "br"}
+code = lambda n: CC.get(n, "")
+PART = {"ua": 0, "ru": 0, "lt": 0, "no": 0, "br": 1}
+
+
+def move(player, nat, frm, to, when, role=""):
+    return {"player": player, "nationality": nat, "fromteam": frm, "toteam": to, "date": when, "role2": role, "extradata": {}, "namespace": 0}
+
+
+OLD = {"nick": "oldie", "cc": "ua", "tier": 900, "r": 5, "teams": {"Verse"}}
+A = ["oldie", "wink", "kirx", "santa", "nobody"]
+B = ["seb", "ali", "lar", "mero", "des"]
+match = lambda d, team, five: [d, team, "Opp", 1, five, 100]
+vrs = {"snapshots": ["2026-12-07"],
+       "standings": {"2026-12-07": [[131, 880, "Verse", A], [306, 540, "Y27", B], [340, 500, "Gone", ["quit"]], [341, 500, "Few", ["twice"]], [342, 500, "LFO 3", ["mixer"]]]},
+       "matches": [match(d, "Verse", A) for d in ("2026-10-01", "2026-10-20", "2026-12-05")] + [match(d, "Y27", B) for d in ("2026-09-14", "2026-09-15", "2026-10-16")]
+       + [match(d, "Gone", ["quit"]) for d in ("2026-05-01", "2026-05-02", "2026-05-03")] + [match(d, "Few", ["twice"]) for d in ("2026-12-01", "2026-12-02")]
+       + [match(d, "LFO 3", ["mixer"]) for d in ("2026-12-01", "2026-12-02", "2026-12-03")]}
+new, links = vp.newcomers(vrs, {"v:0": OLD})
+ok("who's new", sorted(v["nick"] for v in new.values()), sorted(["wink", "kirx", "santa", "nobody", "mixer"] + B))
+ok("best place and team", (new["vrs:wink"]["best"], new["vrs:wink"]["now"], new["vrs:wink"]["m"]), (131, "Verse", 3))
+ok("a team looking for an org is a mix", (new["vrs:mixer"]["status"], new["vrs:mixer"]["now"]), ("free", "Playing in mixes (LFO 3)"))
+ok("linked with who was there already", links[frozenset(("v:0", "vrs:wink"))]["n"], 3)
+
+T = [move("Wink", "Ukraine", "", "Verse", "2026-09-09"), move("Kirx", "Ukraine", "", "Earlier", "2025-08-17"), move("Santa", "Lithuania", "Galaxy", "", "2026-05-06"),
+     move("Nobody", "Brazil", "", "Rio", "2026-05-06")] + [move(n.title(), "Russia", "", "Young27", "2026-09-01") for n in B]
+PEOPLE = {"Mero": {"id": "mero", "nationality": "Norway", "roster_only": True}}
+also = vp.same_teams(vrs, T, {}, norm, norm, lambda p: p.replace("_", " "), day)
+ok("Y27 is Young27", also, {"Y27": "Young27"})
+for v in new.values():
+    v["lp_team"] = also.get(v["team"], "")
+    v["teams"] |= {also[t] for t in v["teams"] if t in also}
+mates = vp.mates_of(new, vrs)
+found, people, stints = vp.transfer_people(new, T, PEOPLE, norm, norm, page, day, date(2026, 12, 25), mates, {"v:0": OLD}, code, PART)
+ok("found by a move to the team", (found["vrs:wink"], found["vrs:seb"]), ("Wink", "Seb"))
+ok("found by nickname and a teammate's nationality", found.get("vrs:kirx"), "Kirx")
+ok("found by nickname, same part of the world, recent move", found.get("vrs:santa"), "Santa")
+ok("not someone from another part of the world", found.get("vrs:nobody"), None)
+ok("two people with one page name", (found.get("vrs:mero"), new["vrs:mero"]["cc"]), (None, "ru"))
+ok("still on the team under its other name", [(s["team"], s["current"]) for s in stints["Seb"]], [("Young27", True)])
+ok("the old team ends when they play for the new one", [(s["team"], s["current"], str(s["end"])) for s in stints["Kirx"]], [("Earlier", False, "2026-10-01")])
+who = vp.who_they_are(new, {"v:0": OLD}, mates, found, {**PEOPLE, **people}, code, {}, PART)
+ok("nationality", {n: new["vrs:" + n]["cc"] for n in ("wink", "santa", "nobody", "seb")}, {"wink": "ua", "santa": "lt", "nobody": "ua", "seb": "ru"})
+ok("a guess is marked as one", (new["vrs:nobody"]["est"], new["vrs:wink"]["est"]), (1, 0))
+
+acc = {"1": ("k0gaz", "sj", 3800, 10, "EU"), "2": ("Netty", "cn", 3500, 10, "EU"), "3": ("Lewis", "ru", 3300, 10, "EU"), "4": ("same", "ua", 3000, 10, "EU"),
+       "5": ("w0rld", "br", 3000, 10, "SA"), "6": ("Taken1", "ua", 3000, 10, "EU"), "7": ("tw1ns", "lt", 3000, 10, "EU"), "8": ("tw1ns", "no", 3000, 10, "EU"), "9": ("B1gCap", "lt", 3000, 10, "EU")}
+P = {"ru": 0, "ua": 0, "cn": 2, "br": 1, "lt": 0, "no": 0}
+pros = [(0, "k0gaz", "ru", 0), (1, "Netty", "ru", 0), (2, "Lewis", "ua", 0), (3, "Same", "ua", 0), (4, "w0rld", "ru", 0), (5, "Taken1", "ua", 0), (6, "tw1ns", "ru", 0), (7, "b1gcap", "ru", 0)]
+ok("accounts by nickname", accounts.by_nickname(pros, acc, {"6"}, {}, P), {0: "1", 1: "2", 3: "4"})
+ok("not when two people have the nickname", accounts.by_nickname(pros[:1], acc, set(), {"k0gaz": 2}, P), {})
+hand = accounts.by_hand()
+ok("every row by hand has something to say", [k for k, r in hand.items() if not (r["faceit_id"] or r["hltv"]) or not r["source"]], [])
+ok("no FACEIT account twice", len({r["faceit_id"] for r in hand.values() if r["faceit_id"]}), sum(1 for r in hand.values() if r["faceit_id"]))
+print(f"{fails} FAILED" if fails else "Pool and accounts: all passed")
+raise SystemExit(1 if fails else 0)

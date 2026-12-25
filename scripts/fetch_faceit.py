@@ -70,6 +70,7 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from accounts import by_hand
 from faceit_season import ELO_SLACK, PLACEMENTS, elo_is_old, epoch, find_reset, list_end, listed, season_start
 
 API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
@@ -604,8 +605,12 @@ def run_full(client: Client) -> dict:
     def fetch_player(pid):
         return keep(client.get(f"/players/{pid}"))
 
+    hand = by_hand()       # data/accounts.csv, confirmed by a person
+
     def resolved(key):
         """FACEIT id for a map player or Liquipedia page, from links needing no call first."""
+        if hand.get(key, {}).get("faceit_id"):
+            return hand[key]["faceit_id"]
         page = key if not key.startswith("nick:") else ""
         if page and people.get(page, {}).get("fid"):
             return people[page]["fid"]
