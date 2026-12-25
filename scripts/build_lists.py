@@ -123,10 +123,10 @@ def build_lists(root: Path = ROOT) -> dict:
         taken |= used
         for team, _ in used:
             mates[team][n[1]] += 1
-        if drop:                             # the profile's totals without them: [the first eight numbers, which spells to leave out]
+        if drop:                             # the profile's totals without them: [the first eight numbers, which spells to leave out, those teams]
             gone = matches_of([spells[i] for i in drop], by_team, nicks)[0]
             rec = lambda L: [len(L), sum(m[3] for m in L), sum(0 < m[4] <= 30 for m in L), sum(m[3] for m in L if 0 < m[4] <= 30)]
-            fix[key] = [[a - b for a, b in zip(res[:8], rec(gone) + rec([m for m in gone if m[0] >= year]))], sorted(drop)]
+            fix[key] = [[a - b for a, b in zip(res[:8], rec(gone) + rec([m for m in gone if m[0] >= year]))], sorted(drop), sorted({spells[i][0] for i in drop} - {t[0] for i, t in enumerate(spells) if i not in drop})]
         six = [m for m in ms if m[0] >= half]
         # a team that changed its name (ENCE, ex-ENCE) counts with its rank now when that's better
         top = sum(min(at(m[1], m[0]), now(m[1]) or 9999) <= PRO_RANK for m in six)
