@@ -2819,7 +2819,7 @@ document.addEventListener("click", ev => {
 // ---- the menu at ☆: which scout reports is this player in. And at +: which lineups (pickM "line")
 const pickEl = Object.assign(document.createElement("div"), {id: "pick", className: "pickm", tabIndex: -1, hidden: true}); pickEl.setAttribute("role", "dialog"); document.body.append(pickEl);
 let pickT = 0, pickK = "", pickB = null, pickFresh = false, pickM = "";
-const pickSel = k => document.querySelector(pickM === "line" || pickM === "swap" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`);
+const pickSel = k => { const L = [...document.querySelectorAll(pickM === "line" || pickM === "swap" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`)]; return L.find(b => b.getClientRects().length) || L[0]; };   // the one in sight: the list behind a profile has one too
 function openPick(k, b, fresh, m = "") {
   if (pickK === k && !pickEl.hidden && pickB === b) { if (Date.now() - pickT > 600) closePick(); return; }
   pickT = Date.now();
