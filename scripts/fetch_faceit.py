@@ -70,7 +70,7 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from accounts import by_hand
+from accounts import by_hand, by_team, parse_teams
 from faceit_season import ELO_SLACK, PLACEMENTS, elo_is_old, epoch, find_reset, list_end, listed, season_start
 
 API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
@@ -115,6 +115,7 @@ COUNTRY_MIN = _int_env("COUNTRY_MIN", 10)
 COUNTRY_MAX = _int_env("COUNTRY_MAX", 500)
 COUNTRY_ANY = 100   # for each country while the Elo at that place isn't known (the first days of a season)
 PAGE = 100   # most rows FACEIT returns per call
+TEAM_TRY = _int_env("TEAM_TRY", 400)   # calls a night for the FACEIT teams of pros whose teammate has no account (a trial)
 LEVEL10 = 2001   # FACEIT CS2 level 10 starts at this Elo
 
 # Liquipedia's region for a country -> the FACEIT region to ask for its ranking, used
@@ -558,6 +559,7 @@ def run_full(client: Client) -> dict:
     form = load("form", {})            # pid -> summary of the last FORM_N matches (talents' form)
     ranks = load("ranks", {})          # pid -> place in the region for those outside the lists {"pos", "t"}; pos None = not ranked this season
     detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
+    teams = load("teams", {})          # pid -> the FACEIT teams they're in, only for pros whose teammate has no account
     done = Counter()
     # Every account is trimmed here, also those that dropped out of the rankings and aren't read again.
     elo_from = date.fromordinal(date.today().toordinal() - ELO_KEEP_DAYS).isoformat()
@@ -593,7 +595,7 @@ def run_full(client: Client) -> dict:
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
-        save("details", details); save("elo", elo); save("form", form); save("detail", detail); save("ranks", ranks)
+        save("details", details); save("elo", elo); save("form", form); save("detail", detail); save("ranks", ranks); save("teams", teams)
 
     def keep(raw):
         p = parse_player(raw)
@@ -741,6 +743,47 @@ def run_full(client: Client) -> dict:
             done["link lookups"] += 1
             if done["link lookups"] % 100 == 0:
                 flush()
+        flush()
+
+        # 2b. Pros still without an account: look in the FACEIT teams of their teammates (accounts.by_team). A trial
+        # since 25 Dec 2026. One call per teammate, at most TEAM_TRY a night, and whatever goes wrong here, the run goes on
+        try:
+            nodes = json.loads(MAP_DATA.read_text(encoding="utf-8"))["nodes"] if MAP_DATA.exists() else []
+            mates, lone = {}, {}
+            for n in nodes:
+                if len(n) < 23 or n[7] not in ("signed", "benched") or not n[8]:
+                    continue
+                k = n[14] or f"nick:{n[0]}|{n[1]}"
+                pid = resolved(k) or (n[22][0] if n[22] else None)
+                if pid:
+                    mates.setdefault(n[8], set()).add(pid)
+                else:
+                    lone[k] = (n[0], n[8])
+            lone = {k: v for k, v in lone.items() if len(mates.get(v[1], ())) >= 2}
+            ask = sorted({pid for _, t in lone.values() for pid in mates[t]}, key=lambda pid: (teams.get(pid, {}).get("t") or "", pid))
+            tried = 0
+            for pid in ask:
+                if tried >= TEAM_TRY or not stale(teams.get(pid, {}).get("t"), 14):
+                    continue
+                was = down()
+                got_t = client.get(f"/players/{pid}/teams", {"offset": 0, "limit": 20})
+                tried += 1
+                if down() == was:
+                    teams[pid] = {"t": TODAY, "in": parse_teams(got_t, GAME)}
+            for pid in [p for p in teams if p != "_maybe" and p not in ask]:
+                del teams[pid]
+            taken = {n[22][0] for n in nodes if len(n) > 22 and n[22]} | {pg["fid"] for pg in people.values() if pg["fid"]} | {lk["pid"] for lk in links.values() if lk.get("pid")}
+            found, maybe = by_team(lone, mates, {p: v["in"] for p, v in teams.items() if p != "_maybe"}, taken)
+            for k, pid in found.items():
+                links[k] = {"pid": pid, "how": "team", "t": TODAY}
+                done["found by team"] += 1
+            teams["_maybe"] = [list(x) for x in maybe]
+            print(f"  FACEIT teams: {len(lone)} pros without an account have two teammates with one; {tried} teammates asked, "
+                  f"{sum(bool(v['in']) for p, v in teams.items() if p != '_maybe')} of {len(ask)} are in a team; {len(found)} found, {len(maybe)} to check by hand", flush=True)
+        except (BudgetSpent, RateLimited):
+            raise
+        except (Exception, SystemExit) as err:
+            print(f"  FACEIT teams didn't work, going on without: {type(err).__name__}", flush=True)
         flush()
 
         # 3. Player details for everyone on the map (level, Elo, region)

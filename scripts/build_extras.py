@@ -159,7 +159,7 @@ def load_faceit(root: Path):
     if not (d / "players.json.gz").exists() and not (d / "rankings.json.gz").exists():
         return None
     out = {}
-    for name in ("links", "players", "rankings", "ranks", "details", "elo", "form", "detail"):
+    for name in ("links", "players", "rankings", "ranks", "details", "elo", "form", "detail", "teams"):
         f = d / f"{name}.json.gz"
         out[name] = json.load(gzip.open(f, "rt", encoding="utf-8")) if f.exists() else {}
     st = d / "_state.json"
