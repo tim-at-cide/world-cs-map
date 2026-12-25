@@ -60,6 +60,38 @@ def by_nickname(pros, accounts, taken, people, part_of):
     return out
 
 
+def plain(nick: str) -> str:
+    """-Matusik_ -> matusik: FACEIT names often have signs in front or behind because the bare one was taken."""
+    return "".join(c for c in nick.lower() if c.isalnum())
+
+
+def by_teammates(pros, accounts, taken, people, lands):
+    """Index -> FACEIT id for pros whose nickname fits one account once signs are ignored, when the account's flag is
+    also that of two or more teammates (25 Dec 2026, Tim said yes: XEPT's four missing players all led to Swedish
+    accounts, DNK's three to Kazakh ones).
+
+    pros: [(index, nickname, country or "" when it's a guess, team)] without an account. people: plain nickname -> how
+    many have it. lands: team -> countries of the players on it whose nationality is known. A teammate counts by that,
+    or by the flag of the only account with their nickname, when they have no account either."""
+    named, same, found = defaultdict(list), defaultdict(int), {}
+    for pid, a in accounts.items():
+        named[plain(a[0])].append(pid)
+    for _, nick, *_ in pros:
+        same[plain(nick)] += 1
+    for i, nick, cc, team in pros:
+        k = plain(nick)
+        pids = named.get(k, [])
+        if team and len(k) >= 5 and same[k] == 1 and len(pids) == 1 and pids[0] not in taken and people.get(k, 0) <= 1 and cc in ("", accounts[pids[0]][1]):
+            found[i] = (pids[0], accounts[pids[0]][1], team, cc)
+    out = {}
+    for i, (pid, flag, team, cc) in found.items():
+        mates = sum(c == flag for c in lands.get(team, [])) - (cc == flag)      # lands has the player too
+        mates += sum(j != i and t == team and f == flag and not c for j, (_, f, t, c) in found.items())
+        if mates >= 2:
+            out[i] = pid
+    return out
+
+
 def by_steam(ranked, players, page_of_steam, linked, last, by_hand_pages=(), level10=2001):
     """Which ranked FACEIT account a person on Liquipedia plays on, going by the Steam ID on their profile
     (25 Dec 2026, Tim: "Do this"). Every FACEIT account has exactly one Steam ID, so it's proof, unlike a nickname.
