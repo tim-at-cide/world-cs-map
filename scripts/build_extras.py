@@ -257,7 +257,8 @@ def pack_opponents(d: dict | None, start: str) -> list:
 def guess_roles(rows: list) -> None:
     """Appends a role guess to field 26 (when it has figures): AWP when 25%+ of his kills
     are with a sniper; else Entry when he takes opening duels more often than 70% of the
-    others; else Support when his utility (damage and enemies flashed) beats 70% of the
+    others; else Utility (called Support until 25 Dec 2026: it finds players who use a lot of
+    grenades, not those who play support in a team) when his utility (damage and enemies flashed) beats 70% of the
     others and he takes fewer opening duels than most; else Rifler. The others are the talents,
     for pros too, so that pros coming and going don't change a talent's role."""
     have = [r for r in rows if r[26]]
@@ -273,7 +274,7 @@ def guess_roles(rows: list) -> None:
     for r in have:
         d = dict(zip(DETAIL_KEYS, r[26]))
         role = ("AWP" if (d["awp"] or 0) >= 25 else "Entry" if op[id(r)] >= 0.7
-                else "Support" if ut[id(r)] >= 0.7 and op[id(r)] < 0.5 else "Rifler")
+                else "Utility" if ut[id(r)] >= 0.7 and op[id(r)] < 0.5 else "Rifler")
         r[26].append(role)
 
 
