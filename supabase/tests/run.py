@@ -356,6 +356,38 @@ try:
     radar([row(0)]); q("select private.leetify_list()"); check("taken off the site: gone", act(None, "select leetify_on()"), "{" + L[0] + "}")
     radar([]); q("select private.leetify_list()"); check("an empty file changes nothing", (True, q("select count(*) from private.leetify_marks")), "1")
 
+    # the AI connection: off until you turn it on, and then it only reads
+    am, bm = user('{"full_name": "Ama"}'), user('{"full_name": "Ben"}')
+    AT = act(am, "select create_team('Ai team')")[1]; act(bm, "select join_team('" + act(am, f"select create_invite('{AT}')")[1] + "')")
+    AP = act(am, "select id from teams where personal_of is not null")[1]
+    act(am, f"insert into tracked_players (team_id, player_key, nick) values ('{AT}', 'Donk', 'donk'), ('{AP}', 'ZywOo', 'ZywOo'); insert into needs (id, team_id, name) values ('{AT}', '{AT}', 'Riflers'); insert into need_players (need_id, team_id, player_key) values ('{AT}', '{AT}', 'Donk')")
+    act(am, f"insert into player_notes (team_id, player_key, body, verdict) values ('{AT}', 'Donk', 'sharp', 'sign')"); act(am, f"insert into player_notes (team_id, player_key, body) values ('{AP}', 'ZywOo', 'mine')")
+    act(bm, f"insert into player_notes (team_id, player_key, body, only_me) values ('{AT}', 'Donk', 'ben alone', true)"); act(am, f"insert into lineups (team_id, name, data) values ('{AT}', 'Five', '{{\"p\": [\"Donk\"]}}')")
+    everything = "select ai_scouting()::text || ai_notes()::text || ai_lineups()::text"
+    check("AI: off from the start, and then empty", (True, act(am, "select ai_on()")[1] + act(am, everything)[1]), "f[][][]")
+    for x in ("ai_on()", "set_ai(true)", "ai_scouting()", "ai_notes()", "ai_lineups()"):
+        check(f"AI: a visitor can't call {x}", act(None, f"select {x}"), denied)
+    check("AI: turned on", (True, act(am, "select set_ai(true)")[1] + act(am, "select ai_on()")[1]), "tt")
+    check("AI: only for the one who did", act(bm, "select ai_on()"), "f")
+    got = act(am, everything)[1]
+    check("AI: what's saved comes along", (True, str(all(x in got for x in ('"Private"', '"Ai team"', '"Riflers"', '"sharp"', '"mine"', '"sign"', '"Five"', '"Ben"')))), "True")
+    check("AI: not a colleague's own note", (True, str("ben alone" in got)), "False")
+    check("AI: notes about one player", act(am, "select jsonb_array_length(ai_notes(array['Donk'])) || ' ' || jsonb_array_length(ai_notes(null, 'zywoo')) || ' ' || jsonb_array_length(ai_notes(array['x']))"), "1 1 0")
+    act(bm, "select set_ai(true)"); got = act(bm, everything)[1]
+    check("AI: a colleague sees the shared one, their own note and nothing private", (True, str(["sharp" in got, "ben alone" in got, "mine" in got])), "[True, True, False]")
+    act(bm, f"delete from team_members where user_id = '{bm}' and team_id = '{AT}'"); check("AI: nothing after leaving", (True, str("sharp" in act(bm, everything)[1])), "False")
+    app = lambda path, sql: act(am, f"""set request.jwt.claims = '{{"client_id": "c1"}}'; set request.path = '{path}'; select check_request(); {sql}""")
+    for p in ("/rpc/ai_on", "/rpc/ai_scouting", "/rpc/ai_notes", "/rpc/ai_lineups"):
+        check(f"AI: an app may ask for {p}", app(p, "select 1"), "1")
+    for p in ("/tracked_players", "/player_notes", "/rpc/delete_my_account", "/rpc/create_invite", "/rpc/set_ai", "/rpc/graphql", "/rpc/ai_onx", "/x/rpc/ai_on", "/", ""):
+        check(f"AI: but not {p or 'nothing'}", app(p, "select 1"), denied)
+    check("AI: an app can't turn itself on", act(am, """set request.jwt.claims = '{"client_id": "c1"}'; select set_ai(true)"""), denied)
+    check("AI: the site itself isn't held back", act(am, """set request.jwt.claims = '{"sub": "x"}'; set request.path = '/tracked_players'; select check_request(); select 1"""), "1")
+    check("AI: nor visitors", act(None, "select check_request(); select 1"), "1")
+    check("AI: nobody can read who has it on", act(am, "select 1 from private.ai_access"), denied)
+    check("AI: turned off, empty again", (True, act(am, "select set_ai(false)")[1] + act(am, "select ai_on()")[1] + act(am, everything)[1]), "ff[][][]")
+    act(am, "select set_ai(true)"); act(am, "select delete_my_account()"); check("AI: gone with the account", psql(f"select count(*) from private.ai_access where user_id = '{am}'"), "0")
+
     for i in range(11):
         last = act(bo, f"select create_team('t{i}')")
     check("no more than 10 shared workspaces each", last, refused)

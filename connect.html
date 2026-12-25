@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Connect to Playerpool</title>
+<!-- Where Supabase sends someone who connects an AI assistant (Authentication > OAuth Server > Authorization Path: /connect). The page itself asks, see takeConnect() in index.html. -->
+<script>
+const id = new URLSearchParams(location.search).get("authorization_id") || "";
+location.replace("./" + (/^[\w-]{8,200}$/.test(id) ? "#connect=" + id : ""));
+</script></head>
+<body><p><a href="./">Playerpool</a></p></body></html>

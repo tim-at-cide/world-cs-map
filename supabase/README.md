@@ -20,6 +20,7 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 - Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
 - Email sign-in waits for an email provider: Supabase's own sender is for testing only.
+- Authentication → OAuth Server: on, with dynamic client registration and Authorization Path `/connect` (`connect.html`), so AI assistants can sign people in. `public.check_request()` keeps their tokens to reading: see `migrations/20261225190000_ai_sign_in.sql`.
 - The free plan pauses a project after a week without use and has no backups, so there are copies, see below.
 - `private.tick()` (every 3 hours) and `private.backup()` (nightly) run through pg_cron. What happened: `select * from private.runs order by at desc`.
 
