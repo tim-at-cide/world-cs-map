@@ -21,7 +21,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
 
   // made up: the first 400 prospects by Elo and every pro with an account
   const pr = radar.filter(r => r[3] === "none" && r[9]).slice(0, 400), pool = data.filter(n => n[22] && n[22][0]), fig = a => [55, a, 1.1, .8, 17]; LEAGUE = {...EMPTY, updated: "2026-12-26", p: {}};
-  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; });
+  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; if (i % 4 === 1) LEAGUE.p[r[9]].push(["Cups", maps, fig(70 + i % 25)]); if (!i) LEAGUE.p[r[9]].push(["Qualifiers", 26, fig(61)]); });
   pool.forEach((n, i) => { LEAGUE.p[n[22][0]] = [i % 3 ? `EU ${DIVS[2 + i % 5]}` : "", 40, i % 3 ? 40 : 0, "2026-12-10", fig(65 + i % 25), 120, fig(73 + i % 25)]; });
   await go("#view=low"); ok("Low tier has the column", (await heads()).includes("League"), await heads()); await p.click("#fbtn"); await w(); ok("and the filter", await p.locator("#flg").isVisible());
   const adv = await opt("Advanced"), main = await opt("Main"), any = await opt("any"); ok("each step of the filter holds the ones above", adv > 0 && main > adv && any > main, [adv, main, any]);
@@ -29,10 +29,10 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await p.click('#phr [data-sort="lg"]'); await w(); const divs = await p.$$eval("#pbody tr", t => t.map(x => (x.innerText.match(/EU (\w+)/) || [])[1]).filter(Boolean)); ok("sorted by division: the highest first", divs[0] === "Advanced" && divs.lastIndexOf("Advanced") < (divs.indexOf("Main") < 0 ? 1e9 : divs.indexOf("Main")), divs.slice(0, 5));
   await go("#view=pro"); ok("Pros don't have it from the start", !(await heads()).includes("League"), await heads());
   await go("#view=upcoming"); ok("Prospects have it last", (await heads()).pop() === "League", await heads()); const cell = i => p.locator(`#pbody tr:has([data-prof="fc:${pr[i][9]}"])`).first().innerText();
-  let t = await cell(3); ok("under 10 maps: only how many", /4 maps, too few/.test(t) && !/7\d ADR/.test(t), t); t = await cell(1); ok("no division: Qualifiers", /Qualifiers\s+71 ADR, 44 maps/.test(t), t);
+  let t = await cell(3); ok("under 10 maps: only how many", /4 maps, too few/.test(t) && !/7\d ADR/.test(t), t); t = await cell(1); ok("no division: what the matches were", /Cups\s+71 ADR, 44 maps/.test(t), t);
 
   // on a profile the three kinds stand side by side
-  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: leagues beside FACEIT, no ranked matches", /Leagues/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in leagues is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
+  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: ESEA, qualifiers and FACEIT side by side, no ranked matches", /ESEA/.test(t) && /Qualifiers/.test(t) && /61/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in ESEA is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
 
   // the filters in use, when they aren't in sight
   await go("#view=low&league=Main&level=20&available=avail"); const chips = () => p.$$eval("#fchips .fchip", b => b.map(x => x.innerText.replace(/\s*×$/, "").trim())); let ch = await chips();

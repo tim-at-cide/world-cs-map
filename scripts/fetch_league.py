@@ -18,7 +18,7 @@ Who first: pros and low tier (everyone on the map or on Liquipedia), then prospe
 MAX_MINUTES. Prints totals and the names of competitions, never players: the log is public.
 
   python scripts/fetch_league.py            needs FACEIT_API_KEY
-  python scripts/fetch_league.py --build    only map/league.json, from what's been fetched
+  python scripts/fetch_league.py --build    only map/league.json, from what's been fetched (the workflow's mode "league rebuild")
 """
 from __future__ import annotations
 
@@ -41,10 +41,12 @@ MAX_CALLS = _int_env("MAX_REQUESTS", 60000)
 MAX_MINUTES = _int_env("MAX_MINUTES", 300)
 SUMS = ("maps", "won", "rounds", "kills", "deaths", "multi", "hs")
 # ESEA: "S59 EU Advanced Central - Regular Season". Highest first
-ESEA = re.compile(r"^S\d+\s+(EU|NA|SA|OCE|AU|ASIA|AS|SEA|APAC|ME|CN)\w*\s+(Pro|Challenger|Advanced|Main|Intermediate|Entry|Open|Rookie)\b", re.I)
+ESEA = re.compile(r"^S\d+\s+(EU|NA|SA|OCE|AU|ASIA|AS|SEA|APAC|ME|CN)\w*\s+(Pro|Challenger|Advanced|Main|Intermediate|Entry|Open|Rookie)(?:\d+(?:-\d+)?)?\b", re.I)   # also "Open9-10", "Open10"
+SEASON = re.compile(r"^S\d+\s+(EU|NA|SA|OCE|AU|ASIA|AS|SEA|APAC|ME|CN)\b", re.I)     # every ESEA match, the season finals too, which name no division
 DIVS = ["Pro", "Challenger", "Advanced", "Main", "Intermediate", "Entry", "Open", "Rookie"]
 # open to anyone at a low level, or not teams at all
-CASUAL = re.compile(r"\d+\s*-\s*\d+\s*(lvl|level)|\b(lvl|level)s?\s*\d|amateur|normal competitive|beginner|1v1|2v2|wingman|aim ?map", re.I)
+CASUAL = re.compile(r"\d+\s*-\s*\d+\s*(lvl|level)|\b(lvl|level)s?\s*\d|amateur|normal competitive|beginner|1v1|2v2|wingman|aim ?map|^late night\b|\bdollars?\b|^(cs ?2 )?5 ?(x|v|vs) ?5\b", re.I)
+ECL, QUALIFIER = re.compile(r"\bECL\b|challenger league", re.I), re.compile(r"qualif|\bLCQ\b|kvalifik|karsinta|\bquals?\b", re.I)
 
 
 def kind(type_: str, name: str) -> str:
@@ -60,6 +62,12 @@ def division(name: str):
     """"S59 EU Advanced Central - Regular Season" -> ("EU", "Advanced"), None when it isn't ESEA."""
     m = ESEA.match((name or "").strip())
     return (m.group(1).upper(), m.group(2).capitalize()) if m else None
+
+
+def sort_of(name: str) -> str:
+    """What a league match is part of: ESEA, ECL (ESL Challenger League), Qualifiers or Cups."""
+    n = (name or "").strip()
+    return "ESEA" if SEASON.match(n) else "ECL" if ECL.search(n) else "Qualifiers" if QUALIFIER.search(n) else "Cups"
 
 
 def when(s: dict) -> int:
@@ -116,13 +124,20 @@ def who() -> list[str]:
 def build(lg: dict, now: datetime) -> dict:
     since = (now - timedelta(days=DAYS)).date().isoformat()
     comp, out = lg["comps"], {}
+    fig = lambda t: [t["wr"], t["adr"], t["kd"], t["kr"], t["mk"]] if t and t["n"] >= SHOW else []
     for pid, p in lg["players"].items():
-        by = {}
+        by, rest = {}, Counter()
         for cid, c in p["c"].items():
             if cid == "pug":
                 by.setdefault("pug", []).append(c)
             elif cid in comp and c["d"] >= since:
-                by.setdefault(kind(*comp[cid]), []).append(c)
+                k = kind(*comp[cid])
+                by.setdefault(k, []).append(c)
+                if k == "league":
+                    w = sort_of(comp[cid][1])
+                    by.setdefault("esea" if w == "ESEA" else "other", []).append(c)
+                    if w != "ESEA":
+                        rest[w] += c["s"][0]
         L = total(by.get("league"))
         if not L:
             continue
@@ -135,25 +150,35 @@ def build(lg: dict, now: datetime) -> dict:
         real = [d for d, n in divs.items() if n >= 3] or list(divs)
         top = min(real, key=lambda d: (DIVS.index(d[1]), -divs[d]), default=None)
         g = total(by.get("pug"))
-        fig = lambda t: [t["wr"], t["adr"], t["kd"], t["kr"], t["mk"]] if t and t["n"] >= SHOW else []
-        out[pid] = [f"{top[0]} {top[1]}" if top else "", L["n"], sum(divs.values()), max(c["d"] for c in by["league"]), fig(L), g["n"] if g else 0, fig(g)]
+        # a division says something about the figures only when they come from it (26 Dec 2026: 4 in 10 with a division had most of
+        # their maps in cups and qualifiers). So ESEA alone from SHOW maps, else the rest alone, else everything together
+        E, O = total(by.get("esea")), total(by.get("other"))
+        e, o = E["n"] if E else 0, O["n"] if O else 0
+        shown, div = (E, top) if e >= SHOW else (O, None) if o >= SHOW else (L, top)
+        out[pid] = [f"{div[0]} {div[1]}" if div else "", shown["n"], e, max(c["d"] for c in by["league"]), fig(shown), g["n"] if g else 0, fig(g)]
+        if o:
+            out[pid].append([rest.most_common(1)[0][0], o, fig(O)])
     return out
 
 
 def write(lg: dict, now: datetime) -> None:
     out = build(lg, now)
     OUT.write_text(json.dumps({"updated": now.date().isoformat(), "days": DAYS, "divs": DIVS, "read": len(lg["players"]),
-                               # division, maps, of them in ESEA, last day, [won %, ADR, K/D, K/R, multi-kill rounds per 100] ([] under SHOW maps), pugs, the same for pugs
+                               # division ("" when the figures aren't from ESEA), maps, maps in ESEA, last day, [won %, ADR, K/D, K/R, multi-kill rounds per 100]
+                               # ([] under SHOW maps), pugs, the same for pugs, [ECL, Qualifiers or Cups: what most of the rest is, maps, the same]
                                "p": out}, separators=(",", ":")), encoding="utf-8")
     n = lambda k: sum(v[1] >= k for v in out.values())
     print(f"Leagues: {len(lg['players']):,} players read, {len(out):,} with team matches in {DAYS} days, {n(10):,} with 10+ maps, {n(20):,} with 20+. "
-          f"Divisions: {dict(Counter(v[0] or 'none' for v in out.values()).most_common(24))}")
+          f"Divisions: {dict(Counter(v[0] or (v[7][0] if len(v) > 7 else 'ESEA finals') for v in out.values()).most_common(30))}")
 
 
 def main() -> None:
     now = datetime.now(timezone.utc)
     lg = load("league", {"players": {}, "comps": {}})
     if "--build" in sys.argv:
+        if not lg["players"]:
+            sys.exit("No league data in the cache, so map/league.json is left as it is.")
+        names(lg)
         return write(lg, now)
     key = os.environ.get("FACEIT_API_KEY", "").strip()
     if not key:
@@ -217,7 +242,12 @@ def main() -> None:
         why = "FACEIT says too many requests"
     save("league", lg)
     print(f"Stopped: {why}. {client.calls:,} calls, errors {dict(client.errors)}. {dict(count)}")
-    # which competitions there are, so the sorting can be checked: names of cups, not of people
+    names(lg)
+    write(lg, now)
+
+
+def names(lg: dict) -> None:
+    """Which competitions there are, so the sorting can be checked: names of cups, not of people."""
     maps, ppl = Counter(), Counter()
     for p in lg["players"].values():
         for cid, c in p["c"].items():
@@ -228,9 +258,13 @@ def main() -> None:
     for k in ("league", "casual", "hub"):
         L = sorted((x for x in maps if x[0] == k), key=lambda x: -maps[x])
         print(f"\n{k}: {len(L)} competitions, {sum(maps[x] for x in L):,} maps")
-        for x in L[:250 if k == "league" else 60]:
-            print(f"  {maps[x]:6} maps {ppl[x]:5} players  {x[1][:90]}{'  = ' + ' '.join(division(x[1])) if division(x[1]) else ''}")
-    write(lg, now)
+        if k == "league":
+            by = Counter()
+            for x in L:
+                by[sort_of(x[1])] += maps[x]
+            print(f"  {dict(by)}")
+        for x in L[:500 if k == "league" else 60]:
+            print(f"  {maps[x]:6} maps {ppl[x]:5} players  {x[1][:90]}{'  = ' + (' '.join(division(x[1]) or ()) or sort_of(x[1])) if k == 'league' else ''}")
 
 
 if __name__ == "__main__":
