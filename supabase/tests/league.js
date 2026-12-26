@@ -21,7 +21,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
 
   // made up: the first 400 prospects by Elo and every pro with an account
   const pr = radar.filter(r => r[3] === "none" && r[9]).slice(0, 400), pool = data.filter(n => n[22] && n[22][0]), fig = a => [55, a, 1.1, .8, 17]; LEAGUE = {...EMPTY, updated: "2026-12-26", p: {}};
-  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; if (i % 4 === 1) LEAGUE.p[r[9]].push(["Cups", maps, fig(70 + i % 25)]); if (!i) LEAGUE.p[r[9]].push(["Qualifiers", 26, fig(61)]); });
+  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; if (i % 4 === 1) LEAGUE.p[r[9]].push([["Cups", maps]]); if (!i) Object.assign(LEAGUE.p[r[9]], {1: 70, 2: 44, 7: [["Qualifiers", 26]]}); });
   pool.forEach((n, i) => { LEAGUE.p[n[22][0]] = [i % 3 ? `EU ${DIVS[2 + i % 5]}` : "", 40, i % 3 ? 40 : 0, "2026-12-10", fig(65 + i % 25), 120, fig(73 + i % 25)]; });
   await go("#view=low"); ok("Low tier has the column", (await heads()).includes("League"), await heads()); await p.click("#fbtn"); await w(); ok("and the filter", await p.locator("#flg").isVisible());
   const adv = await opt("Advanced"), main = await opt("Main"), any = await opt("any"); ok("each step of the filter holds the ones above", adv > 0 && main > adv && any > main, [adv, main, any]);
@@ -38,7 +38,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await p.fill("#pq", up[0][0].toLowerCase()); await w(700); t = await txt("#pqres"); ok("the search shows them once", (await p.locator(`#pqres [data-prof="fc:${up[0][9]}"]`).count()) === 1 && /also in Prospects/.test(t), t.slice(0, 300));
 
   // on a profile the three kinds stand side by side
-  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: ESEA, qualifiers and FACEIT side by side, no ranked matches", /ESEA/.test(t) && /Qualifiers/.test(t) && /61/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in ESEA is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
+  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: leagues and cups beside FACEIT, no ranked matches", /Leagues, cups/.test(t) && /The 70 maps: 44 ESEA, 26 qualifiers/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in leagues and cups is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
 
   // the filters in use, when they aren't in sight
   await go("#view=low&league=Main&level=20&available=avail"); const chips = () => p.$$eval("#fchips .fchip", b => b.map(x => x.innerText.replace(/\s*×$/, "").trim())); let ch = await chips();
