@@ -115,9 +115,12 @@ def same_people(nodes, rows, league, key_of):
     by_name, all_names, people = defaultdict(list), Counter(), Counter(plain(n[0]) for n in nodes) + Counter(plain(r[0]) for r in rows if r[3] == "lp")
     for r in rows:
         if r[9]:
-            all_names[plain(r[10] or r[0])] += 1
-    for pid, (nick, *_) in acc.items():
-        by_name[plain(nick)].append(pid)
+            for k in {plain(r[0]), plain(r[10] or r[0])}:
+                all_names[k] += 1
+    also = {r[9]: {plain(r[0]), plain(r[10] or r[0])} for r in rows if r[9] and r[3] == "none"}      # the name now and the one in the rankings (roxesz-, noviy_palec)
+    for pid, names in also.items():
+        for k in names:
+            by_name[k].append(pid)
     here, squad, on = defaultdict(list), defaultdict(list), defaultdict(Counter)
     for pid in acc:
         if side(pid) is not None:
@@ -136,7 +139,7 @@ def same_people(nodes, rows, league, key_of):
         near = by_name.get(k, []) if len(k) >= 3 else []
         there = [p for p in near if side(p) in its]
         if not there and len(k) >= 4:        # xKacpersky and kacpersky
-            there = [p for t in its for p in here[t] if SequenceMatcher(None, plain(acc[p][0]), k).ratio() >= .8 or len(k) >= 5 and (k in plain(acc[p][0]))]
+            there = [p for t in its for p in here[t] if any(SequenceMatcher(None, x, k).ratio() >= .8 or len(k) >= 5 and k in x for x in also[p])]
         if len(there) == 1:
             (twin if has else same)[there[0]] = [key_of(n), "team"]
             continue

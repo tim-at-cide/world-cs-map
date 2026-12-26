@@ -4,7 +4,7 @@ const {chromium} = require(require("child_process").execSync("npm root -g").toSt
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, "map", f)));
 const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
 const data = J("data.json").nodes, radar = J("radar.json").rows, DIVS = ["Pro", "Challenger", "Advanced", "Main", "Intermediate", "Entry", "Open", "Rookie"];
-const EMPTY = {updated: "", days: 180, divs: DIVS, read: 0, p: {}}; let LEAGUE = EMPTY;
+const LJ = J("lists.json"), EMPTY = {updated: "", days: 180, divs: DIVS, read: 0, teams: [], p: {}}; let LEAGUE = EMPTY;
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]); if (u === "/map/league.json") { r.writeHead(200, {"content-type": TYPE[".json"]}); return r.end(JSON.stringify(LEAGUE)); }
   const f = path.join(ROOT, u.replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
@@ -20,8 +20,8 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await go("#view=low"); ok("no league figures yet: no column", !(await heads()).includes("League"), await heads()); await p.click("#fbtn"); ok("and no filter", !(await p.locator("#flg").isVisible()));
 
   // made up: the first 400 prospects by Elo and every pro with an account
-  const pr = radar.filter(r => r[3] === "none" && r[9]).slice(0, 400), pool = data.filter(n => n[22] && n[22][0]), fig = a => [55, a, 1.1, .8, 17]; LEAGUE = {...EMPTY, updated: "2026-12-26", p: {}};
-  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; if (i % 4 === 1) LEAGUE.p[r[9]].push([["Cups", maps]]); if (!i) Object.assign(LEAGUE.p[r[9]], {1: 70, 2: 44, 7: [["Qualifiers", 26]]}); });
+  const pr = radar.filter(r => r[3] === "none" && r[9] && !LJ.same[r[9]] && !LJ.split[r[9]]).slice(0, 400), pool = data.filter(n => n[22] && n[22][0]), fig = a => [55, a, 1.1, .8, 17]; LEAGUE = {...EMPTY, updated: "2026-12-26", teams: [["Jumbo team", "2026-12-13"]], p: {}};
+  pr.forEach((r, i) => { const maps = i % 4 === 3 ? 4 : i % 4 === 2 ? 14 : 44; LEAGUE.p[r[9]] = [i % 4 === 1 ? "" : `EU ${DIVS[2 + i % 5]}`, maps, i % 4 === 1 ? 0 : maps, "2026-12-10", maps < 10 ? [] : fig(70 + i % 25), 120, fig(78 + i % 25)]; if (i % 4 === 1) LEAGUE.p[r[9]].push([["Cups", maps]]); if (!i) Object.assign(LEAGUE.p[r[9]], {1: 70, 2: 44, 7: [["Qualifiers", 26]], 8: 0}); });
   pool.forEach((n, i) => { LEAGUE.p[n[22][0]] = [i % 3 ? `EU ${DIVS[2 + i % 5]}` : "", 40, i % 3 ? 40 : 0, "2026-12-10", fig(65 + i % 25), 120, fig(73 + i % 25)]; });
   await go("#view=low"); ok("Low tier has the column", (await heads()).includes("League"), await heads()); await p.click("#fbtn"); await w(); ok("and the filter", await p.locator("#flg").isVisible());
   const adv = await opt("Advanced"), main = await opt("Main"), any = await opt("any"); ok("each step of the filter holds the ones above", adv > 0 && main > adv && any > main, [adv, main, any]);
@@ -33,12 +33,12 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
 
   // prospects in ESEA Advanced are in Low tier too, and stay in Prospects
   const up = pr.filter(r => (g => g[2] >= 20 && g[0] === "EU Advanced")(LEAGUE.p[r[9]])), no = pr.find(r => LEAGUE.p[r[9]][0] === "EU Main"); await go("#view=low&league=Advanced&sort=-lg");
-  const keys = await p.evaluate(() => listNow().rows.map(x => x.k)); ok("prospects in ESEA Advanced are in Low tier too", up.length > 5 && up.every(r => keys.includes("fc:" + r[9])), [up.length, keys.filter(k => k.startsWith("fc:")).length]); ok("and it says who they are", /Prospect\s+team not known/.test(await p.locator("#pbody").innerText()));
+  const keys = await p.evaluate(() => listNow().rows.map(x => x.k)); ok("prospects in ESEA Advanced are in Low tier too", up.length > 5 && up.every(r => keys.includes("fc:" + r[9])), [up.length, keys.filter(k => k.startsWith("fc:")).length]); t = await p.locator("#pbody").innerText(); ok("with their FACEIT team when it's known", /Jumbo team\s+prospect/.test(t) && /Prospect\s+team not known/.test(t), t.slice(0, 300));
   await go("#view=low&league=Main"); ok("those in Main aren't", !(await p.evaluate(() => listNow().rows.map(x => x.k))).includes("fc:" + no[9])); await go("#view=upcoming&league=Advanced"); const k2 = await p.evaluate(() => listNow().rows.map(x => x.k)); ok("and they stay in Prospects", up.every(r => k2.includes("fc:" + r[9])));
   await p.fill("#pq", up[0][0].toLowerCase()); await w(700); t = await txt("#pqres"); ok("the search shows them once", (await p.locator(`#pqres [data-prof="fc:${up[0][9]}"]`).count()) === 1 && /also in Prospects/.test(t), t.slice(0, 300));
 
   // on a profile the three kinds stand side by side
-  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: leagues and cups beside FACEIT, no ranked matches", /Leagues, cups/.test(t) && /The 70 maps: 44 ESEA, 26 qualifiers/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in leagues and cups is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
+  const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: leagues and cups beside FACEIT, no ranked matches", /Leagues, cups/.test(t) && /The 70 maps: 44 ESEA, 26 qualifiers/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and the team", /for Jumbo team, the last on 13 Dec/.test(await txt("#profile")), (await txt("#profile")).slice(0, 500)); ok("and what leagues do to the ADR", /ADR in leagues and cups is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
 
   // the filters in use, when they aren't in sight
   await go("#view=low&league=Main&level=20&available=avail"); const chips = () => p.$$eval("#fchips .fchip", b => b.map(x => x.innerText.replace(/\s*×$/, "").trim())); let ch = await chips();
