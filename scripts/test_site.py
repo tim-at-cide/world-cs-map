@@ -1,0 +1,29 @@
+"""Is what GitHub Pages publishes what the site needs, and nothing else?
+
+    python scripts/test_site.py <folder GitHub's builder wrote>
+
+Compares that folder with SITE below, file by file, and checks that the pages' own files are all in it.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = ["index.html", "about.html", "privacy.html"]
+SITE = {"CNAME", *PAGES, "connect.html", *("map/" + f for f in [
+    *PAGES, "careers.json", "data.json", "extra.json", "league.json", "lists.json", "market.json", "opponents.json",
+    "radar.json", "teams.json", "og.png", "leetify-on-dark.png", "leetify-on-light.png"])}
+
+out = Path(sys.argv[1]).resolve()
+there = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+bad = [f"published but shouldn't be: {f}" for f in sorted(there - SITE)] + [f"missing on the site: {f}" for f in sorted(SITE - there)]
+bad += [f"changed by the builder: {f}" for f in sorted(SITE & there) if (ROOT / f).read_bytes() != (out / f).read_bytes()]
+
+page = (ROOT / "index.html").read_text(encoding="utf-8")
+used = {"map/" + f for f in re.findall(r"dataUrl\(\s*[\"'`]([\w.-]+)", page)} | set(re.findall(r"\bmap/[\w-]+\.(?:png|json|svg)", page))
+bad += [f"index.html uses {f}, which isn't on the site" for f in sorted(used - there)]
+if len(used) < 10:
+    bad.append(f"only found {len(used)} files in index.html: has the way it loads them changed?")
+
+print("\n".join(bad) if bad else f"{len(there)} files on the site, all of them meant to be there; index.html uses {len(used)} of them")
+sys.exit(1 if bad else 0)

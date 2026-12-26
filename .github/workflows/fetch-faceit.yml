@@ -16,7 +16,6 @@ on:
   # allows 20 calls a second (its ratelimit-limit header), this makes at most 10. Up to 80,000 a night since
   # 23 Dec 2026 (Tim: "can't you increase how much data is processed in the run", then "go higher but not to the max"), 20,000 before.
   # 80,000 fit in the job's 350 minutes even at the old pace of 4 a second; GitHub stops a job after 360.
-  # First turned on by Tim on 6 Dec 2026, before FACEIT's written OK (see CLAUDE.md, FACEIT).
   # A night run only fetches and keeps the data in the cache. The morning's Liquipedia and Valve
   # runs restore it and rebuild the map, so there's no extra commit a day.
   # Done by the morning (23 Dec 2026, Tim: "run every night instead so it is done in the morning"): GitHub started

@@ -6,13 +6,28 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["*.html", "map/*.html", "scripts/**", "supabase/**", ".github/workflows/test.yml"]
+    paths: ["*.html", "_config.yml", "map/*.html", "scripts/**", "supabase/**", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # The site as GitHub Pages builds it: only the files in _config.yml, all of them, unchanged
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Only the site's own files
+        run: python3 scripts/test_site.py _site
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -1,6 +1,6 @@
 # World CS Map: data review and feature check
 
-25 Nov 2026 · Tim. Copied from the project's Claude doc on 30 Nov 2026. Liquipedia API access has been granted since this was written; see [roadmap.md](roadmap.md) for the plan that follows from it.
+25 Nov 2026 · Tim. Liquipedia API access has been granted since this was written.
 
 ## Summary
 
