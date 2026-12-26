@@ -964,7 +964,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
   <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button> <button type="button" class="btn csv" id="pcsv">Download CSV</button></div>
   <details class="gemhow"><summary>About these lists</summary>
-    <p><b>Who is where:</b> <b>Pros</b> are on a team in Valve's top 150, or have played five or more ranked matches for one in the last six months, or 20 or more for any team. <b>Low tier</b> has a team career and a team, or last team, outside the top 100. Many of them are full-time pros, so a player can be in both. <b>Prospects</b> are FACEIT level 10 players with no team that we know of. Some are second accounts. Turn on <b>Show pros</b> there to add everyone else with a FACEIT account and compare them on the same numbers. Established pros may hardly play there, so a low number says little about them. The search looks through everyone.</p>
+    <p><b>Who is where:</b> <b>Pros</b> are on a team in Valve's top 150, or have played five or more ranked matches for one in the last six months, or 20 or more for any team. <b>Low tier</b> has a team career and a team, or last team, outside the top 100. Many of them are full-time pros, so a player can be in both. Prospects who play in ESEA Advanced (20 ESEA maps or more in six months) are there too, and stay in Prospects. <b>Prospects</b> are FACEIT level 10 players with no team that we know of. Some are second accounts. Turn on <b>Show pros</b> there to add everyone else with a FACEIT account and compare them on the same numbers. Established pros may hardly play there, so a low number says little about them. The search looks through everyone.</p>
     <p><b>Which FACEIT account is whose:</b> most come from the player's Liquipedia page, some from the same Steam ID or a check by hand. Those are certain. The rest are found by nickname and country, or a nickname in a team's lineup, and are marked with a question mark until someone confirms them. For the 738 pros where both ways gave an account (25 Dec 2026), the nickname led to the right one every time. A prospect with the same nickname as someone in ranked matches is never joined with them: choose Might be a pro under More filters to go through them.</p>
     <p><b>League:</b> team matches played on FACEIT in the last 6 months: ESEA seasons, ESL Challenger League cups and qualifiers. They are counted by themselves, because the same player usually has a lower ADR there than in pugs, and the order between players is another. The division is the highest ESEA one with three maps or more, and the figures beside it are from ESEA only. Players with under 10 ESEA maps show what most of their matches were instead: ECL (ESL Challenger League), Qualifiers or Cups. Opponents are better in a higher division, so compare ADR within one, not between them. Figures show from 10 maps and are grey under 20.</p>
     <p><b>Team results:</b> Won, Vs top 30 and Best win are how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, not personal stats. Team rank is the team's place in Valve's latest rankings, grey for the last team. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public (about half of all pros do). "to Dec 2028" marks a contract end that was announced publicly. Available now is all of these together: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months.</p>
@@ -3882,6 +3882,8 @@ let R = null, rAll = [], rP = null;
 // league.json (scripts/fetch_league.py): FACEIT id -> [ESEA division, or "" when the figures are from other team matches, maps in team matches the last 180 days, of them in ESEA, last day,
 // [won %, ADR, K/D, K/R, multi-kill rounds per 100] ([] under 10 maps), pugs in the same time, the same figures for pugs, [ECL, Qualifiers or Cups, maps, the same figures]]
 let LG = {p: {}, divs: []}, lgDrop = null;
+// a prospect with this many ESEA maps who plays in Advanced or higher is in Low tier too (Tim, 26 Dec 2026: yes): most low tier players and pros in ESEA do
+const LGLOW = 20;
 const LGMIN = 10, LGFEW = 20, lgName = g => g[0] || (g[7] ? g[7][0] : g[2] ? "ESEA" : "Qualifiers"), lgDiv = g => g[0].split(" ").pop(), lgLevel = g => g[0] ? 9 - LG.divs.indexOf(lgDiv(g)) : 0;
 // what leagues usually cost in ADR against pugs, among those with 20+ of both
 function lgUsual() { if (lgDrop == null) { const d = Object.values(LG.p).filter(g => g[1] >= LGFEW && g[5] >= LGFEW && g[4][1] != null && g[6][1] != null).map(g => g[4][1] - g[6][1]); lgDrop = d.length >= 50 ? Math.round(d3.median(d)) : NaN; } return lgDrop; }
@@ -4005,7 +4007,7 @@ function loadRadar() {
 const LISTS = {
   pro: {n: "Pros", bit: 1, sub: "Top 150 team, or 20+ recent ranked matches", sort: "rank",
     cols: ["add", "mix", "nick", "now", "rank", "role", "age", "win", "top", "best", "move", "val"], more: ["cc", "since", "m6", "elo"]},
-  low: {n: "Low tier", bit: 2, sub: "Team outside the top 100, or between teams", sort: "rank",
+  low: {n: "Low tier", bit: 2, sub: "Outside the top 100, free agents, ESEA Advanced", sort: "rank",
     cols: ["add", "mix", "nick", "now", "rank", "role", "age", "win", "lg", "elo", "val"], more: ["cc", "top", "best", "move", "since", "m6", "opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp"]},
   upcoming: {n: "Prospects", bit: 4, sub: "FACEIT rankings", sort: "-elo",
     cols: ["add", "mix", "nick", "elo", "opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp", "lg"], more: ["cc", "age", "chg", "rpos"]}};
@@ -4034,7 +4036,7 @@ function buildRows() {
     ROWS.push({k, i: "@" + k, n: {nick: r.nick, cc: r.cc || "xx", name: "", now: r.team || "", status: st, rank: null, best: 999, roles: r.roles || "", yrs: r.age ?? "", out: true, res: [], ct: [], fc: [r.pid], p6: null, rep: "",
       val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r, in: r.where === "lp" ? 2 : 4, l: none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
   }
-  for (const x of ROWS) { if (x.r || x.n.fc[2] != null) x.in |= 8; x.lg = LG.p[x.r ? x.r.pid : x.n.fc[0]] || null; }
+  for (const x of ROWS) { if (x.r || x.n.fc[2] != null) x.in |= 8; const g = x.lg = LG.p[x.r ? x.r.pid : x.n.fc[0]] || null; if (x.in & 4 && g && g[2] >= LGLOW && g[0] && LG.divs.indexOf(lgDiv(g)) <= LG.divs.indexOf("Advanced")) x.in |= 2; }
   lPctC = null; lSig = "";
 }
 const lOf = k => ROWS.find(x => x.k === k), inList = (x, v) => !!(x.in & LISTS[v].bit), here = x => inList(x, lv) || wide() && !!(x.in & 8), placesOf = x => PLACES.filter(v => inList(x, v)), listOf = x => placesOf(x)[0];
@@ -4060,7 +4062,7 @@ const LCOLS = [
   {k: "mix", l: "Mix", n: 1, sort: x => mixOf(x), first: -1, tip: "", cell: x => { const m = mixOf(x); return m == null ? "" : `<b>${m}</b>`; }},
   {k: "nick", l: "Player", sort: x => x.n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Hover the flag for the country. Under the name: their real name, or their name on FACEIT."},
   {k: "cc", l: "Country", sort: x => RC(x.n.cc).toLowerCase() || null, first: 1, tip: "Country from Liquipedia, else from FACEIT.", cls: "ctry", cell: x => esc(RC(x.n.cc) || "–")},
-  {k: "now", l: "Team now", sort: x => TEAMST.includes(x.n.status) && x.n.now ? x.n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia or Valve's lineups. A team name opens the team's profile.", cls: "tn", cell: nowCell},
+  {k: "now", l: "Team now", sort: x => TEAMST.includes(x.n.status) && x.n.now ? x.n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia or Valve's lineups. A team name opens the team's profile.", cls: "tn", cell: x => x.in & 4 ? two(`<span class="nil">Prospect</span>`, "team not known") : nowCell(x)},
   {k: "who", l: "List", sort: x => PLACES.indexOf(listOf(x)), first: 1, tip: "Which list the player is in: Pros, Low tier or Prospects. Someone in the first two is a pro here. Under it: the team now.", cls: "tn", cell: x => { const t = x.n.status === "free" ? "free agent" : (x.n.now || "").replace(/^Last: /, "last "); return x.in & 4 ? `<span class="nil">Prospect</span>` : two(ONE[listOf(x)], x.in & 4 ? "" : esc(t) + (x.n.rank ? ` #${x.n.rank}` : "")); }},
   {k: "rank", l: "Team rank", n: 1, low: 1, sort: x => { const r = rankOf(x); return r && lv === "low" && r <= 100 ? r + 1000 : r; }, first: 1, tip: "The team's place in Valve's latest rankings. Grey: the last team's place, for someone without a ranked team now.", cell: x => x.n.rank ? "#" + x.n.rank : x.l[3] ? `<span class="nil">#${x.l[3]}</span><small class="s2">last team</small>` : dash},
   {k: "role", l: "Role", sort: x => roleTxt(x.n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…).", cls: "rl", cell: x => esc(roleTxt(x.n.roles)) || dash},
@@ -4228,6 +4230,7 @@ function lCols() {
 function phoneTop(x) {
   const n = x.n, s = n.status, t = esc((n.now || "").replace(/^Last: /, ""));
   if (lv === "upcoming" && x.in & 4) return wide() ? "Prospect" : x.r && x.r.d && x.r.d.role ? esc(x.r.d.role) : "";
+  if (x.in & 4) return "Prospect";
   return s === "free" ? `<b class="fr">Free agent</b>` : s === "benched" ? `${t} <b class="bn">Benched</b>` : s === "signed" ? `${t}${n.rank ? ` #${n.rank}` : ""}` : `${esc(ST[s] || "")}${t ? ` ${t}` : ""}`;
 }
 function phoneBits(x, sk) {
@@ -4316,7 +4319,7 @@ function findAll() {
   box.innerHTML = (teams.length ? `<h4>Teams</h4>` + teams.map(([t, r]) => `<button type="button" class="fr1" data-tprof="${esc(t)}"><span></span><b>${esc(t)}</b><span>${r < 999 ? `#${r} in Valve's ranking` : "not ranked"}</span></button>`).join("") : "") + PLACES.map(v => {
     const L = hit.filter(a => listOf(a[1]) === v).sort((a, b) => a[0] - b[0] || (rankOf(a[1]) ?? 999) - (rankOf(b[1]) ?? 999) || (b[1].r && b[1].r.elo || 0) - (a[1].r && a[1].r.elo || 0));
     const all = ROWS.filter(x => inList(x, v) && lHit(x, q)).length;
-    return L.length ? `<h4>${LISTS[v].n}${all > Math.min(L.length, 4) ? ` <button type="button" class="lnk und" data-golist="${v}" data-all="1">See all ${fmtN(all)}</button>` : ""}</h4>` + L.slice(0, 4).map(([, x]) => `<button type="button" class="fr1" data-prof="${esc(x.k)}"><span class="fl">${flag(x.n.cc || "xx")}</span><b>${esc(x.n.nick)}</b><span>${[x.n.status === "free" ? "Free agent" : esc((x.n.now || "").replace(/^Last: /, "")) + (x.n.rank ? ` #${x.n.rank}` : ""), v === "pro" ? x.in & 2 ? "also Low tier" : "" : LC("elo").sort(x) != null ? `${fmtN(LC("elo").sort(x))} Elo` : ""].filter(Boolean).join(" · ")}</span></button>`).join("") : "";
+    return L.length ? `<h4>${LISTS[v].n}${all > Math.min(L.length, 4) ? ` <button type="button" class="lnk und" data-golist="${v}" data-all="1">See all ${fmtN(all)}</button>` : ""}</h4>` + L.slice(0, 4).map(([, x]) => `<button type="button" class="fr1" data-prof="${esc(x.k)}"><span class="fl">${flag(x.n.cc || "xx")}</span><b>${esc(x.n.nick)}</b><span>${[x.n.status === "free" ? "Free agent" : esc((x.n.now || "").replace(/^Last: /, "")) + (x.n.rank ? ` #${x.n.rank}` : ""), x.in & 4 && x.in & 2 ? "also in Prospects" : v === "pro" ? x.in & 2 ? "also Low tier" : "" : LC("elo").sort(x) != null ? `${fmtN(LC("elo").sort(x))} Elo` : ""].filter(Boolean).join(" · ")}</span></button>`).join("") : "";
   }).join("") || (R ? teams.length ? "" : `<p>No player or team by that name.</p>` : ""); if (!R) box.insertAdjacentHTML("beforeend", `<p>Looking through FACEIT…</p>`);
   box.hidden = false;
 }

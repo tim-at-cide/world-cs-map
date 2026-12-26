@@ -31,6 +31,12 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await go("#view=upcoming"); ok("Prospects have it last", (await heads()).pop() === "League", await heads()); const cell = i => p.locator(`#pbody tr:has([data-prof="fc:${pr[i][9]}"])`).first().innerText();
   let t = await cell(3); ok("under 10 maps: only how many", /4 maps, too few/.test(t) && !/7\d ADR/.test(t), t); t = await cell(1); ok("no division: what the matches were", /Cups\s+71 ADR, 44 maps/.test(t), t);
 
+  // prospects in ESEA Advanced are in Low tier too, and stay in Prospects
+  const up = pr.filter(r => (g => g[2] >= 20 && g[0] === "EU Advanced")(LEAGUE.p[r[9]])), no = pr.find(r => LEAGUE.p[r[9]][0] === "EU Main"); await go("#view=low&league=Advanced&sort=-lg");
+  const keys = await p.evaluate(() => listNow().rows.map(x => x.k)); ok("prospects in ESEA Advanced are in Low tier too", up.length > 5 && up.every(r => keys.includes("fc:" + r[9])), [up.length, keys.filter(k => k.startsWith("fc:")).length]); ok("and it says who they are", /Prospect\s+team not known/.test(await p.locator("#pbody").innerText()));
+  await go("#view=low&league=Main"); ok("those in Main aren't", !(await p.evaluate(() => listNow().rows.map(x => x.k))).includes("fc:" + no[9])); await go("#view=upcoming&league=Advanced"); const k2 = await p.evaluate(() => listNow().rows.map(x => x.k)); ok("and they stay in Prospects", up.every(r => k2.includes("fc:" + r[9])));
+  await p.fill("#pq", up[0][0].toLowerCase()); await w(700); t = await txt("#pqres"); ok("the search shows them once", (await p.locator(`#pqres [data-prof="fc:${up[0][9]}"]`).count()) === 1 && /also in Prospects/.test(t), t.slice(0, 300));
+
   // on a profile the three kinds stand side by side
   const pid = pr[0][9]; await go("#player=fc:" + pid, ".done"); t = await txt(".done"); ok("a prospect's profile: ESEA, qualifiers and FACEIT side by side, no ranked matches", /ESEA/.test(t) && /Qualifiers/.test(t) && /61/.test(t) && /FACEIT/.test(t) && /EU Advanced/.test(t) && !/Ranked matches/.test(t), t); ok("and what leagues do to the ADR", /ADR in ESEA is 8 lower than in pugs/.test(t) && /Most players lose about 8/.test(t), t);
 
