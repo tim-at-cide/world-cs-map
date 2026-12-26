@@ -1,11 +1,13 @@
 // Elo from before FACEIT's latest reset: marked, sorted last, and never counted as this season's. Needs Playwright and D3=<path to d3.min.js>.
+// still a prospect on the page: not joined with a player, not on a team (lists.json)
+const LJ0 = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../map/lists.json"))), PR = r => r[3] === "none" && !LJ0.same[r[9]] && !LJ0.split[r[9]] && !LJ0.on[r[9]];
 const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
 const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
 // the site's own files, with one talent and one pro on last season's Elo and everyone else on this season's
 const radar = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")), data = JSON.parse(fs.readFileSync(ROOT + "/map/data.json"));
 radar.season = ["2026-12-09", 10]; for (const r of radar.rows) r[27] = 0; for (const n of data.nodes) if (n[22]) n[22].length = Math.min(n[22].length, 5);
-const tal = radar.rows.find(r => r[3] === "none" && r[9] && r[14]), pn = data.nodes.findIndex(n => n[7] === "signed" && n[22] && n[22][2] && radar.rows.some(r => r[9] === n[22][0])), pro = radar.rows.find(r => r[9] === data.nodes[pn][22][0]);
+const tal = radar.rows.find(r => PR(r) && r[9] && r[14]), pn = data.nodes.findIndex(n => n[7] === "signed" && n[22] && n[22][2] && radar.rows.some(r => r[9] === n[22][0])), pro = radar.rows.find(r => r[9] === data.nodes[pn][22][0]);
 for (const r of [tal, pro]) { r[11] = 9876; r[14] = null; r[27] = 1; } data.nodes[pn][22][2] = 9876; data.nodes[pn][22][5] = 1;
 const MADE = {"radar.json": JSON.stringify(radar), "data.json": JSON.stringify(data)};
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(MADE[path.basename(f)] || fs.readFileSync(f)); });

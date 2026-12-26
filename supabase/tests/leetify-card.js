@@ -1,11 +1,13 @@
 // The Leetify card on profiles, with a made-up function behind it. Needs Playwright and D3=<path to d3.min.js>.
+// still a prospect on the page: not joined with a player, not on a team (lists.json)
+const LJ0 = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../map/lists.json"))), PR = r => r[3] === "none" && !LJ0.same[r[9]] && !LJ0.split[r[9]] && !LJ0.on[r[9]];
 const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
 const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
 (async () => {
-  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, rows = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")).rows.filter(r => r[3] === "none" && r[9])
+  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, rows = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")).rows.filter(r => PR(r) && r[9])
     .sort((a, b) => (a[27] === 1) - (b[27] === 1) || (b[11] || 0) - (a[11] || 0));   // the list's own order, so the marked talent is on its first page whatever today's data is
   let hold = null, free; const [A, B, C, D] = rows.slice(0, 4).map(r => r[9]), asked = [], errs = [], S = "76561190000000001", ans = {[A]: {rating: 1.9300000000000002, aim: 90.3199, utility: 51.64, steam: S, r: {positioning: 63.3072, opening: -0.0042, clutch: 0.155, ct_leetify: 0.0109, t_leetify: 0.0273}, s: {accuracy_enemy_spotted: 41.3592, accuracy_head: 20.7568, counter_strafing_good_shots_ratio: 77.8795, flashbang_hit_foe_avg_duration: 2.5654, flashbang_hit_foe_per_flashbang: 0.3981, flashbang_leading_to_kill: 8.9963, he_foes_damage_avg: 10.7564, preaim: 7.9719, reaction_time_ms: 497.1594, spray_accuracy: 41.019, t_opening_duel_success_percentage: 48.9606, trade_kills_success_percentage: 44.7617, utility_on_death_avg: 285.7608}, winrate: 0.4667, matches: 1, premier: 28539, recent: [{at: "2026-12-17", map: "de_ancient", from: "faceit", outcome: "loss", score: [5, 13], rating: -0.0587}, {at: "2026-12-16", map: "de_dust2", from: "matchmaking", outcome: "win", score: [13, 8], rating: 0.0897}]}, [B]: null, [D]: null};
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});

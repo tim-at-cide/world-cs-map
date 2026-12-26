@@ -1,11 +1,13 @@
 // Impact figures from under 20 maps are grey, and don't count as what stands out. Openings won and flashes that blinded need 50, clutches 100. Needs Playwright and D3=<path to d3.min.js>.
+// still a prospect on the page: not joined with a player, not on a team (lists.json)
+const LJ0 = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../map/lists.json"))), PR = r => r[3] === "none" && !LJ0.same[r[9]] && !LJ0.split[r[9]] && !LJ0.on[r[9]];
 const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
 const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
 // the site's own files, with made-up Impact figures for the 240 highest by Elo: from 10, 20, 30 and 50 maps by turns, better the higher the Elo
 const radar = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")), MAPS = [10, 20, 30, 50];
 for (const r of radar.rows) { r[26] = []; r[28] = []; }
-const tal = radar.rows.filter(r => r[3] === "none" && r[9] && r[11] && !r[27] && r[24].length && !r[25].length).sort((a, b) => b[11] - a[11]).slice(0, 240);
+const tal = radar.rows.filter(r => PR(r) && r[9] && r[11] && !r[27] && r[24].length && !r[25].length).sort((a, b) => b[11] - a[11]).slice(0, 240);
 tal.forEach((r, i) => { const m = MAPS[i % 4]; r[26] = [m, m * 21, 25 - i / 20, Math.round(70 - i / 8), 60, 40, 5, Math.round(100 - i / 4) / 100, 50, 5, i % 5 ? "Entry" : "Support"]; });
 // what else could stand out is made average
 for (const r of tal) if (r[24].length) { r[24][4] = 50; r[24][9] = 10; r[24][7] = 0; }

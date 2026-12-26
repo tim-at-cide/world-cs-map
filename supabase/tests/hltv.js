@@ -1,8 +1,10 @@
 // The HLTV link on talents who have a profile there, and no "Not on Liquipedia" anywhere. Needs Playwright and D3=<path to d3.min.js>.
+// still a prospect on the page: not joined with a player, not on a team (lists.json)
+const LJ0 = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../map/lists.json"))), PR = r => r[3] === "none" && !LJ0.same[r[9]] && !LJ0.split[r[9]] && !LJ0.on[r[9]];
 const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
 const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
-const radar = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")), T = radar.rows.filter(r => r[3] === "none" && r[9]), [yes, no] = T;
+const radar = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")), T = radar.rows.filter(r => PR(r) && r[9]), [yes, no] = T;
 yes[29] = "Some Nick"; no[29] = "";
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(path.basename(f) === "radar.json" ? JSON.stringify(radar) : fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
