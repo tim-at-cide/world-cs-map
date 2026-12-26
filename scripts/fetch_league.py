@@ -133,11 +133,8 @@ def build(lg: dict, now: datetime) -> dict:
             elif cid in comp and c["d"] >= since:
                 k = kind(*comp[cid])
                 by.setdefault(k, []).append(c)
-                if k == "league":
-                    w = sort_of(comp[cid][1])
-                    by.setdefault("esea" if w == "ESEA" else "other", []).append(c)
-                    if w != "ESEA":
-                        rest[w] += c["s"][0]
+                if k == "league" and sort_of(comp[cid][1]) != "ESEA":
+                    rest[sort_of(comp[cid][1])] += c["s"][0]
         L = total(by.get("league"))
         if not L:
             continue
@@ -150,26 +147,28 @@ def build(lg: dict, now: datetime) -> dict:
         real = [d for d, n in divs.items() if n >= 3] or list(divs)
         top = min(real, key=lambda d: (DIVS.index(d[1]), -divs[d]), default=None)
         g = total(by.get("pug"))
-        # a division says something about the figures only when they come from it (26 Dec 2026: 4 in 10 with a division had most of
-        # their maps in cups and qualifiers). So ESEA alone from SHOW maps, else the rest alone, else everything together
-        E, O = total(by.get("esea")), total(by.get("other"))
-        e, o = E["n"] if E else 0, O["n"] if O else 0
-        shown, div = (E, top) if e >= SHOW else (O, None) if o >= SHOW else (L, top)
-        out[pid] = [f"{div[0]} {div[1]}" if div else "", shown["n"], e, max(c["d"] for c in by["league"]), fig(shown), g["n"] if g else 0, fig(g)]
-        if o:
-            out[pid].append([rest.most_common(1)[0][0], o, fig(O)])
+        # all team matches together, whatever the competition (Tim, 26 Dec 2026: "basically players who have played legit games"). The same
+        # player's ADR in ESEA and in the rest differs by 0 in the middle (715 players with 20+ maps of each), so nothing is lost by it
+        out[pid] = [f"{top[0]} {top[1]}" if top else "", L["n"], L["n"] - sum(rest.values()), max(c["d"] for c in by["league"]), fig(L), g["n"] if g else 0, fig(g)]
+        if rest:
+            out[pid].append(rest.most_common())
     return out
 
 
 def write(lg: dict, now: datetime) -> None:
     out = build(lg, now)
+    # the first night on a branch starts from nothing (a cache made on another branch can't be read): figures for half the players never replace a whole file
+    had = json.loads(OUT.read_text(encoding="utf-8")).get("read", 0) if OUT.exists() else 0
+    if len(lg["players"]) < .9 * had:
+        print(f"Only {len(lg['players']):,} players read so far, {had:,} in map/league.json: the file is left as it is until the rest are in.")
+        return
     OUT.write_text(json.dumps({"updated": now.date().isoformat(), "days": DAYS, "divs": DIVS, "read": len(lg["players"]),
-                               # division ("" when the figures aren't from ESEA), maps, maps in ESEA, last day, [won %, ADR, K/D, K/R, multi-kill rounds per 100]
-                               # ([] under SHOW maps), pugs, the same for pugs, [ECL, Qualifiers or Cups: what most of the rest is, maps, the same]
+                               # highest ESEA division or "", maps, of them in ESEA, last day, [won %, ADR, K/D, K/R, multi-kill rounds per 100] ([] under
+                               # SHOW maps), pugs, the same for pugs, the maps that aren't ESEA: [[ECL, Qualifiers or Cups, maps], ...]
                                "p": out}, separators=(",", ":")), encoding="utf-8")
     n = lambda k: sum(v[1] >= k for v in out.values())
     print(f"Leagues: {len(lg['players']):,} players read, {len(out):,} with team matches in {DAYS} days, {n(10):,} with 10+ maps, {n(20):,} with 20+. "
-          f"Divisions: {dict(Counter(v[0] or (v[7][0] if len(v) > 7 else 'ESEA finals') for v in out.values()).most_common(30))}")
+          f"Divisions: {dict(Counter(v[0] or (v[7][0][0] if len(v) > 7 else 'ESEA finals') for v in out.values()).most_common(30))}")
 
 
 def main() -> None:
