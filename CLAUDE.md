@@ -38,7 +38,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - **Pro pool:** Valve top-150 rosters since 2024; everyone in Valve's newest standings with 3+ ranked matches, the last within 90 days, whatever the rank (`valve_pool.py`); everyone on the current Liquipedia roster of a team a Valve pool player has played for (only the Valve pool's teams count, so it doesn't snowball); active free agents who left such a team in the last 12 months.
 - Women's-circuit teams and players are left out for now: `womens_circuit()` in `build_extras.py`, list in `data/build/womens_teams.txt`.
 - `profile_stints()`: when a team keeps no roster on Liquipedia, the player's profile gives the team.
-- **Prospects** (`radar.json`): FACEIT level 10 from the rankings per region and country (`REGION_TOP`, `COUNTRY_TO`, `COUNTRY_MIN`, `COUNTRY_MAX`), plus Liquipedia players with under a year on rosters (`UPCOMING_MAX_ROSTER_DAYS`).
+- **Prospects** (`radar.json`): FACEIT level 10 from the rankings per region and country (`REGION_TOP`, `COUNTRY_TO`, `COUNTRY_MIN`, `COUNTRY_MAX`) and from every other flag in Europe's ranking at the same Elo (`FLAGS`, kept as `jp/EU`), plus Liquipedia players with under a year on rosters (`UPCOMING_MAX_ROSTER_DAYS`).
 - **Three lists** (`build_lists.py`, constants at the top; `LISTS` in `index.html`): Pros = a top 150 team now, 5+ ranked matches for one in 6 months, or 20+ for any team. Low tier = the team outside the top 100, or not a pro by that. Prospects = only FACEIT. A player can be in two. Prospects with 20+ ESEA maps (`LGLOW`) in Advanced or higher are in Low tier too (`buildRows()` on the page).
 - `data/faceit/exclude.txt`: people who asked to be left out, everywhere.
 

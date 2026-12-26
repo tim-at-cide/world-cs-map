@@ -38,7 +38,7 @@ Settings (environment variables)
   REQUEST_DELAY    seconds between calls (default 0.25)
   MAX_REQUESTS     calls per run (default 80000)
   GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
-  DETAIL_TOP       talents who get single-match details, highest Elo first (default 10000: all of them)
+  DETAIL_TOP       talents who get single-match details, highest Elo first (default 12000: all of them)
   DETAIL_N         ... from this many of their latest matches (default 50)
   REFRESH_DAYS     how old data may get before it is fetched again (default 6)
   DETAILS_DAYS     the same for talents' lifetime stats and for talents who don't play now (default 28)
@@ -46,6 +46,7 @@ Settings (environment variables)
   COUNTRY_TO       a country gives everyone who'd be this high in its region (default "EU:12000,NA:2000,SA:2000,OCE:400,SEA:2000")
   COUNTRY_MIN      ... but always its best this many (default 10)
   COUNTRY_MAX      ... and never more than this (default 500)
+                   Every other flag is read in Europe's ranking too, down to the same Elo
   FACEIT_API_BASE  override the API address (local testing only)
 
 FACEIT data is FACEIT's, not Liquipedia's, so it lives in data/faceit/ and is not
@@ -92,7 +93,7 @@ def _int_env(name: str, default: int) -> int:
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
 MAX_REQUESTS = _int_env("MAX_REQUESTS", 80000)
 GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
-DETAIL_TOP = _int_env("DETAIL_TOP", 10000)   # talents a run who get single-match details, highest Elo first: all of them
+DETAIL_TOP = _int_env("DETAIL_TOP", 12000)   # talents a run who get single-match details, highest Elo first: all of them
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
 RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
 RANK_TRY = 30     # this many players who are ranked must get a place before "no place" is believed
@@ -114,6 +115,15 @@ COUNTRY_TO = os.environ.get("COUNTRY_TO", "EU:12000,NA:2000,SA:2000,OCE:400,SEA:
 COUNTRY_MIN = _int_env("COUNTRY_MIN", 10)
 COUNTRY_MAX = _int_env("COUNTRY_MAX", 500)
 COUNTRY_ANY = 100   # for each country while the Elo at that place isn't known (the first days of a season)
+# Every country code there is (ISO 3166). Someone who plays in Europe can have any flag on FACEIT
+# (26 Dec 2026: 53 flags were missed), and a country is otherwise only read when someone on the map is from there, in one region.
+FLAGS = """ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz
+ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd
+ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km
+kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na
+nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj
+sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu
+wf ws xk ye yt za zm zw""".split()
 PAGE = 100   # most rows FACEIT returns per call
 TEAM_TRY = _int_env("TEAM_TRY", 400)   # calls a night for the FACEIT teams of pros whose teammate has no account (a trial)
 LEVEL10 = 2001   # FACEIT CS2 level 10 starts at this Elo
@@ -702,6 +712,31 @@ def run_full(client: Client) -> dict:
             note_rank(items)       # also those who aren't kept: a pro's Elo is as fresh from here as from their page
             rankings["countries"][cc] = {"t": TODAY, "region": used, "items": country_rows(items, bar(used) if used else None)}
             done["country rankings"] += 1
+
+        # 1b. Europe's ranking for every flag that wasn't read there above, down to the same Elo. No best ten here:
+        # these are players in Europe with an unusual flag, not a country's own. Kept beside the country's own as "jp/EU"
+        own = {cc for cc in countries if (rankings["countries"].get(cc) or {}).get("region") == "EU"}
+        for cc in own:
+            rankings["countries"].pop(f"{cc}/EU", None)     # it's read as a country's own now
+        flags = {it[3] for it in (rankings["regions"].get("EU") or {}).get("items") or [] if it[3]}
+        if stale(rankings.get("flags"), RANK_DAYS):
+            for cc in sorted((set(FLAGS) | flags | set(countries)) - own - {"xx"}):
+                key = f"{cc}/EU"
+                if bar("EU") is None:
+                    break              # the first days of a season: 100 from each of 200 flags would mostly be beginners
+                items, was = [], down()
+                for off in range(0, COUNTRY_MAX, PAGE):
+                    r = client.get(f"/rankings/games/{GAME}/regions/EU", {"country": cc, "offset": off, "limit": PAGE})
+                    rows = [x for x in (parse_rank(it) for it in (r or {}).get("items") or []) if x]
+                    items += [x for x in rows if (x[4] or 0) >= bar("EU")]
+                    if len(rows) < PAGE or (rows[-1][4] or 0) < bar("EU"):
+                        break
+                if down() > was:
+                    continue
+                note_rank(items)
+                rankings["countries"][key] = {"t": TODAY, "region": "EU", "items": items}
+                done["other flags in Europe"] += len(items)
+            rankings["flags"] = TODAY
         save("rankings", rankings); save("elo", elo)
 
         # 2. Links that need a call: Steam ID, FACEIT nickname, then name search
