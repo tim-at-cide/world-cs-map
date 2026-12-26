@@ -816,7 +816,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 .lres{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 28px));max-height:min(660px,74vh);overflow:auto;background:var(--pop);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;box-shadow:0 18px 40px rgba(0,0,0,.16)}.lres h4{display:flex;justify-content:space-between;align-items:center;margin:8px 10px 2px;font:600 13.5px "Archivo",sans-serif;color:var(--mut)}.lres p{margin:8px 10px;color:var(--mut);font-size:14.5px}
 .fr1{display:grid;grid-template-columns:1.9em minmax(0,1fr) minmax(0,1.6fr);align-items:center;width:100%;min-height:42px;padding:4px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 15px "Archivo",sans-serif;text-align:left;cursor:pointer}.fr1:hover,.fr1.on{background:var(--land)}.fr1 b,.fr1>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr1>span:last-child{color:var(--mut);font-size:14.5px}
 .nil{color:var(--mut)}.ptable td.tn small.s2{overflow:hidden;text-overflow:ellipsis}.ptable small.s2{display:block;color:var(--mut);font-size:13px;font-weight:500;line-height:1.3}.ptable small.s2.av{width:max-content;color:var(--wac)}.ptable td.n b{font-weight:650}
-.ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}#players .ptable .pn small.mb{color:var(--wac);max-width:17em}
+.ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.slot .who .dupw{display:block;font-size:13px;font-weight:600;color:light-dark(#8a5200,#f0b45a);white-space:normal;overflow:visible}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}#players .ptable .pn small.mb{color:var(--wac);max-width:17em}
 #players .ptable .av.free{font-size:13px}#players .tablewrap{margin-top:0}#players .ptable td.tn{max-width:12em}.ptop{display:none}.more2{display:flex;gap:8px}
 @media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
@@ -1245,7 +1245,7 @@ Promise.all([fetch(dataUrl("data.json")).then(r => r.json()), fetch(dataUrl("ext
 
 let X = {p: {}, vrs: {}}, KEY = new Map();
 function boot(d, x, l) {
-  if (l) LD = l;
+  if (l) LD = {...LD, ...l};
   D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
     page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0,
@@ -1253,6 +1253,8 @@ function boot(d, x, l) {
   for (const n of N) {
     // someone else with the same nickname: Valve's lineups have only nicknames (scripts/build_lists.py)
     const fx = LD.fix[pKey(n)]; if (fx && n.res.length) n.res = [...fx[0], n.res[8].filter((_, i) => !fx[1].includes(i))];
+    // and what's left when the other one got the rest (nbl, 26 Dec 2026): last team, last day, best rank
+    if (fx && fx[3]) { const [t, d, b] = fx[3]; if (/^Last: /.test(n.now)) n.now = t ? `Last: ${t}` : ""; n.last = d; [n.best, n.bteam, n.bdate] = b[0] ? b : [999, "", ""]; }
     const e = X.p[pKey(n)] || [];
     const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
     n.rank = e[0] ?? null; n.vteam = e[1] || "";
@@ -1266,6 +1268,7 @@ function boot(d, x, l) {
     const nw = (X.nw || {})[pKey(n)];
     if (nw && n.p6 != null) { n.nw = {kind: nw[2], q: nw[3], said: nw[4], who: nw[5], out: nw[6], src: nw[7]}; n.p6 = nw[0]; n.p12 = nw[1]; }
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
+    if (fx && fx[3]) n.val = null;                // worked out from the other player's team
     KEY.set(pKey(n), n);
   }
   buildRows(); if (lReady) fillCounts();
@@ -2038,7 +2041,7 @@ function plr(i) {
   if (!isOut(i)) return N[i];
   const k = i.slice(1), r = radarRow(k), s = r || slSnap(k) || OUTN.get(k) || {}, g = !s.roles && r && r.d && r.d.role ? r.d.role.toLowerCase() : "";
   return {i, k, out: true, known: !!s.nick, nick: s.nick || nickOf(k), cc: s.cc || "xx", name: "", birth: "", yrs: s.age ?? "", roles: s.roles || g, guess: !!g, status: s.status || "", now: s.team || "", last: "", best: 999,
-    vteam: "", rank: null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, old: !!s.old, adr: r && r.f ? r.f.adr ?? null : null};
+    vteam: "", rank: r && r.vrank || null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, old: !!s.old, adr: r && r.f ? r.f.adr ?? null : null};
 }
 const ageOf = n => n.out ? n.yrs : age(n.birth);
 const outWhere = n => n.now || (["retired", "staff", "free"].includes(n.status) ? ST[n.status] : n.k.startsWith("fc:") ? "Prospect" : "Outside the pro pool");
@@ -2341,7 +2344,7 @@ function showRes(inp) {
   const box = inp.parentElement.querySelector(".sres"), q = inp.value;
   let html;
   if (inp.dataset.kind === "p") {
-    const row = n => `<button type="button" data-pick="${esc(n.i)}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b> <small>${esc(n.out ? outWhere(n) : n.now || ST[n.status])}</small></span><small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small></button>`;
+    const row = n => `<button type="button" data-pick="${esc(n.i)}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b> <small>${esc(n.out ? outWhere(n) + (twinOf(n.k) ? `, same as ${twinOf(n.k).n.nick}?` : "") : n.now || ST[n.status])}</small></span><small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small></button>`;
     const S = matchScouted(q), not = n => !S.some(s => s.i === n.i), P = matchPlayers(q).filter(not), T = matchTalents(q).filter(not); if (T.length) P.splice(5);
     const part = (l, L) => L.length ? (S.length || T.length ? `<p class="sgh">${l}</p>` : "") + L.map(row).join("") : "";
     html = part("Your scouting list", S) + part("In the pro pool", P) + part("Prospects", T);
@@ -2456,10 +2459,11 @@ function slotHTML(kind, k, x) {
   const n = x, a = avail(n), g = ageOf(n), kn = knowsFive(n.i), role = roleTxt(n.roles).split(", ")[0];
   const where = n.out ? (a && a.k === "free" ? "" : esc(outWhere(n))) : n.status === "free" ? "" : `${n.now && TEAMST.includes(n.status) ? teamBtn(n.now, esc(n.vteam || n.now)) : esc(n.vteam || n.now || ST[n.status])}${n.rank ? " #" + n.rank : ""}`;
   const sub = [esc(n.guess ? role + " (guess)" : role), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
+  const tw = !coachS && n.out ? twinOf(n.k) : null, dup = tw && team.p.includes(tw.n.i);
   const val = valShort(n) || "–";
   const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "Estimated value (concept)") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
-    + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span></div>`
+    + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span>${tw ? `<b class="dupw">${dup ? `Same player as ${esc(tw.n.nick)} above?`.replace(" above", team.p.indexOf(tw.n.i) < k ? " above" : " below") : `Same player as ${esc(tw.n.nick)}${tw.n.now ? `, ${esc(tw.n.now.replace(/^Last: /, "last "))}` : ""}?`}</b>` : ""}</div>`
     + `<div class="sfig">${figs}</div>`
     + `<div class="sact"><button type="button" class="rp" data-repl="${k}" aria-pressed="${on}" title="Ranked candidates for this slot">${on ? "Replacing" : "Replace"}</button><button type="button" class="x" data-rm="p${k}" aria-label="Remove ${esc(n.nick)}">×</button></div></div>`;
 }
@@ -3114,6 +3118,9 @@ function doneCard(n, r, k) {
     ${say ? `<p>${say}</p>` : ""}${res.length && res[4] ? `<p class="small">Ranked matches are the team's results with the player in the lineup; Valve publishes no stats for each player.</p>` : ""}</section>`;
 }
 // someone with this nickname has played ranked matches, and it isn't anyone we know: said, but never joined
+// the same person twice (Tim, 26 Dec 2026, from a user: motya and motya- in one lineup): said wherever both could be picked, joined only with proof
+const twinOf = k => { const t = k.startsWith("fc:") && LD.twin[k.slice(3)], n = t && KEY.get(t[0]); return n ? {n, why: t[1]} : null; };
+const twinHTML = k => { const t = twinOf(k); return t ? `<p class="small"><b class="unsure">Might be the same player as ${profLink(pKey(t.n), esc(t.n.nick))}</b>${t.n.now ? ` (${esc(t.n.now.replace(/^Last: /, "last "))})` : ""}. ${t.why === "team" ? "They play league matches on FACEIT for the same team." : "Only the nickname says so, and that isn't proof."}</p>` : ""; };
 const maybeHTML = k => { const m = k.startsWith("fc:") && LD.maybe[k.slice(3)]; return m ? `<p class="small"><b class="unsure">Might be a pro:</b> someone with this nickname played ${m[1]} ranked matches for ${esc(m[0])}, the last on ${esc(day(m[2]))}. A nickname isn't proof, so the results aren't added here.</p>` : ""; };
 // a talent-radar player who isn't on the map: what the radar knows
 // what sets a talent apart: at most three things in which they are ahead of most talents, and one that is slipping. Never added up to one score
@@ -3171,7 +3178,8 @@ function oppCard(r) {
 }
 function radarProfile(k, sn, r, backB) {
   const st = sn.status;
-  const line = st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
+  const now = r && r.where === "pool" ? KEY.get((LD.same[r.pid] || [])[0]) || N[r.ni] : null;   // saved as a prospect, in the pro pool since
+  const line = r && r.vres && st === "signed" ? `On ${teamBtn(sn.team, esc(sn.team))}, by Valve's lineups.` : st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "No team listed.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
       <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${(r && r.hltv) || sn.fnick ? `
@@ -3179,8 +3187,8 @@ function radarProfile(k, sn, r, backB) {
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here.</p>${maybeHTML(k)}</section>
-      ${doneCard(null, r, k)}${r ? outCard(r) : ""}
+      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p>${maybeHTML(k)}${twinHTML(k)}</section>
+      ${doneCard(r && r.vres ? {res: r.vres, rank: r.vrank} : null, r, k)}${r ? outCard(r) : ""}
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <details class="allst"${r && outCard(r) ? "" : " open"}><summary>All stats</summary><section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r ? leetifyCard(r.pid) : ""}
@@ -3992,6 +4000,12 @@ function loadRadar() {
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
       f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
       d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, k === "role" && a[26][i] === "Support" ? "Utility" : a[26][i]])) : null, old: a[27] === 1, opp: a[28] && a[28].length ? a[28] : null, hltv: a[29] || "", vs: null}));
+    // lists.json: split = this account is the one with the nickname in a team's ranked matches; same = it's someone in the pro pool, so not a prospect too
+    for (const r of rAll) {
+      const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
+      if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4]});
+      if (n && r.where === "none" && !n.fc.length) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
+    }
     for (const r of rAll) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }
     document.querySelectorAll(".winn").forEach(e => { e.textContent = d.window || 100; });
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
@@ -4018,7 +4032,7 @@ const PLACES = ["pro", "low", "upcoming"], ONE = {pro: "Pro", low: "Low tier", u
 const LEAGUE = ["lgn", "lgw", "lga", "lgk", "lgr", "lgm"], STATS2 = ["wr", "adrs", "kr", "mk", "adrl", "lo", "cons", "cl", "dm", "rrole", "last"];      // at the end of More stats, in every list
 LISTS.pro.more.push("opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp"); for (const v in LISTS) LISTS[v].more.push(...(v === "pro" ? ["lg"] : []), ...LEAGUE, ...STATS2);
 const LMIN = 20;      // ranked matches in a year before the share won says something
-let LD = {p: {}, fix: {}, maybe: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
+let LD = {p: {}, fix: {}, maybe: {}, split: {}, same: {}, twin: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
 for (const v in LISTS) lSort[v] = {k: LISTS[v].sort.replace("-", ""), dir: LISTS[v].sort[0] === "-" ? -1 : 1};
 try { lMore = JSON.parse(localStorage.getItem("pp-lmore") || "{}") || {}; } catch (e) {}
 const inFind = () => FINDV.includes(document.body.dataset.view);
@@ -4034,8 +4048,8 @@ function buildRows() {
   ROWS = N.map(n => { const k = pKey(n), l = LD.p[k] || none; return {k, i: n.i, n, r: (n.fc[0] && by.get(n.fc[0])) || null, in: l[0] || (n.rank && n.rank <= 150 ? 1 : 2), l, av: avail(n)}; });
   for (const r of rAll) if (r.where !== "pool" && r.pid) {
     const k = "fc:" + r.pid, st = r.status || "";
-    ROWS.push({k, i: "@" + k, n: {nick: r.nick, cc: r.cc || "xx", name: "", now: r.team || "", status: st, rank: null, best: 999, roles: r.roles || "", yrs: r.age ?? "", out: true, res: [], ct: [], fc: [r.pid], p6: null, rep: "",
-      val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r, in: r.where === "lp" ? 2 : 4, l: none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
+    ROWS.push({k, i: "@" + k, n: {nick: r.nick, cc: r.cc || "xx", name: "", now: r.team || "", status: st, rank: r.vrank ?? null, best: 999, roles: r.roles || "", yrs: r.age ?? "", out: true, res: r.vres || [], ct: [], fc: [r.pid], p6: null, rep: "",
+      val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r, in: r.vl ? r.vl[0] : r.where === "lp" ? 2 : 4, l: r.vl || none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
   }
   for (const x of ROWS) { if (x.r || x.n.fc[2] != null) x.in |= 8; const g = x.lg = LG.p[x.r ? x.r.pid : x.n.fc[0]] || null; if (x.in & 4 && g && g[2] >= LGLOW && g[0] && LG.divs.indexOf(lgDiv(g)) <= LG.divs.indexOf("Advanced")) x.in |= 2; }
   lPctC = null; lSig = "";
@@ -4267,7 +4281,7 @@ function renderList() {
   const HV = sheet() ? [...new Set([...VIS, ...[...LISTS[lv].cols, ...LISTS[lv].more].map(LC)])].filter(c => VIS.includes(c) || c.k !== "mix" && !lEmpty.has(c.k) && !(VSON && c.k === "adrs")) : VIS;
   $("#phr").innerHTML = HV.map(c => `<th class="${c.n ? "n" : ""}"${so.k === c.k ? ` aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${so.k === c.k ? (so.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="vh">${esc(c.l)}</span>`}</th>`).join("");
   $("#pbody").innerHTML = lRows.slice(0, lShow).map(x => {
-    const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", mb = maybe && r && LD.maybe[r.pid], sub = mb ? `${mb[0]}? ${mb[1]} ranked matches` : n.name || fn;
+    const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", mb = maybe && r && LD.maybe[r.pid], tw = twinOf(x.k), sub = mb ? `${mb[0]}? ${mb[1]} ranked matches` : tw ? `Same as ${tw.n.nick}${tw.n.now ? `, ${tw.n.now.replace(/^Last: /, "last ")}` : ""}?` : n.name || fn;
     return `<tr>` + VIS.map(c => c.k === "add" ? `<td class="ad">${starBtn(x.k, n.nick)}${addBtn(x.k, x.i, n.nick, "padd", inL)}</td>`
       : c.k === "nick" ? `<td class="pn">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc || "xx")}</span> ${esc(n.nick)}`)}<span class="ptop">${phoneTop(x)}</span>${sub ? `<small${mb ? ' class="mb"' : ""}>${esc(sub)}</small>` : ""}<small class="psub">${mb ? esc(sub) : phoneBits(x, so.k)}</small>${lv === "upcoming" && r ? newTag(r) : ""}${repMarkEl(x.k)}</td>`
       : `<td class="${[c.n ? "n" : "", c.cls || "", c.thin && c.thin(x) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(x)}</td>`).join("") + `</tr>`;

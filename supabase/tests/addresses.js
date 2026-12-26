@@ -9,7 +9,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]}), c = await br.newContext({viewport: {width: 1440, height: 900}}), p = await c.newPage(), errs = [];
   p.on("pageerror", e => errs.push(e.message));
   await c.route(u => !u.href.startsWith("http://localhost"), r => r.request().url().includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort());
-  const w = t => p.waitForTimeout(t || 500), ready = () => p.waitForFunction(() => document.querySelector("#hstats dd") && (document.body.dataset.view !== "map" || document.querySelector("canvas.on")), null, {timeout: 20000}).then(() => w(400));
+  const w = t => p.waitForTimeout(t || 500), ready = () => p.waitForFunction(() => document.querySelector("#hstats dd") && (document.body.dataset.view !== "map" || document.querySelector("canvas.on")) && (!["pro", "low", "upcoming"].includes(document.body.dataset.view) || listNow().all.some(x => x.in & 4)), null, {timeout: 20000}).then(() => w(400));
   const st = () => p.evaluate(() => ({v: document.body.dataset.view, h: location.hash, t: document.title})), count = () => p.evaluate(() => document.querySelector("#pcount").textContent);
   const go = async h => { await p.goto("about:blank"); await p.goto(BASE + h); await ready(); }, tab = async t => { await p.click(`nav.views button:has-text("${t}")`); await w(); };
 
@@ -23,7 +23,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const n = await count(), h = (await st()).h; ok("filters and sorting in the address", h === "#view=pro&role=AWPer&available=avail&sort=-val", h);
   await p.reload(); await ready(); ok("filters survive a refresh", (await count()) === n && (await st()).h === h, [await count(), await st()]);
   await p.locator("#pbody [data-prof]").nth(3).click(); await w(700); ok("a profile opens", (await st()).v === "profile", await st());
-  await p.click("[data-pfback]"); await w(700); ok("its Back button returns to the same list", (await count()) === n && (await st()).h === h, await st());
+  await p.click("[data-pfback]"); await w(700); ok("its Back button returns to the same list", (await count()) === n && (await st()).h === h, [n, await count(), await st()]);
   await p.selectOption("#prole", ""); await p.selectOption("#pend", "free"); await w(); const free = (await count()).split(" ")[0]; ok("free agents", +free.replace(",", "") > 50, free); const fa = await p.evaluate(() => listNow().all.filter(x => !x.n.out && x.av && x.av.k === "free").length.toLocaleString("en")); ok("as many in the lists together as the home page says", home.includes("free agents now " + fa + " ") || home.includes(fa + " free agents now"), [fa, home]);
   await p.click("#fbtn"); await p.click("#preset"); await w(); ok("Clear empties the address", (await st()).h === "#view=pro", await st()); ok("300 at a time", (await p.locator("#pbody tr").count()) === 300); await p.click("#pmore"); await w(); ok("show more", (await p.locator("#pbody tr").count()) === 600);
 

@@ -14,22 +14,24 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
 (async () => {
   await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, errs = [];
+  // the one a namesake's matches went to is on a team now (split), and someone we already have isn't a prospect (same)
+  const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, "map/lists.json"))), SPLIT = Object.values(LJ.split).filter(s => s[4][0] & 2).length;
   // prospects with 20+ ESEA maps in Advanced or higher are in Low tier too (Tim, 26 Dec 2026)
-  const LGP = JSON.parse(fs.readFileSync(path.join(ROOT, "map/league.json"))).p, ESEA = JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "none" && LGP[r[9]] && LGP[r[9]][2] >= 20 && /(Pro|Challenger|Advanced)$/.test(LGP[r[9]][0])).length;
+  const LGP = JSON.parse(fs.readFileSync(path.join(ROOT, "map/league.json"))).p, ESEA = JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "none" && !LJ.same[r[9]] && !LJ.split[r[9]] && LGP[r[9]] && LGP[r[9]][2] >= 20 && /(Pro|Challenger|Advanced)$/.test(LGP[r[9]][0])).length;
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
   const open = async vp => { const c = await br.newContext({viewport: vp}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await c.route(u => !u.href.startsWith("http://localhost"), r => new URL(r.request().url()).pathname.includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort()); return p; };
   const go = async (p, h, sel) => { await p.goto("about:blank"); await p.goto(BASE + h); await p.waitForSelector(sel, {timeout: 20000}); await p.waitForTimeout(600); };
   const p = await open({width: 1440, height: 900}), w = () => p.waitForTimeout(500), n = async () => +(await p.locator("#pcount").innerText()).match(/[\d,]+/)[0].replace(",", ""), rows = () => p.locator("#pbody tr").allInnerTexts();
   const find = async (q, st = "") => { await p.selectOption("#pst", st); await p.fill("#pq", q); await w(); return rows(); };
-  await go(p, "#view=low", "#pbody td.pn"); await p.click("#fbtn"); await p.waitForFunction(() => document.querySelector("#rreg").options.length > 2); await w(); ok("the list has the active players and the one on FACEIT", (await n()) === PLAY + 1 + LPON + ESEA, [await n(), PLAY + 1 + LPON + ESEA]);
+  await go(p, "#view=low", "#pbody td.pn"); await p.click("#fbtn"); await p.waitForFunction(() => document.querySelector("#rreg").options.length > 2); await w(); ok("the list has the active players and the one on FACEIT", (await n()) === PLAY + 1 + LPON + ESEA + SPLIT, [await n(), PLAY + 1 + LPON + ESEA + SPLIT]);
   ok("and says how many are hidden", (await p.locator("#pcount").innerText()).includes(`(${T3.length - PLAY - 1} coaches, inactive or unclear hidden`), await p.locator("#pcount").innerText());
   let r = await find(on[0]); ok("on FACEIT: found, and says why", r.length === 1 && /Status unclear/.test(r[0]) && /active on FACEIT/.test(r[0]), r); await p.screenshot({path: "/tmp/unclear.png"});
   r = await find(off[0]); ok("not on FACEIT: found by name", r.length === 1 && r[0].includes(off[0]) && !/active on FACEIT/.test(r[0]), r);
   r = await find(off[0], "any"); ok("with coaches and inactive too", r.length === 1 && r[0].includes(off[0]), r);
   r = await find(gone[0]); ok("retired: found by name", r.length === 1 && r[0].includes(gone[0]), r);
   r = await find(off[0], "free"); ok("a chosen status still counts", /No low tier players match/.test(r[0]), r);
-  await find("", "all"); ok("Also unclear status: everyone", (await n()) === T3.length + LP.length + ESEA, [await n(), T3.length + LP.length + ESEA]);
+  await find("", "all"); ok("Also unclear status: everyone", (await n()) === T3.length + LP.length + ESEA + SPLIT, [await n(), T3.length + LP.length + ESEA + SPLIT]);
   await find("", "unknown"); ok("only the unclear ones", (await n()) === UNC, [await n(), UNC]);
   const m = await open({width: 390, height: 844}); await go(m, "#view=low", "#pbody tr"); await m.evaluate(q => { const i = document.querySelector("#pq"); i.value = q; i.dispatchEvent(new Event("input", {bubbles: true})); }, on[0]); await m.waitForTimeout(500);
   ok("fits on a phone", await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && (await m.locator("#pbody tr").count()) === 1);

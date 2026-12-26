@@ -1,7 +1,7 @@
 """Checks of the three player lists: python3 scripts/test_lists.py (part of it reads the real files in map/)"""
 import json
 
-from build_lists import PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, kin, matches_of, namesakes, same_team
+from build_lists import PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, kin, matches_of, namesakes, same_people, same_team, strangers
 
 ran = 0
 
@@ -15,6 +15,31 @@ def check(name, got, want=True):
 check("same team under a longer name", same_team("Vitality", "Team Vitality"))
 check("short names have to be the same", same_team("33", "33 Gaming"), False)
 check("countries that share teams", kin("ua") == kin("kz") and kin("no") != kin("fr"))
+
+# nbl, an Argentine coach, and a Russian nbl on Enjoy (Tim, 26 Dec 2026)
+nbl, sp = ["nbl", "ar"], [["Enjoy", "2026-02-09", "2026-11-21", 58], ["R2", "2025-02-26", "2025-10-25", 21]]
+crew, land = [{"reyoz", "kurosa", "sh1geo"}, {"maaxg1", "tutehen"}], {"reyoz": "ru", "kurosa": "ru", "sh1geo": "ua", "maaxg1": "ar", "tutehen": "ar"}
+check("another part of the world, and an account from there", strangers(nbl, sp, [["Isurus", "2017-04", "2018-12"]], crew, land, [("x", "ru"), ("y", "ar")]), ({0}, "x"))
+check("no such account: a real move abroad", strangers(nbl, sp, [], crew, land, [("y", "ar")]), (set(), ""))
+check("Liquipedia has him there", strangers(nbl, sp, [["Enjoy", "2026-01", ""]], crew, land, [("x", "ru")]), (set(), ""))
+check("someone followed him from his other team", strangers(nbl, sp, [], [crew[0] | {"tutehen"}, crew[1]], {**land, "tutehen": "xx"}, [("x", "ru")]), (set(), ""))
+
+# motya on Young TigeRES, and motya- with China's flag among the prospects
+def node(nick, cc, team="", acc="", src="lp"):
+    return [nick, cc, 0, 0, 0, "", "", "signed" if team else "free", team, ""] + [""] * 8 + [src, "", "", [], [acc] if acc else []]
+def row(pid, nick, cc, region="EU"):
+    return [nick, cc, None, "none", -1, "", "", "", "", pid, nick, 3000, 10, region]
+who = lambda nodes, rows, league=None: same_people(nodes, rows, league or {}, lambda n: n[0])
+A = [node("motya", "kz", "Young TigeRES"), node("m1", "kz", "Young TigeRES", "a1"), node("m2", "kz", "Young TigeRES", "a2"), node("m3", "kz", "Young TigeRES", "a3")]
+check("another flag: said, not joined", who(A, [row("x", "motya-", "cn")]), ({}, {"x": ["motya", "name"]}))
+check("the same country: joined", who(A, [row("x", "motya-", "kz")]), ({"x": ["motya", "name"]}, {}))
+check("two accounts with the nickname: neither", who(A, [row("x", "motya-", "kz"), row("y", "motya_", "ru")]), ({}, {}))
+lg = lambda t, name="Young TigeRES": {"teams": [[name, ""], ["Other", ""]], "p": {**{a: ["", 9, 0, "", [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", 9, 0, "", [], 0, [], [], t]}}
+check("on the same team in the league: joined, whatever the flag", who(A, [row("x", "motya-", "cn")], lg(0)), ({"x": ["motya", "team"]}, {}))
+check("also when the team is called something else there", who(A, [row("x", "motya-", "cn")], lg(0, "YTG")), ({"x": ["motya", "team"]}, {}))
+check("on another team: someone else", who(A, [row("x", "motya-", "cn")], lg(1)), ({}, {}))
+check("another nickname, but the only one missing on both sides: said", who(A, [row("x", "chronic", "cn")], lg(0)), ({}, {"x": ["motya", "team"]}))
+check("a pro with an account: the second one is said", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "motya-", "cn")], lg(0)), ({}, {"x": ["motya", "team"]}))
 
 # rain (Norway) on 100 Thieves, while a French rain plays for aAa
 spells = [["100 Thieves", "2026-02-20", "2026-12-01", 106], ["aAa", "2026-04-23", "2026-06-12", 23], ["FaZe", "2024-02-09", "2025-10-12", 143]]
@@ -37,5 +62,5 @@ check("everyone is in a list", all(v[0] in (1, 2, 3) for v in known.values()))
 check("nearly everyone on the map is here", len(known) > 0.95 * len(nodes))
 check("nobody has more matches in six months than in a year", all(v[1] <= (nodes[k][23][4] if nodes[k][23] else 0) + 5 for k, v in known.items()))
 check("some are in both", sum(v[0] == 3 for v in known.values()) > 100)
-check("nothing from FACEIT but ids", set(d) == {"to", "rules", "p", "fix", "maybe"} and all(len(v) == 4 for v in d["maybe"].values()))
+check("nothing from FACEIT but ids", set(d) == {"to", "rules", "p", "fix", "maybe", "split", "same", "twin"} and all(len(v) == 4 for v in d["maybe"].values()))
 print(ran, "checks passed")
