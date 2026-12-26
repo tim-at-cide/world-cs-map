@@ -104,6 +104,8 @@ def older(name, days, only=None):
     for b in ([*d["regions"].values(), *d["countries"].values()] if name == "rankings" else [v for k, v in d.items() if not only or k in only]):
         if b.get("t"):
             b["t"] = date.fromordinal(date.today().toordinal() - days).isoformat()
+    if d.get("flags") and name == "rankings":
+        d["flags"] = date.fromordinal(date.today().toordinal() - days).isoformat()
     F.save(name, d)
 
 
@@ -392,7 +394,7 @@ def countries(down=False):
     api.down = down
     with contextlib.redirect_stdout(io.StringIO()):
         F.run_full(api)
-    return api, {cc: len(b["items"]) for cc, b in F.load("rankings", {})["countries"].items()}
+    return api, {cc: len(b["items"]) for cc, b in F.load("rankings", {})["countries"].items() if "/" not in cc}
 
 
 a, n = countries()
@@ -409,6 +411,55 @@ F.COUNTRY_TO = "EU:5000"
 older("rankings", 1)
 a, n = countries()
 ok("a ranking that doesn't go that far yet: 100 from each", n == {"ru": 100, "se": 100, "iq": 20} and a.asked["ru"] == 1, (n, a.asked))
+
+# someone in Europe with a flag nobody on the map has, or whose country is read in another region (26 Dec 2026)
+F.OUT_DIR = tmp / "flags"
+F.COUNTRY_TO, F.REGION_TOP = "EU:1000,SEA:1000", "EU:100"
+
+
+class Flags(Countries):
+    """The same Europe, but the players at 700 and 1,400 have Japan's flag and the one at 800 Mongolia's; Asia has its own."""
+    everyone = [(f"{'jp' if i in (700, 1400) else 'mn' if i == 800 else p[:2]}{i}", e) for i, (p, e) in enumerate(Countries.everyone)]
+    asia = [(f"mn9{i:03d}", 3500 - i) for i in range(30)]
+
+    def get(self, path, params=None):
+        if "/regions/SEA" in path and "/players/" not in path:
+            here = Flags()
+            here.everyone = self.asia
+            return Countries.get(here, path.replace("SEA", "EU"), params)
+        if "/rankings/" in path and "/players/mn9" in path:
+            return {"position": int(path[-3:]) + 1, "items": []}
+        return super().get(path, params)
+
+
+def flags(down=False):
+    api = Flags()
+    api.down = down
+    with contextlib.redirect_stdout(io.StringIO()):
+        F.run_full(api)
+    return api, {k: [it[1] for it in b["items"]] for k, b in F.load("rankings", {})["countries"].items()}
+
+
+def on_map(*ccs):
+    F.MAP_DATA.write_text(json.dumps({"nodes": [[f"P{cc}{i}", cc] + [""] * 12 + [f"P{cc}{i}"] + [""] * 8 for cc in ccs for i in range(3)]}))
+
+
+with gzip.open(F.LP_DIR / "player.json.gz", "rt") as fh:
+    lp_was = json.load(fh)
+with gzip.open(F.LP_DIR / "player.json.gz", "wt") as fh:
+    json.dump(lp_was + [{"pagename": f"Pmn{i}", "type": "player", "status": "Active", "nationality": "Mongolia", "region": "East Asia", "birthdate": "2000-01-01", "links": {}} for i in range(3)], fh)
+on_map("ru", "mn")
+a, n = flags()
+ok("a flag nobody on the map has: those above the bar, and no best ten", n.get("jp/EU") == ["jp700"], n.get("jp/EU"))
+ok("a country read in Asia is read in Europe too", len(n["mn"]) == 30 and n.get("mn/EU") == ["mn800"], (len(n["mn"]), n.get("mn/EU")))
+ok("a country already read in Europe isn't read twice", "ru/EU" not in n and a.asked["ru"] == 5, a.asked)
+ok("they get their figures like everyone else", "jp700" in F.load("form", {}) and "mn800" in F.load("form", {}))
+on_map("ru", "mn", "jp")
+older("rankings", 1)
+a, n = flags()
+ok("once someone on the map has the flag, it moves", "jp/EU" not in n and "jp700" in n["jp"], [k for k in n if k.startswith("jp")])
+with gzip.open(F.LP_DIR / "player.json.gz", "wt") as fh:
+    json.dump(lp_was, fh)
 
 # pros without an account, found in their teammates' FACEIT teams; and when FACEIT refuses, the night goes on
 F.OUT_DIR = tmp / "faceit-teams"
