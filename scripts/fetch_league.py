@@ -92,6 +92,17 @@ def add(sums: dict, cid: str, s: dict) -> bool:
     return True
 
 
+def sides(m: dict) -> dict:
+    """/matches/{id} -> {FACEIT id: (team id, team name)} for everyone in it."""
+    out = {}
+    for t in ((m or {}).get("teams") or {}).values():
+        if isinstance(t, dict) and t.get("faction_id"):
+            for x in t.get("roster") or []:
+                if isinstance(x, dict) and x.get("player_id"):
+                    out[x["player_id"]] = (t["faction_id"], (t.get("name") or "").strip())
+    return out
+
+
 def total(cs: list) -> dict | None:
     """The figures over some competitions, with the typical ADR as everywhere else: the median map's."""
     if not cs:
@@ -150,8 +161,7 @@ def build(lg: dict, now: datetime) -> dict:
         # all team matches together, whatever the competition (Tim, 26 Dec 2026: "basically players who have played legit games"). The same
         # player's ADR in ESEA and in the rest differs by 0 in the middle (715 players with 20+ maps of each), so nothing is lost by it
         out[pid] = [f"{top[0]} {top[1]}" if top else "", L["n"], L["n"] - sum(rest.values()), max(c["d"] for c in by["league"]), fig(L), g["n"] if g else 0, fig(g)]
-        if rest:
-            out[pid].append(rest.most_common())
+        out[pid] += [rest.most_common(), (p.get("t") or [""])[0]]
     return out
 
 
@@ -162,13 +172,19 @@ def write(lg: dict, now: datetime) -> None:
     if len(lg["players"]) < .9 * had:
         print(f"Only {len(lg['players']):,} players read so far, {had:,} in map/league.json: the file is left as it is until the rest are in.")
         return
-    OUT.write_text(json.dumps({"updated": now.date().isoformat(), "days": DAYS, "divs": DIVS, "read": len(lg["players"]),
+    ids = sorted({v[8] for v in out.values()} - {""})
+    teams, at = [lg.get("teams", {}).get(t) or ["", ""] for t in ids], {t: i for i, t in enumerate(ids)}
+    for v in out.values():
+        v[8] = at.get(v[8], -1)
+    OUT.write_text(json.dumps({"updated": now.date().isoformat(), "days": DAYS, "divs": DIVS, "read": len(lg["players"]), "teams": teams,
                                # highest ESEA division or "", maps, of them in ESEA, last day, [won %, ADR, K/D, K/R, multi-kill rounds per 100] ([] under
-                               # SHOW maps), pugs, the same for pugs, the maps that aren't ESEA: [[ECL, Qualifiers or Cups, maps], ...]
+                               # SHOW maps), pugs, the same for pugs, the maps that aren't ESEA: [[ECL, Qualifiers or Cups, maps], ...],
+                               # the team they last played ESEA for (else any team match): place in teams, -1 when not known. teams: [name, last day]
                                "p": out}, separators=(",", ":")), encoding="utf-8")
     n = lambda k: sum(v[1] >= k for v in out.values())
     print(f"Leagues: {len(lg['players']):,} players read, {len(out):,} with team matches in {DAYS} days, {n(10):,} with 10+ maps, {n(20):,} with 20+. "
-          f"Divisions: {dict(Counter(v[0] or (v[7][0][0] if len(v) > 7 else 'ESEA finals') for v in out.values()).most_common(30))}")
+          f"Divisions: {dict(Counter(v[0] or (v[7][0][0] if v[7] else 'ESEA finals') for v in out.values()).most_common(30))}")
+    print(f"Teams: {sum(v[8] >= 0 for v in out.values()):,} players on {len(teams):,} FACEIT teams")
 
 
 def main() -> None:
@@ -187,6 +203,27 @@ def main() -> None:
     lg["players"] = {p: v for p, v in lg["players"].items() if p in set(ids)}        # who has left the site is forgotten
     order = sorted(ids, key=lambda p: p in lg["players"])                             # those never read first, in who()'s order
     count, told, why = Counter(), 0, "everyone is read"
+    TM, whole, fresh = lg.setdefault("teams", {}), set(ids), (now - timedelta(days=90)).date().isoformat()
+    # which match says most about someone's team: an ESEA one from the last 90 days, else the newest. t: [team id, day, ESEA]
+    weight = lambda t: (bool(t[2]) and t[1] >= fresh, t[1]) if t else (False, "")
+
+    def side(m, day, esea):
+        """Notes the team of everyone we have in a match."""
+        for pid, (tid, name) in sides(m).items():
+            p = lg["players"].get(pid)
+            if p is not None and pid in whole and weight(p.get("t")) < weight([tid, day, esea]):
+                p["t"] = [tid, day, esea]
+            if name and TM.get(tid, ["", ""])[1] <= day:
+                TM[tid] = [name, day]
+
+    def best(rows):
+        """The match among these that says most about the player's team: [match id, day, ESEA]."""
+        L = []
+        for s in rows:
+            a = lg["comps"].get(s.get("Competition Id") or "")
+            if a and kind(*a) == "league" and s.get("Match Id"):
+                L.append([s["Match Id"], datetime.fromtimestamp(when(s) / 1000, timezone.utc).date().isoformat(), int(sort_of(a[1]) == "ESEA")])
+        return max(L, key=weight, default=None)
 
     def about(cid, mid):
         if cid not in lg["comps"]:
@@ -229,12 +266,37 @@ def main() -> None:
                     add(c, "pug" if kind(*a) == "pug" else cid, s) and count.update([kind(*a)])
                 else:
                     count["maps of an unknown competition"] += 1
-            lg["players"][pid] = {"to": max([when(s) for s in rows.values()] + [old["to"]]), "c": c}
+            p = lg["players"][pid] = {"to": max([when(s) for s in rows.values()] + [old["to"]]), "c": c, "t": old.get("t"), "m": old.get("m"), "no": old.get("no")}
+            b = best(rows.values())
+            if b and max(weight(old.get("t")), weight(old.get("m"))) < weight(b):
+                p["m"], p["no"] = b, 0
             count["players"] += 1
             if count["players"] - told >= 500:
                 told = count["players"]
                 save("league", lg)
                 print(f"  {told:,} players, {client.calls:,} calls, {round((time.monotonic() - began) / 60)} minutes", flush=True)
+        # which team: one match says it for everyone in it. Those read before 26 Dec 2026 have no match noted: find their newest one first
+        for pid in ids:
+            p = lg["players"].get(pid)
+            if time.monotonic() - began > MAX_MINUTES * 60:
+                why = "out of time"
+                break
+            if not p or p.get("no") or p.get("t") and not p.get("m"):
+                continue
+            b = p.get("m")
+            if not b:
+                days = [(sort_of(lg["comps"][cid][1]) == "ESEA", c["d"]) for cid, c in p["c"].items() if cid in lg["comps"] and kind(*lg["comps"][cid]) == "league"]
+                if not days:
+                    continue
+                d = datetime.fromisoformat(max(days)[1]).replace(tzinfo=timezone.utc)
+                ms = lambda t: int(t.timestamp() * 1000)
+                it = (client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100, "from": ms(d - timedelta(days=1)), "to": ms(d + timedelta(days=2))}) or {}).get("items") or []
+                b = best([x.get("stats") or {} for x in it])
+                count["looked for a team match"] += 1
+            if b and weight(p.get("t")) < weight(b):
+                side(client.get(f"/matches/{b[0]}"), *b[1:])
+                count["matches read for the teams"] += 1
+            p["m"], p["no"] = None, int(not p.get("t"))                               # not asked for again until there's a new match
     except BudgetSpent:
         why = "the calls are used up"
     except RateLimited:

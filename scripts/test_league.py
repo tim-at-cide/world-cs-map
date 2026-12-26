@@ -44,7 +44,7 @@ class API(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path); q = {k: int(v[0]) for k, v in parse_qs(u.query).items()}; calls.append(u.path)
         if u.path.startswith("/matches/"):
-            t, n = COMP[u.path.split("/")[2].split("-")[0]]; o = {"competition_type": t, "competition_name": n}
+            t, n = COMP[u.path.split("/")[2].split("-")[0]]; o = {"competition_type": t, "competition_name": n, "teams": {"faction1": {"faction_id": "T1", "name": "Young TigeRES", "roster": [{"player_id": "a"}, {"player_id": "c"}, {"player_id": "zz"}]}, "faction2": {"faction_id": "T2", "name": "Other", "roster": [{"player_id": "yy"}]}}}
         else:
             L = sorted(DATA[u.path.split("/")[2]], key=lambda x: -x["stats"]["Match Finished At"])
             o = {"items": [x for x in L if q["from"] <= x["stats"]["Match Finished At"] <= q["to"]][:q["limit"]]}
@@ -67,8 +67,9 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(); assert r.returncode == 0, r.stderr
     d = json.loads((t / "map" / "league.json").read_text())
     check("best Elo first", calls[0], "/players/a/games/cs2/stats")
-    check("each competition looked up once", sorted(c.split("-")[0] for c in calls if c.startswith("/matches/")), ["/matches/adv", "/matches/cct", "/matches/main", "/matches/q"])
+    check("each competition looked up once, and one match for the team", sorted(c.split("-")[0] for c in calls if c.startswith("/matches/")), ["/matches/adv", "/matches/adv", "/matches/cct", "/matches/main", "/matches/q"])
     check("all team matches together, pugs apart, highest division", d["p"]["a"][:3] + [d["p"]["a"][4][1], d["p"]["a"][5], d["p"]["a"][6][1]], ["EU Advanced", 36, 24, 75, 130, 90])
+    check("which team, from one match for both", (d["teams"], d["p"]["a"][8], d["p"]["c"][8]), ([["Young TigeRES", (now - timedelta(days=3)).date().isoformat()]], 0, 0))
     check("what the maps outside ESEA were", d["p"]["a"][7], [["Qualifiers", 12]])
     check("the typical ADR is over all of them", d["p"]["c"][:3] + [d["p"]["c"][4][1]], ["EU Advanced", 19, 4, 90])
     old = json.loads((t / "map" / "league.json").read_text()); (t / "map" / "league.json").write_text(json.dumps({**old, "read": 50}))
@@ -79,5 +80,5 @@ with tempfile.TemporaryDirectory() as tmp:
     check("only pugs: not in the file", "b" not in d["p"])
     check("nobody's id or name in the log", not any(f" {x} " in r.stdout for x in ("a", "b")))
     n = len(calls); DATA["a"].append(stat(0, 1, "adv", 99)); r = run(); d = json.loads((t / "map" / "league.json").read_text())
-    check("the next run only adds what's new", (d["p"]["a"][1], len(calls) - n), (37, 3))
+    check("the next run only adds what's new", (d["p"]["a"][1], len(calls) - n), (37, 4))
 print(ran, "checks passed")
