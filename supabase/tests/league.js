@@ -44,6 +44,9 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   // teams in the search
   const team = "Vitality"; await go("#view=upcoming"); await p.fill("#pq", team.toLowerCase()); await w(600); t = await txt("#pqres"); ok("the search finds teams", /^Teams/.test(t) && /Vitality/.test(t), t.slice(0, 200)); await p.locator("#pqres [data-tprof]").first().click(); await w(700); ok("and opens them", await p.evaluate(() => document.body.dataset.view) !== "players" && /Vitality/.test(await p.evaluate(() => document.title)), await p.evaluate(() => [document.body.dataset.view, document.title]));
 
+  // a phone says it when the figure sorted on is from few maps
+  await p.setViewportSize({width: 390, height: 844}); await go("#view=upcoming&sort=-lgm"); t = await p.locator("#pbody").innerText(); ok("sorted by a league figure on a phone", /only 14 maps/.test(t), t.slice(0, 300));
+
   // nothing sticks out on a laptop or a phone
   for (const [W, H] of [[1280, 800], [1024, 768], [390, 844]]) { await p.setViewportSize({width: W, height: H}); for (const v of ["pro", "low", "upcoming", "upcoming&pros=1"]) { await go("#view=" + v); const o = await p.evaluate(() => { const t = document.querySelector("#players .ptable"), b = t.parentElement; return [document.documentElement.scrollWidth - innerWidth, b.scrollWidth - b.clientWidth]; }); ok(`${W} px, ${v}: fits`, o[0] <= 0 && (W < 1200 || o[1] <= 1), o); } }
   ok("no errors", !errs.length, errs); console.log(fails ? fails + " FAILED" : "all passed"); await br.close(); srv.close(); process.exit(fails ? 1 : 0);
