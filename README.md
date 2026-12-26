@@ -2,7 +2,7 @@
 
 (Repository: `world-cs-map`; the project was called World CS Map until 30 Nov 2026.)
 
-A free, non-commercial fan project: a map of professional Counter-Strike players, who they have played with, and how well they fit together. The goal is a scouting and team-building tool for general managers.
+A free, non-commercial fan project: a map of professional Counter-Strike players, who they have played with, and how well they fit together. The goal is a scouting and team-building tool for coaches, managers and anyone else putting a team together.
 
 ## The map
 
@@ -64,7 +64,6 @@ It runs every morning when the day's transfer news is pushed to `data/transfers/
 
 ## Docs
 
-- [`docs/roadmap.md`](docs/roadmap.md) – plan for the Liquipedia data and the build order.
 - [`docs/data-review.md`](docs/data-review.md) – review of every data source and 36 feature ideas.
 
 ## Licence

@@ -1,0 +1,22 @@
+# What GitHub Pages puts on playerpool.app: only the files named under include. Everything else in the repo is left out.
+# A new page, picture or data file needs a line here. scripts/test_site.py checks it on every pull request.
+exclude: ["*"]
+include:
+  - CNAME
+  - index.html      # also the small ones in map/ that send old links on
+  - about.html
+  - privacy.html
+  - connect.html
+  - map
+  - careers.json
+  - data.json
+  - extra.json
+  - league.json
+  - lists.json
+  - market.json
+  - opponents.json
+  - radar.json
+  - teams.json
+  - og.png
+  - leetify-on-dark.png
+  - leetify-on-light.png
