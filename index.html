@@ -4135,9 +4135,11 @@ function renderSF() {
   // rebuild only when the rows or the mix change, so typing in a box keeps its focus
   const P = lPct(), sig = JSON.stringify([lv, rSF.map(f => f.k), rMix, lSig, VSON]); if (sig === sfSig) return; sfSig = sig;
   const opts = (L, sel) => { const o = k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(rngName(k))}</option>`, S = L.filter(k => !lEmpty.has(k) || k === sel), G = [["Player and team", S.filter(k => !STATK.includes(k) && !LEAGUE.includes(k))], ["League", S.filter(k => LEAGUE.includes(k))], ["FACEIT", S.filter(k => STATK.includes(k))]].filter(g => g[1].length); return G.length > 1 ? G.map(([n, ks]) => `<optgroup label="${n}">${ks.map(o).join("")}</optgroup>`).join("") : G.flatMap(g => g[1]).map(o).join(""); };
+  const at = document.activeElement, on = at && at.dataset.sf && $("#rsf").contains(at) ? [at.closest(".sfrow").dataset.sfi, at.dataset.sf] : null;      // the FACEIT data can come in while someone is typing here
   $("#rsf").innerHTML = rSF.map((f, i) => { const a = P[f.k] || [], md = a.length ? a[a.length >> 1] : null; return `<div class="sfrow" data-sfi="${i}"><select class="sfk" data-sf="k" aria-label="Stat">${opts(RNGK, f.k)}</select>`
     + `<span class="ft"><input type="number" step="any" data-sf="min" value="${f.min ?? ""}" placeholder="from" aria-label="At least"> to <input type="number" step="any" data-sf="max" value="${f.max ?? ""}" placeholder="to" aria-label="At most"></span>`
     + `<button type="button" class="x" data-sfdel="${i}" aria-label="Remove this range">×</button>${md != null ? `<span class="small">half are over ${fmtN(Math.round(md * 100) / 100)}</span>` : ""}</div>`; }).join("");
+  const back = on && document.querySelector(`#rsf [data-sfi="${on[0]}"] [data-sf="${on[1]}"]`); if (back) back.focus({preventScroll: true});
   $("#rmixc").innerHTML = rMix.map(k => `<button type="button" class="mixc" data-mixdel="${k}" aria-label="Remove ${esc(rngName(k))} from the mix">${esc(rngName(k))} ×</button>`).join("");
   $("#rmixadd").innerHTML = `<option value="">+ Add a stat</option>` + opts(MIXK.filter(k => !rMix.includes(k)), "");
 }
@@ -4375,7 +4377,7 @@ function findAll() {
     else if (b.id === "fbtn") { const on = $("#fmore").hidden; $("#fmore").hidden = !on; b.setAttribute("aria-expanded", on); drawChips(); }
     else if (b.id === "ftog") { b.setAttribute("aria-expanded", b.closest(".pfilters").classList.toggle("fopen")); drawChips(); }
     else if (b.id === "sbtn") { lMore[lv] = !lMore[lv]; try { localStorage.setItem("pp-lmore", JSON.stringify(lMore)); } catch (e) {} renderList(); }
-    else if (b.id === "rsfadd") { rSF.push({k: ["adr", "elo", "win"].find(k => !lEmpty.has(k) && (onFc() || k === "win")) || "age", min: "", max: ""}); saveSF(); renderList(); const a = document.querySelectorAll('#rsf [data-sf="min"]'); if (a.length) a[a.length - 1].focus(); }
+    else if (b.id === "rsfadd") { rSF.push({k: ["adr", "elo", "win"].find(k => !lEmpty.has(k) && (onFc() || k === "win")) || "age", min: "", max: ""}); saveSF(); renderList(); renderSF(); const a = document.querySelectorAll('#rsf [data-sf="min"]'); if (a.length) a[a.length - 1].focus(); }
     else if (d.sfdel) { rSF.splice(+d.sfdel, 1); saveSF(); renderList(); }
     else if (d.mixdel) { rMix = rMix.filter(k => k !== d.mixdel); saveSF(); renderList(); }
     else if (b.id === "pcsv") listCSVs();
