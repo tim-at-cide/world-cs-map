@@ -29,17 +29,24 @@ def node(nick, cc, team="", acc="", src="lp"):
     return [nick, cc, 0, 0, 0, "", "", "signed" if team else "free", team, ""] + [""] * 8 + [src, "", "", [], [acc] if acc else []]
 def row(pid, nick, cc, region="EU"):
     return [nick, cc, None, "none", -1, "", "", "", "", pid, nick, 3000, 10, region]
-who = lambda nodes, rows, league=None: same_people(nodes, rows, league or {}, lambda n: n[0])
+PARTS = {"kz": 0, "cz": 0, "ru": 0, "us": 1}
+who = lambda nodes, rows, league=None: same_people(nodes, rows, league or {}, lambda n: n[0], PARTS)
 A = [node("motya", "kz", "Young TigeRES"), node("m1", "kz", "Young TigeRES", "a1"), node("m2", "kz", "Young TigeRES", "a2"), node("m3", "kz", "Young TigeRES", "a3")]
-check("another flag: said, not joined", who(A, [row("x", "motya-", "cn")]), ({}, {"x": ["motya", "name"]}))
+check("a flag that says nothing: joined, not confirmed", who(A, [row("x", "motya-", "cn")]), ({"x": ["motya", "name"]}, {}))
 check("the same country: joined", who(A, [row("x", "motya-", "kz")]), ({"x": ["motya", "name"]}, {}))
+check("a common nickname from another country is somebody else", who(A, [row("x", "motya-", "ru")]), ({}, {}))
+check("another part of the world too", who([node("Kenny77", "us", "KODEX")], [row("x", "Kenny77", "cz")]), ({}, {}))
 check("two accounts with the nickname: neither", who(A, [row("x", "motya-", "kz"), row("y", "motya_", "ru")]), ({}, {}))
-lg = lambda t, name="Young TigeRES": {"teams": [[name, ""], ["Other", ""]], "p": {**{a: ["", 9, 0, "", [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", 9, 0, "", [], 0, [], [], t]}}
-check("on the same team in the league: joined, whatever the flag", who(A, [row("x", "motya-", "cn")], lg(0)), ({"x": ["motya", "team"]}, {}))
-check("also when the team is called something else there", who(A, [row("x", "motya-", "cn")], lg(0, "YTG")), ({"x": ["motya", "team"]}, {}))
-check("on another team: someone else", who(A, [row("x", "motya-", "cn")], lg(1)), ({}, {}))
-check("another nickname, but the only one missing on both sides: said", who(A, [row("x", "chronic", "cn")], lg(0)), ({}, {"x": ["motya", "team"]}))
-check("a pro with an account: the second one is said", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "motya-", "cn")], lg(0)), ({}, {"x": ["motya", "team"]}))
+day = "2026-12-10"
+lg = lambda t, name="Young TigeRES", n=9: {"teams": [[name, day], ["Other", day]], "p": {**{a: ["", 9, 0, day, [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", n, 0, day, [], 0, [], [], t]}}
+check("plays with the teammates: proven, whatever the flag", who(A, [row("x", "motya-", "ru")], lg(0)), ({"x": ["motya", "league"]}, {}))
+check("also when the team is called something else there", who(A, [row("x", "motya-", "ru")], lg(0, "YTG")), ({"x": ["motya", "league"]}, {}))
+check("on another team: someone else", who(A, [row("x", "motya-", "kz")], lg(1)), ({}, {}))
+check("the only one missing on both sides: joined, not confirmed", who(A, [row("x", "chronic", "cn")], lg(0)), ({"x": ["motya", "name"]}, {}))
+check("both accounts on the same team: two people, and the other one is on the team", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "motya-", "cn")], lg(0)), ({}, {"x": "Young TigeRES"}))
+check("too few matches to be on it", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "abc", "cn")], lg(0, n=2)), ({}, {}))
+two = {"teams": [["REVENIX", day]], "p": {k: ["", 9, 0, day, [], 0, [], [], 0] for k in "xy"}}
+check("two of a team, both found on another name: they prove each other", who([node("petro", "xx", "SNITKO"), node("fortuna", "xx", "SNITKO")], [row("x", "petro-", "ua"), row("y", "-fortuna", "ua")], two), ({"x": ["petro", "league"], "y": ["fortuna", "league"]}, {}))
 
 # rain (Norway) on 100 Thieves, while a French rain plays for aAa
 spells = [["100 Thieves", "2026-02-20", "2026-12-01", 106], ["aAa", "2026-04-23", "2026-06-12", 23], ["FaZe", "2024-02-09", "2025-10-12", 143]]
@@ -62,5 +69,5 @@ check("everyone is in a list", all(v[0] in (1, 2, 3) for v in known.values()))
 check("nearly everyone on the map is here", len(known) > 0.95 * len(nodes))
 check("nobody has more matches in six months than in a year", all(v[1] <= (nodes[k][23][4] if nodes[k][23] else 0) + 5 for k, v in known.items()))
 check("some are in both", sum(v[0] == 3 for v in known.values()) > 100)
-check("nothing from FACEIT but ids", set(d) == {"to", "rules", "p", "fix", "maybe", "split", "same", "twin"} and all(len(v) == 4 for v in d["maybe"].values()))
+check("nothing from FACEIT but ids", set(d) == {"to", "rules", "p", "fix", "maybe", "split", "same", "on"} and all(len(v) == 4 for v in d["maybe"].values()))
 print(ran, "checks passed")

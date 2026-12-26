@@ -21,7 +21,7 @@ from datetime import date, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from accounts import own_word, plain
+from accounts import PART, own_word, plain
 from build_results import load_vrs, team_key
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +33,7 @@ MONTHS = 6
 OVERLAP = 21         # days on two teams at once before one of them is someone else's
 MIXED = ["ru ua by kz uz kg md am az ge", "rs ba hr mk me si al xk bg", "dk se no fi", "us ca"]      # countries that often share teams
 FOREIGN = 5          # ranked matches with a team from somewhere else before they can be another person's
+ON_MAPS, ON_DAYS = 5, 90        # a prospect is on a team of ours: league maps in 180 days, and how lately
 MAYBE = 5            # ranked matches under a prospect's nickname before we ask whether it's them
 
 
@@ -97,69 +98,111 @@ def strangers(n, spells, career, crew, land, accounts) -> tuple[set[int], str]:
     return set(), ""
 
 
-def same_people(nodes, rows, league, key_of):
-    """Accounts among the prospects that belong to someone we already have (26 Dec 2026: motya of Young TigeRES was also a
-    prospect, motya- with China's flag, so the same player could be put in a lineup twice).
+def same_people(nodes, rows, league, key_of, part_of=None):
+    """Accounts among the prospects that belong to someone we already have, and prospects who play for a team we have
+    (26 Dec 2026: motya of Young TigeRES was also a prospect, motya- with China's flag, so the same player could be put in a
+    lineup twice. Tim: "better to merge them: might be the same").
 
-    same: FACEIT id -> [key, how], joined on the page.
-      name   the only account with the nickname once signs are ignored, and the player's own country: 290 of 290 right among
-             those whose account Liquipedia has
-      team   the nickname is alike, and the account plays league matches on FACEIT for the player's team
-    twin: FACEIT id -> [key, why], only said. A nickname with another flag was wrong 18 times of 18, so by itself it's never
-    enough: name = and the flag says nothing or the nickname is no ordinary word; team = the only one on the player's FACEIT team
-    we can't place, when the player is the only one there without an account."""
-    P, teams = league.get("p") or {}, league.get("teams") or []
-    own = {n[22][0]: i for i, n in enumerate(nodes) if len(n) > 22 and n[22]}
-    acc = {r[9]: (r[10] or r[0], r[1], r[13]) for r in rows if r[9] and r[3] == "none"}
-    side = lambda pid: v[8] if (v := P.get(pid)) and len(v) > 8 and v[8] >= 0 and teams[v[8]][0] else None
-    by_name, all_names, people = defaultdict(list), Counter(), Counter(plain(n[0]) for n in nodes) + Counter(plain(r[0]) for r in rows if r[3] == "lp")
+    same: FACEIT id -> [key, how]. Only for players without an account.
+      league  the nickname is alike once signs are ignored, and the account plays league matches on FACEIT for the player's
+              team: with a teammate we know, or with another one found the same way (petroWUR and f0rtuna of SNITKO are both on
+              REVENIX). Proof enough. What the team is called there says little (Tim), who is on it says a lot
+      name    the only account with the nickname, and nothing speaks against it; or the only one we can't place on the player's
+              FACEIT team, when the player is the only one there without an account. Shown as not confirmed
+    Never when the account plays in another part of the world than the player's country (kenny of KODEX, a Czech account), or when
+    the player's team plays somewhere else on FACEIT.
+
+    on: FACEIT id -> team. Two or more players we have play league matches in the same FACEIT team: the prospect is on theirs."""
+    P, teams, part_of = league.get("p") or {}, league.get("teams") or [], part_of or {}
+    place = lambda v: [n for n in nodes if n[8] == v]
+    acc = {r[9]: ({plain(r[0]), plain(r[10] or r[0])}, r[1], r[13]) for r in rows if r[9] and r[3] == "none"}      # both the name now and the one in the rankings
+    raw = {r[9]: (r[0], r[10] or r[0]) for r in rows if r[9]}
+    side = lambda pid: v[8] if (v := P.get(pid)) and len(v) > 8 and v[8] >= 0 else None
+    by_name, count, here = defaultdict(list), Counter(), defaultdict(list)
+    people = Counter(plain(n[0]) for n in nodes) + Counter(plain(r[0]) for r in rows if r[3] == "lp")
     for r in rows:
         if r[9]:
             for k in {plain(r[0]), plain(r[10] or r[0])}:
-                all_names[k] += 1
-    also = {r[9]: {plain(r[0]), plain(r[10] or r[0])} for r in rows if r[9] and r[3] == "none"}      # the name now and the one in the rankings (roxesz-, noviy_palec)
-    for pid, names in also.items():
+                count[k] += 1
+    for pid, (names, *_) in acc.items():
         for k in names:
             by_name[k].append(pid)
-    here, squad, on = defaultdict(list), defaultdict(list), defaultdict(Counter)
-    for pid in acc:
         if side(pid) is not None:
             here[side(pid)].append(pid)
-    for i, n in enumerate(nodes):
-        if n[7] in ("signed", "benched") and n[8]:
-            squad[n[8]].append(i)
-            if n[22] and side(n[22][0]) is not None:
-                on[n[8]][side(n[22][0])] += 1
-    same, twin = {}, {}
-    for i, n in enumerate(nodes):
-        if n[7] in ("staff", "retired"):
+    playing = lambda n: n[7] in ("signed", "benched") and bool(n[8])
+    of = {i: n[22][0] for i, n in enumerate(nodes) if n[22]}               # player -> account
+    lone = [i for i, n in enumerate(nodes) if not n[22] and n[7] not in ("staff", "retired") and len(plain(n[0])) >= 3]
+    same, used = {}, set()
+
+    def squads():
+        on = defaultdict(Counter)                                          # team -> FACEIT team -> how many of ours
+        for i, pid in of.items():
+            if nodes[i][7] not in ("staff", "retired") and nodes[i][8] and side(pid) is not None:
+                on[nodes[i][8]][side(pid)] += 1
+        return on
+
+    def join(i, pid, how):
+        same[pid], of[i] = [key_of(nodes[i]), how], pid
+        used.add(pid)
+
+    # by who they play with, again and again until nothing more is found: everyone found makes the next one surer
+    while True:
+        on, new = squads(), []
+        maybe = {i: [p for p in by_name[plain(nodes[i][0])] if p not in used] for i in lone if i not in of and nodes[i][8]}
+        pairs = Counter((nodes[i][8], side(p)) for i, L in maybe.items() for p in L if side(p) is not None)
+        for i, L in maybe.items():
+            n, k = nodes[i], plain(nodes[i][0])
+            there = [p for p in L if side(p) is not None and on[n[8]][side(p)] + pairs[(n[8], side(p))] >= 2]
+            if not there and playing(n):
+                own = {t for t, c in on[n[8]].items() if c >= 2} | {t for t in here if same_team(teams[t][0], n[8])}
+                there = [p for p in L if side(p) in own]
+                if not there and len(k) >= 4:                              # niko_vanal is Kalyambys in the rankings, xKacpersky kacpersky
+                    there = [p for t in own for p in here[t] if p not in used and any(SequenceMatcher(None, x, k).ratio() >= .8 or len(k) >= 5 and k in x for x in acc[p][0])]
+            if len(there) == 1:
+                new.append((i, there[0]))
+        new = [(i, p) for i, p in new if sum(p == q for _, q in new) == 1]
+        for i, p in new:
+            join(i, p, "league")
+        if not new:
+            break
+    # by the nickname alone
+    on = squads()
+    for i in lone:
+        n, k = nodes[i], plain(nodes[i][0])
+        L = [p for p in by_name[k] if p not in used]
+        if i in of or len(L) != 1 or count[k] != 1 or people[k] != 1:
             continue
-        k, has = plain(n[0]), bool(n[22])
-        its = {t for t, c in on[n[8]].items() if c >= 2} | {t for t in here if same_team(teams[t][0], n[8])} if n[8] and n[7] in ("signed", "benched") else set()
-        near = by_name.get(k, []) if len(k) >= 3 else []
-        there = [p for p in near if side(p) in its]
-        if not there and len(k) >= 4:        # xKacpersky and kacpersky
-            there = [p for t in its for p in here[t] if any(SequenceMatcher(None, x, k).ratio() >= .8 or len(k) >= 5 and k in x for x in also[p])]
-        if len(there) == 1:
-            (twin if has else same)[there[0]] = [key_of(n), "team"]
+        home, there = part_of.get(n[1]), PART.get(acc[L[0]][2])
+        known = {t for t, c in on[n[8]].items() if c >= 2} if n[8] else set()
+        # another flag than the player's: a common nickname (Lewis, rulz) is somebody else then
+        if n[1] not in ("xx", acc[L[0]][1]) and acc[L[0]][1] != "cn" and not any(own_word(x.strip("-_")) for x in raw[L[0]]):
             continue
-        if has:
+        if n[1] != "xx" and acc[L[0]][1] != n[1] and home is not None and there is not None and home != there or known and side(L[0]) is not None and side(L[0]) not in known:
             continue
-        home = [p for p in near if acc[p][1] == n[1]]
-        if len(home) == 1 and all_names[k] == 1 and people[k] == 1 and n[18] in ("lp", "lookup"):
-            same[home[0]] = [key_of(n), "name"]
-            continue
-        # someone who plays league matches for another team is someone else, when we know where the player's team plays
-        near = [p for p in near if not (its and side(p) is not None)]
-        if len(near) == 1 and all_names[k] == 1 and people[k] == 1 and (n[1] == "xx" or acc[near[0]][1] == "cn" and acc[near[0]][2] != "SEA" or own_word(acc[near[0]][0].strip("-_"))):
-            twin[near[0]] = [key_of(n), "name"]
-    for team, L in squad.items():
-        lone = [i for i in L if not nodes[i][22] and key_of(nodes[i]) not in {v[0] for v in same.values()}]
+        join(i, L[0], "name")
+    # the last one missing on both sides
+    on = squads()
+    for team in {nodes[i][8] for i in lone if i not in of and playing(nodes[i])}:
+        miss = [i for i in lone if i not in of and playing(nodes[i]) and nodes[i][8] == team]
         for t, c in on[team].items():
-            left = [p for p in here[t] if p not in same]
-            if c >= 3 and len(lone) == 1 and len(left) == 1 and left[0] not in twin:
-                twin[left[0]] = [key_of(nodes[lone[0]]), "team"]
-    return same, twin
+            left = [p for p in here[t] if p not in used]
+            if c >= 3 and len(miss) == 1 and len(left) == 1 and miss[0] not in of:
+                join(miss[0], left[0], "name")
+
+    # prospects on a team of ours
+    on, mates, out = squads(), defaultdict(Counter), {}
+    for team, c in on.items():
+        for t, k in c.items():
+            mates[t][team] = k
+    newest = max((v[3] for v in P.values()), default="")
+    for pid in acc:
+        v, t = P.get(pid), side(pid)
+        if pid in used or t is None or v[1] < ON_MAPS or not mates[t] or (date.fromisoformat(newest) - date.fromisoformat(min(v[3], teams[t][1]))).days > ON_DAYS:
+            continue
+        (team, k), *rest = mates[t].most_common(2)
+        if k >= 2 and not (rest and rest[0][1] == k) and any(playing(n) for n in place(team)):
+            out[pid] = team
+    return same, out
 
 
 def matches_of(spells, by_team, nicks):
@@ -279,14 +322,19 @@ def build_lists(root: Path = ROOT) -> dict:
         maybe = json.loads(old.read_text(encoding="utf-8")).get("maybe", {})
     count["low tier"] += sum(r[3] == "lp" for r in rows)
     count["prospects"] = sum(r[3] == "none" for r in rows)
-    same, twin = same_people(nodes, rows, league, lambda n: n[14] or f"{n[0]}|{n[1]}")
-    same, twin = ({k: v for k, v in d.items() if k not in split} for d in (same, twin))
-    maybe = {k: v for k, v in maybe.items() if k not in same and k not in split}
-    out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "twin": twin}
+    same, theirs = same_people(nodes, rows, league, lambda n: n[14] or f"{n[0]}|{n[1]}", extra.get("vrs") or {})
+    same = {k: v for k, v in same.items() if k not in split}
+    on = {}
+    for pid, team in theirs.items():
+        if pid not in split:
+            r = now(team)
+            on[pid] = [team, r or 0, [(1 if r and r <= PRO_RANK else 0) + (2 if not (r and r <= LOW_RANK) else 0), 0, 0, 0], *who[pid]]
+    maybe = {k: v for k, v in maybe.items() if k not in same and k not in split and k not in on}
+    out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "on": on}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Player lists: {count['pros']:,} pros, {count['low tier']:,} low tier ({count['both']:,} in both), {count['prospects']:,} prospects, "
           f"{count['maybe']} of them with a nickname from ranked matches. {len(fix)} players had a namesake's matches, "
-          f"{len(split)} of them given to the other person. {len(same)} prospects are someone we have ({sum(v[1] == 'team' for v in same.values())} by their FACEIT team), {len(twin)} might be")
+          f"{len(split)} of them given to the other person. {len(same)} prospects are someone we have ({sum(v[1] == 'league' for v in same.values())} proven by who they play with), {len(on)} are on a team we have")
     return out
 
 

@@ -15,9 +15,9 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
 (async () => {
   await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, errs = [];
   // the one a namesake's matches went to is on a team now (split), and someone we already have isn't a prospect (same)
-  const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, "map/lists.json"))), SPLIT = Object.values(LJ.split).filter(s => s[4][0] & 2).length;
+  const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, "map/lists.json"))), SPLIT = Object.values(LJ.split).filter(s => s[4][0] & 2).length + Object.values(LJ.on).filter(o => o[2][0] & 2).length;
   // prospects with 20+ ESEA maps in Advanced or higher are in Low tier too (Tim, 26 Dec 2026)
-  const LGP = JSON.parse(fs.readFileSync(path.join(ROOT, "map/league.json"))).p, ESEA = JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "none" && !LJ.same[r[9]] && !LJ.split[r[9]] && LGP[r[9]] && LGP[r[9]][2] >= 20 && /(Pro|Challenger|Advanced)$/.test(LGP[r[9]][0])).length;
+  const LGP = JSON.parse(fs.readFileSync(path.join(ROOT, "map/league.json"))).p, ESEA = JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "none" && !LJ.same[r[9]] && !LJ.split[r[9]] && !LJ.on[r[9]] && LGP[r[9]] && LGP[r[9]][2] >= 20 && /(Pro|Challenger|Advanced)$/.test(LGP[r[9]][0])).length;
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
   const open = async vp => { const c = await br.newContext({viewport: vp}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await c.route(u => !u.href.startsWith("http://localhost"), r => new URL(r.request().url()).pathname.includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort()); return p; };
