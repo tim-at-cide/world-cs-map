@@ -15,7 +15,8 @@ SITE = {"CNAME", *PAGES, "connect.html", *("map/" + f for f in [
     "radar.json", "teams.json", "og.png", "leetify-on-dark.png", "leetify-on-light.png"])}
 
 out = Path(sys.argv[1]).resolve()
-there = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+BUILDER = {"assets/css/style.css"}   # the builder's own theme, which it always adds; no page uses it
+there = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()} - BUILDER
 bad = [f"published but shouldn't be: {f}" for f in sorted(there - SITE)] + [f"missing on the site: {f}" for f in sorted(SITE - there)]
 bad += [f"changed by the builder: {f}" for f in sorted(SITE & there) if (ROOT / f).read_bytes() != (out / f).read_bytes()]
 
