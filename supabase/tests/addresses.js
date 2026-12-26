@@ -9,7 +9,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]}), c = await br.newContext({viewport: {width: 1440, height: 900}}), p = await c.newPage(), errs = [];
   p.on("pageerror", e => errs.push(e.message));
   await c.route(u => !u.href.startsWith("http://localhost"), r => r.request().url().includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort());
-  const w = t => p.waitForTimeout(t || 500), ready = () => p.waitForFunction(() => document.querySelector("#hstats dd") && (document.body.dataset.view !== "map" || document.querySelector("canvas.on")) && (!["pro", "low", "upcoming"].includes(document.body.dataset.view) || listNow().all.some(x => x.in & 4)), null, {timeout: 20000}).then(() => w(400));
+  const w = t => p.waitForTimeout(t || 500), ready = () => p.waitForFunction(() => document.querySelector("#hstats dd") && (document.body.dataset.view !== "map" || document.querySelector("canvas.on")), null, {timeout: 20000}).then(() => w(400));
   const st = () => p.evaluate(() => ({v: document.body.dataset.view, h: location.hash, t: document.title})), count = () => p.evaluate(() => document.querySelector("#pcount").textContent);
   const go = async h => { await p.goto("about:blank"); await p.goto(BASE + h); await ready(); }, tab = async t => { await p.click(`nav.views button:has-text("${t}")`); await w(); };
 

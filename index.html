@@ -4046,10 +4046,12 @@ const PAGE = () => sheet() ? 100 : 300;   // rows at a time
 function buildRows() {
   const by = new Map(rAll.map(r => [r.pid, r])), none = [0, 0, 0, 0];
   ROWS = N.map(n => { const k = pKey(n), l = LD.p[k] || none; return {k, i: n.i, n, r: (n.fc[0] && by.get(n.fc[0])) || null, in: l[0] || (n.rank && n.rank <= 150 ? 1 : 2), l, av: avail(n)}; });
-  for (const r of rAll) if (r.where !== "pool" && r.pid) {
+  // before the FACEIT data is in, a namesake with a team of their own (split) is known from lists.json alone
+  const early = R ? [] : Object.entries(LD.split).map(([pid, s]) => ({pid, nick: s[6], cc: s[7], where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4], early: 1}));
+  for (const r of [...early, ...rAll]) if (r.where !== "pool" && r.pid) {
     const k = "fc:" + r.pid, st = r.status || "";
     ROWS.push({k, i: "@" + k, n: {nick: r.nick, cc: r.cc || "xx", name: "", now: r.team || "", status: st, rank: r.vrank ?? null, best: 999, roles: r.roles || "", yrs: r.age ?? "", out: true, res: r.vres || [], ct: [], fc: [r.pid], p6: null, rep: "",
-      val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r, in: r.vl ? r.vl[0] : r.where === "lp" ? 2 : 4, l: r.vl || none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
+      val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r: r.early ? null : r, in: r.vl ? r.vl[0] : r.where === "lp" ? 2 : 4, l: r.vl || none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
   }
   for (const x of ROWS) { if (x.r || x.n.fc[2] != null) x.in |= 8; const g = x.lg = LG.p[x.r ? x.r.pid : x.n.fc[0]] || null; if (x.in & 4 && g && g[2] >= LGLOW && g[0] && LG.divs.indexOf(lgDiv(g)) <= LG.divs.indexOf("Advanced")) x.in |= 2; }
   lPctC = null; lSig = "";

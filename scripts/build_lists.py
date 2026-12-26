@@ -194,6 +194,7 @@ def build_lists(root: Path = ROOT) -> dict:
     land = {n[0].lower(): n[1] for n in nodes if nick_n[n[0].lower()] == 1 and n[1] != "xx"}      # nickname -> country
 
     league = read("league.json") if (root / "map" / "league.json").exists() else {}
+    who = {r[9]: [r[0], r[1]] for r in rows if r[9]}
     named = defaultdict(list)                # plain nickname -> prospects' accounts
     for r in rows:
         if r[3] == "none" and r[9]:
@@ -240,7 +241,7 @@ def build_lists(root: Path = ROOT) -> dict:
             gp = bool(on and r and r <= PRO_RANK) or gt >= PRO_MIN or len(hy) >= PRO_ANY
             split[pid] = [key, team[0], (r or 0) if on else 0, 1 if on else 0,
                           [gp + 2 * (not gp or not (r and r <= LOW_RANK)), len(hy), gt, 0 if on else r or 0] + ([gb[2], gb[4], gb[0]] if gb else []),
-                          rec(gm) + rec([m for m in gm if m[0] >= year]) + [gs]]
+                          rec(gm) + rec([m for m in gm if m[0] >= year]) + [gs]] + who[pid]      # nickname and country too: Pros opens before the FACEIT data is in
             kept = [t for i, t in enumerate(spells) if i not in drop]
             c = careers.get(key) or {}
             best = min(((x[1], c["t"][x[2]], x[0]) for x in c.get("r") or [] if any(same_team(c["t"][x[2]], t[0]) for t in kept)), default=None)
