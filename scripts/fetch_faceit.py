@@ -1121,6 +1121,14 @@ def run_sample(client: Client) -> None:
             got = bool(got)
         print(f"  {name}: fields {keys}; parser finds {got}")
 
+    # What the totals hold (26 Dec 2026, Tim: accuracy, deaths traded, swing and consistency, which FACEIT shows on
+    # its own pages): all-time, and per map. Names only.
+    r = client.get(f"/players/{pid}/stats/{GAME}")
+    r = r if isinstance(r, dict) else {}
+    seg = next((s for s in r.get("segments") or [] if isinstance(s, dict)), {})
+    print(f"  stats lifetime: fields {sorted((r.get('lifetime') or {}).keys())}")
+    print(f"  stats segment ({seg.get('type')}, {seg.get('mode')}): fields {sorted((seg.get('stats') or {}).keys())}")
+
     # Per-match stats, for the hidden-gems plan (18 Dec 2026): which numbers FACEIT
     # gives per match (ADR, opening duels, utility, sniper kills...). Field names and
     # how many matches came back only, never values.
