@@ -156,8 +156,8 @@ def same_people(nodes, rows, league, key_of, part_of=None):
             if not there and playing(n):
                 own = {t for t, c in on[n[8]].items() if c >= 2} | {t for t in here if same_team(teams[t][0], n[8])}
                 there = [p for p in L if side(p) in own]
-                if not there and len(k) >= 4:                              # niko_vanal is Kalyambys in the rankings, xKacpersky kacpersky
-                    there = [p for t in own for p in here[t] if p not in used and any(SequenceMatcher(None, x, k).ratio() >= .8 or len(k) >= 5 and k in x for x in acc[p][0])]
+                if not there:                                               # xKacpersky and kacpersky, Swem105 and Swem, MoleAra and Moroara
+                    there = [p for t in own for p in here[t] if p not in used and any(SequenceMatcher(None, x, k).ratio() >= (.7 if len(k) >= 6 else .8) and len(k) >= 4 or len(k) >= 5 and k in x or x.startswith(k) for x in acc[p][0])]
             if len(there) == 1:
                 new.append((i, there[0]))
         new = [(i, p) for i, p in new if sum(p == q for _, q in new) == 1]

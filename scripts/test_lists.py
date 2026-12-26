@@ -41,6 +41,7 @@ day = "2026-12-10"
 lg = lambda t, name="Young TigeRES", n=9: {"teams": [[name, day], ["Other", day]], "p": {**{a: ["", 9, 0, day, [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", n, 0, day, [], 0, [], [], t]}}
 check("plays with the teammates: proven, whatever the flag", who(A, [row("x", "motya-", "ru")], lg(0)), ({"x": ["motya", "league"]}, {}))
 check("also when the team is called something else there", who(A, [row("x", "motya-", "ru")], lg(0, "YTG")), ({"x": ["motya", "league"]}, {}))
+check("a short nickname with something after it, on the same team", who([node("oli", "kz", "Young TigeRES")] + A[1:], [row("x", "olibossu", "de"), row("y", "abc", "de")], {**lg(0), "p": {**lg(0)["p"], "y": lg(0)["p"]["x"]}})[0], {"x": ["oli", "league"]})
 check("on another team: someone else", who(A, [row("x", "motya-", "kz")], lg(1)), ({}, {}))
 check("the only one missing on both sides: joined, not confirmed", who(A, [row("x", "chronic", "cn")], lg(0)), ({"x": ["motya", "name"]}, {}))
 check("both accounts on the same team: two people, and the other one is on the team", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "motya-", "cn")], lg(0)), ({}, {"x": "Young TigeRES"}))
