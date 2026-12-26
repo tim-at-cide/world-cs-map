@@ -76,6 +76,7 @@ jobs:
         with:
           path: |
             data/liquipedia/*.json.gz
+            data/liquipedia/_partial/*.json.gz
             data/liquipedia/_state.json
           key: liquipedia-${{ github.run_id }}
           restore-keys: liquipedia-

@@ -281,6 +281,13 @@ def fetch_table(client: Client, table: str, state: dict) -> None:
 
     partial_path = PARTIAL_DIR / f"{table}.json.gz"
     rows: dict[str, dict] = read_gz(partial_path, {})
+    # The place and the rows must belong together: going on at row 59,000 without the first 59,000
+    # would save the rest as the whole table. When they don't match, this table starts over.
+    started = st["offset"] > 0 or st["last_pageid"] > 0
+    if len(rows) != (st.get("stored", 0) if started else 0) or (started and not rows):
+        print(f"{table}: {len(rows)} rows stored but {st.get('stored', 0)} expected, so it starts over", flush=True)
+        st.update(offset=0, last_pageid=0)
+        rows = {}
     where = f"pageid {st['last_pageid']}" if keyset else f"offset {st['offset']}"
     print(f"{table}: resuming at {where} with {len(rows)} rows stored", flush=True)
 
@@ -334,6 +341,7 @@ def fetch_table(client: Client, table: str, state: dict) -> None:
     finally:
         if not st.get("done"):
             write_gz(partial_path, rows)
+            st["stored"] = len(rows)
 
 
 def run_full(client: Client) -> None:
