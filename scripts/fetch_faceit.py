@@ -1129,6 +1129,21 @@ def run_sample(client: Client) -> None:
     print(f"  stats lifetime: fields {sorted((r.get('lifetime') or {}).keys())}")
     print(f"  stats segment ({seg.get('type')}, {seg.get('mode')}): fields {sorted((seg.get('stats') or {}).keys())}")
 
+    # An ordinary game, not a tournament one: which fields its stats have (the match further down is often from a tournament)
+    top = client.get(f"/rankings/games/{GAME}/regions/EU", {"offset": 0, "limit": 10})
+    for who in [pid] + [i.get("player_id") for i in (top or {}).get("items") or [] if isinstance(i, dict)]:
+        h = client.get(f"/players/{who}/history", {"game": GAME, "offset": 0, "limit": 50})
+        pug = next((m.get("match_id") for m in (h or {}).get("items") or [] if isinstance(m, dict) and m.get("competition_type") == "matchmaking"), None)
+        one = client.get(f"/matches/{pug}/stats") if pug else None
+        pls = [pl for rd in (one or {}).get("rounds") or [] for t in rd.get("teams") or [] for pl in t.get("players") or []] if isinstance(one, dict) else []
+        if pls:
+            print(f"  ordinary game, player_stats: fields {sorted({k for pl in pls for k in pl.get('player_stats') or {}})}")
+            r = client.get(f"/players/{who}/games/{GAME}/stats", {"offset": 0, "limit": 100})
+            print(f"  match_stats_list, all matches: fields {sorted({k for i in (r or {}).get('items') or [] for k in i.get('stats') or {}})}")
+            break
+    else:
+        print("  ordinary game: none found")
+
     # Per-match stats, for the hidden-gems plan (18 Dec 2026): which numbers FACEIT
     # gives per match (ADR, opening duels, utility, sniper kills...). Field names and
     # how many matches came back only, never values.
