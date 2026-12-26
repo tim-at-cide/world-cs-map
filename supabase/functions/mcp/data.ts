@@ -9,18 +9,28 @@ const REGION = ["Europe", "Americas", "Asia"], WORD = {free: "free agent", bench
 const ROLE = {awp: "awp", awper: "awp", rifle: "rifle", rifler: "rifle", entry: "entry", entryfragger: "entry", "entry fragger": "entry", lurk: "lurk", lurker: "lurk"};
 let cache = null, cachedAt = 0;
 
+// lists.json (scripts/build_lists.py), as the page uses it: Valve's lineups only have nicknames, so a namesake's matches are taken off a player (fix)
+// and given to the other one when we know who that is (split: nbl of Enjoy, 26 Dec 2026). Who is on a team only by their FACEIT matches (on) isn't
+// told here, and the other one goes by Valve's nickname without a country: FACEIT's terms
+export function untangle(d, l) {
+  if (!l) return d; const key = a => a[14] || a[0] + "|" + a[1], by = new Map(d.nodes.map(a => [key(a), a]));
+  const nodes = d.nodes.map(a => { const f = (l.fix || {})[key(a)]; if (!f || !(a[23] || []).length) return a; const b = a.slice(); b[23] = [...f[0], a[23][8].filter((_, i) => !f[1].includes(i))];
+    if (f[3]) { const [t, last, best] = f[3]; if (/^Last: /.test(b[8])) b[8] = t ? "Last: " + t : ""; b[9] = last; [b[4], b[5], b[6]] = best[0] ? best : [999, "", ""]; } return b; });
+  for (const [id, s] of Object.entries(l.split || {})) { const a = by.get(s[0]); if (!a) continue; const b = Array(24).fill(""); b[0] = a[0]; b[1] = "xx"; b[4] = 999; b[7] = s[3] ? "signed" : "unknown"; b[8] = s[3] ? s[1] : "Last: " + s[1]; b[9] = s[5][8].map(t => t[2]).sort().pop() || ""; b[14] = "fc:" + id; b[21] = []; b[23] = s[5]; b.namesake = {rank: s[2] || null}; nodes.push(b); }
+  return {...d, nodes};
+}
 // the same rule as avail() in index.html
 const days = s => s ? Date.parse(s.slice(0, 10) + "T00:00:00Z") / 864e5 : null;
-export function read(d, x, now = new Date()) {
+export function read(d, x, now = new Date(), l = null) {
   const ref = days((d.valve && d.valve.to) || now.toISOString()), half = new Date(now); half.setMonth(half.getMonth() + 6); const in6 = half.toISOString().slice(0, 7);
   const ps = d.nodes.map((a, i) => {
-    const key = a[14] || a[0] + "|" + a[1], e = x.p[key] || [], ct = a[21] || [], fresh = ct.length > 9, nw = (x.nw || {})[key], v = (x.val || {})[key], status = a[7];
+    const key = a[14] || a[0] + "|" + a[1], e = x.p[key] || [], ct = a[21] || [], fresh = ct.length > 9, nw = (x.nw || {})[key], v = ((l && l.fix || {})[key] || [])[3] ? undefined : (x.val || {})[key], status = a[7];
     const rep = (e.length > 8 ? e[5] : fresh ? ct[12] : e[5]) || "", low = (e.length > 8 ? e[8] : ct[14]) === "low"; let p6 = (fresh ? ct[9] : e[2]) ?? null; if (nw && p6 != null) p6 = nw[0];
     const av = status === "free" ? (a[9] && ref - days(a[9]) <= 270) || (ct[0] && ref - days(ct[0]) <= 183) ? "free" : null : status === "benched" || ct[1] === "benched" ? "benched"
       : status === "signed" && rep && rep.slice(0, 7) <= in6 ? "ending" : status === "signed" && ct[1] === "trial" ? "trial" : status === "signed" && p6 >= 65 ? "likely" : null;
     const r = (x.vrs || {})[a[1]], free = status === "free" || v === "free", b = a[16] || "", had = b && (now.getUTCMonth() + 1) * 100 + now.getUTCDate() >= +b.slice(5, 7) * 100 + +b.slice(8, 10);
     return {i, key, a, e, v, nw, ct, p12: nw && (fresh ? ct[10] : e[3]) != null ? nw[1] : (fresh ? ct[10] : e[3]) ?? null, est6: (fresh ? ct[9] : e[2]) ?? null, signs: (fresh ? ct[11] : e[4]) || "", repSrc: (e.length > 8 ? e[6] : ct[13]) || "", vteam: e[1] || "", xAcc: (x.x || {})[key] || "", hl: (x.hl || {})[key] || "",
-      nick: a[0], name: a[15] || "", cc: a[1], country: d.countries[a[1]] || a[1], status, team: a[8] || "", kind: ct[1] || "", since: ct[0] || "", av, p6, rep, low, rank: e[0] ?? null,
+      nick: a[0], name: a[15] || "", cc: a[1], country: a[1] === "xx" ? "not known" : d.countries[a[1]] || a[1], status, team: a[8] || "", kind: ct[1] || "", since: ct[0] || "", av, p6, rep, low, rank: a.namesake ? a.namesake.rank : e[0] ?? null,
       region: r == null || r < 0 ? null : r, age: b ? now.getUTCFullYear() - +b.slice(0, 4) - (had ? 0 : 1) : null, rawRoles: a[17] || "", roles: [...new Set((a[17] || "").toLowerCase().split(", ").filter(Boolean).map(y => ROLE[y] || y))],
       lo: free ? 0 : v ? v[0] : null, hi: free ? 0 : v ? v[1] : null, worth: free && Array.isArray(v) ? [v[0], v[1]] : null};
   });
@@ -28,10 +38,10 @@ export function read(d, x, now = new Date()) {
 }
 export async function load() {
   if (cache && Date.now() - cachedAt < 36e5) return cache;
-  const [d, x, m, c] = await Promise.all(["data.json", "extra.json", "market.json", "careers.json"].map(async f => { const r = await fetch(SITE + "map/" + f); if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
-  cache = make(d, x, m, undefined, c); cachedAt = Date.now(); return cache;
+  const [d, x, m, c, l] = await Promise.all(["data.json", "extra.json", "market.json", "careers.json", "lists.json"].map(async f => { const r = await fetch(SITE + "map/" + f); if (!r.ok && f === "lists.json") return null; if (!r.ok) throw new Error("Playerpool's data couldn't be read right now"); return r.json(); }));
+  cache = make(d, x, m, undefined, c, l); cachedAt = Date.now(); return cache;
 }
-export const make = (d, x, m, now, c) => ({ps: read(d, x, now), edges: d.edges, coaches: d.coaches || [], countries: d.countries, vrs: x.vrs || {}, m, c: (c && c.p) || {}, updated: d.updated_at || d.updated});
+export const make = (d0, x, m, now, c, l, d = untangle(d0, l)) => ({ps: read(d, x, now, l), fix: (l && l.fix) || {}, same: (l && l.same) || {}, edges: d.edges, coaches: d.coaches || [], countries: d.countries, vrs: x.vrs || {}, m, c: (c && c.p) || {}, updated: d.updated_at || d.updated});
 
 const eur = p => p.status === "free" ? p.worth ? `EUR ${p.worth[0]}-${p.worth[1]} (free agent: no buyout to pay)` : "no buyout (free agent)" : p.lo == null ? "no estimate" : p.hi == null ? `EUR ${p.lo} or more` : `EUR ${p.lo}-${p.hi}`;
 const link = k => SITE + "#player=" + encodeURIComponent(k);
@@ -81,7 +91,7 @@ const full = (D, p) => { const a = p.a, ct = p.ct, c = D.c[p.key], fees = (D.m.f
   contract_end: p.rep ? `${p.rep} (${p.low ? "mentioned in the news, low confidence" : "announced or reported"})` : "not public", contract_end_source: p.rep && p.repSrc || undefined, value_explained: price(p), transfer_fees: fees.length ? fees.map(fee) : undefined,
   played_most_with: D.edges.filter(e => e[0] === p.i || e[1] === p.i).sort((x, y) => y[3] - x[3]).slice(0, 12).map(e => ({player: D.ps[e[0] === p.i ? e[1] : e[0]].nick, months_together: e[3], chemistry: chem(e), together_now: !!e[6]})),
   coached_by: (L => L.length ? L : undefined)(D.coaches.flatMap(k => k[6].filter(y => y[0] === p.i).map(y => ({coach: k[0], months: y[1], coach_team_now: k[4] || undefined}))).sort((x, y) => y.months - x.months).slice(0, 6)),
-  team_results_with_the_player: results(a), career: career(c), team_valve_rank_by_month: ranks(c), rumours: rumours(D.m.rumours, r => r.key === p.key).slice(0, 8), x_account: p.xAcc ? "https://x.com/" + p.xAcc : undefined, hltv: p.hl ? "https://www.hltv.org/player/" + p.hl : undefined, liquipedia: a[14] ? "https://liquipedia.net/counterstrike/" + encodeURIComponent(a[14]) : undefined}; };
+  team_results_with_the_player: results(a), career: career(c), team_valve_rank_by_month: ranks(c && D.fix[p.key] ? {...c, r: (c.r || []).filter(r => !D.fix[p.key][2].includes(c.t[r[2]]))} : c), rumours: rumours(D.m.rumours, r => r.key === p.key).slice(0, 8), x_account: p.xAcc ? "https://x.com/" + p.xAcc : undefined, hltv: p.hl ? "https://www.hltv.org/player/" + p.hl : undefined, liquipedia: a[14] && !a.namesake ? "https://liquipedia.net/counterstrike/" + encodeURIComponent(a[14]) : undefined}; };
 // the short names the site's search knows (TALIAS in index.html), and Team / Esports / Gaming left out
 const SHORT = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", faze: "faze clan", g2: "g2 esports"};
 const bareTeam = n => n.toLowerCase().replace(/\b(team|esports?|e-sports|gaming|clan)\b/g, " ").replace(/[^\p{L}\p{N}]/gu, "");
@@ -121,7 +131,9 @@ export const MINE = [
   .map(t => ({...t, annotations: {readOnlyHint: true, openWorldHint: false}}));
 // ask: (function in the database, its arguments) -> its answer, as this person
 export async function mine(D, name, a, ask) {
-  const byKey = new Map(D.ps.map(p => [p.key, p])), inWs = x => !a.workspace || same(x.workspace, String(a.workspace)), nick = (k, n) => (byKey.get(k) || {}).nick || n || (k.startsWith("team:") ? k.slice(5) : k);
+  // saved as a prospect, and a pro's account since (same)
+  const byKey = new Map(D.ps.map(p => [p.key, p])); for (const [id, j] of Object.entries(D.same)) if (byKey.has(j[0]) && !byKey.has("fc:" + id)) byKey.set("fc:" + id, byKey.get(j[0]));
+  const inWs = x => !a.workspace || same(x.workspace, String(a.workspace)), nick = (k, n) => (byKey.get(k) || {}).nick || n || (k.startsWith("team:") ? k.slice(5) : k);
   if (name === "my_scouting") {
     const W = await ask("ai_scouting", {}), T = W.filter(inWs); if (!T.length) return {error: "No workspace by that name.", workspaces: W.map(w => w.workspace)};
     if (a.report && !T.some(w => w.reports.some(r => same(r.name, String(a.report))))) return {error: "No scout report by that name.", scout_reports: T.flatMap(w => w.reports.map(r => r.name))};

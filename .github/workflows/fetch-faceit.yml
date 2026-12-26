@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = quick check that the key works, full = refresh links, rankings and stats"
+        description: "league = only league matches (ESEA, qualifiers), league rebuild = the same figures sorted again without asking FACEIT (a minute), sample = quick check that the key works, full = refresh links, rankings and stats"
         type: choice
-        options: [sample, full]
+        options: [full, league, league rebuild, sample]
         default: full
       max_calls:
-        description: "Most API calls this run (full mode). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
+        description: "Most API calls this run (a league run uses at most 60,000 of them). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
         type: string
         default: "80000"
   # Every night since 19 Dec 2026 (Tim: more FACEIT stats for talents), weekly before that. FACEIT
@@ -38,6 +38,7 @@ concurrency:
 
 jobs:
   fetch:
+    if: ${{ !startsWith(inputs.mode, 'league') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -122,4 +123,55 @@ jobs:
           # If another update pushed during this run, keep this run's freshly built
           # files where both changed the same generated file (map/*.json, data/build)
           git pull --rebase -X theirs
+          git push
+
+  # Team matches (ESEA, qualifiers, national leagues): scripts/fetch_league.py. Every night after the job above, or by hand with mode
+  # league or league rebuild (26 Dec 2026, Tim said yes). A job of its own, so that it has its own six hours: about 25 minutes a night,
+  # but some 4 hours the first time on a branch, since GitHub doesn't let one branch read another's cache. The sums live in a cache of
+  # their own; only map/league.json is committed, and the page reads it as it is, so it needs no rebuild of the map
+  league:
+    needs: fetch
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || startsWith(inputs.mode, 'league')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Restore league data
+        uses: actions/cache/restore@v6
+        with:
+          path: data/faceit/league.json.gz
+          key: league-faceit-${{ github.run_id }}
+          restore-keys: league-faceit-
+
+      - name: Fetch league matches
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          REQUEST_DELAY: "0.1"
+          MAX_REQUESTS: ${{ fromJSON(inputs.max_calls || '60000') > 60000 && '60000' || inputs.max_calls }}
+        run: |
+          python scripts/test_league.py
+          python scripts/fetch_league.py ${{ inputs.mode == 'league rebuild' && '--build' || '' }}
+
+      - name: Keep league data in the Actions cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: data/faceit/league.json.gz
+          key: league-faceit-${{ github.run_id }}
+
+      - name: Save the league figures to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add map/league.json
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "League figures from FACEIT"
+          git pull --rebase
           git push

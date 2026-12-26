@@ -168,7 +168,6 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .tablewrap{overflow:auto;max-height:calc(100dvh - 120px);border:1px solid var(--line);border-radius:12px}
 .ptable{min-width:940px}
 .ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:701px) and (max-width:1500px){#players td .of{display:none}#players .ptable td.ce{white-space:normal;max-width:7.5em}#players .ptable td.rl{max-width:7.5em}#players .ptable td.tn{max-width:8.5em}#players .ptable .pn small{max-width:11em}#players .ptable td,#players .ptable th button{padding-left:5px;padding-right:5px}}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
 .ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
@@ -392,7 +391,7 @@ body.explore .mkey{display:flex}
 .vhead h2{font:800 clamp(28px,3.4vw,40px)/1.05 "Archivo",sans-serif;font-stretch:115%;margin:0;letter-spacing:-.01em}
 .vhead p{margin:6px 0 0;color:var(--mut);max-width:64ch}
 .star{font:20px/1 "Archivo",sans-serif;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;flex:none}
-.star:hover{border-color:var(--acc);color:var(--acc)}
+.star:hover{border-color:var(--acc);color:var(--acc)}.cscout .star:hover{color:var(--acct)}
 .star[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 .ptable td.ad{white-space:nowrap;width:1%}.ptable td.ad button+button{margin-left:6px}
 .btn[aria-pressed=true]{border-color:var(--acc);color:var(--acct)}
@@ -712,10 +711,10 @@ button,a,select,summary,label,input{touch-action:manipulation}
   /* filters: search plus a Filters button; the rest opens below */
   .pfilters.fold{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
   .pfilters.fold>*{grid-column:1/-1}
-  .pfilters.fold>input[type=search]{grid-column:1;width:100%}
+  .pfilters.fold>.lsearch{grid-column:1;width:100%}.lsearch input[type=search]{width:100%}
   .pfilters.fold>.ftog{display:inline-flex;grid-column:2;align-items:center;gap:6px;min-height:44px}
   .ftog b{background:var(--accb);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 5px}
-  .pfilters.fold:not(.fopen)>:not(input[type=search]):not(.ftog){display:none}
+  .pfilters.fold:not(.fopen)>:not(.lsearch):not(.ftog){display:none}
   .pfilters.fold select{width:100%}
   .pfilters.fold>label{justify-content:flex-start}
   .pfilters.fold input[type=number]{flex:1;width:auto}
@@ -801,9 +800,35 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
   .msel{-webkit-appearance:none;appearance:none;padding-right:34px!important;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b828a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 13px center!important}}
 @media(max-width:600px){.trr .tra:not(:has(.av)){display:none}}
-@media(max-width:345px){.hcta .btn,#lbox .btn{padding-left:9px;padding-right:9px;font-size:13px}#radar .phead{flex-wrap:wrap}}
+@media(max-width:345px){.hcta .btn,#lbox .btn{padding-left:9px;padding-right:9px;font-size:13px}}
 @media(min-width:701px) and (max-width:1000px){.brandrow{flex:1 0 100%}}
-@media(min-width:701px) and (max-width:1340px){#players .ptable td,#players .ptable th button{padding-left:3px;padding-right:3px}#players .ptable :is(td,th button):is(td:nth-child(6),td:nth-child(8),td:nth-child(10),th:nth-child(6) *,th:nth-child(8) *,th:nth-child(10) *){padding-left:12px}#players .ptable .pn small{max-width:9.5em}}
+/* ---- Players: three lists, one search and the filters (25 Dec 2026) */
+.lsub{margin:0}.findnav .vhead{margin:0 6px 0 0}#players{padding-top:20px}#sbtn+*{order:9}#fprosl{margin-left:auto;order:9}.fmore{order:10}
+.fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}.fchips[hidden]{display:none}.fchip{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:34px;padding:4px 12px;cursor:pointer}.fchip span{color:var(--mut);margin-left:3px}.fchip:hover{border-color:var(--ink)}
+.dtab{width:100%;border-collapse:collapse;margin:8px 0 12px;table-layout:fixed}.dtab th,.dtab td{padding:8px 8px 8px 0;text-align:left;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;overflow-wrap:anywhere}.dtab thead th{font-weight:700;color:var(--ink)}.dtab tbody th{color:var(--mut);font-weight:500}.dtab tbody tr:last-child :is(td,th){border-bottom:0;font-size:13.5px;font-weight:500;color:var(--mut)}.dtab :is(th,td):first-child{width:19%}.dtab td.thin{color:var(--mut);font-weight:500}.done p{margin:0 0 6px;font-size:15px;line-height:1.45}.done p.small{font-size:13.5px}.lsearch{position:relative;flex:0 1 262px}.lsearch input[type=search]{width:100%}
+.fmain{display:contents}.pfilters [hidden]:not(.fmore){display:none!important}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;color:var(--ink)!important;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}.sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:38px;height:22px;margin:0;border-radius:99px;background:var(--mut);cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.sw input:checked{background:var(--accb)}.sw input:checked::after{transform:translateX(16px)}.sw[hidden]{display:none}@media(prefers-reduced-motion:reduce){.sw input,.sw input::after{transition:none}}
+.fbtn,.sbtn{border-radius:99px;min-height:44px;font-weight:600}.fbtn b{background:var(--ink);color:var(--bg);border-radius:99px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 5px;margin-left:4px}.fbtn.on,.sbtn[aria-pressed=true]{border-color:var(--ink)}
+.fmore{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px;padding:16px 18px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}.fmore[hidden]{display:none}
+.fg{display:grid;gap:9px;align-content:start;justify-items:start;min-width:0}.fg h4{margin:0;font:600 14px "Archivo",sans-serif;color:var(--mut)}#fface::before{content:"On FACEIT";font:600 14px "Archivo",sans-serif;color:var(--mut)}
+.fgw{grid-column:1/-1;padding-bottom:16px;border-bottom:1px solid var(--line)}@media(min-width:701px){#rsf{display:flex;flex-wrap:wrap;gap:8px 34px}#rsf:empty{display:none}}.fg select{max-width:100%}.fg>div{max-width:100%;min-width:0}#pend{max-width:190px;text-overflow:ellipsis}@media(max-width:700px){#pend{max-width:none}}.fg .vsbox{display:grid;gap:6px;justify-items:start}.fg .vsbox[hidden]{display:none}.fg .vsbox label{display:grid;gap:4px;justify-items:start}
+.sfrow .ft{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.pfilters .sfrow input[type=number]{width:4.9em;padding:8px 12px}.pfilters .sfrow select{width:168px}.fg label input[type=checkbox]{flex:none}.pfilters .fmore #fage input{width:4.3em;padding-left:12px;padding-right:8px}.pfilters .fmore :is(select,input[type=number]){background-color:var(--bg)}.sfrow .small{flex-basis:100%;margin:-3px 0 2px 14px}
+.lres{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 28px));max-height:min(660px,74vh);overflow:auto;background:var(--pop);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;box-shadow:0 18px 40px rgba(0,0,0,.16)}.lres h4{display:flex;justify-content:space-between;align-items:center;margin:8px 10px 2px;font:600 13.5px "Archivo",sans-serif;color:var(--mut)}.lres p{margin:8px 10px;color:var(--mut);font-size:14.5px}
+.fr1{display:grid;grid-template-columns:1.9em minmax(0,1fr) minmax(0,1.6fr);align-items:center;width:100%;min-height:42px;padding:4px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 15px "Archivo",sans-serif;text-align:left;cursor:pointer}.fr1:hover,.fr1.on{background:var(--land)}.fr1 b,.fr1>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr1>span:last-child{color:var(--mut);font-size:14.5px}
+.nil{color:var(--mut)}.ptable td.tn small.s2{overflow:hidden;text-overflow:ellipsis}.ptable small.s2{display:block;color:var(--mut);font-size:13px;font-weight:500;line-height:1.3}.ptable small.s2.av{width:max-content;color:var(--wac)}.ptable td.n b{font-weight:650}
+.ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}#players .ptable .pn small.mb{color:var(--wac);max-width:17em}
+#players .ptable .av.free{font-size:13px}#players .tablewrap{margin-top:0}#players .ptable td.tn{max-width:12em}.ptop{display:none}.more2{display:flex;gap:8px}
+@media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
+@media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
+@media(min-width:1001px) and (max-width:1400px){.lsearch{flex-basis:190px}#prole{max-width:136px;text-overflow:ellipsis}#pend{max-width:164px}#rlvl{max-width:140px;text-overflow:ellipsis}.fmore :is(#prole,#pend,#rlvl){max-width:100%}.fmain #pamin,.fmain #pamax{width:4.7em;padding-left:12px;padding-right:8px}
+  #players .ptable .pn small{max-width:8.4em}#players .ptable td.tn{max-width:8em}#players .bw{max-width:4em}#players .fband{width:28px}#players .fcw .fband{display:none}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
+@media(min-width:701px) and (max-width:1200px){.fmore{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .lsub{font-size:14px}.fchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}.fchip,.fchips .lnk{flex:none}#players{padding-top:14px}#fprosl{margin-left:0}.dtab th,.dtab td{font-size:14px;padding-right:6px}.dtab :is(th,td):first-child{width:20%}.pfilters.fold.fopen .fmain{display:grid;gap:8px}.pfilters.fold>.fbtn{display:none}.pfilters.fold.fopen .fmore{display:grid;grid-template-columns:minmax(0,1fr);padding:14px}.fg{justify-items:stretch}.fg .vsbox,.fg .vsbox label{justify-items:stretch}.pfilters.fold .sbtn{display:none}
+  .pfilters .sfrow select{width:100%}.sfrow .ft{flex:1}.pfilters .sfrow input[type=number]{flex:1;min-width:0;width:auto}.lres{width:calc(100vw - 28px)}
+  #players .ptable tr{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;contain-intrinsic-size:auto 42px}#players .ptable td.pn{grid-column:1}#players .ptable td.ad{grid-column:2}#players .ptable td.ad .add{display:none}#players .ptable td.none{grid-column:1/-1}
+  #players .ptable td:not(.pn,.ad,.none){display:none!important}.ptop{display:inline;margin-left:8px;color:var(--mut);font-size:14px}.ptop b{font-weight:600}.ptop b.fr{color:var(--okc)}.ptop b.bn{color:var(--wac)}#players .ptable td.pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#players .psub{color:var(--ink)}.psub i{font-style:normal;color:var(--mut)}#players .gems{display:none}
+}
 /* ---- look: colour that means something, and depth */
 .pcard,.slot,.cands,.hcard,.ovc,.tfold,.tstats div,.stage aside{background:var(--card)}.top{background:var(--card)}
 .pfilters select,.pfilters input[type=number],.pfilters input[type=search],.fsel,.seg,.seg2,.msel{background-color:var(--card)}.msel{background-color:var(--card)!important}
@@ -890,68 +915,65 @@ button,a,select,summary,label,input{touch-action:manipulation}
 <section class="band home" id="home" aria-label="What's in Playerpool">
   <h2>What's in Playerpool</h2>
   <div class="hcards">
-    <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>The pros, and talents who haven't broken through yet. Filter by availability, role, region and age, or sort talents by their match stats.</span><i>See players →</i></button>
+    <button type="button" class="hcard" data-go-view="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Players</b><span>Pros, low tier and prospects who haven't broken through yet. Filter by availability, role, region and age, or by their stats.</span><i>See players →</i></button>
     <button type="button" class="hcard" data-go-view="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><b>Market News</b><span>Transfer rumours and reported fees, newest first, each with its source and how certain it is.</span><i>Read the news →</i></button>
     <button type="button" class="hcard" data-go-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg><b>Team Builder</b><span>Build a lineup from scratch and get candidates for each slot, ranked by team level, role, chemistry and region.</span><i>Build a team →</i></button>
-    <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Build scout reports, fill them with pros and talents, and keep notes and verdicts on each player. On your own or with your team.</span><i>Open scouting →</i></button>
+    <button type="button" class="hcard" data-go-view="scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><b>Scouting</b><span>Build scout reports, fill them with pros and prospects, and keep notes and verdicts on each player. On your own or with your team.</span><i>Open scouting →</i></button>
   </div>
 </section>
 <nav class="band findnav" id="findnav" hidden aria-label="Players">
-  <div class="vhead" style="flex-basis:100%;margin-bottom:6px"><div><h2>Players</h2></div></div>
-  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="upcoming" aria-pressed="false">Talents</button></div>
+  <div class="vhead"><div><h2>Players</h2></div></div>
+  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="low" aria-pressed="false">Low tier</button><button type="button" data-find="upcoming" aria-pressed="false">Prospects</button></div>
+  <p class="small lsub" id="lsub"></p>
   <div class="saveto" id="saveto" hidden></div>
 </nav>
-<section class="band plist" id="players" hidden aria-label="All players">
-  <div class="pfilters">
-    <input type="search" id="pq" placeholder="Nickname" autocomplete="off" aria-label="Search players">
-    <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
-    <select id="pst" aria-label="Status"><option value="">Active players</option><option value="any">Also coaches and inactive</option><option value="all">Also unclear status</option></select>
-    <select id="prole" aria-label="Role"><option value="">Any role</option></select>
-    <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending</option><option value="likely">Likely to move</option><optgroup label="More"><option value="trial">On trial or standing in</option><option value="loan">On loan</option><option value="rep">Contract end known</option><option value="12">May leave within a year</option><option value="idle">Free agents, not active</option></optgroup></select>
-    <select id="preg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
-    <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
-    <label>Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
-    <button type="button" class="btn" id="preset">Clear filters</button>
+<section class="band plist" id="players" hidden aria-label="Players in this list">
+  <div class="pfilters fold">
+    <div class="lsearch"><input type="search" id="pq" placeholder="Search all players" autocomplete="off" aria-label="Search all players"><div class="lres" id="pqres" role="listbox" aria-label="Players found" hidden></div></div>
+    <button type="button" class="btn ftog" id="ftog" aria-expanded="false">Filters</button>
+    <div class="fmain" id="fmain">
+      <select id="pcc" aria-label="Country"><option value="">All countries</option></select>
+      <select id="prole" aria-label="Role"><option value="">Any role</option></select>
+      <select id="pend" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending</option><option value="likely">Likely to move</option><optgroup label="More"><option value="trial">On trial or standing in</option><option value="loan">On loan</option><option value="rep">Contract end known</option><option value="12">May leave within a year</option><option value="idle">Free agents, not active</option></optgroup></select>
+      <label id="fage">Age <input type="number" id="pamin" min="13" max="50" inputmode="numeric" placeholder="from" aria-label="Youngest age"> to <input type="number" id="pamax" min="13" max="50" inputmode="numeric" placeholder="to" aria-label="Oldest age"></label>
+      <label id="fprosl" class="sw" data-tip="Adds everyone else with a FACEIT account, pros and low tier, so you can compare them with the prospects on the same numbers."><input type="checkbox" id="fpros" role="switch"> Show pros</label>
+    </div>
+    <button type="button" class="btn fbtn" id="fbtn" aria-expanded="false" aria-controls="fmore">More filters</button>
+    <button type="button" class="btn sbtn" id="sbtn" aria-pressed="false">More stats</button>
+    <div class="fmore" id="fmore" hidden>
+      <div class="fg fgw"><h4>Any stat, from and to</h4><div id="rsf"></div><div><button type="button" class="btn" id="rsfadd">+ Add a stat</button></div></div>
+      <div class="fg"><h4 id="fteam">Team and region</h4>
+        <select id="plvl" aria-label="Team level"><option value="9999">Any team level</option><option value="20">Played for a top 20 team</option><option value="50">Top 50</option><option value="150">Top 150</option></select>
+        <select id="preg" aria-label="Region"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
+        <select id="rreg" aria-label="FACEIT region"><option value="">Any FACEIT region</option></select></div>
+      <div class="fg" id="fface"><select id="rlvl" aria-label="FACEIT Elo, at least"></select><select id="rrole" aria-label="Role on FACEIT (a guess)"><option value="">Any role</option><option value="AWP">AWP</option><option value="Entry">Entry</option><option value="Utility">Utility</option><option value="Rifler">Rifler</option></select>
+        <select id="flg" aria-label="League level" hidden></select>
+        <div class="vsbox" id="rvsbox" hidden><label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level to see the players who meet teams at least that strong, with every FACEIT stat from those matches.">Only count matches against <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label><span class="small" id="rvsnote" aria-live="polite"></span></div></div>
+      <div class="fg" id="fshow"><h4>Also show</h4>
+        <select id="pst" aria-label="Status"><option value="">Active players</option><option value="any">Also coaches and inactive</option><option value="all">Also unclear status</option></select>
+        <select id="pfc" aria-label="FACEIT account"><option value="">Any FACEIT account</option><option value="sure">Confirmed account</option><option value="name">Found by nickname</option><option value="none">No account</option><option value="maybe">Might be a pro</option></select>
+        <label><input type="checkbox" id="ract"> On FACEIT in the last 30 days</label>
+        <label><input type="checkbox" id="rgem"> Has FACEIT match stats</label></div>
+      <div class="fg"><h4 data-tip="Rank players by several stats at once: each stat becomes a percentile in this list (0 to 100), and the Mix column is their average. Players missing one of the stats are put last.">Sort by a mix</h4>
+        <div><span id="rmixc"></span><select id="rmixadd" class="sfk" aria-label="Add a stat to the mix"><option value="">+ Add a stat</option></select></div>
+        <div><button type="button" class="btn" id="preset">Clear filters</button></div></div>
+    </div>
   </div>
-  <div class="phead"><span id="pcount" class="vh" aria-live="polite"></span><button type="button" class="btn csv" id="pcsv">Download CSV</button><span id="pmsg" aria-live="polite"></span></div>
+  <div class="fchips" id="fchips" hidden aria-label="Filters in use"></div>
+  <div class="phead"><span id="pcount" class="vh" aria-live="polite"></span><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
-  <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button></div>
-  <details class="about cols1"><summary>What the columns mean</summary><p class="small">☆ saves a player to your scouting, where you can put them in a scout report, + adds them to your lineup. Click a name for the full profile. Available now is all of these together: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months (about half of all pros leave within six months, so 50% is average). Team rank is the current team's place in Valve's latest rankings. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public. "to Dec 2028" marks a contract end that was announced publicly. Since: when the player joined the team, or became a free agent. Team won and Vs top 30: how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, in all of them and against the top 30 teams (team results, not personal stats).</p></details>
-</section>
-<section class="band plist" id="radar" hidden aria-label="Talents">
-  <div class="pfilters">
-    <input type="search" id="rq" placeholder="Nickname" autocomplete="off" aria-label="Search the radar">
-    <select id="rwhere" aria-label="Where"><option value="out">Outside the pro pool</option><option value="pool">In the pro pool</option><option value="all">Everyone</option></select>
-    <select id="rcc" aria-label="Country"><option value="">All countries</option></select>
-    <select id="rreg" aria-label="FACEIT region"><option value="">Any FACEIT region</option></select>
-    <select id="rage" aria-label="Age"><option value="">Any age</option><option value="17">17 or younger</option><option value="19">19 or younger</option><option value="21">21 or younger</option><option value="23">23 or younger</option></select>
-    <select id="rlvl" aria-label="FACEIT Elo, at least"></select>
-    <select id="rrole" aria-label="Role (guess)"><option value="">Any role</option><option value="AWP">AWP</option><option value="Entry">Entry</option><option value="Utility">Utility</option><option value="Rifler">Rifler</option></select>
-    <label><input type="checkbox" id="ract"> Active last 30 days</label>
-    <label><input type="checkbox" id="rgem"> Has match stats</label>
-    <button type="button" class="btn" id="rreset">Clear filters</button>
-    <div class="vsbox" id="rvsbox" hidden>
-      <label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level to see the players who meet teams at least that strong, with every stat from those matches.">Filter on opponents' Elo: <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label>
-      <span class="small" id="rvsnote" aria-live="polite"></span>
-    </div>
-    <div class="sfbox">
-      <div id="rsf"></div>
-      <div class="sfbar"><button type="button" class="btn" id="rsfadd">+ Stat range</button>
-        <span class="sflab" data-tip="Rank players by several stats at once: each stat becomes a percentile among the talents (0 to 100), and the Mix column is their average. Players missing one of the stats are put last.">Sort by a mix:</span>
-        <span id="rmixc"></span><select id="rmixadd" class="sfk" aria-label="Add a stat to the mix"><option value="">+ Add a stat</option></select></div>
-    </div>
-  </div>
-  <details class="gemhow"><summary>About this list</summary>
-    <p><b>Who:</b> FACEIT level 10 players outside the pro pool, Liquipedia players with under a year on team rosters, and pros to compare (filter "In the pro pool" or "Everyone"), with the same stats. Percentages like "better than 90%" and Consistency always compare with the talents. FACEIT accounts are matched to Liquipedia by profile links, Steam IDs or, last, the same nickname in the same country. Some are second accounts. Ages come from Liquipedia.</p>
+  <div class="more2"><button type="button" class="btn" id="pmore" hidden>Show more</button> <button type="button" class="btn csv" id="pcsv">Download CSV</button></div>
+  <details class="gemhow"><summary>About these lists</summary>
+    <p><b>Who is where:</b> <b>Pros</b> are on a team in Valve's top 150, or have played five or more ranked matches for one in the last six months, or 20 or more for any team. <b>Low tier</b> has a team career and a team, or last team, outside the top 100. Many of them are full-time pros, so a player can be in both. Prospects who play in ESEA Advanced (20 ESEA maps or more in six months) are there too, and stay in Prospects. <b>Prospects</b> are FACEIT level 10 players with no team that we know of. Someone who plays league matches with two or more of a team's players is put on that team instead. Some are second accounts. Turn on <b>Show pros</b> there to add everyone else with a FACEIT account and compare them on the same numbers. Established pros may hardly play there, so a low number says little about them. The search looks through everyone.</p>
+    <p><b>Which FACEIT account is whose:</b> most come from the player's Liquipedia page, some from the same Steam ID or a check by hand. Those are certain. The rest are found by nickname and country, or a nickname in a team's lineup, and are marked with a question mark until someone confirms them. For the 738 pros where both ways gave an account (25 Dec 2026), the nickname led to the right one every time. A prospect with the same nickname as someone in ranked matches is never joined with them: choose Might be a pro under More filters to go through them.</p>
+    <p><b>League:</b> team matches played on FACEIT in the last 6 months: ESEA, ESL Challenger League (ECL), qualifiers, national leagues and cups, all in one figure. They are kept apart from pugs, because the same player usually has a lower ADR there than in pugs, and the order between players is another. The division is the highest ESEA one with three maps or more. Players who don't play ESEA show what most of their matches were instead: ECL, Qualifiers or Other leagues. Opponents are better in a higher division, so compare ADR within one, not between them. Figures show from 10 maps and are grey under 20.</p>
+    <p><b>Team results:</b> Won, Vs top 30 and Best win are how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, not personal stats. Team rank is the team's place in Valve's latest rankings, grey for the last team. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public (about half of all pros do). "to Dec 2028" marks a contract end that was announced publicly. Available now is all of these together: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months.</p>
     <p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
     <p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
-    <p><b>Match stats</b> come from each player's last <span class="winn">50</span> FACEIT 5v5 matches, refreshed weekly (shown from 20 matches), every stat from the same ones. <b>In 30 days</b> how many matches they played in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of talents who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
-    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Filter on opponents' Elo</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, the 1,400 with the highest Elo first, and it starts over when FACEIT resets Elo.</p>
-    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night: the 1,400 players with the highest Elo first, pros included, then the rest. <b>Maps</b> says how many are counted so far. Under 20 says little, so those numbers are grey. Openings won needs 50 and clutches 100, because they swing much more. <b>Role</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Utility when their grenade damage and flashes beat 70% and they take fewer opening duels than most, else Rifler. Checked against the pros whose role is known, it finds AWPers well, but can't tell who plays support in a team · <b>Openings</b> opening duels taken per 100 rounds · <b>Won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Util</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
+    <p><b>Match stats</b> come from each player's last <span class="winn">50</span> FACEIT 5v5 matches, refreshed weekly (shown from 20 matches), every stat from the same ones. <b>In 30 days</b> how many matches they played in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of players outside the pro pool who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+    <p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Only count matches against</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, the 1,400 with the highest Elo first, and it starts over when FACEIT resets Elo.</p>
+    <p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night: the 1,400 players with the highest Elo first, pros included, then the rest. <b>Maps</b> says how many are counted so far. Under 20 says little, so those numbers are grey. Openings won needs 50 and clutches 100, because they swing much more. <b>Plays like</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Utility when their grenade damage and flashes beat 70% and they take fewer opening duels than most, else Rifler. Checked against the pros whose role is known, it finds AWPers well, but can't tell who plays support in a team · <b>Openings</b> opening duels taken per 100 rounds · <b>Openings won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Utility</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
   </details>
-  <div class="phead"><span id="rcount" class="vh" aria-live="polite"></span><div class="seg2 rgrp" role="group" aria-label="Which stats"><button type="button" data-rgrp="form" aria-pressed="true">Form</button><button type="button" data-rgrp="imp" aria-pressed="false">Impact</button></div><button type="button" class="btn csv" id="rcsv">Download CSV</button><span id="rmsg" aria-live="polite"></span></div>
-  <div class="tablewrap"><table class="ptable rtable"><thead><tr id="rhr"></tr></thead><tbody id="rbody"></tbody></table></div>
-  <div class="more2"><button type="button" class="btn" id="rmore" hidden>Show more</button></div>
   <p class="small" id="rnote" style="margin-top:10px"></p>
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
@@ -1000,7 +1022,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
     <div class="cands">
       <h3 id="shead">Candidates</h3>
       <p class="small" id="ssub"></p>
-      <div class="cfil crow"><div class="seg" id="scof" role="group" aria-label="Candidates from"><button type="button" data-of="pro" aria-pressed="true">Pros</button><button type="button" data-of="tal" aria-pressed="false">Talents</button></div><button type="button" class="btn sm cft" id="cft" aria-expanded="false">Filters</button></div>
+      <div class="cfil crow"><div class="seg" id="scof" role="group" aria-label="Candidates from"><button type="button" data-of="pro" aria-pressed="true">Pros</button><button type="button" data-of="tal" aria-pressed="false">Prospects</button></div><button type="button" class="btn sm cft" id="cft" aria-expanded="false">Filters</button></div>
       <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="bal" aria-pressed="true">Team level and role</button><button type="button" data-rk="fit" aria-pressed="false">Chemistry</button></div></div>
       <div class="cfil pfilters">
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
@@ -1042,7 +1064,7 @@ const updTxt = d => { const t = d.updated_at && new Date(d.updated_at); return t
 const mon = s => s ? new Date(s.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(nick);
 // in the line of links under the name; the nickname only when it's another one there (CEMEN_FLAWLY is s1nside)
-const fcLink = (fnick, nick, how) => fnick ? `<a href="${fcUrl(fnick)}" target="_blank" rel="noopener"${how === "name" ? ` title="Matched by nickname, so check it"` : ""}>FACEIT${fnick.toLowerCase() !== nick.toLowerCase() ? ` (${esc(fnick)})` : ""} ↗</a>` : "";
+const fcLink = (fnick, nick, how) => fnick ? `<a href="${fcUrl(fnick)}" target="_blank" rel="noopener"${["name", "nickname", "team"].includes(how) ? ` title="Found by nickname, not confirmed"` : ""}>FACEIT${fnick.toLowerCase() !== nick.toLowerCase() ? ` (${esc(fnick)})` : ""} ↗</a>` : "";
 // HLTV has no free data feed, so the profile links to a search for the nickname
 const hltvUrl = nick => "https://www.hltv.org/search?query=" + encodeURIComponent(nick);
 // a pro's own page there when we've been given it (extra.json hl, data/accounts.csv), else the search
@@ -1218,16 +1240,21 @@ const zoom = d3.zoom().scaleExtent([0.05, 40])
   .on("zoom", e => { t = e.transform; if (e.sourceEvent && e.sourceEvent.type === "mousemove" && !exploring()) enterExplore(false); draw(); });
 
 // data.json is the map; extra.json (team ranks, move chances, reported ends, Valve regions) can be missing
-Promise.all([fetch(dataUrl("data.json")).then(r => r.json()), fetch(dataUrl("extra.json")).then(r => r.ok ? r.json() : null).catch(() => null)])
-  .then(([d, x]) => boot(d, x)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; });
+Promise.all([fetch(dataUrl("data.json")).then(r => r.json()), fetch(dataUrl("extra.json")).then(r => r.ok ? r.json() : null).catch(() => null), fetch(dataUrl("lists.json")).then(r => r.ok ? r.json() : null).catch(() => null)])
+  .then(([d, x, l]) => boot(d, x, l)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; });
 
 let X = {p: {}, vrs: {}}, KEY = new Map();
-function boot(d, x) {
+function boot(d, x, l) {
+  if (l) LD = {...LD, ...l};
   D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
     page:a[14] || "", name:a[15] || "", birth:a[16] || "", roles:a[17] || "", natsrc:a[18] || "", cc2:a[19] ? a[19].split(",") : [], earn:a[20] || 0,
     ct:a[21] || [], fc:a[22] || [], res:a[23] || [], fl:a[24] || ""}));
   for (const n of N) {
+    // someone else with the same nickname: Valve's lineups have only nicknames (scripts/build_lists.py)
+    const fx = LD.fix[pKey(n)]; if (fx && n.res.length) n.res = [...fx[0], n.res[8].filter((_, i) => !fx[1].includes(i))];
+    // and what's left when the other one got the rest (nbl, 26 Dec 2026): last team, last day, best rank
+    if (fx && fx[3]) { const [t, d, b] = fx[3]; if (/^Last: /.test(n.now)) n.now = t ? `Last: ${t}` : ""; n.last = d; [n.best, n.bteam, n.bdate] = b[0] ? b : [999, "", ""]; }
     const e = X.p[pKey(n)] || [];
     const c = n.ct, fresh = c.length > 9;      // a build from Dec 2026 on carries the estimate in data.json too
     n.rank = e[0] ?? null; n.vteam = e[1] || "";
@@ -1241,8 +1268,10 @@ function boot(d, x) {
     const nw = (X.nw || {})[pKey(n)];
     if (nw && n.p6 != null) { n.nw = {kind: nw[2], q: nw[3], said: nw[4], who: nw[5], out: nw[6], src: nw[7]}; n.p6 = nw[0]; n.p12 = nw[1]; }
     n.val = (X.val || {})[pKey(n)] ?? null;       // estimated value: [low, high, reasons] in EUR, or "free"
+    if (fx && fx[3]) n.val = null;                // worked out from the other player's team
     KEY.set(pKey(n), n);
   }
+  buildRows(); if (lReady) fillCounts();
   $("#upd").textContent = `Updated ${updTxt(d)}.`;
   busyTxt = busyMonths(d.stats && d.stats.contracts && d.stats.contracts.by_month);
   E = d.edges.map(a => ({a:N[a[0]], b:N[a[1]], score:a[2], months:a[3], n:a[4], periods:a[5], now:a[6], p:[a[7],a[8],a[9]], teams:a[10]}));
@@ -1251,7 +1280,7 @@ function boot(d, x) {
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
-  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) { comeBack = PLACE.get(placeK) || null; if (comeBack) [pShow, rShow, , cShow, tShow] = comeBack.n; route(false); comeBack = null; } reopened();
+  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) { comeBack = PLACE.get(placeK) || null; if (comeBack) [lShow, , , cShow, tShow] = comeBack.n; route(false); comeBack = null; } reopened();
   updHome(); loadMarket();
   requestAnimationFrame(() => cv.classList.add("on"));
   if (document.body.dataset.view === "map" && !exploring()) startSpot();
@@ -1790,6 +1819,9 @@ function rosterHTML(t, R0) {
   h += sub("Stand-ins and trials", R0.temp.map(({n, s}) => trRow(n, s, "")));
   h += sub(`On loan from ${esc(t)}`, R0.loaned.map(n => trRow(n, null, `at ${n.now}`)));
   h += sub("Coaches and staff", staff);
+  // on the team by who they play with (LD.on), or a namesake told apart (LD.split): not on Liquipedia's roster
+  const also = ROWS.filter(x => x.n.out && x.n.status === "signed" && (LD.on[x.k.slice(3)] || LD.split[x.k.slice(3)]) && sameTeam(t, x.n.now));
+  h += sub("Also play for the team", also.map(x => `<div class="trr st"><div class="trn">${profLink(x.k, `<span class="fl">${flag(x.n.cc)}</span> ${esc(x.n.nick)}`)}<small>${LD.split[x.k.slice(3)] ? "by Valve's lineups" : `by league matches with its players`}</small></div></div>`)) + (also.some(x => LD.on[x.k.slice(3)] && (LD.on[x.k.slice(3)][5] || []).length) ? `<p class="small">Could be ${esc(orList(LD.on[also.find(x => LD.on[x.k.slice(3)]).k.slice(3)][5]))} under another name on FACEIT.</p>` : "");
   if (R0.oPlay.length) h += `<h4>Also on the roster, not in the pool</h4>` + R0.oPlay.map(lpRow).join("");
   return `<div class="trost">${h}</div>`;
 }
@@ -2012,49 +2044,52 @@ function plr(i) {
   if (!isOut(i)) return N[i];
   const k = i.slice(1), r = radarRow(k), s = r || slSnap(k) || OUTN.get(k) || {}, g = !s.roles && r && r.d && r.d.role ? r.d.role.toLowerCase() : "";
   return {i, k, out: true, known: !!s.nick, nick: s.nick || nickOf(k), cc: s.cc || "xx", name: "", birth: "", yrs: s.age ?? "", roles: s.roles || g, guess: !!g, status: s.status || "", now: s.team || "", last: "", best: 999,
-    vteam: "", rank: null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, old: !!s.old, adr: r && r.f ? r.f.adr ?? null : null};
+    vteam: "", rank: r && r.vrank || null, p6: null, p12: null, val: talVal(s, s.roles || g), rep: "", fc: k.startsWith("fc:") ? [k.slice(3)] : [], ct: [], res: [], elo: s.elo ?? null, old: !!s.old, adr: r && r.f ? r.f.adr ?? null : null};
 }
 const ageOf = n => n.out ? n.yrs : age(n.birth);
-const outWhere = n => n.now || (["retired", "staff", "free"].includes(n.status) ? ST[n.status] : n.k.startsWith("fc:") ? "Talent" : "Outside the pro pool");
+const outWhere = n => n.now || (["retired", "staff", "free"].includes(n.status) ? ST[n.status] : n.k.startsWith("fc:") ? "Prospect" : "Outside the pro pool");
 
 // Views: map; Players = pro (everyone in the pro scene) and upcoming (up and coming: FACEIT talent outside the pool);
 // market (Market News), team (builder), scouting (the scouting list), and profile (no tab of its own).
 // Older names still work in links: find/players = the last Players list, list = pro, radar = upcoming,
 // avail = pro filtered to available players, shortlist = scouting, news = market.
-const VIEWS = ["map", "pro", "upcoming", "market", "scouting", "team", "me"];
-const FINDV = ["pro", "upcoming"];
+const VIEWS = ["map", "pro", "low", "upcoming", "market", "scouting", "team", "me"];
+const FINDV = ["pro", "low", "upcoming"];
 const VALIAS = {list: "pro", radar: "upcoming", shortlist: "scouting", news: "market"};
-const TITLES = {pro: "Players", upcoming: "Talents", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
+const TITLES = {pro: "Players", low: "Low tier", upcoming: "Prospects", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
 // the filters that go in the address: name there -> field, with the fields' values when nothing is chosen
-const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", available: "pend", region: "preg", level: "plvl", from: "pamin", to: "pamax"},
-  upcoming: {q: "rq", where: "rwhere", country: "rcc", region: "rreg", age: "rage", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem", vs: "rvs"}};
-const FNONE = {plvl: "9999", rwhere: "out"};
+const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", available: "pend", region: "preg", level: "plvl", from: "pamin", to: "pamax", faceit: "rreg", elo: "rlvl", plays: "rrole", active: "ract", stats: "rgem", vs: "rvs", league: "flg", account: "pfc"},
+  upcoming: {q: "pq", country: "pcc", valve: "preg", region: "rreg", from: "pamin", to: "pamax", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem", vs: "rvs", league: "flg", account: "pfc", pros: "fpros", position: "prole", available: "pend", level: "plvl", status: "pst"}};
+FKEYS.low = FKEYS.pro;
+const FNONE = {plvl: "9999"};
+// links from when there were two lists: the talents' role, rank and team columns had other names, and the age was "or younger"
+const OLDSORT = {upcoming: {rank: "rpos", role: "rrole", team: "now", where: "elo"}};
 // the levels in Filter on opponents' Elo on Talents: teams averaging at least this
 $("#rvs").innerHTML = `<option value="">Any opponents</option>` + Array.from({length: 21}, (_, i) => 2000 + 100 * i).map(v => `<option value="${v}">${v.toLocaleString("en")}+ Elo</option>`).join("");
 // the player's own Elo, in the same steps (23 Dec 2026, Tim: "filter on elo with 100 elo granularity steps as for opponents elo"), on Talents and in the Team Builder
 function eloSteps(id, top, more = () => "") { const s = $(id), v = s.value; s.innerHTML = `<option value="">Any Elo</option>` + Array.from({length: Math.max(0, Math.floor(top / 100) - 20)}, (_, i) => 2100 + 100 * i).map(v => `<option value="${v}">${v.toLocaleString("en")}+ Elo${more(v)}</option>`).join(""); s.value = v; if (s.selectedIndex < 0) s.value = ""; }
-eloSteps("#rlvl", 4000); eloSteps("#selo", 4000); $("#selo").value = "3000";   // up to the highest anyone has, once the talents have loaded (rCoverage)
-const wantF = {upcoming: null};   // filters from the address, waiting for the talents to load
-const sortOf = v => v === "pro" ? psort : rSort, SORT0 = {pro: "rank", upcoming: "-elo"};
+eloSteps("#rlvl", 4000); eloSteps("#selo", 4000); $("#selo").value = "3000";   // up to the highest anyone has, once the talents have loaded (loadRadar)
+let wantF = null;   // filters from the address, waiting for the FACEIT numbers to load
+const sortOf = v => lSort[v], SORT0 = {pro: "rank", low: "rank", upcoming: "-elo"};
 const sortTxt = o => (o.dir < 0 ? "-" : "") + o.k;
 function viewHash(v) {
   if (v === "map") return "";
   const q = new URLSearchParams({view: v});
-  for (const [k, id] of Object.entries(FKEYS[v] || {})) { const el = $("#" + id), x = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim(); if (x !== (FNONE[id] || "")) q.set(k, x); }
+  for (const [k, id] of Object.entries(FKEYS[v] || {})) { const el = $("#" + id); if (el.hidden) continue; const x = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim(); if (x !== (FNONE[id] || "")) q.set(k, x); }
   if (FKEYS[v] && sortTxt(sortOf(v)) !== SORT0[v]) q.set("sort", sortTxt(sortOf(v)));
   if (v === "market" && mnType !== "move") q.set("tab", mnType);
   return "#" + q;
 }
 function setFilters(v, q) {
-  if (v === "pro") fillFilters();
-  for (const [k, id] of Object.entries(FKEYS[v])) {
-    const el = $("#" + id), none = FNONE[id] || "";
-    if (el.type === "checkbox") el.checked = q.get(k) === "1";
-    else { el.value = id === "rrole" && q.get(k) === "Support" ? "Utility" : q.get(k) ?? none; if (el.tagName === "SELECT" && el.selectedIndex < 0) el.value = none; }
-  }
+  useList(v); if (!R) wantF = {v, q};
+  for (const id of LFALL) fSet(id, "");
+  for (const [k, id] of Object.entries(FKEYS[v])) fSet(id, id === "rrole" && q.get(k) === "Support" ? "Utility" : q.get(k));
+  if (v === "upcoming" && q.get("where") === "all") $("#fpros").checked = true;
+  if (v === "upcoming" && q.has("age")) $("#pamax").value = q.get("age");
   if (v === "upcoming" && q.get("only") === "1" && !q.has("vs")) $("#rvs").value = "3000";   // links from when there was a box to tick (20 to 23 Dec 2026)
-  const m = /^(-?)([a-z0-9]+)$/.exec(q.get("sort") || SORT0[v]), col = m && (v === "pro" ? COLS : RCOLS).find(c => c.k === m[2] && c.sort);
-  if (col) { const o = {k: m[2], dir: m[1] ? -1 : 1}; if (v === "pro") psort = o; else { rSort = o; rSortSet = rSortSet || q.has("sort"); } }
+  lPctC = null; layFilters(); fillCounts();
+  const m = /^(-?)([a-z0-9]+)$/.exec(q.get("sort") || (rMix.length ? "-mix" : SORT0[v])), k = m && ((OLDSORT[v] || {})[m[2]] || m[2]);
+  if (k && LC(k) && LC(k).sort) lSort[v] = {k, dir: m[1] ? -1 : 1};
 }
 // keeps the address in step while filters and sorting change, without a new step for Back each time
 function syncUrl(v) {
@@ -2074,7 +2109,7 @@ const anchor = () => { const e = document.elementFromPoint(innerWidth / 3, inner
 const findRow = k => [...document.querySelectorAll(`[data-prof="${CSS.escape(k)}"]`)].map(b => b.closest("tr,.cand,.prow")).find(x => x && x.offsetParent);
 function keepPlace() {
   const f = {}; for (const v of FOLDV) f[v] = openFolds(v);
-  PLACE.delete(placeK); PLACE.set(placeK, {y: lastY, a: lastA && Math.abs(lastA.y - lastY) < 2 ? lastA : null, f, pf: {...pfAll}, tp: {...tpAll}, n: [pShow, rShow, mnShow, cShow, tShow], o: [...document.querySelectorAll("tr.opn,.cand.cop")].map(rowKey).filter(Boolean)});
+  PLACE.delete(placeK); PLACE.set(placeK, {y: lastY, a: lastA && Math.abs(lastA.y - lastY) < 2 ? lastA : null, f, pf: {...pfAll}, tp: {...tpAll}, n: [lShow, 0, mnShow, cShow, tShow], o: [...document.querySelectorAll("tr.opn,.cand.cop")].map(rowKey).filter(Boolean)});
   if (PLACE.size > 80) PLACE.delete(PLACE.keys().next().value);
   try { sessionStorage.setItem("pp-place", JSON.stringify([...PLACE])); } catch (e) {}
 }
@@ -2107,13 +2142,14 @@ try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] ||
 const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
 function setView(v, url) {
   if (v === "find" || v === "players") v = lastFind;
-  if (v === "avail") { v = "pro"; fillFilters(); $("#pend").value = "avail"; $("#pst").value = ""; }
+  if (v === "avail") { v = "pro"; useList(v); $("#pend").value = "avail"; $("#pst").value = ""; }
   v = VALIAS[v] || v;
   if (v !== "map") stopSpot();
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
   if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = TITLES[v] ? `${TITLES[v]} · Playerpool` : "Playerpool"; }
+  if (FINDV.includes(v)) useList(v);
   document.body.dataset.view = v; setVs();
-  builder.hidden = v !== "team"; $("#players").hidden = v !== "pro"; $("#radar").hidden = v !== "upcoming";
+  builder.hidden = v !== "team"; $("#players").hidden = !FINDV.includes(v);
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
   $("#findnav").hidden = !FINDV.includes(v);
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
@@ -2126,8 +2162,7 @@ function setView(v, url) {
     if (!(linked && v === "team") && location.hash !== viewHash(v)) history.pushState(null, "", base + viewHash(v));
   }
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
-  else if (v === "pro") renderTable();
-  else if (v === "upcoming") { loadRadar(); renderRadar(); }
+  else if (FINDV.includes(v)) renderList();
   else if (v === "market") { loadMarket(); renderMarket(); }
   else if (v === "scouting") renderShortlist();
   else if (v === "me") { if (ACC) ACC.reload(), ACC.renderMe(); }
@@ -2151,17 +2186,17 @@ function route(push) {
   if (q.has("org")) { setView("map", false); openOrgByName(q.get("org")); return true; }
   if (q.has("scout")) { compact(); openScout(); return true; }
   if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) {
-    const v = VALIAS[q.get("view")] || q.get("view");
-    if (v === "pro") setFilters(v, q); else if (v === "upcoming") { if (R) setFilters(v, q); else wantF.upcoming = q; }
+    let v = VALIAS[q.get("view")] || q.get("view"); if (v === "upcoming" && q.get("where") === "pool") v = "pro";
+    if (FINDV.includes(v)) setFilters(v, q);
     if (v === "market") setNews(["rum", "fee"].includes(q.get("tab")) ? q.get("tab") : "move");
-    setView(q.get("view"), false); return true;
+    setView(v, false); return true;
   }
   return false;
 }
 window.addEventListener("popstate", () => {
   keepPlace(); const o = history.state || {}; placeK = o.k || newKey(); if (!o.k) history.replaceState(o, "", location.href);
   SC.open = !!o.sc && !!SC.sel; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return;
-  const at = PLACE.get(placeK) || null; if (at) [pShow, rShow, , cShow, tShow] = at.n;
+  const at = PLACE.get(placeK) || null; if (at) [lShow, , , cShow, tShow] = at.n;
   comeBack = at; try { if (!route(false)) { setView("map", false); leaveExplore(); } } finally { comeBack = null; }
   if (at || document.body.dataset.view === "map") toPlace(at);
 });
@@ -2315,8 +2350,8 @@ function showRes(inp) {
     const row = n => `<button type="button" data-pick="${esc(n.i)}"><span class="fl">${flag(n.cc)}</span><span><b>${esc(n.nick)}</b> <small>${esc(n.out ? outWhere(n) : n.now || ST[n.status])}</small></span><small>${esc(roleTxt(n.roles).split(", ")[0] || "")}</small></button>`;
     const S = matchScouted(q), not = n => !S.some(s => s.i === n.i), P = matchPlayers(q).filter(not), T = matchTalents(q).filter(not); if (T.length) P.splice(5);
     const part = (l, L) => L.length ? (S.length || T.length ? `<p class="sgh">${l}</p>` : "") + L.map(row).join("") : "";
-    html = part("Your scouting list", S) + part("In the pro pool", P) + part("Talents", T);
-    if (q.trim().length > 1 && !R) { html += `<p>Looking through the talents…</p>`; loadRadar().then(() => { const i = document.activeElement; if (R && i && i.matches("#slots .sq[data-kind=p]") && i.value.trim()) showRes(i); }); }
+    html = part("Your scouting list", S) + part("In the pro pool", P) + part("Prospects", T);
+    if (q.trim().length > 1 && !R) { html += `<p>Looking through the prospects…</p>`; loadRadar().then(() => { const i = document.activeElement; if (R && i && i.matches("#slots .sq[data-kind=p]") && i.value.trim()) showRes(i); }); }
     if (!html) html = `<p>${q.trim() ? "No player by that name" : "Type a nickname"}</p>`;
   } else {
     html = matchCoaches(q).map(ci => { const c = C[ci], f = coachFit(ci); return `<button type="button" data-pick="${ci}"><span class="fl">${flag(c[1])}</span><span><b>${esc(c[0])}</b> <small>${esc(c[4] || "Last: " + c[5])}</small></span><small>${f ? Math.round(f) + " mo with your picks" : ""}</small></button>`; }).join("");
@@ -2419,7 +2454,7 @@ function teamStats() {
 }
 function slotHTML(kind, k, x) {
   const coachS = kind === "c", num = coachS ? "C" : k + 1, cls = coachS ? "slot coach" : "slot", on = !coachS && replK === k;
-  if (x == null) return `<div class="${cls}${!coachS && target() === k ? " tgt" : ""}"${coachS ? "" : ` data-slot="${k}"`}><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : sheet() ? "Find a player" : "Find a pro or a talent"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}">${coachS ? "<span></span>" : `<button type="button" class="thint" data-cgo="${k}"><span class="rt">Candidates →</span><span class="dn">Candidates ↓</span></button>`}<div class="sres" hidden></div></div>`;
+  if (x == null) return `<div class="${cls}${!coachS && target() === k ? " tgt" : ""}"${coachS ? "" : ` data-slot="${k}"`}><span class="num" aria-hidden="true">${num}</span><input type="search" class="sq" data-kind="${kind}" data-k="${k}" placeholder="${coachS ? "Find a coach" : sheet() ? "Find a player" : "Find a pro or a prospect"}" autocomplete="off" aria-label="${coachS ? "Coach" : "Player " + num}">${coachS ? "<span></span>" : `<button type="button" class="thint" data-cgo="${k}"><span class="rt">Candidates →</span><span class="dn">Candidates ↓</span></button>`}<div class="sres" hidden></div></div>`;
   if (coachS) {
     const info = x[4] ? "Coach of " + x[4] : "Last: " + x[5], s = teamStats();
     return `<div class="${cls}"><span class="num" aria-hidden="true">C</span><div class="who"><b><span class="fl">${flag(x[1])}</span> ${esc(x[0])}</b><span>${esc(info)}${s.picks.length ? ` · has coached ${s.coached} of them` : ""}</span></div><button type="button" class="x" data-rm="c0" aria-label="Remove ${esc(x[0])}">×</button></div>`;
@@ -2524,7 +2559,7 @@ function talHTML(c, ctx, want) {
   const role = roleTxt(n.roles).split(", ").slice(0, 2).join(", "), key = [role ? role + (n.guess ? " (guess)" : "") : "role not known", RC(r.cc), n.yrs !== "" ? `${n.yrs} y` : "", valLine(n)].filter(Boolean);
   const why = [n.now, ctx.keep.length && !c.keeps ? `would make the lineup ${c.reg.name}` : ""].filter(Boolean);
   const show = (want.length ? want : ["adr", "mk", "wr", "opw"]).map(s => [TST.find(t => t[0] === s), tVal(s, r), tPct(s, r)]).filter(x => x[1] != null && x[2] != null);
-  const bars = show.length ? `<span class="cbars tb">${show.map(([t, , p]) => pctBar((want.length ? "" : "tl") + (t[4] && thin(r.d, t[0]) ? " thin" : ""), `${t[2]} ${t[3](r)}`, p / 100, `${t[4] && thin(r.d, t[0]) ? `Only ${r.d.maps} maps counted so far, and this needs ${needs(t[0])} to say much. ` : ""}Better than ${Math.round(p)}% of the talents we have this for. ${statCol(t[0]).tip}`)).join("")}</span>` : "";
+  const bars = show.length ? `<span class="cbars tb">${show.map(([t, , p]) => pctBar((want.length ? "" : "tl") + (t[4] && thin(r.d, t[0]) ? " thin" : ""), `${t[2]} ${t[3](r)}`, p / 100, `${t[4] && thin(r.d, t[0]) ? `Only ${r.d.maps} maps counted so far, and this needs ${needs(t[0])} to say much. ` : ""}Better than ${Math.round(p)}% of the prospects we have this for. ${statCol(t[0]).tip}`)).join("")}</span>` : "";
   return `<div class="cand"><button type="button" class="cmain" data-prof="${esc(k)}"><span class="cn"><span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}</span><span class="cs">${fmtN(r.elo)}<small>${r.old ? "Elo last season" : "FACEIT Elo"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span></button>${candBtns("@" + k, k, r.nick)}</div>`;
 }
 // phones get + and an arrow, computers the ☆ (the CSS shows one or the other)
@@ -2621,15 +2656,15 @@ function renderCands() {
     const ctx = candidates(k);
     const tal = candOf === "tal"; $(".rankby").hidden = tal || !ctx.keep.length; $("#savail").closest("label").hidden = tal; $("#selo").hidden = !tal; $("#twant").hidden = !tal || !R;
     if (tal) {
-      $("#shead").textContent = ctx.out ? `Talents to replace ${ctx.out.nick}` : `Talents for slot ${k + 1}`;
+      $("#shead").textContent = ctx.out ? `Prospects to replace ${ctx.out.nick}` : `Prospects for slot ${k + 1}`;
       $("#ssub").textContent = "Players outside the pro pool. Pick what you want them to be strong in.";
-      if (!R) { $("#sugg").innerHTML = `<p class="meta">Loading the talents…</p>`; loadRadar().then(() => { if (!R) $("#sugg").innerHTML = `<p class="meta">The talents couldn't be loaded. Try again in a moment.</p>`; }); return; }
+      if (!R) { $("#sugg").innerHTML = `<p class="meta">Loading the prospects…</p>`; loadRadar().then(() => { if (!R) $("#sugg").innerHTML = `<p class="meta">The prospects couldn't be loaded. Try again in a moment.</p>`; }); return; }
       $("#twant").innerHTML = tOpen().map(([k, l]) => `<button type="button" class="chip" data-want="${k}" aria-pressed="${tWant.includes(k)}" title="${esc(statCol(k).tip)}">${l}</button>`).join("");
       const {want, none, list} = talCands(ctx), few = want.filter(w => TST.find(t => t[0] === w)[4]), known = few.length ? Math.min(...few.map(w => pctCache()[w].length)) : 0;
-      const said = none && list.length ? `Nobody is in the top quarter for all of this. The closest:` : !list.length ? "" : `${fmtN(list.length)} ${list.length === 1 ? "talent" : "talents"}${want.length ? `, all in the top quarter${want.length > 1 ? " for each of these" : " for this"}. Best first.` : ", highest FACEIT Elo first."}`;
-      $("#sugg").innerHTML = (said ? `<p class="small tsaid">${said}${known ? ` ${few.length === want.length ? "This is" : "Some of this is"} only known for ${fmtN(known)} talents so far.` : ""}</p>` : "")
-        + (list.slice(0, tShow).map(c => talHTML(c, ctx, want)).join("") || `<p class="meta">No talents match. Age, role and some stats are only known for part of them, so try fewer filters.</p>`)
-        + `<p class="meta tend">${list.length > tShow ? `<button type="button" class="btn sm" data-tmore="1">Show 15 more</button> ` : ""}<button type="button" class="lnk und" data-view-go2="upcoming">All talents, with exact ranges for every stat</button></p>`;
+      const said = none && list.length ? `Nobody is in the top quarter for all of this. The closest:` : !list.length ? "" : `${fmtN(list.length)} ${list.length === 1 ? "prospect" : "prospects"}${want.length ? `, all in the top quarter${want.length > 1 ? " for each of these" : " for this"}. Best first.` : ", highest FACEIT Elo first."}`;
+      $("#sugg").innerHTML = (said ? `<p class="small tsaid">${said}${known ? ` ${few.length === want.length ? "This is" : "Some of this is"} only known for ${fmtN(known)} prospects so far.` : ""}</p>` : "")
+        + (list.slice(0, tShow).map(c => talHTML(c, ctx, want)).join("") || `<p class="meta">No prospects match. Age, role and some stats are only known for part of them, so try fewer filters.</p>`)
+        + `<p class="meta tend">${list.length > tShow ? `<button type="button" class="btn sm" data-tmore="1">Show 15 more</button> ` : ""}<button type="button" class="lnk und" data-view-go2="upcoming">All prospects, with exact ranges for every stat</button></p>`;
       return;
     }
     $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Players you could sign" : `Candidates for slot ${k + 1}`;
@@ -2790,7 +2825,7 @@ document.addEventListener("click", ev => {
 // ---- the menu at ☆: which scout reports is this player in. And at +: which lineups (pickM "line")
 const pickEl = Object.assign(document.createElement("div"), {id: "pick", className: "pickm", tabIndex: -1, hidden: true}); pickEl.setAttribute("role", "dialog"); document.body.append(pickEl);
 let pickT = 0, pickK = "", pickB = null, pickFresh = false, pickM = "";
-const pickSel = k => document.querySelector(pickM === "line" || pickM === "swap" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`);
+const pickSel = k => { const L = [...document.querySelectorAll(pickM === "line" || pickM === "swap" ? `[data-line="${CSS.escape(k)}"]` : `[data-star="${CSS.escape(k)}"],[data-pickr="${CSS.escape(k)}"]`)]; return L.find(b => b.getClientRects().length) || L[0]; };   // the one in sight: the list behind a profile has one too
 function openPick(k, b, fresh, m = "") {
   if (pickK === k && !pickEl.hidden && pickB === b) { if (Date.now() - pickT > 600) closePick(); return; }
   pickT = Date.now();
@@ -2885,7 +2920,7 @@ function openProfile(k, push) {
   const n = KEY.get(k);
   if (!CAR) loadCareers().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
   if (!MK) loadMarket();     // rumours about the player (re-renders the profile when it arrives)
-  if (!R && (k.startsWith("fc:") || (n && n.fc.length))) loadRadar().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
+  if (!R && (k.startsWith("fc:") || (n && (n.fc.length || Object.values(LD.same).some(v => v[0] === k))))) loadRadar().then(() => { if (profKey === k && document.body.dataset.view === "profile") renderProfile(); });
 }
 const ym2i = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
 const durTxt = m => { if (m < 1.5) return "1 month"; if (m < 11.5) return Math.round(m) + " months"; const y = Math.round(m / 6) / 2; return y + (y === 1 ? " year" : " years"); };
@@ -2914,8 +2949,11 @@ function careerHTML(n) {
       + `<div class="tlkey"><span><i></i>Active</span><span><i class="b"></i>Benched</span><span><i class="l"></i>Loan</span><span><i class="t"></i>Stand-in or trial</span><span><i class="s"></i>Coach or staff</span></div>`
       + (c.s.length > 10 ? `<p style="margin-top:10px"><button type="button" class="btn" data-pfall="career">${pfAll.career ? "Show the last 10 stints" : `Show the whole career (${c.s.length} stints)`}</button></p>` : "");
   }
-  if (c.r.length > 1) html += rankChart(c);
-  else if (c.r.length === 1) html += `<p class="small" style="margin-top:12px">In Valve's rankings once: ${esc(c.t[c.r[0][2]])} #${c.r[0][1]}, ${mon(c.r[0][0])}.</p>`;
+  // a namesake is in the monthly rankings too (see fix in lists.json): only the teams from the player's own career then, and no chart when
+  // the months left are too few to be true
+  let cr = c; if (LD.fix[pKey(n)]) { const tn = t => t.toLowerCase().replace(/[^a-z0-9]/g, ""), own = c.s.map(s => tn(s[0])); cr = {...c, r: c.r.filter(r => { const t = tn(c.t[r[2]]); return own.some(o => o === t || Math.min(o.length, t.length) > 3 && (o.includes(t) || t.includes(o))); })}; if (cr.r.length < c.r.length * .7) cr = {...c, r: []}; }
+  if (cr.r.length > 1) html += rankChart(cr);
+  else if (cr.r.length === 1) html += `<p class="small" style="margin-top:12px">In Valve's rankings once: ${esc(c.t[c.r[0][2]])} #${c.r[0][1]}, ${mon(c.r[0][0])}.</p>`;
   if (c.f && c.f.length) html += `<h3 style="font:700 15px 'Archivo',sans-serif;color:var(--mut);margin:20px 0 2px">Transfer fees</h3>
     <p class="small" style="margin:0 0 4px">As reported, with every claim and its source. Dollar figures in euros at the ECB rate of the month of the move (≈).</p>`
     + c.f.slice().reverse().map(m => `<div class="feeb"><p><b>${esc(mon(m.d))}</b> ${esc(m.fr || "–")} → ${esc(m.to || "–")} ${feeTag(m)}${feeFor(m, n.nick)}</p>${feeClaims(m)}</div>`).join("");
@@ -2969,11 +3007,14 @@ const SEAS = () => R && R.season && R.season[1] ? `Season ${R.season[1]}` : "thi
 const OLDTIP = () => `From before FACEIT's latest Elo reset. The player isn't ranked in ${SEAS()} yet, so it can't be compared with the others.`;
 const eloCell = (elo, lvl, old) => elo == null ? "" : old ? `<span class="elo-old" title="${esc(OLDTIP())}">${fmtN(elo)}<small>last season</small></span>` : `${fmtN(elo)} <span class="lvl">${lvl || ""}</span>`;
 const eloTxt = it => it.elo == null ? "" : `${fmtN(it.elo)} Elo${it.old ? " last season" : ""}`;
+// how we know that it's the player's account (Tim, 25 Dec 2026: "how are we sure … we know and link faceit accounts with pros?")
+const HOWT = {liquipedia: "<b>Confirmed account:</b> linked on the player's Liquipedia page.", steam: "<b>Confirmed account:</b> the same Steam ID as on Liquipedia.", hand: "<b>Confirmed account:</b> checked by hand.",
+  league: "<b>Same player:</b> plays league matches on FACEIT with the player's teammates.", name: `<b class="unsure">Not confirmed:</b> found by nickname, so check it.`, nickname: `<b class="unsure">Not confirmed:</b> found by the nickname on Liquipedia, so check it.`, team: `<b class="unsure">Not confirmed:</b> found by nickname in a FACEIT team with teammates, so check it.`};
 // FACEIT: level and Elo from the map (the link is under the player's name, only there); more from the talent radar once it has loaded
 function faceitCard(fc, r) {
   if (!fc && !r) return `<p class="meta">No FACEIT account linked.</p>`;
   const lvl = (r && r.lvl) ?? (fc && fc[3]), elo = (r && r.elo) ?? (fc && fc[2]);
-  const how = (r && r.how) || (fc && fc[4]);
+  const how = (r && r.how) || (fc && fc[4]), out = r && r.where === "none";
   const old = r ? r.old : fc[5] === 1;
   const cells = [[elo != null ? fmtN(elo) : "–", old ? "Elo, last season" : `Elo${lvl ? `, level ${lvl}` : ""}`]];
   if (r) {
@@ -2986,7 +3027,7 @@ function faceitCard(fc, r) {
     if (r.last) cells.push([esc(day(r.last)), "last match"]);
   }
   return `<div class="facts">${cells.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-    <p class="small" style="margin-top:12px">${how === "name" ? "Matched by nickname, so check it. " : ""}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
+    <p class="small" style="margin-top:12px">${out ? "" : `${HOWT[how] || ""} `}FACEIT matches, not pro matches. From the FACEIT Data API${R && R.faceit_updated ? `, ${esc(day(R.faceit_updated))}` : ""}.${!R && fc ? " Loading more…" : ""}</p>`;
 }
 // Leetify: asked for live when a profile opens, kept only in this tab (their rules: at most 8 hours, no copies, numbers and
 // names as they have them, their logo and a link). The card is there from the start and says whether the player has stats.
@@ -2996,7 +3037,7 @@ const LTON = {at: 0, s: new Set()};
 function loadLeetifyOn() {
   if (Date.now() - LTON.at < 15e5) return; LTON.at = Date.now();
   fetch("https://izgxecebxoflmlitnmgh.supabase.co/rest/v1/rpc/leetify_on", {headers: {apikey: "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-"}}).then(r => r.ok ? r.json() : []).catch(() => [])
-    .then(a => { LTON.s = new Set(Array.isArray(a) ? a : []); if (document.body.dataset.view === "upcoming") renderRadar(); });
+    .then(a => { LTON.s = new Set(Array.isArray(a) ? a : []); if (inFind()) renderList(); });
 }
 const ltTag = r => LTON.s.has(r.pid) ? `<span class="gch ltm" title="Has Leetify stats: open the profile to see them">Leetify</span>` : "";
 // what the card shows, in rows of three (Tim, 20 Dec 2026: "maybe not all stats, all valuable"): where it is in the answer,
@@ -3047,7 +3088,7 @@ function drawProfile() {
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${av ? av.k : ""}"><h3>Availability and contract${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n)}${rumoursHTML(k)}</section>
-      ${valueHTML(n)}
+      ${doneCard(n, r, k)}${valueHTML(n)}
       <section class="pcard"><h3>About the player</h3><div class="facts">
         <div><b>${esc(roleTxt(n.roles)) || "–"}</b><span>role (Liquipedia)</span></div>
         <div><b>${a !== "" ? a : "–"}</b><span>${n.birth ? "born " + esc(day(n.birth)) : "age unknown"}</span></div>
@@ -3057,11 +3098,30 @@ function drawProfile() {
         <div><b>${n.earn ? money(n.earn) : "–"}</b><span>prize money, whole career</span></div>
       </div></section>
       <section class="pcard"><h3>Career</h3>${careerHTML(n)}</section>
-      <section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${r && r.f ? formCard(r) + oppCard(r) : ""}${upcoming(n) ? leetifyCard(n.fc[0]) : ""}
+      ${n.fc.length || r ? `<details class="allst"><summary>All FACEIT stats</summary><section class="pcard"><h3>FACEIT</h3>${faceitCard(n.fc.length ? n.fc : null, r)}</section>${r && r.f ? formCard(r) + oppCard(r) : ""}${upcoming(n) ? leetifyCard(n.fc[0]) : ""}</details>` : `<section class="pcard"><h3>FACEIT</h3>${faceitCard(null, null)}</section>`}
       ${askHTML(n)}
     </div><aside class="spanel" id="pfside" aria-label="Your side">${panelHTML(k)}</aside></div>` + pfFoot;
   document.title = `${n.nick} · Playerpool`;
 }
+// Three kinds of matches, never added up (Tim, 25 Dec 2026: tournaments for the best, leagues and a mix for low tier, FACEIT for the young). A column
+// only for what the player has played; what one kind can't tell is a dash
+function doneCard(n, r, k) {
+  const res = (n && n.res) || [], g = LG.p[r ? r.pid : n && n.fc[0]], f = r && (r.f0 || r.f), l = LD.p[k] || [], P = v => v == null ? "–" : v + "%", D = v => v == null ? "–" : v.toFixed(2), C = [];
+  if (res.length && res[4]) C.push(["Ranked matches", n.rank ? `#${n.rank}` : l[3] ? `#${l[3]}, last team` : "no ranked team", fmtN(res[4]), res[4] >= LMIN ? winPct(res[5] / res[4]) : "–", "–", "–", "12 months", res[4] < LMIN]);
+  if (g) C.push(["Leagues, cups", lgName(g), `${fmtN(g[1])} map${g[1] === 1 ? "" : "s"}`, P(g[4][0]), g[4][1] ?? "–", D(g[4][2]), "6 months", g[1] < LGFEW]);
+  const kinds = g && g[7] ? [...(g[2] ? [["ESEA", g[2]]] : []), ...g[7]] : [];   // what the maps were, when they are of more than one kind
+  if (f) C.push(["FACEIT", r.elo != null ? `${fmtN(r.elo)} Elo` : "–", f.n, P(f.wr), f.adr ?? "–", D(f.kd), `last ${f.n}`, false]);
+  if (C.length < (n ? 1 : 2)) return "";
+  const row = (t, i) => `<tr><th scope="row">${t}</th>${C.map(c => `<td${c[7] && i > 2 && i < 6 ? ' class="thin"' : ""}>${esc(String(c[i]))}</td>`).join("")}</tr>`, u = lgUsual(), d = g && g[1] >= LGFEW && g[5] >= LGFEW && g[4][1] != null && g[6][1] != null ? g[4][1] - g[6][1] : null;
+  const say = [res[6] ? `The team has won <b>${res[7]} of ${res[6]}</b> against top 30 teams with the player.` : "", l[4] ? `Best win: <b>${esc(l[4])}</b>, #${l[5]} then.` : "",
+    kinds.length > 1 ? `The ${fmtN(g[1])} maps: ${kinds.map(o => `${o[1]} ${/^E/.test(o[0]) ? o[0] : lgKind(o).toLowerCase()}`).join(", ")}.` : "",
+    d != null && u === u ? `ADR in leagues and cups is ${Math.abs(d) < 1 ? "<b>the same</b> as" : `<b>${Math.abs(d)} ${d < 0 ? "lower" : "higher"}</b> than`} in pugs over the same months. ${u < 0 ? `Most players lose about ${-u}.` : ""}` : ""].filter(Boolean).join(" ");
+  return `<section class="pcard done"><h3>How they've done</h3><table class="dtab"><thead><tr><th></th>${C.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${["Level", "Matches", "Won", "ADR", "K/D", "From"].map((t, i) => row(t, i + 1)).join("")}</tbody></table>
+    ${say ? `<p>${say}</p>` : ""}${res.length && res[4] ? `<p class="small">Ranked matches are the team's results with the player in the lineup; Valve publishes no stats for each player.</p>` : ""}</section>`;
+}
+// someone with this nickname has played ranked matches, and it isn't anyone we know: said, but never joined
+const orList = L => L.length > 1 ? L.slice(0, -1).join(", ") + " or " + L.at(-1) : L[0] || "";
+const maybeHTML = k => { const m = k.startsWith("fc:") && LD.maybe[k.slice(3)]; return m ? `<p class="small"><b class="unsure">Might be a pro:</b> someone with this nickname played ${m[1]} ranked matches for ${esc(m[0])}, the last on ${esc(day(m[2]))}. A nickname isn't proof, so the results aren't added here.</p>` : ""; };
 // a talent-radar player who isn't on the map: what the radar knows
 // what sets a talent apart: at most three things in which they are ahead of most talents, and one that is slipping. Never added up to one score
 // [name, how good (few duels or clutches count for less, so a lucky week isn't a strength), what's shown, what it is]
@@ -3090,7 +3150,7 @@ function standOut(r, min) {
 }
 function outCard(r) {
   const {L, dn} = standOut(r); if (!L.length && dn == null) return "";
-  return `<section class="pcard"><h3>What stands out</h3><ul class="so">${L.map(x => `<li><b>${x.v()}</b><strong>${x.l}</strong><small>${x.d()}. Better than ${Math.min(99, Math.floor(x.p))}% of talents</small></li>`).join("")}${dn != null ? `<li class="dn"><b>${dn}</b><strong>Cooling down</strong><small>ADR in the last 20 matches, against before</small></li>` : ""}</ul></section>`;
+  return `<section class="pcard"><h3>What stands out</h3><ul class="so">${L.map(x => `<li><b>${x.v()}</b><strong>${x.l}</strong><small>${x.d()}. Better than ${Math.min(99, Math.floor(x.p))}% of prospects</small></li>`).join("")}${dn != null ? `<li class="dn"><b>${dn}</b><strong>Cooling down</strong><small>ADR in the last 20 matches, against before</small></li>` : ""}</ul></section>`;
 }
 function formCard(r) {
   const f = r.f, sg = v => v == null ? "–" : `${v > 0 ? "+" : ""}${v}`;
@@ -3118,7 +3178,8 @@ function oppCard(r) {
 }
 function radarProfile(k, sn, r, backB) {
   const st = sn.status;
-  const line = st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
+  const now = r && r.where === "pool" ? KEY.get((LD.same[r.pid] || [])[0]) || N[r.ni] : null;   // saved as a prospect, in the pro pool since
+  const line = r && r.byLg ? `On ${teamBtn(sn.team, esc(sn.team))}, by who they play with.` : r && r.vres && st === "signed" ? `On ${teamBtn(sn.team, esc(sn.team))}, by Valve's lineups.` : st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "No team listed.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
       <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${(r && r.hltv) || sn.fnick ? `
@@ -3126,8 +3187,8 @@ function radarProfile(k, sn, r, backB) {
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${line}</p><p class="small">Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here.</p></section>
-      ${r ? outCard(r) : ""}
+      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? `Plays league matches together with players from the team. ${r.lone.length ? `Could be ${esc(orList(r.lone))} under another name: we don't know ${r.lone.length > 1 ? "their FACEIT accounts" : "that player's FACEIT account"}.` : "Liquipedia doesn't have the player on it, so it can be as a stand-in."}` : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p>${maybeHTML(k)}</section>
+      ${doneCard(r && r.vres ? {res: r.vres, rank: r.vrank} : null, r, k)}${r ? outCard(r) : ""}
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <details class="allst"${r && outCard(r) ? "" : " open"}><summary>All stats</summary><section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
       ${r ? leetifyCard(r.pid) : ""}
@@ -3207,120 +3268,7 @@ function valueHTML(n) {
     </details></section>`;
 }
 
-// ================= Players: every player on the map as a table =================
-// sort: the value to sort on, or null when unknown (unknowns always go last);
-// first: the direction a first click sorts in (1 = A to Z / low to high)
 const PAGE0 = matchMedia("(max-width:700px)").matches ? 100 : 300;
-const COLS = [
-  {k: "add", l: "Add", sort: null},
-  {k: "nick", l: "Player", sort: n => n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Hover the flag for the country. Under the name: their real name."},
-  {k: "status", l: "Status", sort: n => ALLST.indexOf(n.status), first: 1, tip: "Signed, benched, free agent, coach or staff, retired, or unclear, from Liquipedia. Under it: how available the player is."},
-  {k: "now", l: "Team now", sort: n => n.status === "signed" || n.status === "benched" || n.status === "staff" ? n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia. A team name opens the team's profile."},
-  {k: "rank", l: "Team rank", n: 1, sort: n => n.rank, first: 1, tip: "The current team's place in Valve's latest rankings"},
-  {k: "role", l: "Role", sort: n => roleTxt(n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…)."},
-  {k: "age", l: "Age", n: 1, sort: n => age(n.birth) === "" ? null : age(n.birth), first: 1, tip: "From Liquipedia's birth date."},
-  {k: "move", l: "May leave, 6 mo", sort: moveSort, first: -1, tip: "Chance that the player leaves their team within 6 months, learned from Liquipedia roster history; real contract dates aren't public. The 12-month chance is on the profile. \"to Dec 2028\" marks a contract end that was announced publicly."},
-  {k: "val", l: "Est. value", n: 1, sort: valSort, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank over the last year, age, role, bench, a reported contract end, and fees, offers and asking prices when known. €1M+ means there's no upper end. A concept: see a profile for how it's worked out. Free agents have a value too, going by their last ranked team, but no buyout to pay."},
-  {k: "since", l: "Since", sort: n => n.ct[0] || null, first: 1, tip: "When the player joined their team, or for a free agent when they left the last one. From Liquipedia."},
-  {k: "win", l: "Team won", n: 1, sort: n => winR(n), first: -1, tip: `Share of the team's Valve-ranked matches won with the player in the lineup, last 12 months, and how many there were (blank under ${MINM}). Team results, not personal stats.`},
-  {k: "top", l: "Vs top 30", n: 1, sort: n => topR(n), first: -1, tip: "The team's wins and losses against Valve's top 30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches)."},
-];
-let psort = {k: "rank", dir: 1}, pRows = [], pShow = PAGE0, pTimer = null, pReady = false;   // players on the best-ranked teams first
-function fillFilters() {
-  if (pReady) return; pReady = true;
-  const ccs = [...new Set(N.map(n => n.cc))].filter(c => NAME[c]).sort((a, b) => NAME[a].localeCompare(NAME[b]));
-  $("#pcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(NAME[c])} (${N.filter(n => n.cc === c).length})</option>`).join(""));
-  $("#pst").insertAdjacentHTML("beforeend", ALLST.map(s => `<option value="${s}">${esc(ST[s])}</option>`).join(""));
-  const roles = [...new Set(N.flatMap(n => roleTxt(n.roles).split(", ")).filter(Boolean))].sort();
-  for (const id of ["#prole"]) $(id).insertAdjacentHTML("beforeend", roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""));
-}
-const PLAYING = ["signed", "benched", "free"];
-// in the list without asking: also an unclear status with a FACEIT match in the last 30 days (data.json field 24; Tim, 25 Dec 2026)
-const inScene = n => PLAYING.includes(n.status) || !!n.fl;
-// phones: a row is one line, and this opens the rest of it (22 Dec 2026, Tim: "each row is too thick … a little arrow where you can press and get more information")
-const expBtn = nick => `<button type="button" class="exp" data-exp="1" aria-expanded="false" aria-label="More about ${esc(nick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-exp]"); if (b) b.setAttribute("aria-expanded", b.closest("tr").classList.toggle("opn")); });
-const PAGE = () => sheet() ? 100 : 300;   // rows at a time
-function filtered() {
-  const q = $("#pq").value.trim().toLowerCase(), cc = $("#pcc").value, st = $("#pst").value, role = $("#prole").value, lv = +$("#plvl").value;
-  const amin = +$("#pamin").value || 0, amax = +$("#pamax").value || 99, pend = $("#pend").value, reg = $("#preg").value;
-  return N.filter(n => {
-    if (pend === "loan" && n.ct[1] !== "loan") return false;
-    if (pend === "avail" && !avail(n)) return false;
-    if (pend === "idle" && !idleFree(n)) return false;
-    if (AVK[pend] && pend !== "idle") { const a = avail(n); if (!a || a.k !== pend) return false; }
-    if (pend === "rep" && !n.rep) return false;
-    if (reg !== "" && String(vrsOf(n.cc)) !== reg) return false;
-    // likely = a LIKELY%+ chance (LIKELY12 for a year), or a reported contract ending in that time
-    if (pend === "6" || pend === "12") { const m = +pend, d = new Date(); d.setMonth(d.getMonth() + m); const lim = d.toISOString().slice(0, 7);
-      if (!((n.rep && n.rep.slice(0, 7) <= lim) || (m === 6 ? n.p6 >= LIKELY : n.p12 >= LIKELY12))) return false; }
-    if (cc && n.cc !== cc) return false;
-    // default: the players in the scene now; unclear ones only when they play on FACEIT. A search by name finds everyone
-    const named = q.length > 1 && (n.nick.toLowerCase().includes(q) || n.name.toLowerCase().includes(q));
-    if (!st && !inScene(n) && !named) return false;
-    if (st === "any" && n.status === "unknown" && !n.fl && !named) return false;
-    if (st && st !== "all" && st !== "any" && n.status !== st) return false;
-    if (role && !roleTxt(n.roles).split(", ").includes(role)) return false;
-    if (n.best > lv) return false;
-    if (amin || amax < 99) { const a = age(n.birth); if (a === "" || a < amin || a > amax) return false; }
-    if (q && !(n.nick.toLowerCase().includes(q) || n.name.toLowerCase().includes(q) || (n.now || "").toLowerCase().includes(q))) return false;
-    return true;
-  });
-}
-function renderTable() {
-  fillFilters();
-  const col = COLS.find(c => c.k === psort.k);
-  pRows = filtered().sort((a, b) => {
-    if (col) {
-      const x = col.sort(a), y = col.sort(b);
-      if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
-      else if (x !== y) return (x < y ? -1 : 1) * psort.dir;
-    }
-    return (a.rank ?? 999) - (b.rank ?? 999) || (a.best - b.best) || a.nick.localeCompare(b.nick);
-  });
-  $("#phr").innerHTML = COLS.map(c => `<th${c.n ? ' class="n"' : ""}${psort.k === c.k ? ` aria-sort="${psort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${psort.k === c.k ? (psort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
-  const inL = lineSet();
-  $("#pbody").innerHTML = pRows.slice(0, pShow).map(n => {
-    const a = age(n.birth), av = n.status === "free" && idleFree(n) ? {k: "idle"} : ["free", "benched"].includes(n.status) ? null : avail(n);
-    const psub = `<small class="psub"><span class="st ${n.status}"><i></i></span>${n.status === "signed" ? "" : `<b class="${n.status === "free" ? "fr" : n.status === "benched" ? "bn" : ""}">${esc(ST[n.status])}</b> `}${esc(n.now || "")}${av && av.k !== "idle" ? ` <b class="hot">${esc(AVK[av.k])}</b>` : ""}</small>`;
-    return `<tr><td class="ad">${starBtn(pKey(n), n.nick)}${addBtn(pKey(n), n.i, n.nick, "padd", inL)}${expBtn(n.nick)}</td>`
-      + `<td class="pn">${profLink(pKey(n), `<span class="fl" title="${esc(NAME[n.cc] || "")}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${n.name ? `<small>${esc(n.name)}</small>` : ""}${psub}${repMarkEl(pKey(n))}</td>`
-      + `<td class="dup"><span class="st ${n.status}"><i></i>${esc(ST[n.status])}</span>${av ? `<span class="av ${av.k} avsub" title="${esc(availDetail(n, av).replace(/&amp;/g, "&"))}">${esc(AVK[av.k])}</span>` : n.fl ? `<span class="av avsub" title="Last FACEIT match we've seen: ${esc(day(n.fl))}">Active on FACEIT</span>` : ""}</td>`
-      + `<td class="tn dup" title="${esc(n.now || "")}">${nowTeam(n)}</td><td class="n">${n.rank ? "#" + n.rank : ""}</td>`
-      + `<td class="rl" title="${esc(roleTxt(n.roles))}">${esc(roleTxt(n.roles))}</td>`
-      + `<td class="n">${a === "" ? "" : a}</td>`
-      + `<td class="ce" data-pl="May leave in 6 mo">${moveCell(n, 1)}${n.ct[1] === "loan" ? ' <span class="tag">loan</span>' : ""}</td>`
-      + `<td class="n"${n.val && n.val !== "free" ? ` title="Rough estimate: ${esc(valWhy(n).join(", "))}"` : ""}>${valShort(n)}${isFree(n) && n.val !== "free" ? `<br><span class="small">free agent</span>` : ""}</td>`
-      + `<td data-pl="${isFree(n) ? "Free since" : "On the team since"}">${["signed", "benched", "free"].includes(n.status) ? esc(mon(n.ct[0])) : ""}</td>`
-      + `<td class="n w2" data-pl="Team's wins, 12 months">${winR(n) == null ? "" : `${winPct(winR(n))} <span class="small of">of ${n.res[4]}<span class="pho"> matches</span></span>`}</td>`
-      + `<td class="n w2" data-pl="Against top 30 teams">${n.res.length && n.res[6] ? `<span class="dk">${wl(n.res[7], n.res[6])}</span><span class="pho">${n.res[7]} won, ${n.res[6] - n.res[7]} lost</span>` : ""}</td></tr>`;
-  }).join("");
-  if (!pRows.length) $("#pbody").innerHTML = `<tr><td class="none" colspan="${COLS.length}">No players match these filters. <button type="button" class="btn" data-clear="1">Clear filters</button></td></tr>`;
-  const st = $("#pst").value, inList = new Set(pRows), hid = st === "all" ? 0 : N.filter(n => !inList.has(n) && (st ? n.status === "unknown" && !n.fl : !inScene(n))).length;
-  $("#pcount").textContent = `${pRows.length.toLocaleString("en")} of ${N.length.toLocaleString("en")} players${hid ? ` (${hid} ${st ? "with an unclear status" : "coaches, inactive or unclear"} hidden: see Status)` : ""}${pShow < pRows.length ? `, showing the first ${pShow}` : ""}`;
-  $("#pmore").hidden = pShow >= pRows.length;
-  syncUrl("pro"); syncFinds();
-}
-$("#players").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { pShow = PAGE(); clearTimeout(pTimer); pTimer = setTimeout(renderTable, 120); } });
-$("#players").addEventListener("click", ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  if (b.id === "pmore") { pShow += PAGE(); renderTable(); }
-  else if (b.dataset.sort) { pShow = PAGE(); psort = psort.k === b.dataset.sort ? {k: psort.k, dir: -psort.dir} : {k: b.dataset.sort, dir: COLS.find(c => c.k === b.dataset.sort).first}; renderTable(); }
-  else if (b.dataset.padd && !inTeam()) {
-    const i = +b.dataset.padd, n = N[i];
-    if (team.p.includes(i)) takeFromTeam(i, pKey(n)); else putInTeam(i, pKey(n), b);
-    renderTable();
-  }
-  else if (b.id === "preset" || b.dataset.clear) { ["pq", "pamin", "pamax"].forEach(id => $("#" + id).value = ""); ["pcc", "pst", "prole", "pend", "preg"].forEach(id => $("#" + id).value = ""); $("#plvl").value = "9999"; psort = {k: "rank", dir: 1}; renderTable(); }
-  else if (b.id === "pcsv") {
-    const head = ["nickname", "name", "country", "valve_region", "status", "team_now", "team_rank_now", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "faceit_nickname", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "liquipedia_page"];
-    const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(pRows.map(n => [n.nick, n.name, NAME[n.cc] || "", vrsName(n.cc), ST[n.status], n.now, n.rank ?? "", roleTxt(n.roles), age(n.birth), n.ct[0] || "", n.p6 != null ? n.p6 + "%" : "", n.p12 != null ? n.p12 + "%" : "", n.p6m != null ? n.p6m + "%" : "", n.p12m != null ? n.p12m + "%" : "", n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", n.val === "free" ? 0 : n.val ? n.val[0] : "", n.val === "free" ? 0 : n.val ? n.val[1] : "", n.ct[1] === "loan" ? n.ct[5] : "", ...(n.res.length ? n.res.slice(4, 8) : ["", "", "", ""]), n.fc[1] || "", n.fc[2] ?? "", n.fc[3] ?? "", n.fc[5] === 1 ? "yes" : "", n.page ? lpUrl(n.page) : ""].map(cell).join(",")));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
-    a.download = "playerpool-players.csv"; document.body.append(a); a.click(); a.remove();
-    $("#pmsg").textContent = `Downloaded ${pRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
-  }
-});
 
 // ================= Market: who's available and who's moving =================
 let MK = null, mP = null;
@@ -3683,9 +3631,9 @@ function listHTML() {
     else if (on.length) h += `<details class="fitd" data-fitd${SC.fitO ? " open" : ""}><summary><b>Could fit this report</b><span>${on.length}</span></summary><p class="small">Pros who match what the report looks for: ${esc(lowF(repBrief(sp)))}</p><ul>${show.map(line).join("")}</ul><p class="gact">${on.length > 6 ? `<button type="button" class="btn sm" data-sc="fits" data-fk="fits">${SC.fits ? "Show the first 6" : `Show all ${on.length}`}</button>` : ""}${off.length ? `<button type="button" class="lnk" data-sc="hid">Show ${off.length} you said no to</button>` : ""}</p></details>`;
   }
   const old = sp && !SHARED ? oldHTML(sp, !L.length) : "";
-  if (sp && !L.length) { h += `<div class="empty2"><p><b>Nobody in it yet.</b> Press Find players: while you look through Pros and Talents, every ☆ adds to this report.${old ? " Or add players you scout already." : ""}</p></div>`; }
+  if (sp && !L.length) { h += `<div class="empty2"><p><b>Nobody in it yet.</b> Press Find players: while you look through the players, every ☆ adds to this report.${old ? " Or add players you scout already." : ""}</p></div>`; }
   else if (!L.length && !SHARED) h += SC.v === "passed" ? `<p class="empty2">Nobody yet. Set a player's stage to Passed and write why: it's here when the name comes up again.</p>`
-    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a pro or a talent anywhere on the site${t ? ", and choose which scout report they're for" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Build scout report</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
+    : `<div class="empty2"><p><b>${t && !t.personal ? "No players in this workspace yet." : "No players yet."}</b> Press ☆ next to a pro or a prospect anywhere on the site${t ? ", and choose which scout report they're for" : ""}.</p><p class="acts"><button type="button" class="btn pri" data-sc="players">Find players</button>${t && canEdit() ? `<button type="button" class="btn" data-sc="go" data-v="edit:">Build scout report</button>` : ""}${!t ? `<button type="button" class="btn" data-acc="open">Sign in to scout with others</button>` : ""}</p></div>`;
   if (SHARED && !L.length) h += `<p class="empty2">This link has no players in it. It may have been cut off when it was pasted.</p>`;
   if (L.length) h += old;
   if (sp && !SHARED) h += canEdit() ? `<p class="rend"><button type="button" class="btn${L.length ? "" : " pri"}" data-sc="fill" data-v="${esc(sp.id)}">Find players</button><button type="button" class="btn" data-sc="go" data-v="edit:${esc(sp.id)}">Edit scout report</button></p>`
@@ -3757,7 +3705,7 @@ function addRes() {
   const S = hit(SL.map(x => { const it = slItem(x); return [hitOf(q, it.nick, it.name), it, 0]; })), P = hit(N.filter(n => !slHas(pKey(n))).map(n => [hitOf(q, n.nick, n.name), slItem({k: pKey(n)}), n.best]));
   const T = R ? hit(rAll.filter(r => r.where !== "pool" && r.pid && !slHas("fc:" + r.pid)).map(r => [hitOf(q, r.nick, r.fnick), slItem({k: "fc:" + r.pid}), -(r.elo || 0)])) : [];
   const part = (l, L, n) => { L = L.filter(x => !seen.has(x[1].k) && seen.add(x[1].k)).slice(0, n); return L.length ? `<p class="sgh">${l}</p>` + L.map(([, it]) => { const on = inRep(it.k, sp.id); return `<button type="button" data-sc="addby" data-v="${esc(it.k)}"${on ? " disabled" : ""}><span class="fl">${flag(it.cc)}</span><span><b>${esc(it.nick)}</b> <small>${esc(subOf(it))}</small></span><small>${on ? "In it" : "Add"}</small></button>`; }).join("") : ""; };
-  box.innerHTML = part("Scouted", S, 5) + part("Pros", P, 5) + part("Talents", T, 5) + (R ? "" : `<p>Looking through the talents…</p>`) || `<p>No player by that name</p>`;
+  box.innerHTML = part("Scouted", S, 5) + part("Pros", P, 5) + part("Prospects", T, 5) + (R ? "" : `<p>Looking through the prospects…</p>`) || `<p>No player by that name</p>`;
   if (!R) loadRadar().then(() => { if (R) addRes(); }).catch(() => {});
 }
 document.addEventListener("pointerdown", ev => { const b = $("#rres"); if (b && !b.hidden && !ev.target.closest(".radd")) b.hidden = true; });
@@ -3859,7 +3807,7 @@ function drawFits() {
   el.innerHTML = `<h3 aria-live="polite">${c ? `${c} ${c === 1 ? "player fits" : "players fit"} now` : "Nobody fits right now"}</h3>${SC.ease.length ? `<div class="ease"><p>${c ? "To see more:" : "One change that helps:"}</p><div class="chps">${SC.ease.map((x, i) => `<button type="button" class="chp" data-ef="ease" data-v="${i}">${esc(x[0])} <b>+${x[2]}</b></button>`).join("")}</div></div>` : ""}
     <ul>${sh.map(n => `<li><span class="sfp"><b><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</b><small>${esc(roleTxt(n.roles) || "Role not known")}</small></span><span>${n.status === "free" ? "No team" : esc(n.now) + (n.rank ? ` #${n.rank}` : "")}</span><span>${age(n.birth) || "–"}</span><span>${esc(capFirst(valLine(n).replace(/^est\. /, ""))) || "–"}</span><span>${avail(n) ? esc(AVK[avail(n).k]) : "On a team"}</span></li>`).join("")}</ul>
     ${c > 10 ? `<p><button type="button" class="btn sm" data-ef="fitall" data-v="">${SC.fitAll ? "Show the first 10" : `Show all ${c}`}</button></p>` : ""}
-    <p class="small">${c ? "They show under “Could fit this report” until someone adds them or says no. " : "You'll see it under News when someone does. "}Suggestions are pros only, but you can add talents yourself. A player fits when the low end of the rough value is within what you can pay.${any ? ` ${any} more would fit, but Liquipedia doesn't say their role.` : ""}${d.max_age != null || d.min_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
+    <p class="small">${c ? "They show under “Could fit this report” until someone adds them or says no. " : "You'll see it under News when someone does. "}Suggestions are pros only, but you can add prospects yourself. A player fits when the low end of the rough value is within what you can pay.${any ? ` ${any} more would fit, but Liquipedia doesn't say their role.` : ""}${d.max_age != null || d.min_age != null ? " Players whose age isn't known are left out." : ""}</p>`;
 }
 function edPick(f, v) {   // the buttons in the form
   const e = edNow(), flip = L => L.includes(v) ? L.filter(x => x !== v) : [...L, v];
@@ -3939,22 +3887,26 @@ document.addEventListener("focusin", ev => { const el = ev.target.closest("[data
 document.addEventListener("scroll", hideTip, true); document.addEventListener("click", hideTip);
 // ================= Talent radar: young players and the best FACEIT players outside the pro pool =================
 let OPP = null, oppP = null, vsSig = "", VSON = false;   // before setView() can need them
-let R = null, rAll = [], rRows = [], rSort = {k: "elo", dir: -1}, rShow = PAGE0, rTimer = null, rP = null;
+let R = null, rAll = [], rP = null;
+// league.json (scripts/fetch_league.py): FACEIT id -> [ESEA division, or "" when the figures are from other team matches, maps in team matches the last 180 days, of them in ESEA, last day,
+// [won %, ADR, K/D, K/R, multi-kill rounds per 100] ([] under 10 maps), pugs in the same time, the same figures for pugs, maps outside ESEA: [[ECL, Qualifiers or Cups, maps], ...]]
+let LG = {p: {}, divs: []}, lgDrop = null;
+// a prospect with this many ESEA maps who plays in Advanced or higher is in Low tier too (Tim, 26 Dec 2026: yes): most low tier players and pros in ESEA do
+const LGLOW = 20;
+const LGMIN = 10, LGFEW = 20, lgKind = o => o[0] === "Cups" ? "Other leagues" : o[0], lgName = g => g[0] || (g[7] ? lgKind(g[7][0]) : g[2] ? "ESEA" : "Qualifiers"), lgDiv = g => g[0].split(" ").pop(), lgLevel = g => g[0] ? 9 - LG.divs.indexOf(lgDiv(g)) : 0;
+// what leagues usually cost in ADR against pugs, among those with 20+ of both
+function lgUsual() { if (lgDrop == null) { const d = Object.values(LG.p).filter(g => g[1] >= LGFEW && g[5] >= LGFEW && g[4][1] != null && g[6][1] != null).map(g => g[4][1] - g[6][1]); lgDrop = d.length >= 50 ? Math.round(d3.median(d)) : NaN; } return lgDrop; }
 // recent form (18 Dec 2026): radar.json fields 24-25, from the last R.window FACEIT 5v5 matches (100 until 23 Dec 2026, then 50 like the rest); sortable stats, no combined score (Tim)
 const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd", "cv", "cons"];
 const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
-let rGrp = (() => { try { return localStorage.getItem("pp-rstats") === "imp" ? "imp" : "form"; } catch (e) { return "form"; } })();
 const fv = x => x ?? "";
 // all of the last 100 matches in 30 days means 100 or more: the fetch only looks at 100
 const n30Txt = f => f.n30 == null ? "" : f.n30 >= 100 ? "100+" : String(f.n30);
 const newTag = r => { const t = (r.flags.includes("new") ? `<span class="gch new" title="New FACEIT account: often a second account">New account</span>` : "") + ltTag(r); return t && `<span class="gems">${t}</span>`; };
 // stat ranges and the mix sort (18 Dec 2026, Tim: "filter on ranges and sort on combinations of stats, like high win % and high ADR")
-let rSF = [], rMix = [], rSortSet = false, rPctC = null;
-try { const v = JSON.parse(localStorage.getItem("pp-rsf") || "{}"); rSF = Array.isArray(v.sf) ? v.sf : []; rMix = Array.isArray(v.mix) ? v.mix : []; } catch (e) {}
+let rSF = [], rMix = [], rPctC = null;      // of the open list
 const STATK = ["elo", "chg", "opp", "n30", "wr", "adr", "adrs", "lo", "cons", "adrl", "kd", "kr", "mk", "op", "opw", "cl", "ud", "ef", "awp"];
 const statCol = k => RCOLS.find(c => c.k === k);
-const statName = k => k === "elo" ? "FACEIT Elo" : k === "chg" ? "Climb (Elo, 30 days)" : k === "n30" ? VSON ? "Matches" : "Matches (30 days)" : k === "opp" ? "Opponent Elo" : k === "cl" ? "Clutch %" : statCol(k).l;
-const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: rSF, mix: rMix})); } catch (e) {} };
 // Filter on opponents' Elo (called Strong opponents until 23 Dec 2026; 20 Dec 2026, Tim: "default is against everyone, and then you can choose only against above x elo and that
 // adjusts the stats"). opponents.json: FACEIT id -> rows [from, matches, ...], each for every level above the row before, up to its
 // own. r.vs = the row for the chosen level (3,000 for the ADR vs column when none is); with one chosen r.f and r.d are made from it, so the columns, ranges, mix and CSV
@@ -3962,10 +3914,7 @@ const saveSF = () => { try { localStorage.setItem("pp-rsf", JSON.stringify({sf: 
 const vsLvl = () => +$("#rvs").value || 3000, vsTxt = () => `${fmtN(vsLvl())}+`;
 function loadOpp() {
   return oppP = oppP || fetch(dataUrl("opponents.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({keys: [], rows: {}})).then(d => {
-    OPP = d; const met = rAll.filter(r => r.where !== "pool" && d.rows[r.pid]), any = met.length > 0;
-    $("#rvsbox").hidden = !any; if (!any) $("#rvs").value = "";
-    for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(met.filter(r => vsFor(r, +o.value)).length)})`;
-    setVs(); if (document.body.dataset.view === "upcoming") renderRadar();
+    OPP = d; lPctC = null; lSig = "opp"; vsCounts(); setVs(); renderList();
   });
 }
 const vsRow = (pid, L) => { const a = OPP && OPP.rows[pid], x = a && a.find(x => x[0] >= L); return x ? Object.fromEntries(OPP.keys.map((k, i) => [k, x[i]])) : null; };
@@ -3975,7 +3924,7 @@ const vsRow = (pid, L) => { const a = OPP && OPP.rows[pid], x = a && a.find(x =>
 const vsFor = (r, L) => vsRow(r.pid, L) || (r.opp0 && r.opp0[0] >= L && OPP.rows[r.pid] ? vsRow(r.pid, OPP.rows[r.pid][OPP.rows[r.pid].length - 1][0]) : null);
 function setVs() {
   if (!R || !OPP) return;
-  const L = vsLvl(), on = !!$("#rvs").value && document.body.dataset.view === "upcoming", sig = L + (on ? "only" : ""); if (sig === vsSig) return;
+  const L = vsLvl(), on = !!$("#rvs").value && FINDV.includes(document.body.dataset.view), sig = L + (on ? "only" : ""); if (sig === vsSig) return;
   vsSig = sig; VSON = on;
   // consistency as in the build: the share of the players at this level whose stats swing more between matches
   const cvs = !on ? [] : rAll.filter(r => r.where !== "pool").map(r => vsFor(r, L)).filter(v => v && v.cv != null).map(v => v.cv).sort((a, b) => a - b);
@@ -3986,7 +3935,7 @@ function setVs() {
     r.opp = !on ? r.opp0 : v && [v.opp, v.n];
     r.d = !on ? r.d0 : v && {maps: v.n, rounds: v.rounds, op: v.op, opw: v.opw, cl: v.cl, cln: v.cln, ud: v.ud, ef: v.ef, fs: v.fs, awp: v.awp, role: r.d0 ? r.d0.role : ""};
   }
-  statCol("adrs").l = `ADR vs ${vsTxt()}`; statCol("n30").l = on ? "Matches" : "In 30 days"; rPctC = null; sfSig = ""; rCoverage();
+  statCol("adrs").l = `ADR vs ${vsTxt()}`; statCol("n30").l = on ? "Matches" : "In 30 days"; rPctC = lPctC = null; lSig = vsSig;
 }
 // what a column says in that view: the same stat, from other matches
 const VSTIP = {n30: "How many matches the stats are from, at most the last 50. The fewer, the less they say. An Elo next to it: the player has under 10 matches at the chosen level, so matches down to that Elo are counted.", wr: "Share of them won.", opp: "Those teams' average Elo.", adr: "Damage per round in a typical one (the median). The bar runs from the worst 10% to the best 10%.", lo: "ADR in the worst 10% of them. Shaky under about 30 matches.", cons: "How steady the player is from match to match: the share of the players at this level whose ADR, K/R, K/D and multi-kills swing more. Shaky under about 30 matches.", adrl: "ADR in a typical lost one. Shown from 5 losses.", kd: "Kills per death.", kr: "Kills per round.",
@@ -4005,22 +3954,8 @@ function pctOf(k, v) {
   let eq = lo; while (eq < a.length && a[eq] === v) eq++;
   return 100 * (lo + (eq - lo) / 2) / a.length;
 }
-const mixOf = r => { if (!rMix.length) return null; let t = 0; for (const k of rMix) { const p = pctOf(k, statCol(k).sort(r)); if (p == null) return null; t += p; } return Math.round(t / rMix.length); };
-const median = k => { const a = pctCache()[k]; return a && a.length ? a[a.length >> 1] : null; };
-let sfSig = "";
-function renderSF() {
-  const mc = statCol("mix"); if (mc) mc.tip = rMix.length ? `Average percentile (0 to 100) among the talents of: ${rMix.map(statName).join(", ")}. 100 = best in all of them.` : "";
-  // rebuild only when the rows or the mix change, so typing in a box keeps its focus
-  const sig = JSON.stringify([rSF.map(f => f.k), rMix, !!rPctC]); if (sig === sfSig) return; sfSig = sig;
-  const opts = sel => STATK.filter(k => statCol(k) && (!rEmpty.has(k) || k === sel)).map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(statName(k))}</option>`).join("");
-  $("#rsf").innerHTML = rSF.map((f, i) => { const md = median(f.k); return `<div class="sfrow" data-sfi="${i}"><select class="sfk" data-sf="k" aria-label="Stat">${opts(f.k)}</select>`
-    + `<input type="number" step="any" data-sf="min" value="${f.min ?? ""}" placeholder="min" aria-label="At least">–<input type="number" step="any" data-sf="max" value="${f.max ?? ""}" placeholder="max" aria-label="At most">`
-    + `${md != null ? `<span class="small">median ${fmtN(md)}</span>` : ""}<button type="button" class="x" data-sfdel="${i}" aria-label="Remove this range">×</button></div>`; }).join("");
-  $("#rmixc").innerHTML = rMix.map(k => `<button type="button" class="mixc" data-mixdel="${k}" aria-label="Remove ${esc(statName(k))} from the mix">${esc(statName(k))} ×</button>`).join("");
-  $("#rmixadd").innerHTML = `<option value="">${rMix.length ? "+ Add" : "+ Add a stat"}</option>` + STATK.filter(k => statCol(k) && !rMix.includes(k) && !rEmpty.has(k)).map(k => `<option value="${k}">${esc(statName(k))}</option>`).join("");
-}
 const bandHTML = f => { if (!f || f.lo == null || f.hi == null) return ""; const x = v => Math.max(0, Math.min(100, (v - 30) / 1.1)); return `<span class="fband" title="ADR in the worst 10% of matches ${f.lo}, typical ${f.adr}, best 10% ${f.hi}"><i style="left:${x(f.lo)}%;right:${100 - x(f.hi)}%"></i><b style="left:${x(f.adr)}%"></b></span>`; };
-const WHERE = {pool: "Pro", lp: "Talent", none: "Talent"};
+const WHERE = {pool: "Pro", lp: "Prospect", none: "Prospect"};
 const RC = cc => (R && R.countries[cc]) || NAME[cc] || (cc && cc !== "xx" ? cc.toUpperCase() : "");
 const day = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", d.getFullYear() === new Date().getFullYear() ? {day: "numeric", month: "short"} : {day: "numeric", month: "short", year: "numeric"}); };
 const RCOLS = [
@@ -4037,7 +3972,7 @@ const RCOLS = [
   {k: "adr", l: "ADR", n: 1, sort: r => r.f ? r.f.adr ?? null : null, first: -1, g: "form", cls: "fcell", cell: r => r.f ? `${fv(r.f.adr)}${bandHTML(r.f)}` : "", tip: "Average damage per round in a typical match: the median of the last {N}. The bar runs from the worst 10% of matches to the best 10%; the line is the typical match."},
   {k: "adrs", l: "ADR vs 3,000+", n: 1, sort: r => r.vs ? r.vs.adr ?? null : null, first: -1, g: "form", cell: r => r.vs ? `${fv(r.vs.adr)} <span class="lvl">${r.vs.n}</span>` : "", tip: "Damage per round in a typical match this season where the other team's average Elo was at least 3,000. The small number is how many such matches: 10 at least, and the more the better."},
   {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of the last {N} matches. A high number is a high floor: even the off days are decent."},
-  {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between the last {N} matches, compared with the other talents. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
+  {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between the last {N} matches, compared with the other prospects. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
   {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in the lost ones of the last {N} matches. Hard to pad: it shows who still does damage when their team is losing."},
   {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over the last {N} matches."},
   {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over the last {N} matches."},
@@ -4051,146 +3986,421 @@ const RCOLS = [
   {k: "ef", l: "Flashed", n: 1, sort: r => r.d ? r.d.ef ?? null : null, first: -1, g: "imp", cell: r => r.d ? fv(r.d.ef) : "", tip: "Enemies blinded by the player's flashes per round, up to the last 50 matches."},
   {k: "awp", l: "AWP", n: 1, sort: r => r.d ? r.d.awp ?? null : null, first: -1, g: "imp", cell: r => r.d && r.d.awp != null ? r.d.awp + "%" : "", tip: "Share of kills with a sniper rifle, up to the last 50 matches. 25% or more and the role guess says AWP."},
   {k: "rank", l: "Rank", n: 1, sort: r => r.rpos ?? null, first: 1, tip: "The player's place in FACEIT's ranking for their region. Numbers that are skipped are mostly pros: choose Everyone to see them too.", hm: 1},
-  {k: "where", l: "Where", sort: r => r.where === "pool" ? 1 : 0, first: 1, tip: "A pro (in the pro pool) or a talent."},
+  {k: "where", l: "Where", sort: r => r.where === "pool" ? 1 : 0, first: 1, tip: "A pro (in the pro pool) or a prospect."},
   {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "The player's team now, or their last team, from Liquipedia."},
   {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of the player's last FACEIT match.", hm: 1},
 ];
 // loaded once, by the radar tab or a profile that needs FACEIT details
 function loadRadar() {
   if (rP) return rP;
-  $("#rcount").textContent = "Loading…";
-  return rP = fetch(dataUrl("radar.json")).then(r => r.json()).then(d => {
+  return rP = Promise.all([fetch(dataUrl("radar.json")).then(r => r.json()), fetch(dataUrl("league.json")).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, lg]) => {
+    if (lg && lg.p) { LG = lg; lgDrop = null; }
     R = d;
     rAll = d.rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
       elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
       f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
       d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, k === "role" && a[26][i] === "Support" ? "Utility" : a[26][i]])) : null, old: a[27] === 1, opp: a[28] && a[28].length ? a[28] : null, hltv: a[29] || "", vs: null}));
+    // lists.json: split = this account is the one with the nickname in a team's ranked matches; on = plays league matches with two or more of a team's
+    // players, so is on it; same = it's someone in the pro pool, so not a prospect too
+    for (const r of rAll) {
+      const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
+      if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4]});
+      const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1, lone: o[5] || []});
+      if (n && r.where === "none" && !n.fc.length) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
+    }
     for (const r of rAll) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }
     document.querySelectorAll(".winn").forEach(e => { e.textContent = d.window || 100; });
-    const REGN = {EU: "Europe", NA: "North America", SA: "South America", OCE: "Oceania", SEA: "Asia"};
-    const regs = [...new Set(rAll.map(r => r.region).filter(Boolean))].sort((a, b) => rAll.filter(r => r.region === b && r.where !== "pool").length - rAll.filter(r => r.region === a && r.where !== "pool").length);
-    $("#rreg").insertAdjacentHTML("beforeend", regs.map(g => `<option value="${esc(g)}">${esc(REGN[g] ? `${REGN[g]} (${g})` : g)} (${rAll.filter(r => r.region === g && r.where !== "pool").length})</option>`).join(""));
-    const ccs = [...new Set(rAll.map(r => r.cc))].filter(c => c && c !== "xx").sort((a, b) => RC(a).localeCompare(RC(b)));
-    $("#rcc").insertAdjacentHTML("beforeend", ccs.map(c => `<option value="${c}">${esc(RC(c))} (${rAll.filter(r => r.cc === c && r.where !== "pool").length})</option>`).join(""));
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
       + `<b>Leetify</b> under a name: the player has stats there, shown on the profile (checked for the 2,000 highest by Elo). Not affiliated with FACEIT or Leetify. <a href="privacy.html#removal">Leave the list</a>.`;
-    rCoverage(); if (wantF.upcoming) { setFilters("upcoming", wantF.upcoming); wantF.upcoming = null; }
-    rPctC = null; sfSig = ""; if (rMix.length) rSort = {k: "mix", dir: -1};
-    renderRadar();
-    const v = document.body.dataset.view; if (v === "pro") renderTable(); else if (v === "team") renderBuilder();
-  }).catch(() => { $("#rcount").textContent = "Could not load the radar."; rP = null; });
+    rPctC = null; buildRows(); fillCounts(); eloSteps("#selo", d3.max(rAll, r => r.old ? 0 : r.elo) || 4000);
+    if (wantF && wantF.v === lv) for (const [k, id] of Object.entries(FKEYS[lv])) if (wantF.q.has(k) && (LFOWN.includes(id) || id === "pcc")) fSet(id, wantF.q.get(k)); wantF = null;
+    renderList(); findAll(); if (document.body.dataset.view === "team") renderBuilder();
+  }).catch(e => { console.error(e); $("#pcount").textContent = "Couldn't load the FACEIT numbers."; });
 }
-// columns nobody outside the pool has a number in yet (a new stat, or one that needs weeks of readings); they show up by
-// themselves once it's there. The age filter waits until a tenth of the talents have a known age: with 55 of 7,700
-// (19 Dec 2026) it hid nearly everyone.
-let rEmpty = new Set();
-function rCoverage() {
-  const out = rAll.filter(r => r.where !== "pool");
-  rEmpty = new Set(RCOLS.filter(c => c.k !== "mix" && c.sort && out.length && !out.some(r => c.sort(r) != null)).map(c => c.k));
-  const aged = out.filter(r => r.age != null).length >= out.length / 10; $("#rage").hidden = !aged; if (!aged) $("#rage").value = "";
-  const top = d3.max(rAll, r => r.old ? 0 : r.elo) || 4000; eloSteps("#rlvl", top, v => ` (${fmtN(out.filter(r => !r.old && r.elo >= v).length)})`); eloSteps("#selo", top);
-  for (const o of $("#rrole").options) if (o.value) o.textContent = `${o.value} (${out.filter(r => r.d && r.d.role === o.value).length})`;
-  $("#rrole").options[0].textContent = `Any role (known for ${fmtN(out.filter(r => r.d && r.d.role).length)})`;
+// ================= Players: one database, three lists (25 Dec 2026) =================
+// Tim: one database for all players, but a pro and someone up and coming aren't compared on the same numbers. So Pros, Low tier and Prospects are
+// three views of the same rows, and a player can be in more than one (scripts/build_lists.py decides, map/lists.json). Every filter and every
+// column can be sorted on in all three; what a list doesn't show by itself comes with More stats, or when you filter or sort on it.
+const LISTS = {
+  pro: {n: "Pros", bit: 1, sub: "Top 150 team, or 20+ recent ranked matches", sort: "rank",
+    cols: ["add", "mix", "nick", "now", "rank", "role", "age", "win", "top", "best", "move", "val"], more: ["cc", "since", "m6", "elo"]},
+  low: {n: "Low tier", bit: 2, sub: "Outside the top 100, free agents, ESEA Advanced", sort: "rank",
+    cols: ["add", "mix", "nick", "now", "rank", "role", "age", "win", "lg", "elo", "val"], more: ["cc", "top", "best", "move", "since", "m6", "opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp"]},
+  upcoming: {n: "Prospects", bit: 4, sub: "FACEIT rankings", sort: "-elo",
+    cols: ["add", "mix", "nick", "elo", "opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp", "lg"], more: ["cc", "age", "chg", "rpos"]}};
+// Prospects has a switch, Show pros (Tim, 25 Dec 2026: "sometimes you want to compare pros with prospects on faceit"; "disabled but you can enable it to
+// get all player stats"): then everyone with a FACEIT account is in the table, and it says which list they're from
+const PLACES = ["pro", "low", "upcoming"], ONE = {pro: "Pro", low: "Low tier", upcoming: "Prospect"}, onFc = () => lv === "upcoming", wide = () => lv === "upcoming" && $("#fpros").checked;
+const LEAGUE = ["lgn", "lgw", "lga", "lgk", "lgr", "lgm"], STATS2 = ["wr", "adrs", "kr", "mk", "adrl", "lo", "cons", "cl", "dm", "rrole", "last"];      // at the end of More stats, in every list
+LISTS.pro.more.push("opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp"); for (const v in LISTS) LISTS[v].more.push(...(v === "pro" ? ["lg"] : []), ...LEAGUE, ...STATS2);
+const LMIN = 20;      // ranked matches in a year before the share won says something
+let LD = {p: {}, fix: {}, maybe: {}, split: {}, same: {}, on: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
+for (const v in LISTS) lSort[v] = {k: LISTS[v].sort.replace("-", ""), dir: LISTS[v].sort[0] === "-" ? -1 : 1};
+try { lMore = JSON.parse(localStorage.getItem("pp-lmore") || "{}") || {}; } catch (e) {}
+const inFind = () => FINDV.includes(document.body.dataset.view);
+const PLAYING = ["signed", "benched", "free"];
+// in the list without asking: also an unclear status with a FACEIT match in the last 30 days (data.json field 24; Tim, 25 Dec 2026)
+const inScene = n => PLAYING.includes(n.status) || !!n.fl;
+const PAGE = () => sheet() ? 100 : 300;   // rows at a time
+
+// a row: k key, i index for the lineup, n the player as the pro pool has them (or the same shape for someone outside it), r their FACEIT row or null,
+// in which lists (bits), l what lists.json says: [lists, ranked matches in 6 months, of them for a top 150 team, last team's rank, best win: team, rank, day]
+function buildRows() {
+  const by = new Map(rAll.map(r => [r.pid, r])), none = [0, 0, 0, 0];
+  ROWS = N.map(n => { const k = pKey(n), l = LD.p[k] || none; return {k, i: n.i, n, r: (n.fc[0] && by.get(n.fc[0])) || null, in: l[0] || (n.rank && n.rank <= 150 ? 1 : 2), l, av: avail(n)}; });
+  // before the FACEIT data is in, a namesake with a team of their own (split) is known from lists.json alone
+  const early = R ? [] : Object.entries(LD.split).map(([pid, s]) => ({pid, nick: s[6], cc: s[7], where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4], early: 1})).concat(Object.entries(LD.on).map(([pid, o]) => ({pid, nick: o[3], cc: o[4], where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], early: 1})));
+  for (const r of [...early, ...rAll]) if (r.where !== "pool" && r.pid) {
+    const k = "fc:" + r.pid, st = r.status || "";
+    ROWS.push({k, i: "@" + k, n: {nick: r.nick, cc: r.cc || "xx", name: "", now: r.team || "", status: st, rank: r.vrank ?? null, best: 999, roles: r.roles || "", yrs: r.age ?? "", out: true, res: r.vres || [], ct: [], fc: [r.pid], p6: null, rep: "",
+      val: r.where === "lp" ? talVal(r, r.roles || "") : null}, r: r.early ? null : r, in: r.vl ? r.vl[0] : r.where === "lp" ? 2 : 4, l: r.vl || none, av: st === "free" ? {k: "free", t: "Free agent"} : st === "benched" ? {k: "benched", t: "Benched"} : null});
+  }
+  for (const x of ROWS) { if (x.r || x.n.fc[2] != null) x.in |= 8; const g = x.lg = LG.p[x.r ? x.r.pid : x.n.fc[0]] || null; if (x.in & 4 && g && g[2] >= LGLOW && g[0] && LG.divs.indexOf(lgDiv(g)) <= LG.divs.indexOf("Advanced")) x.in |= 2; }
+  lPctC = null; lSig = "";
 }
-function rFiltered() {
-  const q = $("#rq").value.trim().toLowerCase(), wh = $("#rwhere").value, cc = $("#rcc").value, amax = +$("#rage").value || 0, lv = +$("#rlvl").value || 0, act = $("#ract").checked, gem = $("#rgem").checked, role = $("#rrole").value, reg = $("#rreg").value;
-  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  return rAll.filter(r => {
-    if (wh === "out" && r.where === "pool") return false;
-    if (wh === "pool" && r.where !== "pool") return false;
-    if (cc && r.cc !== cc) return false;
-    if (amax && (r.age == null || r.age > amax)) return false;
-    if (lv && (r.old || !(r.elo >= lv))) return false;
-    if (act && !(r.last && r.last >= since)) return false;
-    if ((gem || VSON) && !r.f) return false;
-    if (role && !(r.d && r.d.role === role)) return false;
-    if (reg && r.region !== reg) return false;
-    for (const f of rSF) { const c = statCol(f.k); if (!c) continue; const v = c.sort(r);
-      if (f.min != null && f.min !== "" && !(v != null && v >= +f.min)) return false;
-      if (f.max != null && f.max !== "" && !(v != null && v <= +f.max)) return false; }
-    if (q && !(r.nick.toLowerCase().includes(q) || (r.fnick || "").toLowerCase().includes(q) || (r.team || "").toLowerCase().includes(q))) return false;
+const lOf = k => ROWS.find(x => x.k === k), inList = (x, v) => !!(x.in & LISTS[v].bit), here = x => inList(x, lv) || wide() && !!(x.in & 8), placesOf = x => PLACES.filter(v => inList(x, v)), listOf = x => placesOf(x)[0];
+const rankOf = x => x.n.rank || x.l[3] || null;
+// how the FACEIT account was found: the player's own link, the same Steam account and one checked by hand are sure; a nickname isn't
+const linkOf = x => { const h = x.n.fc.length || x.r ? (x.r && x.r.how) || x.n.fc[4] || "" : null; return h == null ? "none" : ["name", "nickname", "team"].includes(h) ? "name" : "sure"; };
+const NOTSURE = "Not confirmed: this FACEIT account was found by nickname, not through a link on the player's Liquipedia page or their Steam ID.";
+const unsure = x => x.in & 4 ? "" : linkOf(x) === "name" ? ` <span class="unv" title="${esc(NOTSURE)}" aria-label="${esc(NOTSURE)}">?</span>` : "";
+const dash = `<span class="nil">–</span>`, two = (a, b) => `${a}<small class="s2">${b}</small>`;
+const m12 = x => x.n.res.length ? x.n.res[4] : 0, bestDay = x => x.l[6] ? day(x.l[6]) : "";
+function nowCell(x) {
+  const n = x.n, s = n.status, t = n.out ? esc(n.now.replace(/^Last: /, "")) : nowTeam(n), av = x.av && ["ending", "trial", "likely"].includes(x.av.k) && !(x.av.k === "likely" && lv === "pro") ? `<small class="s2 av ${x.av.k} avsub" title="${esc(x.av.t)}">${esc(AVK[x.av.k])}</small>` : "";
+  if (s === "free") return `<span class="av free">Free agent</span>${!n.out && idleFree(n) ? `<small class="s2" title="No ranked match and no team in the last months">no recent matches</small>` : n.out && t ? `<small class="s2">last ${t}</small>` : ""}`;
+  if (s === "signed") return (t || dash) + (n.ct[1] === "loan" ? `<small class="s2">on loan</small>` : av);
+  if (s === "benched") return (t || "") + `<small class="s2">benched</small>`;
+  return s ? (t || "") + `<small class="s2">${esc(ST[s] || s)}${n.fl ? ", active on FACEIT" : ""}</small>` : dash;
+}
+// a column of the talents' stats (RCOLS), for any row
+const statC = (k, o = {}) => { const c = RCOLS.find(c => c.k === (o.from || k)); return {k, n: c.n, first: c.first, r: c, get l() { return o.l || c.l; }, get tip() { return tipOf(c); }, cls: c.cls || "", stat: true,
+  sort: x => x.r ? c.sort(x.r) : null, cell: x => x.r ? c.cell ? c.cell(x.r) : c.sort(x.r) ?? "" : "", thin: x => c.g === "imp" && x.r && thin(x.r.d, c.k === "dm" ? "" : c.k)}; };
+const LCOLS = [
+  {k: "add", l: "Add", sort: null},
+  {k: "mix", l: "Mix", n: 1, sort: x => mixOf(x), first: -1, tip: "", cell: x => { const m = mixOf(x); return m == null ? "" : `<b>${m}</b>`; }},
+  {k: "nick", l: "Player", sort: x => x.n.nick.toLowerCase(), first: 1, tip: "A name opens the player's profile. Hover the flag for the country. Under the name: their real name, or their name on FACEIT."},
+  {k: "cc", l: "Country", sort: x => RC(x.n.cc).toLowerCase() || null, first: 1, tip: "Country from Liquipedia, else from FACEIT.", cls: "ctry", cell: x => esc(RC(x.n.cc) || "–")},
+  {k: "now", l: "Team now", sort: x => TEAMST.includes(x.n.status) && x.n.now ? x.n.now.toLowerCase() : null, first: 1, tip: "The player's team now, from Liquipedia or Valve's lineups, or whose players they play league matches with. A team name opens the team's profile.", cls: "tn", cell: x => x.in & 4 ? two(`<span class="nil">Prospect</span>`, "team not known") : nowCell(x)},
+  {k: "who", l: "List", sort: x => PLACES.indexOf(listOf(x)), first: 1, tip: "Which list the player is in: Pros, Low tier or Prospects. Someone in the first two is a pro here. Under it: the team now.", cls: "tn", cell: x => { const t = x.n.status === "free" ? "free agent" : (x.n.now || "").replace(/^Last: /, "last "); return x.in & 4 ? `<span class="nil">Prospect</span>` : two(ONE[listOf(x)], x.in & 4 ? "" : esc(t) + (x.n.rank ? ` #${x.n.rank}` : "")); }},
+  {k: "rank", l: "Team rank", n: 1, low: 1, sort: x => { const r = rankOf(x); return r && lv === "low" && r <= 100 ? r + 1000 : r; }, first: 1, tip: "The team's place in Valve's latest rankings. Grey: the last team's place, for someone without a ranked team now.", cell: x => x.n.rank ? "#" + x.n.rank : x.l[3] ? `<span class="nil">#${x.l[3]}</span><small class="s2">last team</small>` : dash},
+  {k: "role", l: "Role", sort: x => roleTxt(x.n.roles) || null, first: 1, tip: "Role from Liquipedia (AWP, IGL, rifler…).", cls: "rl", cell: x => esc(roleTxt(x.n.roles)) || dash},
+  {k: "age", l: "Age", n: 1, rng: "Age", sort: x => { const a = ageOf(x.n); return a === "" || a == null ? null : a; }, first: 1, tip: "From Liquipedia's birth date.", cell: x => { const a = ageOf(x.n); return a === "" || a == null ? dash : a; }},
+  {k: "win", l: "Won", n: 1, rng: "Matches won, %", sort: x => m12(x) >= LMIN ? Math.round(100 * winR(x.n)) : null, first: -1, tip: `Share of the team's Valve-ranked matches won with the player in the lineup, last 12 months, and how many there were. Under ${LMIN} says too little. Team results, not personal stats.`,
+    cell: x => m12(x) >= LMIN ? two(`<b>${winPct(winR(x.n))}</b>`, `${m12(x)} matches`) : m12(x) ? two(`<span class="nil">${m12(x)} match${m12(x) === 1 ? "" : "es"}</span>`, "too few to say") : dash},
+  {k: "top", l: "Vs top 30", n: 1, rng: "Won against top 30 teams, %", sort: x => topR(x.n) == null ? null : Math.round(100 * topR(x.n)), first: -1, tip: "The team's wins and losses against Valve's top 30 teams with the player in the lineup, last 12 months. Sorts by share won (5+ matches).", cell: x => x.n.res.length && x.n.res[6] ? wl(x.n.res[7], x.n.res[6]) : dash},
+  {k: "best", l: "Best win", n: 1, low: 1, rng: "Best win, their rank", sort: x => x.l[5] ?? null, first: 1, tip: "The highest ranked team the player's team has beaten with them in the lineup, last 12 months, with its rank then.", cell: x => x.l[4] ? `<span class="bw" title="${esc(x.l[4])}, #${x.l[5]} in the world then, ${esc(bestDay(x))}">${esc(x.l[4])}</span> <span class="nil">#${x.l[5]}</span>` : dash},
+  {k: "m6", l: "Matches", n: 1, rng: "Ranked matches, 6 months", sort: x => x.l[1] || null, first: -1, tip: "Valve-ranked matches the player has played in the last 6 months.", cell: x => x.l[1] || dash},
+  {k: "move", l: "May leave", n: 1, rng: "May leave in 6 months, %", sort: x => moveSort(x.n), first: -1, tip: "Chance that the player leaves their team within 6 months, learned from Liquipedia roster history; real contract dates aren't public. The 12-month chance is on the profile. \"to Dec 2028\" marks a contract end that was announced publicly.", cls: "ce", cell: x => x.n.out ? dash : moveCell(x.n, 1) || dash},
+  {k: "val", l: "Est. value", n: 1, rng: "Value, €1,000s", u: 1000, sort: x => { const v = x.n.val; return v == null || v === "free" ? null : v[1] == null ? v[0] * 2 : (v[0] + v[1]) / 2; }, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank over the last year, age, role, bench, a reported contract end, and fees, offers and asking prices when known. €1M+ means there's no upper end. A concept: see a profile for how it's worked out. Free agents have a value too, but no buyout to pay. Filters and sorting go by the middle of the range.",
+    cell: x => x.n.val && x.n.val !== "free" ? `<span title="${esc(x.n.out ? TVNOTE : "Rough estimate: " + valWhy(x.n).join(", "))}">${valShort(x.n)}</span>` : dash},
+  {k: "since", l: "Since", sort: x => x.n.ct[0] || null, first: 1, tip: "When the player joined their team, or for a free agent when they left the last one. From Liquipedia.", cell: x => PLAYING.includes(x.n.status) && x.n.ct[0] ? esc(mon(x.n.ct[0])) : dash},
+  // the level first, and the figures within it: nobody is ranked across levels by ADR
+  {k: "lg", l: "League", n: 1, stat: true, sort: x => x.lg ? lgLevel(x.lg) * 1000 + (x.lg[4][1] ?? 0) : null, first: -1, tip: "Team matches on FACEIT in the last 6 months, never pugs: ESEA, qualifiers, national leagues and cups together. The highest ESEA division, ADR and how many maps. Sorts by division first, since ADR can't be compared between divisions.",
+    cell: x => { const g = x.lg; if (!g) return dash; const d = lgName(g); return g[1] < LGMIN ? two(`<span class="nil">${esc(d)}</span>`, `${g[1]} map${g[1] === 1 ? "" : "s"}, too few`) : two(`<b${g[1] < LGFEW ? ' class="nil"' : ""}>${esc(d)}</b>`, `${g[4][1]} ADR, ${g[1]} maps`); }},
+  ...[["lgn", "League maps", x => x[1], ""], ["lgw", "League won", x => x[4][0] ?? null, "%"], ["lga", "League ADR", x => x[4][1] ?? null, ""], ["lgk", "League K/D", x => x[4][2] ?? null, 2], ["lgr", "League K/R", x => x[4][3] ?? null, 2], ["lgm", "League multi", x => x[4][4] ?? null, ""]]
+    .map(([k, l, f, u]) => ({k, l, n: 1, stat: true, first: -1, rng: l + (u === "%" ? ", %" : ""), sort: x => x.lg ? f(x.lg) : null, thin: x => x.lg && k !== "lgn" && x.lg[1] < LGFEW, tip: `${{lgn: "How many maps", lgw: "Share of maps won", lga: "Damage per round in a typical map", lgk: "Kills per death", lgr: "Kills per round", lgm: "Rounds with 2 or more kills, per 100"}[k]} in team matches on FACEIT in the last 6 months: ESEA, qualifiers, national leagues and cups, never pugs.${k === "lgn" ? "" : " Grey under 20 maps, blank under 10."}`,
+      cell: x => { const v = x.lg ? f(x.lg) : null; return v == null ? "" : u === "%" ? v + "%" : u === 2 ? v.toFixed(2) : v; }})),
+  {...statC0("elo"), get l() { return onFc() ? "Elo" : "FACEIT"; }, sort: x => x.r ? (x.r.old ? null : x.r.elo ?? null) : x.n.fc[5] === 1 ? null : x.n.fc[2] ?? null,
+    cell: x => { const e = x.r ? x.r.elo : x.n.fc[2], old = x.r ? x.r.old : x.n.fc[5] === 1; if (e == null) return dash; if (onFc()) return two(`${old ? `<span class="nil" title="${esc(OLDTIP())}">${fmtN(e)}</span>` : `<b>${fmtN(e)}</b>`}${unsure(x)}`, old ? "last season" : x.r && x.r.rpos ? `${esc(x.r.region)} #${fmtN(x.r.rpos)}` : ""); return old ? two(`<span class="nil" title="${esc(OLDTIP())}">${fmtN(e)}</span>${unsure(x)}`, "last season") : two(`<b>${fmtN(e)}</b> Elo${unsure(x)}`, x.r && x.r.f && x.r.f.adr != null ? `${x.r.f.adr} ADR` : "no match stats"); }},
+];
+function statC0(k) { return {k, n: 1, first: -1, stat: true, tip: "FACEIT Elo now, and damage per round in a typical one of the last 50 matches. Level 10 starts at 2,001 Elo. \"Last season\" means the player hasn't been ranked since FACEIT's latest Elo reset, so the number can't be compared and is sorted last. A question mark: the account was found by nickname and isn't confirmed."}; }
+const LC = k => LCOLS.find(c => c.k === k);
+function addStatCols() {      // after RCOLS exists
+  for (const k of ["chg", "opp", "n30", "wr", "adr", "adrs", "lo", "cons", "adrl", "kd", "kr", "mk", "op", "cl", "ef", "awp", "last"]) LCOLS.push(statC(k));
+  LCOLS.push(statC("opw", {l: "Openings won"}), statC("ud", {l: "Utility"}), statC("dm"), statC("rrole", {from: "role", l: "Plays like"}), statC("rpos", {from: "rank", l: "FACEIT rank"}));
+  LC("chg").cell = x => x.r && x.r.chg != null ? `<span class="${x.r.chg > 0 ? "up" : "down"}">${x.r.chg > 0 ? "+" : ""}${x.r.chg}</span>` : "";
+  LC("last").cell = x => x.r ? esc(day(x.r.last)) : ""; LC("rpos").cell = x => x.r && x.r.rpos ? `${esc(x.r.region)} ${fmtN(x.r.rpos)}` : x.r && x.r.old ? `<span class="small" title="${esc(OLDTIP())}">not ranked yet</span>` : "";
+}
+// what can be filtered on from and to, and mixed: the team stats, then FACEIT's
+const RNGK = ["win", "top", "best", "m6", "age", "move", "val", ...LEAGUE, ...STATK], MIXK = ["win", "top", "best", "m6", ...LEAGUE.slice(1), ...STATK.filter(k => k !== "chg")];
+const rngName = k => LC(k).rng || (LC(k).r ? { elo: "FACEIT Elo", chg: "Climb (Elo, 30 days)", n30: VSON ? "Matches" : "Matches (30 days)", opp: "Opponent Elo", cl: "Clutch %", opw: "Openings won, %", wr: "Win %", awp: "AWP kills, %"}[k] : k === "elo" ? "FACEIT Elo" : "") || LC(k).l;
+const rngVal = (k, x) => { const c = LC(k), v = c.sort(x); return v == null || !c.u ? v : v / c.u; };
+// each number among the players of the open list, sorted: for medians, the mix, and which numbers there are at all
+function lPct() {
+  if (lPctC) return lPctC;
+  const L = ROWS.filter(x => here(x)); lPctC = {};
+  for (const k of new Set([...RNGK, "win"])) lPctC[k] = L.map(x => rngVal(k, x)).filter(v => v != null).sort((a, b) => a - b);
+  lEmpty = new Set(LCOLS.filter(c => c.sort && c.k !== "mix" && L.length && !L.some(x => c.sort(x) != null)).map(c => c.k));
+  return lPctC;
+}
+function pctIn(a, v) {
+  if (v == null || !a || !a.length) return null;
+  const lo = d3.bisectLeft(a, v), hi = d3.bisectRight(a, v); return 100 * (lo + (hi - lo) / 2) / a.length;
+}
+const mixOf = x => { if (!rMix.length) return null; let t = 0; for (const k of rMix) { const p = pctIn(lPct()[k], rngVal(k, x)); if (p == null) return null; t += LC(k).low ? 100 - p : p; } return Math.round(t / rMix.length); };
+let sfSig = "";
+function renderSF() {
+  LC("mix").tip = rMix.length ? `Average percentile (0 to 100) in this list of: ${rMix.map(rngName).join(", ")}. 100 = best in all of them.` : "";
+  // rebuild only when the rows or the mix change, so typing in a box keeps its focus
+  const P = lPct(), sig = JSON.stringify([lv, rSF.map(f => f.k), rMix, lSig, VSON]); if (sig === sfSig) return; sfSig = sig;
+  const opts = (L, sel) => { const o = k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(rngName(k))}</option>`, S = L.filter(k => !lEmpty.has(k) || k === sel), G = [["Player and team", S.filter(k => !STATK.includes(k) && !LEAGUE.includes(k))], ["League", S.filter(k => LEAGUE.includes(k))], ["FACEIT", S.filter(k => STATK.includes(k))]].filter(g => g[1].length); return G.length > 1 ? G.map(([n, ks]) => `<optgroup label="${n}">${ks.map(o).join("")}</optgroup>`).join("") : G.flatMap(g => g[1]).map(o).join(""); };
+  const at = document.activeElement, on = at && at.dataset.sf && $("#rsf").contains(at) ? [at.closest(".sfrow").dataset.sfi, at.dataset.sf] : null;      // the FACEIT data can come in while someone is typing here
+  $("#rsf").innerHTML = rSF.map((f, i) => { const a = P[f.k] || [], md = a.length ? a[a.length >> 1] : null; return `<div class="sfrow" data-sfi="${i}"><select class="sfk" data-sf="k" aria-label="Stat">${opts(RNGK, f.k)}</select>`
+    + `<span class="ft"><input type="number" step="any" data-sf="min" value="${f.min ?? ""}" placeholder="from" aria-label="At least"> to <input type="number" step="any" data-sf="max" value="${f.max ?? ""}" placeholder="to" aria-label="At most"></span>`
+    + `<button type="button" class="x" data-sfdel="${i}" aria-label="Remove this range">×</button>${md != null ? `<span class="small">half are over ${fmtN(Math.round(md * 100) / 100)}</span>` : ""}</div>`; }).join("");
+  const back = on && document.querySelector(`#rsf [data-sfi="${on[0]}"] [data-sf="${on[1]}"]`); if (back) back.focus({preventScroll: true});
+  $("#rmixc").innerHTML = rMix.map(k => `<button type="button" class="mixc" data-mixdel="${k}" aria-label="Remove ${esc(rngName(k))} from the mix">${esc(rngName(k))} ×</button>`).join("");
+  $("#rmixadd").innerHTML = `<option value="">+ Add a stat</option>` + opts(MIXK.filter(k => !rMix.includes(k)), "");
+}
+// ---- the filters. General ones (name, country, age, role …) stay when you change list; those about FACEIT, the ranges and the mix belong to each list
+const LFOWN = ["fpros", "flg", "rreg", "rlvl", "rrole", "ract", "rgem", "rvs", "pfc"], LFALL = ["pq", "pcc", "prole", "pend", "pamin", "pamax", "plvl", "preg", "pst", ...LFOWN];
+const fGet = id => { const e = $("#" + id); return e.type === "checkbox" ? e.checked : e.value; };
+const fSet = (id, v) => { const e = $("#" + id), none = FNONE[id] || ""; if (e.type === "checkbox") e.checked = v === true || v === "1"; else { e.value = v || none; if (e.tagName === "SELECT" && e.selectedIndex < 0) e.value = none; } };
+const saveSF = () => { try { const o = JSON.parse(localStorage.getItem("pp-rsf") || "{}"), w = o.v || {}; w[lv] = {sf: rSF, mix: rMix}; localStorage.setItem("pp-rsf", JSON.stringify({v: w})); } catch (e) {} };
+function readSF() {      // before 25 Dec 2026 only the talents had them
+  let o = {}; try { o = JSON.parse(localStorage.getItem("pp-rsf") || "{}"); } catch (e) {}
+  const s = (o.v ? o.v[lv] : lv === "upcoming" ? o : null) || {}, ok = L => Array.isArray(L) ? L : [];
+  rSF = ok(s.sf).filter(f => f && RNGK.includes(f.k)); rMix = ok(s.mix).filter(k => MIXK.includes(k)); if (rMix.length) lSort[lv] = {k: "mix", dir: -1};
+}
+let lReady = false;
+// which filters are where: with the pros in it, Prospects gets the ones about teams too, under More filters
+function layFilters() {
+  const fc = lv === "upcoming", pr = fc && !wide(); $("#fprosl").hidden = !fc;
+  if (fc) $("#fmain").append($("#rlvl"), $("#rrole")); else $("#fface").prepend($("#rlvl"), $("#rrole"));
+  if (fc) $("#fteam").after($("#prole"), $("#pend")); else $("#fmain").append($("#prole"), $("#pend")); (fc && !pr ? $("#fface") : $("#fmain")).append($("#fage")); if (sheet()) $("#players .phead").append($("#fprosl")); else $("#fmain").append($("#fprosl"));
+  for (const id of ["prole", "pend", "plvl", "pst"]) $("#" + id).hidden = pr;
+  $("#lsub").textContent = LISTS[lv].sub;
+  $("#fteam").textContent = pr ? "Region" : "Team and region"; $("#fshow>h4").textContent = pr ? "Playing" : "Also show";
+  for (const o of $("#pfc").options) { const no = pr ? ["sure", "name", "none"].includes(o.value) : !fc && o.value === "maybe"; o.hidden = o.disabled = no; }
+}
+function useList(v) {
+  if (v === lv && lReady) return;
+  if (lReady) lFil[lv] = Object.fromEntries(LFOWN.map(id => [id, fGet(id)]));
+  lReady = true; lv = v; lPctC = null; lSig = ""; lShow = comeBack ? comeBack.n[0] : PAGE0; readSF();
+  for (const id of LFOWN) fSet(id, (lFil[v] || {})[id]);
+  // Prospects have no team, so their level and role on FACEIT come first there, and what they can't have is gone
+  layFilters();
+  fillCounts();
+}
+const LGROUPS = {nordic: ["Nordics", "dk fi is no se"], baltic: ["Baltics", "ee lv lt"]}, ccIn = (cc, v) => v[0] === "g" && v[1] === ":" ? LGROUPS[v.slice(2)][1].split(" ").includes(cc) : cc === v;
+const REGF = {EU: "Europe", NA: "North America", SA: "South America", OCE: "Oceania", SEA: "Asia"};
+function fillCounts() {      // the choices that depend on who is in the list
+  if (!D) return;
+  const L = ROWS.filter(x => here(x) && (x.n.out || inScene(x.n))), keep = {}, by = new Map(), cnt = f => L.filter(f).length; for (const id of LFALL) keep[id] = fGet(id);
+  for (const x of L) by.set(x.n.cc, (by.get(x.n.cc) || 0) + 1);
+  $("#pcc").innerHTML = `<option value="">All countries</option>` + Object.entries(LGROUPS).map(([k, [n, c]]) => `<option value="g:${k}">${n} (${fmtN(cnt(x => c.split(" ").includes(x.n.cc)))})</option>`).join("")
+    + [...new Set([...by.keys(), keep.pcc])].filter(c => c && c !== "xx" && c[1] !== ":" && RC(c)).sort((a, b) => RC(a).localeCompare(RC(b))).map(c => `<option value="${c}">${esc(RC(c))} (${fmtN(by.get(c) || 0)})</option>`).join("");
+  if ($("#pst").options.length < 5) { $("#pst").insertAdjacentHTML("beforeend", ALLST.map(s => `<option value="${s}">Only: ${esc(ST[s])}</option>`).join(""));
+    $("#prole").insertAdjacentHTML("beforeend", [...new Set(N.flatMap(n => roleTxt(n.roles).split(", ")).filter(Boolean))].sort().map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("")); }
+  if (R) {
+    const regs = [...new Set(rAll.map(r => r.region).filter(Boolean))].map(g => [g, cnt(x => x.r && x.r.region === g)]).sort((a, b) => b[1] - a[1]);
+    $("#rreg").innerHTML = `<option value="">Any FACEIT region</option>` + regs.map(([g, c]) => `<option value="${esc(g)}">${esc(REGF[g] ? `${REGF[g]} (${g})` : g)} (${fmtN(c)})</option>`).join("");
+    eloSteps("#rlvl", d3.max(rAll, r => r.old ? 0 : r.elo) || 4000, v => ` (${fmtN(cnt(x => x.r && !x.r.old && x.r.elo >= v))})`);
+    for (const o of $("#rrole").options) if (o.value) o.textContent = `${onFc() ? "" : "Plays like: "}${o.value} (${fmtN(cnt(x => x.r && x.r.d0 && x.r.d0.role === o.value))})`;
+    $("#rrole").options[0].textContent = lv === "upcoming" ? wide() ? "Any role on FACEIT" : "Any role" : "Plays like: any role";
+    // few of the prospects have a known age (55 of 7,700 on 19 Dec 2026), and a filter on it hid nearly everyone
+    $("#fage").hidden = lv === "upcoming" && !wide() && cnt(x => ageOf(x.n) !== "" && ageOf(x.n) != null) < L.length / 10;
+  }
+  const lgs = L.filter(x => x.lg && x.lg[1] >= LGMIN), upTo = d => lgs.filter(x => x.lg[0] && LG.divs.indexOf(lgDiv(x.lg)) <= LG.divs.indexOf(d)).length, has = LG.divs.filter(d => lgs.some(x => x.lg[0] && lgDiv(x.lg) === d));
+  $("#flg").hidden = !lgs.length; $("#flg").innerHTML = `<option value="">Any league or none</option><option value="any">Plays in a league or qualifiers (${fmtN(lgs.length)})</option>` + has.map((d, i) => `<option value="${d}">ESEA ${d}${i ? " or higher" : ""} (${fmtN(upTo(d))})</option>`).join("");
+  for (const id of LFALL) fSet(id, keep[id]); vsCounts(); syncFinds();
+}
+function vsCounts() {
+  if (!OPP) return; const met = ROWS.filter(x => here(x) && x.r && OPP.rows[x.r.pid]);
+  $("#rvsbox").hidden = !met.length; if (!met.length) $("#rvs").value = "";
+  for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(met.filter(x => vsFor(x.r, +o.value)).length)})`;
+}
+const lHas = (x, q) => x.n.nick.toLowerCase().includes(q) || (" " + (x.n.name || "").toLowerCase()).includes(" " + q) || !!(x.r && (x.r.fnick || "").toLowerCase().includes(q));
+const shownBy = n => n.out ? !["staff", "retired"].includes(n.status) : inScene(n), lHit = (x, q) => lHas(x, q) || (x.n.now || "").toLowerCase().includes(q) && shownBy(x.n);
+function filtered() {
+  const f = Object.fromEntries(LFALL.map(id => [id, fGet(id)])), pr = lv === "upcoming" && !wide(), q = f.pq.trim().toLowerCase(), st = pr ? "" : f.pst, pend = pr ? "" : f.pend, role = pr ? "" : f.prole, lev = pr ? 9999 : +f.plvl;
+  const noAge = $("#fage").hidden, amin = noAge ? 0 : +f.pamin || 0, amax = noAge ? 99 : +f.pamax || 99, since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), minElo = +f.rlvl || 0;
+  let lim = ""; if (pend === "12") { const d = new Date(); d.setMonth(d.getMonth() + 12); lim = d.toISOString().slice(0, 7); }
+  return ROWS.filter(x => {
+    if (!here(x)) return false;
+    const n = x.n, r = x.r;
+    if (pend === "loan" && n.ct[1] !== "loan") return false;
+    if (pend === "avail" && !x.av) return false;
+    if (pend === "idle" && (n.out || !idleFree(n))) return false;
+    if (AVK[pend] && pend !== "idle" && !(x.av && x.av.k === pend)) return false;
+    if (pend === "rep" && !n.rep) return false;
+    // likely within a year = a LIKELY12%+ chance, or a reported contract ending in that time
+    if (pend === "12" && !((n.rep && n.rep.slice(0, 7) <= lim) || n.p12 >= LIKELY12)) return false;
+    if (f.preg !== "" && String(vrsOf(n.cc)) !== f.preg) return false;
+    if (f.pcc && !ccIn(n.cc, f.pcc)) return false;
+    // default: the players in the scene now; unclear ones only when they play on FACEIT. A search by name finds everyone
+    const named = q.length > 1 && lHas(x, q), on = shownBy(n);
+    if (!st && !on && !named) return false;
+    if (st === "any" && n.status === "unknown" && !n.fl && !n.out && !named) return false;
+    if (st && st !== "all" && st !== "any" && n.status !== st) return false;
+    if (role && !roleTxt(n.roles).split(", ").includes(role)) return false;
+    if (n.best > lev) return false;
+    if (amin || amax < 99) { const a = ageOf(n); if (a === "" || a == null || a < amin || a > amax) return false; }
+    if (minElo) { const e = LC("elo").sort(x); if (e == null || e < minElo) return false; }
+    if (f.flg && !(x.lg && x.lg[1] >= LGMIN && (f.flg === "any" || x.lg[0] && LG.divs.indexOf(lgDiv(x.lg)) <= LG.divs.indexOf(f.flg)))) return false;
+    if (f.ract && !(r && r.last && r.last >= since)) return false;
+    if ((f.rgem || VSON) && !(r && r.f)) return false;
+    if (f.rrole && !(r && r.d && r.d.role === f.rrole)) return false;
+    if (f.rreg && !(r && r.region === f.rreg)) return false;
+    if (f.pfc && !(f.pfc === "maybe" ? r && LD.maybe[r.pid] : linkOf(x) === f.pfc)) return false;
+    for (const s of rSF) { const v = rngVal(s.k, x);
+      if (s.min != null && s.min !== "" && !(v != null && v >= +s.min)) return false;
+      if (s.max != null && s.max !== "" && !(v != null && v <= +s.max)) return false; }
+    if (q && !lHas(x, q) && !(n.now || "").toLowerCase().includes(q)) return false;
     return true;
   });
 }
-function renderRadar() {
-  if (!R) return;
-  loadLeetifyOn(); if (document.body.dataset.view === "upcoming") loadOpp(); setVs();
-  if ($("#rvs").value && !OPP) { $("#rcount").textContent = "Loading…"; return; }
-  if (VSON && rSort.k === "adrs") rSort = {k: "adr", dir: rSort.dir};
-  if (rSort.k === "mix" && !rMix.length) rSort = {k: "elo", dir: -1};
-  const col = RCOLS.find(c => c.k === rSort.k);
-  rRows = rFiltered().sort((a, b) => {
-    if (col) {
-      const x = col.sort(a), y = col.sort(b);
-      if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1; }
-      else if (x !== y) return (x < y ? -1 : 1) * rSort.dir;
-    }
-    return (a.age ?? 99) - (b.age ?? 99) || a.nick.localeCompare(b.nick);
-  });
-  const VIS = RCOLS.filter(c => (!c.g || c.g === rGrp) && (c.k !== "mix" || rMix.length) && !rEmpty.has(c.k) && !(VSON && c.k === "adrs") && (c.k !== "where" || $("#rwhere").value !== "out"));
-  renderSF();
-  document.querySelectorAll("[data-rgrp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rgrp === rGrp));
-  $("#rhr").innerHTML = VIS.map(c => `<th class="${c.n ? "n" : ""}${c.hm ? " hm" : ""}"${rSort.k === c.k ? ` aria-sort="${rSort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-rsort="${c.k}"${c.tip ? ` data-tip="${esc(tipOf(c))}" aria-description="${esc(tipOf(c))}"` : ""}>${esc(c.l)}${rSort.k === c.k ? (rSort.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="small" style="padding:0 8px">${esc(c.l)}</span>`}</th>`).join("");
-  const inL = lineSet();
-  $("#rbody").innerHTML = rRows.slice(0, rShow).map(r => {
-    const k = r.ni >= 0 ? pKey(N[r.ni]) : r.pid ? "fc:" + r.pid : "", ti = r.ni >= 0 ? r.ni : "@" + k;
-    const add = (k ? starBtn(k, r.nick) : "") + (k ? addBtn(k, ti, r.nick, "radd", inL) : "") + expBtn(r.nick);
-    const sc = RCOLS.find(c => c.k === rSort.k), bits = [r.elo != null ? `${fmtN(r.elo)} Elo` : "", ...(r.f && rGrp === "form" ? [r.f.adr != null ? `${fv(r.f.adr)} ADR` : "", r.f.wr != null ? `${r.f.wr}% won` : ""] : r.d && rGrp === "imp" ? [r.d.role || "", thin(r.d) ? `only ${r.d.maps} maps` : "", r.d.opw != null && (!thin(r.d, "opw") || rSort.k === "opw") ? `${r.d.opw}% openings won` : ""] : []), sc && sc.g && !["adr", "wr", "role", "opw"].includes(sc.k) && sc.cell(r) ? `${esc(sc.l)} ${String(sc.cell(r)).replace(/<span class="lvl">([^<]*)<\/span>/g, "($1)").replace(/<[^>]*>/g, " ").trim()}` : "", rMix.length && mixOf(r) != null ? `Mix ${mixOf(r)}` : ""].filter(Boolean);
-    const name = `<span class="fl">${flag(r.cc || "xx")}</span> ${esc(r.nick)}`;
-    const who = k ? profLink(k, name) : r.page ? `<a class="lnk" href="${lpUrl(r.page)}" target="_blank" rel="noopener">${name}</a>` : `<span class="lnk">${name}</span>`;
-    const sub = [r.fnick && r.fnick.toLowerCase() !== r.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", roleTxt(r.roles), r.how === "name" ? "matched by nickname" : ""].filter(Boolean).join(" · ");
-    const chg = r.chg == null ? "" : `<span class="${r.chg > 0 ? "up" : "down"}">${r.chg > 0 ? "+" : ""}${r.chg}</span>`;
-    const stats = VIS.filter(c => c.g).map(c => `<td class="${[c.n ? "n" : "", c.cls || "", c.g === "imp" && c.k !== "dm" && thin(r.d, c.k) || c.k === "dm" && thin(r.d) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(r)}</td>`).join("");
-    const mx = rMix.length ? mixOf(r) : null;
-    if (rGrp === "form" && rSort.k === "elo" && !rMix.length) { const o = standOut(r, 85).L[0]; if (o) bits.splice(1, 9, `<span class="sot">${o.l}</span>`); }   // sorted by anything else, the row shows that number
-    return `<tr><td class="ad">${add}</td>${rMix.length ? `<td class="n"><b>${mx ?? ""}</b></td>` : ""}<td class="pn">${who}${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${bits.join(" · ")}</small>${newTag(r)}${k ? repMarkEl(k) : ""}</td>`
-      + `<td class="ctry hm" title="${esc(RC(r.cc))}">${esc(RC(r.cc) || "–")}</td><td class="n">${r.age ?? ""}</td>`
-      + `<td class="n">${eloCell(r.elo, null, r.old)}</td>${rEmpty.has("chg") ? "" : `<td class="n">${chg}</td>`}`
-      + stats
-      + `<td class="n hm">${r.rpos ? `${esc(r.region)} ${fmtN(r.rpos)}` : r.old ? `<span class="small" title="${esc(OLDTIP())}">not ranked yet</span>` : ""}</td>`
-      + ($("#rwhere").value === "out" ? "" : `<td><span class="where ${r.where}">${WHERE[r.where]}</span></td>`)
-      + `<td class="tn" title="${esc(r.team || ST[r.status] || "")}">${esc(r.team || (r.status ? ST[r.status] : ""))}</td>`
-      + `<td class="hm">${esc(day(r.last))}</td></tr>`;
-  }).join("") || `<tr><td class="none" colspan="${VIS.length}">No players match these filters. <button type="button" class="btn" data-rclear="1">Clear filters</button></td></tr>`;
-  const shown = Math.min(rShow, rRows.length);
-  const few = VSON ? rRows.filter(r => r.vs.from < vsLvl()).length : 0;
-  $("#rvsnote").textContent = !VSON ? "" : `Every stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
-  $("#rcount").textContent = `${rRows.length.toLocaleString("en")} players${VSON ? ` with opponents at ${vsTxt()} Elo` : ""}${shown < rRows.length ? `, showing the first ${shown.toLocaleString("en")}` : ""}`;
-  $("#rmore").hidden = shown >= rRows.length;
-  syncUrl("upcoming"); syncFinds();
+// the columns: the list's own, the rest of them with More stats, and always what is filtered, mixed or sorted on
+function lCols() {
+  const L = LISTS[lv], s = lSort[lv].k, want = new Set([...rSF.map(f => f.k), s === "add" ? "" : s]);
+  const ks = [...(wide() ? L.cols.flatMap(k => k === "nick" ? ["nick", "who"] : [k]) : L.cols), ...(lMore[lv] ? L.more : L.more.concat(RNGK).filter(k => want.has(k)))];
+  return [...new Set(ks)].map(LC).filter(c => c && (c.k !== "mix" || rMix.length) && (!lEmpty.has(c.k) || L.cols.includes(c.k) && !c.stat) && !(VSON && c.k === "adrs"));
 }
-$("#radar").addEventListener("change", ev => {
-  const t = ev.target;
-  if (t.id === "rmixadd" && t.value) { rMix.push(t.value); rSort = {k: "mix", dir: -1}; saveSF(); renderRadar(); }
-  else if (t.dataset.sf === "k") { const i = +t.closest("[data-sfi]").dataset.sfi; rSF[i] = {k: t.value, min: "", max: ""}; saveSF(); renderRadar(); }
-});
-$("#radar").addEventListener("input", ev => { const t = ev.target; if (t.dataset.sf === "min" || t.dataset.sf === "max") { const i = +t.closest("[data-sfi]").dataset.sfi; rSF[i][t.dataset.sf] = t.value; saveSF(); } }, true);
-$("#radar").addEventListener("input", ev => { if (ev.target.closest(".pfilters")) { rShow = PAGE(); clearTimeout(rTimer); rTimer = setTimeout(renderRadar, 120); } });
-$("#radar").addEventListener("click", ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  if (b.dataset.rsort) { rSortSet = true; rSort = rSort.k === b.dataset.rsort ? {k: rSort.k, dir: -rSort.dir} : {k: b.dataset.rsort, dir: RCOLS.find(c => c.k === b.dataset.rsort).first}; renderRadar(); }
-  else if (b.dataset.radd && !inTeam()) {
-    const i = ix(b.dataset.radd), n = plr(i);
-    if (team.p.includes(i)) takeFromTeam(i, b.dataset.line); else putInTeam(i, b.dataset.line, b);
-    renderRadar();
+// phones: two lines a player, and only the ☆ (Tim, 25 Dec 2026); the second line is what the list is about, and what it's sorted by
+function phoneTop(x) {
+  const n = x.n, s = n.status, t = esc((n.now || "").replace(/^Last: /, ""));
+  if (lv === "upcoming" && x.in & 4) return wide() ? "Prospect" : x.r && x.r.d && x.r.d.role ? esc(x.r.d.role) : "";
+  if (x.in & 4) return "Prospect";
+  return s === "free" ? `<b class="fr">Free agent</b>` : s === "benched" ? `${t} <b class="bn">Benched</b>` : s === "signed" ? `${t}${n.rank ? ` #${n.rank}` : ""}` : `${esc(ST[s] || "")}${t ? ` ${t}` : ""}`;
+}
+function phoneBits(x, sk) {
+  const r = x.r, has = new Set(), out = [], put = (k, h) => { if (h && !has.has(k)) { has.add(k); out.push(h); } };
+  const plainOf = k => { const c = LC(k); if (!c || !c.cell || c.sort(x) == null) return ""; const v = String(c.cell(x)).replace(/<small class="s2">.*?<\/small>/g, "").replace(/<span class="fband".*?<\/span>/g, "").replace(/<span class="lvl">([^<]*)<\/span>/g, "($1)").replace(/<span class="unv".*?<\/span>/g, "").replace(/<[^>]*>/g, "").replace("()", "").trim(); return `${esc(c.l)} ${v}`; };
+  const win = m12(x) >= LMIN ? `${winPct(winR(x.n))} won` : m12(x) ? `<i>${m12(x)} matches</i>` : "", elo = LC("elo").sort(x) != null ? `${fmtN(LC("elo").sort(x))} Elo` : "";
+  if (rMix.length && mixOf(x) != null) put("mix", `Mix ${mixOf(x)}`);
+  if (lv === "pro") { put("win", win); put("best", x.l[4] ? `beat ${esc(x.l[4])} #${x.l[5]}` : ""); }
+  else { if (lv === "low") put("win", win); const g = x.lg && x.lg[1] >= LGMIN ? esc(lgName(x.lg)) : ""; if (lv === "low") put("lg", g); put("elo", elo); if (r && r.f && r.f.adr != null && !(lv === "low" && g)) put("adr", `${r.f.adr} ADR`); if (onFc() && r) {
+      // what they're best at (top 15%), while the list is by Elo (Tim, 23 Dec 2026)
+      const o = sk === "elo" && !rMix.length && r.f ? standOut(r, 85).L[0] : null; if (o) put("sot", `<span class="sot">${o.l}</span>`); else if (r.f && r.f.kd != null) put("kd", `${r.f.kd.toFixed(2)} K/D`); } }
+  if (!["nick", "now", "rank", "mix", "who"].includes(sk) && !has.has(sk)) { const t = plainOf(sk); if (t) out.unshift(`<b>${t}</b>`); if (t && LC(sk).thin && LC(sk).thin(x)) out.splice(1, 0, `<i>only ${LEAGUE.includes(sk) ? x.lg[1] : r.d.maps} maps</i>`); }
+  if (!out.length) out.push(`<i>No recent matches</i>`);
+  return out.slice(0, 4).join(" · ");
+}
+function renderList() {
+  if (!D || !inFind()) return;
+  useList(document.body.dataset.view);
+  const need = lv !== "pro" || lMore.pro || LFOWN.some(id => { const v = fGet(id); return v && v !== "none"; }) || rSF.length || rMix.length || !!(LC(lSort[lv].k) || {}).stat || fGet("pq").trim().length > 1;
+  if (!R && need) loadRadar();
+  if (R) { loadLeetifyOn(); loadOpp(); setVs(); }
+  if (!R && need && lv !== "low" || $("#rvs").value && !OPP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : "Loading…"}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
+  const S = lSort[lv]; if (S.k === "mix" && !rMix.length || VSON && S.k === "adrs") lSort[lv] = S.k === "adrs" ? {k: "adr", dir: S.dir} : {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1};
+  lPct(); const so = lSort[lv], col = LC(so.k);
+  lRows = filtered().map(x => [col && col.sort ? col.sort(x) ?? null : null, x]).sort(([a, x], [b, y]) => {
+    if (a === null || b === null) { if (a !== b) return a === null ? 1 : -1; }
+    else if (a !== b) return (a < b ? -1 : 1) * so.dir;
+    return (rankOf(x) ?? 999) - (rankOf(y) ?? 999) || (x.n.best - y.n.best) || (onFc() ? (y.r && y.r.elo || 0) - (x.r && x.r.elo || 0) : 0) || x.n.nick.localeCompare(y.n.nick);
+  }).map(a => a[1]);
+  renderSF();
+  const VIS = lCols(), inL = lineSet(), maybe = $("#pfc").value === "maybe";
+  $("#players .ptable").classList.toggle("wide", !!lMore[lv]); $("#players .ptable").classList.toggle("fcw", wide());
+  const HV = sheet() ? [...new Set([...VIS, ...[...LISTS[lv].cols, ...LISTS[lv].more].map(LC)])].filter(c => VIS.includes(c) || c.k !== "mix" && !lEmpty.has(c.k) && !(VSON && c.k === "adrs")) : VIS;
+  $("#phr").innerHTML = HV.map(c => `<th class="${c.n ? "n" : ""}"${so.k === c.k ? ` aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${so.k === c.k ? (so.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="vh">${esc(c.l)}</span>`}</th>`).join("");
+  $("#pbody").innerHTML = lRows.slice(0, lShow).map(x => {
+    const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", mb = maybe && r && LD.maybe[r.pid], sub = mb ? `${mb[0]}? ${mb[1]} ranked matches` : n.name || fn;
+    return `<tr>` + VIS.map(c => c.k === "add" ? `<td class="ad">${starBtn(x.k, n.nick)}${addBtn(x.k, x.i, n.nick, "padd", inL)}</td>`
+      : c.k === "nick" ? `<td class="pn">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc || "xx")}</span> ${esc(n.nick)}`)}<span class="ptop">${phoneTop(x)}</span>${sub ? `<small${mb ? ' class="mb"' : ""}>${esc(sub)}</small>` : ""}<small class="psub">${mb ? esc(sub) : phoneBits(x, so.k)}</small>${lv === "upcoming" && r ? newTag(r) : ""}${repMarkEl(x.k)}</td>`
+      : `<td class="${[c.n ? "n" : "", c.cls || "", c.thin && c.thin(x) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(x)}</td>`).join("") + `</tr>`;
+  }).join("") || `<tr><td class="none" colspan="${VIS.length}">${nobody()}</td></tr>`;
+  const hid = lv === "upcoming" && !wide() || $("#pst").value ? 0 : ROWS.filter(x => here(x) && !x.n.out && !inScene(x.n)).length, few = VSON ? lRows.filter(x => x.r.vs.from < vsLvl()).length : 0;
+  $("#rvsnote").textContent = !VSON ? "" : `Every FACEIT stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
+  $("#pcount").textContent = `${fmtN(lRows.length)} of ${fmtN(ROWS.filter(x => here(x)).length)} ${lName()}${VSON ? ` with opponents at ${vsTxt()} Elo` : ""}${hid ? ` (${hid} coaches, inactive or unclear hidden: see More filters)` : ""}${lShow < lRows.length ? `, showing the first ${lShow}` : ""}`;
+  $("#pmore").hidden = lShow >= lRows.length;
+  syncMore(); syncUrl(lv); syncFinds();
+}
+function listNow() { return {all: ROWS, rows: lRows, col: LC, mix: mixOf, link: linkOf, rank: rankOf}; }   // for the tests
+const lName = () => ({low: "low tier players", upcoming: wide() ? "players on FACEIT" : ""})[lv] || LISTS[lv].n.toLowerCase();
+const nobody = () => { const q = $("#pq").value.trim().toLowerCase(), o = q.length > 1 ? PLACES.filter(v => v !== lv).map(v => [v, ROWS.filter(x => inList(x, v) && lHit(x, q)).length]).filter(x => x[1]) : [];
+  return `No ${lName()} match this. ${o.map(([v, c]) => `<button type="button" class="btn" data-golist="${v}">${fmtN(c)} in ${LISTS[v].n}</button> `).join("")}<button type="button" class="btn" data-clear="1">Clear filters</button>`; };
+// the buttons say how many filters are on inside
+const fOn = id => { const e = $("#" + id); return !e.hidden && !e.closest("[hidden]:not(#fmore)") && (e.type === "checkbox" ? e.checked : e.value !== (FNONE[id] || "")); };
+function syncMore() {
+  const inside = LFALL.filter(id => $("#fmore").contains($("#" + id)) && fOn(id)).length + rSF.filter(f => f.min || f.max).length + (rMix.length ? 1 : 0), all = inside + LFALL.filter(id => id !== "pq" && id !== "fpros" && !$("#fmore").contains($("#" + id)) && fOn(id)).length;
+  for (const [id, t, n] of [["fbtn", "More filters", inside], ["ftog", "Filters", all]]) { const h = `${t}${n ? ` <b>${n}</b>` : ""}`; if ($("#" + id).innerHTML !== h) $("#" + id).innerHTML = h; $("#" + id).classList.toggle("on", !!n); }
+  $("#sbtn").setAttribute("aria-pressed", !!lMore[lv]); $("#sbtn").textContent = lMore[lv] ? "Fewer stats" : "More stats"; drawChips();
+}
+// filters you can't see while the panel is folded: said in a row over the list, each with a × (ranges are remembered between visits, so a list
+// could be short without a reason in sight)
+function drawChips() {
+  const el = $("#fchips"), ph = sheet(), open = ph ? $("#players .pfilters").classList.contains("fopen") : !$("#fmore").hidden, c = [], bare = t => t.replace(/ \([\d,]+\)$/, "");
+  if (!open) {
+    for (const id of LFALL) { const e = $("#" + id); if (["pq", "fpros", "pamin", "pamax"].includes(id) || !fOn(id) || !ph && !$("#fmore").contains(e)) continue;
+      const t = e.type === "checkbox" ? e.closest("label").textContent.trim() : bare(e.selectedOptions[0].text); c.push([id, id === "rvs" ? `Only against ${t}` : id === "plvl" ? t.replace(/^Top/, "Played for a top") + (/^Top/.test(t) ? " team" : "") : t]); }
+    const a = $("#pamin").value, b = $("#pamax").value; if ((a || b) && !$("#fage").hidden && (ph || $("#fmore").contains($("#fage")))) c.push(["age", a && b ? `Age ${a}–${b}` : a ? `Age ${a}+` : `Up to ${b} years`]);
+    rSF.forEach((f, i) => { if (f.min !== "" && f.min != null || f.max !== "" && f.max != null) { const n = rngName(f.k), u = / ?%$/.test(n) ? "%" : ""; c.push(["sf" + i, `${n.replace(/,? ?%$/, "")} ${f.min && f.max ? `${f.min}–${f.max}${u}` : f.min ? `${f.min}${u} or more` : `up to ${f.max}${u}`}`]); } });
+    if (rMix.length) c.push(["mix", `Sorted by a mix: ${rMix.map(rngName).join(", ")}`]);
   }
-  else if (b.dataset.rgrp) { rGrp = b.dataset.rgrp; try { localStorage.setItem("pp-rstats", rGrp); } catch (e) {} renderRadar(); }
-  else if (b.id === "rmore") { rShow += PAGE(); renderRadar(); }
-  else if (b.id === "rsfadd") { rSF.push({k: rGrp === "imp" ? "opw" : "adr", min: "", max: ""}); saveSF(); renderRadar(); const ins = document.querySelectorAll('#rsf [data-sf="min"]'); if (ins.length) ins[ins.length - 1].focus(); }
-  else if (b.dataset.sfdel) { rSF.splice(+b.dataset.sfdel, 1); saveSF(); renderRadar(); }
-  else if (b.dataset.mixdel) { rMix = rMix.filter(k => k !== b.dataset.mixdel); saveSF(); renderRadar(); }
-  else if (b.id === "rreset" || b.dataset.rclear) { $("#rq").value = ""; $("#rwhere").value = "out"; ["rcc", "rreg", "rage", "rlvl", "rrole"].forEach(id => $("#" + id).value = ""); $("#ract").checked = false; $("#rgem").checked = false; $("#rvs").value = ""; rSF = []; rMix = []; sfSig = ""; saveSF(); rShow = PAGE(); renderRadar(); }
-  else if (b.id === "rcsv") {
-    const head = ["nickname", "faceit_nickname", "country", "age", "where", "team", "roles", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "stats_from_matches_against", "opponent_elo", "opponent_elo_matches", "strong_opponents_from_elo", "matches_vs_strong", "adr_vs_strong", "liquipedia_page", "faceit_profile"];
-    const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [head.join(",")].concat(rRows.map(r => [r.nick, r.fnick, RC(r.cc), r.age, WHERE[r.where], r.team, roleTxt(r.roles), r.elo, r.lvl, r.old ? "yes" : "", r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last,
-      ...(r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.cons, r.f.kr, r.f.mk] : Array(12).fill("")),
-      ...(r.d ? [r.d.maps, r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : Array(9).fill("")), VSON ? `${Math.min(r.vs.from, vsLvl())}+ Elo` : "everyone", r.opp ? r.opp[0] : "", r.opp ? r.opp[1] : "", VSON ? Math.min(r.vs.from, vsLvl()) : vsLvl(), r.vs ? r.vs.n : "", r.vs ? r.vs.adr : "", r.page ? lpUrl(r.page) : "", r.fnick ? fcUrl(r.fnick) : ""].map(cell).join(",")));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
-    a.download = "playerpool-talent-radar.csv"; document.body.append(a); a.click(); a.remove();
-    $("#rmsg").textContent = `Downloaded ${rRows.length} players. FACEIT numbers from FACEIT; player data from Liquipedia, CC-BY-SA 3.0.`;
-  }
-});
+  const h = c.map(([k, t]) => `<button type="button" class="fchip" data-chip="${k}" aria-label="Remove: ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") + (c.length > 1 ? `<button type="button" class="lnk und" data-clear="1">Clear all</button>` : "");
+  if (el.innerHTML !== h) el.innerHTML = h; el.hidden = !c.length;
+}
+function dropChip(k) {
+  if (k === "age") { fSet("pamin", ""); fSet("pamax", ""); } else if (k === "mix") rMix = []; else if (/^sf\d+$/.test(k)) rSF.splice(+k.slice(2), 1); else fSet(k, "");
+  saveSF(); lShow = PAGE(); renderList(); const b = $("#fchips button") || $("#fbtn"); if (document.activeElement === document.body && b) b.focus({preventScroll: true});
+}
+function clearList() { for (const id of LFALL) fSet(id, ""); lPctC = null; lSig = "clear"; layFilters(); fillCounts(); rSF = []; rMix = []; saveSF(); lShow = PAGE(); lSort[lv] = {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1}; $("#pqres").hidden = true; renderList(); }
+// ---- the search: everyone, whatever list you're in and whatever is filtered, by list
+function findAll() {
+  const q = $("#pq").value.trim().toLowerCase(), box = $("#pqres"); if (q.length < 2 || document.activeElement !== $("#pq")) { box.hidden = true; return; }
+  if (!R) loadRadar();
+  // nicknames first, then real names that start with it
+  const real = x => { const s = " " + (x.n.name || "").toLowerCase(), i = s.indexOf(" " + q); return i >= 0 ? 3 : -1; };
+  const hit = ROWS.map(x => { const h = hitOf(q, x.n.nick, x.r && x.r.fnick); return [h >= 0 ? h : real(x), x]; }).filter(a => a[0] >= 0);
+  const T = new Map(); for (const x of ROWS) if (TEAMST.includes(x.n.status) && !x.n.out && x.n.now && (" " + x.n.now.toLowerCase()).includes(" " + q) && !(T.get(x.n.now) <= (x.n.rank || 999))) T.set(x.n.now, x.n.rank || 999);
+  const teams = [...T].sort((a, b) => a[1] - b[1]).slice(0, 3);
+  box.innerHTML = (teams.length ? `<h4>Teams</h4>` + teams.map(([t, r]) => `<button type="button" class="fr1" data-tprof="${esc(t)}"><span></span><b>${esc(t)}</b><span>${r < 999 ? `#${r} in Valve's ranking` : "not ranked"}</span></button>`).join("") : "") + PLACES.map(v => {
+    const L = hit.filter(a => listOf(a[1]) === v).sort((a, b) => a[0] - b[0] || (rankOf(a[1]) ?? 999) - (rankOf(b[1]) ?? 999) || (b[1].r && b[1].r.elo || 0) - (a[1].r && a[1].r.elo || 0));
+    const all = ROWS.filter(x => inList(x, v) && lHit(x, q)).length;
+    return L.length ? `<h4>${LISTS[v].n}${all > Math.min(L.length, 4) ? ` <button type="button" class="lnk und" data-golist="${v}" data-all="1">See all ${fmtN(all)}</button>` : ""}</h4>` + L.slice(0, 4).map(([, x]) => `<button type="button" class="fr1" data-prof="${esc(x.k)}"><span class="fl">${flag(x.n.cc || "xx")}</span><b>${esc(x.n.nick)}</b><span>${[x.n.status === "free" ? "Free agent" : esc((x.n.now || "").replace(/^Last: /, "")) + (x.n.rank ? ` #${x.n.rank}` : ""), x.in & 4 && x.in & 2 ? "also in Prospects" : v === "pro" ? x.in & 2 ? "also Low tier" : "" : LC("elo").sort(x) != null ? `${fmtN(LC("elo").sort(x))} Elo` : ""].filter(Boolean).join(" · ")}</span></button>`).join("") : "";
+  }).join("") || (R ? teams.length ? "" : `<p>No player or team by that name.</p>` : ""); if (!R) box.insertAdjacentHTML("beforeend", `<p>Looking through FACEIT…</p>`);
+  box.hidden = false;
+}
+{
+  const sec = $("#players"), soon = () => { lShow = PAGE(); clearTimeout(lTimer); lTimer = setTimeout(renderList, 120); }, q = $("#pq"), box = $("#pqres");
+  q.addEventListener("focus", () => { if (D && !R) loadRadar(); findAll(); }); q.addEventListener("input", findAll);
+  q.addEventListener("blur", () => setTimeout(() => { box.hidden = true; }, 150));
+  q.addEventListener("keydown", ev => {
+    const bs = [...box.querySelectorAll(".fr1")], cur = bs.findIndex(b => b.classList.contains("on"));
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !box.hidden && bs.length) { ev.preventDefault(); bs.forEach(b => b.classList.remove("on")); const b = bs[(cur + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]; b.classList.add("on"); b.scrollIntoView({block: "nearest"}); }
+    else if (ev.key === "Enter") { ev.preventDefault(); if (cur >= 0 && !box.hidden) bs[cur].click(); else { box.hidden = true; q.blur(); } }
+    else if (ev.key === "Escape" && !box.hidden) { ev.preventDefault(); box.hidden = true; }
+  });
+  box.addEventListener("pointerdown", ev => ev.preventDefault());
+  sec.addEventListener("change", ev => {
+    const t = ev.target;
+    if (t.id === "rmixadd" && t.value) { rMix.push(t.value); lSort[lv] = {k: "mix", dir: -1}; saveSF(); renderList(); }
+    else if (t.dataset.sf === "k") { rSF[+t.closest("[data-sfi]").dataset.sfi] = {k: t.value, min: "", max: ""}; saveSF(); renderList(); }
+  });
+  sec.addEventListener("input", ev => {
+    const t = ev.target; if (!t.closest(".pfilters") && t.id !== "fpros" || t.dataset.sf === "k" || t.id === "rmixadd") return; wantF = null;
+    if (t.id === "fpros") { lPctC = null; lSig = "pros" + t.checked; layFilters(); fillCounts(); lShow = PAGE(); renderList(); return; }
+    if (t.dataset.sf === "min" || t.dataset.sf === "max") { rSF[+t.closest("[data-sfi]").dataset.sfi][t.dataset.sf] = t.value; saveSF(); }
+    soon();
+  });
+  sec.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (b.id === "pmore") { lShow += PAGE(); renderList(); }
+    else if (d.sort) { lShow = PAGE(); lSort[lv] = lSort[lv].k === d.sort ? {k: d.sort, dir: -lSort[lv].dir} : {k: d.sort, dir: LC(d.sort).first}; renderList(); }
+    else if (d.padd && !inTeam()) { const i = ix(d.padd); if (team.p.includes(i)) takeFromTeam(i, d.line); else putInTeam(i, d.line, b); renderList(); }
+    else if (d.golist) { box.hidden = true; q.blur(); const t = q.value; setView(d.golist); if (d.all) { clearList(); q.value = t; renderList(); } }
+    else if (d.chip) dropChip(d.chip);
+    else if (b.id === "preset" || d.clear) clearList();
+    else if (b.id === "fbtn") { const on = $("#fmore").hidden; $("#fmore").hidden = !on; b.setAttribute("aria-expanded", on); drawChips(); }
+    else if (b.id === "ftog") { b.setAttribute("aria-expanded", b.closest(".pfilters").classList.toggle("fopen")); drawChips(); }
+    else if (b.id === "sbtn") { lMore[lv] = !lMore[lv]; try { localStorage.setItem("pp-lmore", JSON.stringify(lMore)); } catch (e) {} renderList(); }
+    else if (b.id === "rsfadd") { rSF.push({k: ["adr", "elo", "win"].find(k => !lEmpty.has(k) && (onFc() || k === "win")) || "age", min: "", max: ""}); saveSF(); renderList(); renderSF(); const a = document.querySelectorAll('#rsf [data-sf="min"]'); if (a.length) a[a.length - 1].focus(); }
+    else if (d.sfdel) { rSF.splice(+d.sfdel, 1); saveSF(); renderList(); }
+    else if (d.mixdel) { rMix = rMix.filter(k => k !== d.mixdel); saveSF(); renderList(); }
+    else if (b.id === "pcsv") listCSVs();
+  });
+}
+// the download: what's in the list, with everything we know, whatever columns are shown
+function listCSVs() {
+  const head = ["nickname", "name", "list", "country", "valve_region", "status", "team_now", "team_rank_now", "last_team_rank", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "ranked_matches_6m", "best_win", "best_win_rank", "best_win_date", "league_division", "league_maps_180d", "league_esea_maps", "league_last_day", "league_won_pct", "league_adr_median", "league_kd", "league_kills_per_round", "league_multikill_rounds_per100",
+    "faceit_nickname", "faceit_account_link", "faceit_elo", "faceit_level", "faceit_elo_from_last_season", "elo_change_30d", "faceit_region", "region_rank", "country_rank", "matches", "kd", "headshot_pct", "win_pct", "last_match", "recent_matches", "recent_matches_30d", "recent_win_pct", "recent_adr_median", "recent_adr_worst10", "recent_adr_best10", "recent_adr_in_losses", "recent_adr_trend", "recent_kd", "recent_consistency", "recent_kills_per_round", "recent_multikill_rounds_per100", "impact_maps", "role_guess", "opening_duels_per100_rounds", "opening_duels_won_pct", "clutches_won_pct", "clutches", "utility_damage_per_round", "enemies_flashed_per_round", "awp_kill_share_pct", "stats_from_matches_against", "opponent_elo", "opponent_elo_matches", "strong_opponents_from_elo", "matches_vs_strong", "adr_vs_strong", "liquipedia_page", "faceit_page"];
+  const cell = v => { let t = String(v ?? ""); if (/^[=+@\t\r-]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }, pc = v => v != null ? v + "%" : "", gap = k => Array(k).fill("");
+  const LINKT = {liquipedia: "Liquipedia", steam: "Steam ID", hand: "checked by hand", league: "plays with the teammates", name: "nickname, not confirmed", nickname: "nickname, not confirmed", team: "nickname in a FACEIT team, not confirmed"};
+  const lines = [head.join(",")].concat(lRows.map(x => { const n = x.n, r = x.r, v = n.val, page = n.out ? r.page : n.page, how = (r && r.how) || n.fc[4];
+    return [n.nick, n.name, placesOf(x).map(v => LISTS[v].n).join(" + "), RC(n.cc), vrsName(n.cc), ST[n.status] || "", n.now, n.rank ?? "", n.rank ? "" : x.l[3] || "", roleTxt(n.roles), ageOf(n), n.ct[0] || "", pc(n.p6), pc(n.p12), pc(n.p6m), pc(n.p12m), n.nw ? `${n.nw.kind}, ${n.nw.q} certainty, ${n.nw.src}` : "", n.even, n.out ? "" : signTxt(n).join("; "), n.rep, n.repSrc, n.rep ? n.repQ || "announced" : "", v === "free" ? 0 : v ? v[0] : "", v === "free" ? 0 : v ? v[1] : "", n.ct[1] === "loan" ? n.ct[5] : "",
+      ...(n.res.length ? n.res.slice(4, 8) : gap(4)), x.l[1] || "", x.l[4] || "", x.l[5] || "", x.l[6] || "", ...(x.lg ? [...x.lg.slice(0, 4), ...(x.lg[4].length ? x.lg[4] : gap(5))] : gap(9)), (r && r.fnick) || n.fc[1] || "", x.in & 4 || !how ? "" : LINKT[how] || how,
+      ...(r ? [r.elo, r.lvl, r.old ? "yes" : "", r.chg, r.region, r.rpos, r.cpos, r.m, r.kd, r.hs, r.wr, r.last] : [n.fc[2] ?? "", n.fc[3] ?? "", n.fc[5] === 1 ? "yes" : "", ...gap(9)]),
+      ...(r && r.f ? [r.f.n, r.f.n30, r.f.wr, r.f.adr, r.f.lo, r.f.hi, r.f.adrl, r.f.tr, r.f.kd, r.f.cons, r.f.kr, r.f.mk] : gap(12)),
+      ...(r && r.d ? [r.d.maps, r.d.role, r.d.op, r.d.opw, r.d.cl, r.d.cln, r.d.ud, r.d.ef, r.d.awp] : gap(9)), ...(r ? [VSON ? `${Math.min(r.vs.from, vsLvl())}+ Elo` : "everyone", r.opp ? r.opp[0] : "", r.opp ? r.opp[1] : "", VSON ? Math.min(r.vs.from, vsLvl()) : vsLvl(), r.vs ? r.vs.n : "", r.vs ? r.vs.adr : ""] : gap(6)),
+      page ? lpUrl(page) : "", (r && r.fnick) || n.fc[1] ? fcUrl((r && r.fnick) || n.fc[1]) : ""].map(cell).join(","); }));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
+  a.download = `playerpool-${LISTS[lv].n.toLowerCase().replace(" ", "-")}.csv`; document.body.append(a); a.click(); a.remove();
+  $("#pmsg").textContent = `Downloaded ${lRows.length} players. Player data from Liquipedia, CC-BY-SA 3.0; team ranks and match results from Valve; FACEIT numbers from FACEIT; leave chances and values are estimates.`;
+}
+addStatCols();
 
 // ---- the picture (1200 × 675, X's full-width size)
 // short country names for the picture's player cards
@@ -4319,26 +4529,11 @@ findEl.addEventListener("click", ev => { const b = ev.target.closest("[data-fv]"
 document.addEventListener("pointerdown", ev => { if (!findEl.hidden && !findEl.contains(ev.target) && !findB.contains(ev.target)) closeFind(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !findEl.hidden) { ev.stopPropagation(); closeFind(true); } });
 for (const e of ["resize", "scroll"]) if (window.visualViewport) visualViewport.addEventListener(e, () => { if (!findEl.hidden) placeFind(); });
-for (const id of ["pcc", "rcc"]) {
+for (const id of ["pcc"]) {
   const s = $("#" + id), b = Object.assign(document.createElement("button"), {type: "button", className: "fsel"}); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", false);
   s.classList.add("fsn"); s.tabIndex = -1; s.setAttribute("aria-hidden", true); s.after(b); FINDS.push([s, b]); b.addEventListener("click", () => openFind(s, b)); s.addEventListener("change", syncFinds);
 }
 syncFinds();
-// filters fold away behind a button, which counts the ones in use
-for (const box of document.querySelectorAll("#players>.pfilters,#avail>.pfilters,#radar>.pfilters")) {
-  box.classList.add("fold");
-  const b = document.createElement("button"); b.type = "button"; b.className = "btn ftog"; b.setAttribute("aria-expanded", "false");
-  box.querySelector("input[type=search]").after(b);
-  const upd = () => {
-    const n = [...box.querySelectorAll("select")].filter(x => x.selectedIndex > 0 && !x.classList.contains("sfk") && !/sort/i.test(x.id + x.getAttribute("aria-label"))).length + (box.querySelector("#rmixc") ? box.querySelectorAll("#rmixc .mixc").length : 0)
-      + [...box.querySelectorAll("input[type=number]")].filter(x => x.value).length + [...box.querySelectorAll("input[type=checkbox]")].filter(x => x.checked).length;
-    b.innerHTML = `Filters${n ? ` <b>${n}</b>` : ""}`;
-  };
-  b.addEventListener("click", () => { const on = box.classList.toggle("fopen"); b.setAttribute("aria-expanded", on); });
-  box.addEventListener("change", upd); box.addEventListener("input", upd);
-  box.closest("section").addEventListener("click", ev => { if (ev.target.closest("button")) setTimeout(upd); });
-  upd();
-}
 // long intros show two lines until tapped
 document.querySelectorAll(".rintro").forEach(p => p.addEventListener("click", ev => { if (!ev.target.closest("a")) p.classList.toggle("open"); }));
 // the header slides away while scrolling down a list and comes back when scrolling up
