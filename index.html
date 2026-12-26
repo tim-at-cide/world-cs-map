@@ -1821,7 +1821,7 @@ function rosterHTML(t, R0) {
   h += sub("Coaches and staff", staff);
   // on the team by who they play with (LD.on), or a namesake told apart (LD.split): not on Liquipedia's roster
   const also = ROWS.filter(x => x.n.out && x.n.status === "signed" && (LD.on[x.k.slice(3)] || LD.split[x.k.slice(3)]) && sameTeam(t, x.n.now));
-  h += sub("Also play for the team", also.map(x => `<div class="trr st"><div class="trn">${profLink(x.k, `<span class="fl">${flag(x.n.cc)}</span> ${esc(x.n.nick)}`)}<small>${LD.split[x.k.slice(3)] ? "by Valve's lineups" : "by league matches with its players"}</small></div></div>`));
+  h += sub("Also play for the team", also.map(x => `<div class="trr st"><div class="trn">${profLink(x.k, `<span class="fl">${flag(x.n.cc)}</span> ${esc(x.n.nick)}`)}<small>${LD.split[x.k.slice(3)] ? "by Valve's lineups" : `by league matches with its players`}</small></div></div>`)) + (also.some(x => LD.on[x.k.slice(3)] && (LD.on[x.k.slice(3)][5] || []).length) ? `<p class="small">Could be ${esc(orList(LD.on[also.find(x => LD.on[x.k.slice(3)]).k.slice(3)][5]))} under another name on FACEIT.</p>` : "");
   if (R0.oPlay.length) h += `<h4>Also on the roster, not in the pool</h4>` + R0.oPlay.map(lpRow).join("");
   return `<div class="trost">${h}</div>`;
 }
@@ -3120,6 +3120,7 @@ function doneCard(n, r, k) {
     ${say ? `<p>${say}</p>` : ""}${res.length && res[4] ? `<p class="small">Ranked matches are the team's results with the player in the lineup; Valve publishes no stats for each player.</p>` : ""}</section>`;
 }
 // someone with this nickname has played ranked matches, and it isn't anyone we know: said, but never joined
+const orList = L => L.length > 1 ? L.slice(0, -1).join(", ") + " or " + L.at(-1) : L[0] || "";
 const maybeHTML = k => { const m = k.startsWith("fc:") && LD.maybe[k.slice(3)]; return m ? `<p class="small"><b class="unsure">Might be a pro:</b> someone with this nickname played ${m[1]} ranked matches for ${esc(m[0])}, the last on ${esc(day(m[2]))}. A nickname isn't proof, so the results aren't added here.</p>` : ""; };
 // a talent-radar player who isn't on the map: what the radar knows
 // what sets a talent apart: at most three things in which they are ahead of most talents, and one that is slipping. Never added up to one score
@@ -3186,7 +3187,7 @@ function radarProfile(k, sn, r, backB) {
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? "Plays league matches together with players from the team. Liquipedia doesn't have the player on it, so it can be as a stand-in." : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p>${maybeHTML(k)}</section>
+      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? `Plays league matches together with players from the team. ${r.lone.length ? `Could be ${esc(orList(r.lone))} under another name: we don't know ${r.lone.length > 1 ? "their FACEIT accounts" : "that player's FACEIT account"}.` : "Liquipedia doesn't have the player on it, so it can be as a stand-in."}` : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p>${maybeHTML(k)}</section>
       ${doneCard(r && r.vres ? {res: r.vres, rank: r.vrank} : null, r, k)}${r ? outCard(r) : ""}
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <details class="allst"${r && outCard(r) ? "" : " open"}><summary>All stats</summary><section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
@@ -4004,7 +4005,7 @@ function loadRadar() {
     for (const r of rAll) {
       const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
       if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4]});
-      const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1});
+      const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1, lone: o[5] || []});
       if (n && r.where === "none" && !n.fc.length) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
     }
     for (const r of rAll) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }

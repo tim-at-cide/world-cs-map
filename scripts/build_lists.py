@@ -324,11 +324,13 @@ def build_lists(root: Path = ROOT) -> dict:
     count["prospects"] = sum(r[3] == "none" for r in rows)
     same, theirs = same_people(nodes, rows, league, lambda n: n[14] or f"{n[0]}|{n[1]}", extra.get("vrs") or {})
     same = {k: v for k, v in same.items() if k not in split}
-    on = {}
+    on, taken_by = {}, {v[0] for v in same.values()}
     for pid, team in theirs.items():
+        # the team's players whose account we don't know: it may well be one of them under another name (B8 Academy: three and three)
+        lone = [n[0] for n in nodes if n[8] == team and n[7] in ("signed", "benched") and not n[22] and (n[14] or f"{n[0]}|{n[1]}") not in taken_by]
         if pid not in split:
             r = now(team)
-            on[pid] = [team, r or 0, [(1 if r and r <= PRO_RANK else 0) + (2 if not (r and r <= LOW_RANK) else 0), 0, 0, 0], *who[pid]]
+            on[pid] = [team, r or 0, [(1 if r and r <= PRO_RANK else 0) + (2 if not (r and r <= LOW_RANK) else 0), 0, 0, 0], *who[pid], lone]
     maybe = {k: v for k, v in maybe.items() if k not in same and k not in split and k not in on}
     out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "on": on}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
