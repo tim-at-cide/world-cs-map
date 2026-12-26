@@ -29,7 +29,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await p.click('#phr [data-sort="lg"]'); await w(); const divs = await p.$$eval("#pbody tr", t => t.map(x => (x.innerText.match(/EU (\w+)/) || [])[1]).filter(Boolean)); ok("sorted by division: the highest first", divs[0] === "Advanced" && divs.lastIndexOf("Advanced") < (divs.indexOf("Main") < 0 ? 1e9 : divs.indexOf("Main")), divs.slice(0, 5));
   await go("#view=pro"); ok("Pros don't have it from the start", !(await heads()).includes("League"), await heads());
   await go("#view=upcoming"); ok("Prospects have it last", (await heads()).pop() === "League", await heads()); const cell = i => p.locator(`#pbody tr:has([data-prof="fc:${pr[i][9]}"])`).first().innerText();
-  let t = await cell(3); ok("under 10 maps: only how many", /4 maps, too few/.test(t) && !/7\d ADR/.test(t), t); t = await cell(1); ok("no division: what the matches were", /Cups\s+71 ADR, 44 maps/.test(t), t);
+  let t = await cell(3); ok("under 10 maps: only how many", /4 maps, too few/.test(t) && !/7\d ADR/.test(t), t); t = await cell(1); ok("no division: what the matches were", /Other leagues\s+71 ADR, 44 maps/.test(t), t);
 
   // prospects in ESEA Advanced are in Low tier too, and stay in Prospects
   const up = pr.filter(r => (g => g[2] >= 20 && g[0] === "EU Advanced")(LEAGUE.p[r[9]])), no = pr.find(r => LEAGUE.p[r[9]][0] === "EU Main"); await go("#view=low&league=Advanced&sort=-lg");
