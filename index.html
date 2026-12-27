@@ -4688,7 +4688,7 @@ ACC = (() => {
   function openList(id) {
     const t = id ? teams.find(x => x.id === id) : null;
     if (!t === !A.team && (!t || t.id === A.team.id)) return;
-    if (!A.team) mine = SL;
+    if (!A.team) mine = SL;   // the browser's own list, only when it's the one open: A.team is set nowhere else than here and in loadTeams()
     seq++; A.team = t; ls.set("pp-team", t ? t.id : null); listErr = ""; loaded = 0;
     notes = new Map(); needs = []; fitsBy = new Map(); asks = []; logs = new Map(); synced = new Map(); copied = "";
     if (SC.v !== "new") SC.v = "all"; SC.sel = ""; SC.open = false; SC.ed = null;
@@ -5182,7 +5182,7 @@ ACC = (() => {
       if (a === "newrep") { openReport("edit:"); return; }
       if (a === "lfresh") { const x = cur && lineups.find(y => y.id === cur.id); if (x && isOpen(x)) $("#tclear").click(); setCur(null); setView("team"); return; }
       if (a === "nolinks") { if (!twice("nolinks " + v)) return; await must(sb.from("team_invites").delete().eq("team_id", v)); delete links[v]; copied = ""; toast("<span>Links sent before this don't work any more.</span>"); }
-      if (a === "delws") { if (!twice("delws " + v)) return; const n = A.team.name; await must(sb.from("teams").delete().eq("id", v)); A.team = null; await loadTeams(); home = null; openList((teams.find(x => x.personal) || teams[0] || {}).id); SC.v = "all"; await loadLineups(); toast(`<span><b>${esc(n)} is deleted</b><small>You're in your private workspace now.</small></span>`); }
+      if (a === "delws") { if (!twice("delws " + v)) return; const n = A.team.name; await must(sb.from("teams").delete().eq("id", v)); await loadTeams(); home = null; openList((teams.find(x => x.personal) || teams[0] || {}).id); SC.v = "all"; await loadLineups(); toast(`<span><b>${esc(n)} is deleted</b><small>You're in your private workspace now.</small></span>`); }
       if (a === "close") return void dlg.close();
       if (a === "show") {   // stays in Settings: what's below is about the one you picked
         if (!A.team || A.team.id !== v) { openList(v); SHARED = null; SC.v = "all"; toast(`<span><b>You're in ${A.team.personal ? "your private workspace" : esc(A.team.name)}</b><small>What you save goes there</small></span><button type="button" class="lnk" data-view-go2="scouting">Go to Scouting</button>`, {ms: 5000}); }
@@ -5211,7 +5211,7 @@ ACC = (() => {
         copied = ""; try { await navigator.clipboard.writeText(links[v]); copied = v; } catch (e) {}
       }
       if (a === "kick") { toastEl.classList.remove("on"); const [t, p] = v.split(" "); await must(sb.from("team_members").delete().eq("team_id", t).eq("user_id", p)); await loadTeams(); await refresh(); }
-      if (a === "leave") { if (!twice("leave " + v)) return; const n = A.team.name; await must(sb.from("team_members").delete().eq("team_id", v).eq("user_id", me)); A.team = null; await loadTeams(); home = null; openList((teams.find(x => x.personal) || teams[0] || {}).id); SC.v = "all"; await loadLineups(); toast(`<span><b>You left ${esc(n)}</b><small>You're in your private workspace now.</small></span>`); }
+      if (a === "leave") { if (!twice("leave " + v)) return; const n = A.team.name; await must(sb.from("team_members").delete().eq("team_id", v).eq("user_id", me)); await loadTeams(); home = null; openList((teams.find(x => x.personal) || teams[0] || {}).id); SC.v = "all"; await loadLineups(); toast(`<span><b>You left ${esc(n)}</b><small>You're in your private workspace now.</small></span>`); }
       if (a === "gone") { if (!twice("gone")) return; await must(sb.rpc("delete_my_account")); await sb.auth.signOut({scope: "local"}).catch(() => {}); ls.set(STORE, null); ls.set("pp-imported", null); ls.set("pp-welcomed", null); await onUser(null); return; }
     } catch (e) { note = oops(e); if (el) el.disabled = false; }
     redraw();
