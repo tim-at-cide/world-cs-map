@@ -7,6 +7,12 @@ include:
   - about.html
   - privacy.html
   - connect.html
+  - 404.html        # for every address that doesn't exist
+  - robots.txt
+  - sitemap.xml
+  - favicon.ico
+  - favicon.svg
+  - apple-touch-icon.png
   - map
   - careers.json
   - data.json
@@ -17,6 +23,6 @@ include:
   - opponents.json
   - radar.json
   - teams.json
-  - og.png
+  - og.jpg
   - leetify-on-dark.png
   - leetify-on-light.png
