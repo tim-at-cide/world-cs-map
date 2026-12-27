@@ -1,4 +1,5 @@
 """Checks of the estimated value's rules: python3 scripts/test_value.py"""
+from build_profiles import one_place
 from build_value import band, check as score, claims, free_agent, held_rank, open_top
 
 ran = 0
@@ -52,4 +53,9 @@ check("no fee is too high for a top team", scored(3, 9_000_000), [(None, "in")])
 top = band(40, None, "")[1]
 check("further down there is an upper end", [scored(40, f) for f in (1, top, 9_000_000)], [[(top, "below")], [(top, "in")], [(top, "above")]])
 check("0 is no amount", (scored(3, 0), scored(3, 1_000_000, 0)), ([], [(None, "in")]))
+# who stands under two teams in one of Valve's tables: the team Liquipedia has the player on, else the highest ranked
+two = [(22, "BC.Game"), (121, "the old five")]
+assert one_place(two, lambda t: False) == two[0] and one_place(two, lambda t: True) == two[0]
+assert one_place(two, lambda t: t == "the old five") == two[1] and one_place(two[1:], lambda t: False) == two[1]
+
 print(f"{ran} checks passed")
