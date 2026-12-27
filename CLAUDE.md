@@ -7,7 +7,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## What the site publishes
 
 - GitHub Pages builds `main` from the top folder. `_config.yml` is a list of what goes on the site: everything else is left out. **A new page, picture or data file needs a line there**, or it's missing on the site. `scripts/test_site.py` checks it with GitHub's own builder on every pull request.
-- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
+- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`, and `404.html` for addresses that don't exist (its links start with `/`). The icon is `favicon.svg`; `favicon.ico` and `apple-touch-icon.png` are drawn from it. A new page also goes in `sitemap.xml`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
 - Don't delete `CNAME`: GitHub Pages reads the domain from it.
 - Every push to `main` is live about a minute later, whether the tests pass or not.
 
@@ -115,10 +115,10 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - Words: lineup, prospects, chemistry, "Worked with". Gender-neutral.
 - **Look:** three levels, `--bg`, `--card`, `--pop`. Orange = buttons, links and who's picked (`--acct` for text, `--accb` under white text, `--acc` for lines); green = free, high certainty; yellow = benched, on trial, medium; blue = strengths. Text at least 4.5:1. Light is the default; use `isDark()`, never the media query.
 - **Phones:** fields 16 px or more under 700 px (iPhones zoom in otherwise), heights in `svh`, never `dvh`. Check at 360 and 390 px, and tables from 1,280 px.
-- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates are ranked by team level, role, chemistry and region (`candidates()`). A roster's region follows Valve's rule.
+- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates come from the same three lists as Players (`candidates()` for Pros and Low tier, `talCands()` for Prospects). Pros and Low tier are ranked by team level, role, chemistry and region. A roster's region follows Valve's rule.
 - Team pages, the map's team search and organizations: `openTeam()`, `buildOrgs()`; short names in `TALIAS` (keep in step with `SHORT` in the MCP).
 - Supabase's library loads only for people who sign in; change `LIB` and `LIBHASH` together.
-- No photos of players. Link pictures are static: `map/og.png`, drawn by `scripts/og/`.
+- No photos of players. Link pictures are static: `map/og.jpg`, drawn by `scripts/og/`.
 
 ## Accounts, workspaces and the AI connection
 
