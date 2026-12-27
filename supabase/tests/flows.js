@@ -14,6 +14,10 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const go = async h => { await p.goto("about:blank"); await p.goto(BASE + h); await ready(); }, Y = () => p.evaluate(() => Math.round(scrollY)), view = () => p.evaluate(() => document.body.dataset.view), txt = s => p.locator(s).innerText();
   const shot = async n => { if (process.env.SHOTS) await p.screenshot({path: path.join(process.env.SHOTS, n + ".png")}); }, top = s => p.evaluate(x => Math.round(document.querySelector(x).getBoundingClientRect().top), s);
 
+  // a profile on the narrowest phones: the links on one line, the buttons on the next, nothing cut off
+  await p.setViewportSize({width: 360, height: 740}); await go("#player=Norwi");
+  const hd = await p.evaluate(() => [".pflk a", ".pfacts > *"].map(s => [...document.querySelectorAll("#profile " + s)].map(e => { const b = e.getBoundingClientRect(); return [e.innerText.split("\n")[0], Math.round(b.top), b.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 || s === ".pflk a" && b.right <= innerWidth]; })));
+  ok("a profile's links and buttons: one row each", hd.every(r => r.length === 4 && new Set(r.map(x => x[1])).size === 1 && r.every(x => x[2])), hd); await p.setViewportSize({width: 390, height: 844});
   // the map: Back closes it, its panel starts at the top and the whole bar hides it
   await go(""); await p.tap("#explore"); await w(900); ok("the map has an address", /view=map/.test(p.url()), p.url()); await p.goBack(); await w(600);
   ok("Back closes the map", (await view()) === "map" && !(await p.evaluate(() => document.body.classList.contains("explore"))) && (await p.locator("#hero").isVisible()), p.url()); await p.goForward(); await w(900); ok("and forward opens it", await p.evaluate(() => document.body.classList.contains("explore")));

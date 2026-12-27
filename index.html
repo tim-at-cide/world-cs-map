@@ -797,7 +797,8 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .cands{padding:12px 12px 6px}
   .famx{overflow-x:auto}
   /* profile */
-  .pfacts{gap:6px}.pfacts .btn{min-height:36px;padding:6px 12px;font-size:14px}
+  .pfacts{gap:6px;flex-wrap:nowrap}.pfacts .btn{min-height:40px;padding:6px 11px;font-size:14px;white-space:nowrap}.pfacts>.btn{min-width:0;overflow:hidden;text-overflow:ellipsis}.pfacts>.jump,.pfacts>.menu{flex:none}
+  .pflk{gap:0 16px}.pflk a{padding:8px 0}
   .pcard{padding:14px}
   .pfhead{margin-bottom:14px}
   .ask .row{grid-template-columns:minmax(0,1fr);padding-right:0}.ask .row .s{text-align:left;font-size:12.5px}
@@ -1081,7 +1082,7 @@ const updTxt = d => { const t = d.updated_at && new Date(d.updated_at); return t
 const mon = s => s ? new Date(s.slice(0, 7) + "-01T00:00:00").toLocaleDateString("en-GB", {month:"short", year:"numeric"}) : "";
 const fcUrl = nick => "https://www.faceit.com/en/players/" + encodeURIComponent(nick);
 // in the line of links under the name; the nickname only when it's another one there (CEMEN_FLAWLY is s1nside)
-const fcLink = (fnick, nick, how) => fnick ? `<a href="${fcUrl(fnick)}" target="_blank" rel="noopener"${["name", "nickname", "team"].includes(how) ? ` title="Found by nickname, not confirmed"` : ""}>FACEIT${fnick.toLowerCase() !== nick.toLowerCase() ? ` (${esc(fnick)})` : ""} ↗</a>` : "";
+const fcLink = (fnick, nick, how) => fnick ? `<a href="${fcUrl(fnick)}" target="_blank" rel="noopener"${["name", "nickname", "team"].includes(how) ? ` title="Found by nickname, not confirmed"` : ""}>FACEIT${fnick.toLowerCase() !== nick.toLowerCase() ? `<span class="dk"> (${esc(fnick)})</span>` : ""} ↗</a>` : "";
 // HLTV has no free data feed, so the profile links to a search for the nickname
 const hltvUrl = nick => "https://www.hltv.org/search?query=" + encodeURIComponent(nick);
 // a pro's own page there when we've been given it (extra.json hl, data/accounts.csv), else the search
@@ -1917,7 +1918,7 @@ function renderTeamProf() {
   const nowCount = x => { const z = teamNow(o, x.t); return z.active.length + z.bench.length; };
   el.innerHTML = backB + `<div class="pfhead"><div><h2>${esc(t)}</h2>
       <p class="meta">${[reg ? `${esc(reg.name)} (Valve region)` : "", five.length >= 3 ? `${new Set(five.map(n => n.cc)).size === 1 ? `<span class="fl">${flag(five[0].cc)}</span> ${esc(NAME[five[0].cc] || "")} roster` : `${new Set(five.map(n => n.cc)).size} nationalities`}` : "", multi ? `part of ${esc(o.name === t ? "an organization with " + o.teams.filter(x => x.t !== t).map(x => x.t).join(", ") : o.name + "'s organization")}` : ""].filter(Boolean).join(" · ")}</p>
-      <p class="pflk"><a href="${hltvUrl(t)}" target="_blank" rel="noopener">Stats on HLTV ↗</a><a href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a></p></div>
+      <p class="pflk"><a href="${hltvUrl(t)}" target="_blank" rel="noopener"><span class="dk">Stats on </span>HLTV ↗</a><a href="${lpUrl(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Liquipedia ↗</a></p></div>
     <div class="pfacts">${loadable ? `<button type="button" class="btn" data-tload="1">Open in Team Builder</button>` : `<button type="button" class="btn" data-tmap="1">Show on the map</button>`}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox">${loadable ? `<button type="button" class="btn" data-tmap="1">Show on the map</button>` : ""}<button type="button" class="btn" data-tcopy="1">Copy a link</button></div></details></div></div>
     ${multi ? `<div class="ptabs tchips" role="group" aria-label="Teams in the organization">${o.teams.map(x => `<button type="button" data-tfocus="${esc(x.t)}" aria-pressed="${x.t === t}">${esc(x.t)}${nowCount(x) ? `<small>${nowCount(x)} now</small>` : ""}</button>`).join("")}</div>` : ""}
     <p class="small" id="tpmsg" aria-live="polite"></p>
@@ -2333,7 +2334,7 @@ function redrawAdds() {
   const B = document.querySelectorAll(".add[data-line]"); if (!B.length) return; const S = lineSet();
   B.forEach(b => { const on = S.has(ix(b.dataset.padd || b.dataset.radd)), o = addLook(on, nickOf(b.dataset.line)); if (b.title === o.t && b.className === o.c) return; b.className = o.c; b.title = o.t; b.setAttribute("aria-label", o.l || o.t); b.setAttribute("aria-pressed", on); b.textContent = on ? "✓" : "+"; });
 }
-const lineBtn = (k, c = "") => { const L = lineNames(k); return `<button type="button" class="btn${c}" data-line="${esc(k)}" aria-haspopup="dialog">${L.length > 1 ? `In ${L.length} lineups ✓` : L.length ? `In ${esc(L[0])} ✓` : "Add to a lineup"}</button>`; };
+const lineBtn = (k, c = "") => { const L = lineNames(k); return `<button type="button" class="btn${c}" data-line="${esc(k)}" aria-haspopup="dialog"${!L.length && onPhone() ? ` aria-label="Add to a lineup"` : ""}>${L.length > 1 ? `In ${L.length} lineups ✓` : L.length ? `In ${esc(L[0])} ✓` : onPhone() ? "+ Lineup" : "Add to a lineup"}</button>`; };
 function redrawLines() { redrawAdds(); redrawList(); if (document.body.dataset.view === "map" && sel) renderPanel(); }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-line]"); if (!b || !inTeam()) return;
@@ -2783,7 +2784,9 @@ const repOf = id => inTeam() ? ACC.needs.find(n => n.id === id) || null : null, 
 const inRep = (k, id) => ((slGet(k) || {}).rp || []).includes(id), repsOf = k => inTeam() ? ACC.needs.filter(n => inRep(k, n.id)) : [];
 const repN = id => SL.reduce((c, x) => c + (x.rp || []).includes(id), 0);
 const starOn = (k, wide) => { const r = !wide && repTo(); return r ? inRep(k, r.id) : slHas(k); };
-const starLabel = (on, wide, k) => { if (!wide) return on ? "★" : "☆"; if (!inTeam()) return on ? "★ Saved" : "☆ Save to your list"; const L = on ? repsOf(k) : []; return !on ? "☆ Scout" : L.length > 1 ? `★ In ${L.length} scout reports` : L.length ? `★ In ${L[0].name}` : "★ Scouted"; };
+// on a phone the buttons under a player's name are one row, with shorter words
+const onPhone = () => matchMedia("(max-width:700px)").matches;
+const starLabel = (on, wide, k) => { if (!wide) return on ? "★" : "☆"; if (!inTeam()) return on ? "★ Saved" : onPhone() ? "☆ Save" : "☆ Save to your list"; const L = on ? repsOf(k) : []; return !on ? "☆ Scout" : L.length > 1 ? `★ In ${L.length} scout reports` : L.length ? `★ In ${L[0].name}` : "★ Scouted"; };
 const starTip = (on, nick, k) => { const r = repTo(); return !inTeam() ? `${on ? "Remove" : "Save"} ${nick} ${on ? "from" : "to"} your list` : on ? `Scout reports for ${nick}` : r ? `Add ${nick} to ${r.name}` : `Add ${nick} to your scouted players`; };
 // under the name in Pros and Talents: which reports a player is in already. While one is being filled, the others
 const repMark = k => { const x = inTeam() ? slGet(k) : null, r = repTo(); if (!x) return ""; const in_ = r && inRep(k, r.id), L = repsOf(k).filter(n => n !== r); return L.length ? `${in_ ? "Also in" : "In"} ${L.length > 1 ? L.length + (in_ ? " others" : " scout reports") : L[0].name}` : r && !in_ ? "Scouted" : ""; };
@@ -3108,7 +3111,9 @@ function leetifyCard(pid) {
 // the open profile's FACEIT account, for the players whose Leetify numbers are shown
 const ltPid = () => { const n = KEY.get(profKey), r = n ? null : radarRow(profKey); return n ? upcoming(n) && n.fc[0] : r && r.pid; };
 // on a phone your side comes after the facts: this jumps there
-const sideJump = k => `<button type="button" class="btn jump" data-pfside="1">${inTeam() && !ACC.team.personal ? esc(ACC.team.name) : "Your notes"} ↓</button>`;
+const sideJump = k => `<button type="button" class="btn jump" data-pfside="1">${onPhone() ? "Notes" : inTeam() && !ACC.team.personal ? esc(ACC.team.name) : "Your notes"} ↓</button>`;
+// the lineup button there: in the open lineup, or not in it yet
+const lineupBtn = (k, ref, on) => inTeam() ? lineBtn(k) : on ? `<button type="button" class="btn" data-view-go="team">In ${onPhone() ? "" : "your "}lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc(ref)}"${onPhone() ? ` aria-label="Add to a lineup">+ Lineup` : ">Add to a lineup"}</button>`;
 const pfFoot = `<p class="small" style="margin-top:6px">Are you this player? <a href="privacy.html#removal">Ask to be left out or to correct something</a>.</p>`;
 // still breaking through, not an established pro. FACEIT is on every profile (23 Dec 2026, Tim: "I want it for all players"); Leetify only on these:
 // hidden for anyone with 10+ Valve-ranked matches in the last 12 months or on a top-30 team now
@@ -3126,11 +3131,11 @@ function drawProfile() {
   const a = age(n.birth), av = avail(n), reg = vrsName(n.cc);
   const r = R && n.fc[0] ? rAll.find(x => x.pid === n.fc[0]) : null;
   const lp = n.page ? `<a href="${lpUrl(n.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : "";
-  const xb = xOf(k) ? `<a href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="The player's X account, as listed on Liquipedia">@${esc(xOf(k))} ↗</a>` : "";
+  const xb = xOf(k) ? `<a href="${xUrl(xOf(k))}" target="_blank" rel="noopener" title="The player's X account, as listed on Liquipedia"><span class="dk">@${esc(xOf(k))}</span><span class="pho">X</span> ↗</a>` : "";
   el.innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}</h2>
       <p class="meta">${[esc(roleTxt(n.roles).split(", ")[0]), a !== "" ? `${a} years old` : "", natTxt(n)].filter(Boolean).join(", ")}${n.name ? `. ${esc(n.name)}` : ""}</p>
-      <p class="pflk"><a href="${hltvOf(n)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>${lp}${fcLink((r && r.fnick) || n.fc[1], n.nick, n.fc[4])}${xb}</p></div>
-    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, n.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes(n.i) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${n.i}">Add to a lineup</button>`}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfmap="${n.i}">Show on the map</button><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
+      <p class="pflk"><a href="${hltvOf(n)}" target="_blank" rel="noopener"><span class="dk">Stats on </span>HLTV ↗</a>${lp}${fcLink((r && r.fnick) || n.fc[1], n.nick, n.fc[4])}${xb}</p></div>
+    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, n.nick, true)}${lineupBtn(k, n.i, team.p.includes(n.i))}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfmap="${n.i}">Show on the map</button><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${av ? av.k : ""}"><h3>Availability and contract${av ? ` · <span class="av ${av.k}">${esc(AVK[av.k])}</span>` : ""}</h3>${availHTML(n)}${rumoursHTML(k)}</section>
@@ -3226,9 +3231,9 @@ function radarProfile(k, sn, r, backB) {
   const line = r && r.byLg ? `On ${teamBtn(sn.team, esc(sn.team))}, by who they play with.` : r && r.vres && st === "signed" ? `On ${teamBtn(sn.team, esc(sn.team))}, by Valve's lineups.` : st === "signed" ? `On ${esc(sn.team)}, going by Liquipedia.` : st === "benched" ? `Benched${sn.team ? ", " + esc(sn.team) : ""}.` : st === "free" ? `Free agent${sn.team ? ` (${esc(sn.team.replace("Last: ", "last team: "))})` : ""}.`
     : st ? `${esc(ST[st] || st)}${sn.team ? ": " + esc(sn.team) : ""}.` : "No team listed.";
   $("#profile").innerHTML = backB + `<div class="pfhead"><div><h2><span class="fl">${flag(sn.cc || "xx")}</span> ${esc(sn.nick)}</h2>
-      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${(r && r.hltv) || sn.fnick ? `
-      <p class="pflk">${r && r.hltv ? `<a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener">Stats on HLTV ↗</a>` : ""}${fcLink(sn.fnick, sn.nick, sn.how)}</p>` : ""}</div>
-    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
+      <p class="meta">${[esc(RC(sn.cc)), sn.age != null ? `${sn.age} years old` : "", vrsName(sn.cc) ? `counts as ${vrsName(sn.cc)} for Valve` : ""].filter(Boolean).join(" · ")}</p>${(r && r.hltv) || sn.fnick || sn.page ? `
+      <p class="pflk">${r && r.hltv ? `<a href="${hltvUrl(r.hltv)}" target="_blank" rel="noopener"><span class="dk">Stats on </span>HLTV ↗</a>` : ""}${sn.page ? `<a href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}${fcLink(sn.fnick, sn.nick, sn.how)}</p>` : ""}</div>
+    <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${lineupBtn(k, "@" + k, team.p.includes("@" + k))}${sideJump(k)}<details class="menu" data-menu><summary class="btn">More</summary><div class="mbox"><button type="button" class="btn" data-pfcopy="1">Copy a link</button></div></details></div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
       <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? `Plays league matches together with players from the team. ${r.lone.length ? `Could be ${esc(orList(r.lone))} under another name: we don't know ${r.lone.length > 1 ? "their FACEIT accounts" : "that player's FACEIT account"}.` : "Liquipedia doesn't have the player on it, so it can be as a stand-in."}` : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p></section>
