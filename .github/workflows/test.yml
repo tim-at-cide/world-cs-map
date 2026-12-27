@@ -42,6 +42,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Data that's suddenly gone doesn't go live
+        run: python scripts/test_check_data.py
+
       - name: Estimated value
         run: python scripts/test_value.py
 

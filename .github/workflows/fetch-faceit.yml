@@ -102,12 +102,14 @@ jobs:
             pip install --quiet pycountry numpy
             (cd scripts/layout && npm ci --silent)
             python scripts/build_map.py
+            # nothing is saved when much of the data is gone: the site keeps what it has (scripts/check_data.py)
+            python scripts/check_data.py
           else
             echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
           fi
 
       - name: Save data and map to the repo
-        if: always() && inputs.mode == 'full'
+        if: inputs.mode == 'full'      # not when a step before failed: half a map or bad data would go live
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
