@@ -827,13 +827,13 @@ button,a,select,summary,label,input{touch-action:manipulation}
 .nil{color:var(--mut)}.ptable td.tn small.s2{overflow:hidden;text-overflow:ellipsis}.ptable small.s2{display:block;color:var(--mut);font-size:13px;font-weight:500;line-height:1.3}.ptable small.s2.av{width:max-content;color:var(--wac)}.ptable td.n b{font-weight:650}
 .ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}
 #players .ptable .av.free{font-size:13px}#players .tablewrap{margin-top:0}#players .ptable td.tn{max-width:12em}.ptop{display:none}.more2{display:flex;gap:8px}
-@media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .ptable.wide thead th{z-index:2}#players .ptable.wide thead th:nth-child(2){left:0;z-index:3;box-shadow:1px 0 0 var(--line)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
+@media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}.sgrp{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.sgrp[hidden]{display:none}.sgrp .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#players .ptable .gs{border-left:1px solid var(--line);padding-left:14px}#players .ptable.wide thead th{z-index:2}#players .ptable.wide thead th:nth-child(2){left:0;z-index:3;box-shadow:1px 0 0 var(--line)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
 @media(min-width:1001px) and (max-width:1400px){.lsearch{flex-basis:190px}#prole{max-width:136px;text-overflow:ellipsis}#pend{max-width:164px}#rlvl{max-width:140px;text-overflow:ellipsis}.fmore :is(#prole,#pend,#rlvl){max-width:100%}.fmain #pamin,.fmain #pamax{width:4.7em;padding-left:12px;padding-right:8px}
   #players .ptable .pn small{max-width:8.4em}#players .ptable td.tn{max-width:8em}#players .bw{max-width:4em}#players .fband{width:28px}#players .fcw .fband{display:none}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
 @media(min-width:701px) and (max-width:1200px){.fmore{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-  .lsub{font-size:14px}.fchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}.fchip,.fchips .lnk{flex:none}#players{padding-top:14px}#fprosl{margin-left:0}.dtab th,.dtab td{font-size:14px;padding-right:6px}.dtab :is(th,td):first-child{width:20%}.pfilters.fold.fopen .fmain{display:grid;gap:8px}.pfilters.fold>.fbtn{display:none}.pfilters.fold.fopen .fmore{display:grid;grid-template-columns:minmax(0,1fr);padding:14px}.fg{justify-items:stretch}.fg .vsbox,.fg .vsbox label{justify-items:stretch}.pfilters.fold .sbtn{display:none}
+  .sgrp{display:none}.lsub{font-size:14px}.fchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}.fchip,.fchips .lnk{flex:none}#players{padding-top:14px}#fprosl{margin-left:0}.dtab th,.dtab td{font-size:14px;padding-right:6px}.dtab :is(th,td):first-child{width:20%}.pfilters.fold.fopen .fmain{display:grid;gap:8px}.pfilters.fold>.fbtn{display:none}.pfilters.fold.fopen .fmore{display:grid;grid-template-columns:minmax(0,1fr);padding:14px}.fg{justify-items:stretch}.fg .vsbox,.fg .vsbox label{justify-items:stretch}.pfilters.fold .sbtn{display:none}
   .pfilters .sfrow select{width:100%}.sfrow .ft{flex:1}.pfilters .sfrow input[type=number]{flex:1;min-width:0;width:auto}.lres{width:calc(100vw - 28px)}
   #players .ptable tr{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;contain-intrinsic-size:auto 42px}#players .ptable td.pn{grid-column:1}#players .ptable td.ad{grid-column:2}#players .ptable td.ad .add{display:none}#players .ptable td.none{grid-column:1/-1}
   #players .ptable td:not(.pn,.ad,.none){display:none!important}.ptop{display:inline;margin-left:8px;color:var(--mut);font-size:14px}.ptop b{font-weight:600}.ptop b.fr{color:var(--okc)}.ptop b.bn{color:var(--wac)}#players .ptable td.pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#players .psub{color:var(--ink)}.psub i{font-style:normal;color:var(--mut)}#players .gems{display:none}
@@ -975,6 +975,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
     </div>
     <div class="fgo"><button type="button" class="btn" id="fclr" hidden>Clear</button><button type="button" class="btn pri" id="fgo">Show players</button></div>
   </div>
+  <div class="sgrp" id="sgrp" role="group" aria-label="Which stats" hidden></div>
   <div class="fchips" id="fchips" hidden aria-label="Filters in use"></div>
   <div class="phead"><span id="pcount" class="vh" aria-live="polite"></span><span id="pmsg" aria-live="polite"></span></div>
   <div class="tablewrap"><table class="ptable"><thead><tr id="phr"></tr></thead><tbody id="pbody"></tbody></table></div>
@@ -4090,6 +4091,12 @@ const LMIN = 20;      // ranked matches in a year before the share won says some
 let LD = {p: {}, fix: {}, split: {}, same: {}, on: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
 for (const v in LISTS) lSort[v] = {k: LISTS[v].sort.replace("-", ""), dir: LISTS[v].sort[0] === "-" ? -1 : 1};
 try { lMore = JSON.parse(localStorage.getItem("pp-lmore") || "{}") || {}; } catch (e) {}
+// More stats comes in groups, any number of them open at once; each list remembers its own
+const SGRP = {team: ["Team", ["cc", "age", "top", "best", "move", "since", "m6"]], form: ["Form", ["elo", "rpos", "chg", "opp", "n30", "last", "wr", "adr", "adrs", "lo", "cons", "adrl", "kd", "kr", "mk"]],
+  impact: ["Impact", ["rrole", "dm", "op", "opw", "cl", "ud", "ef", "awp"]], league: ["League", ["lg", ...LEAGUE]]};
+let lGrp = {}; try { lGrp = JSON.parse(localStorage.getItem("pp-lgrp") || "{}") || {}; } catch (e) {}
+for (const v in LISTS) if (!Array.isArray(lGrp[v])) lGrp[v] = lMore[v] ? Object.keys(SGRP) : [v === "upcoming" ? "form" : "team"];      // More stats left open from before had them all
+const grpCols = g => SGRP[g][1].filter(k => LISTS[lv].more.includes(k) && !LISTS[lv].cols.includes(k));
 const inFind = () => FINDV.includes(document.body.dataset.view);
 const PLAYING = ["signed", "benched", "free"];
 // in the list without asking: also an unclear status with a FACEIT match in the last 30 days (data.json field 24; Tim, 25 Dec 2026)
@@ -4297,7 +4304,7 @@ function filtered() {
 // the columns: the list's own, the rest of them with More stats, and always what is filtered, mixed or sorted on
 function lCols() {
   const L = LISTS[lv], s = lSort[lv].k, want = new Set([...rSF.map(f => f.k), s === "add" ? "" : s]);
-  const ks = [...(wide() ? L.cols.flatMap(k => k === "nick" ? ["nick", "who"] : [k]) : L.cols), ...(lMore[lv] ? L.more : L.more.concat(RNGK).filter(k => want.has(k)))];
+  const ks = [...(wide() ? L.cols.flatMap(k => k === "nick" ? ["nick", "who"] : [k]) : L.cols), ...(lMore[lv] ? Object.keys(SGRP).filter(g => lGrp[lv].includes(g)).flatMap(grpCols) : []), ...L.more.concat(RNGK).filter(k => want.has(k))];
   return [...new Set(ks)].map(LC).filter(c => c && (c.k !== "mix" || rMix.length) && (!lEmpty.has(c.k) || L.cols.includes(c.k) && !c.stat) && !(VSON && c.k === "adrs"));
 }
 // phones: two lines a player, and only the ☆ (Tim, 25 Dec 2026); the second line is what the list is about, and what it's sorted by
@@ -4324,7 +4331,7 @@ function phoneBits(x, sk) {
 function renderList() {
   if (!D || !inFind()) return;
   useList(document.body.dataset.view);
-  const need = lv !== "pro" || lMore.pro || LFOWN.some(id => { const v = fGet(id); return v && v !== "none"; }) || rSF.length || rMix.length || !!(LC(lSort[lv].k) || {}).stat || fGet("pq").trim().length > 1;
+  const need = lv !== "pro" || lMore.pro && lGrp.pro.some(g => g !== "team") || LFOWN.some(id => { const v = fGet(id); return v && v !== "none"; }) || rSF.length || rMix.length || !!(LC(lSort[lv].k) || {}).stat || fGet("pq").trim().length > 1;
   if (!R && lv === "upcoming") loadFirst();
   if (!R && need) loadRadar();
   const first = !R && !!FIRST && asOpened();
@@ -4338,15 +4345,15 @@ function renderList() {
     return (rankOf(x) ?? 999) - (rankOf(y) ?? 999) || (x.n.best - y.n.best) || (onFc() ? (y.r && y.r.elo || 0) - (x.r && x.r.elo || 0) : 0) || x.n.nick.localeCompare(y.n.nick);
   }).map(a => a[1]);
   renderSF();
-  const VIS = lCols(), inL = lineSet();
+  const VIS = lCols(), inL = lineSet(), gs = new Set(!lMore[lv] ? [] : Object.keys(SGRP).filter(g => lGrp[lv].includes(g)).map(g => (VIS.find(c => grpCols(g).includes(c.k)) || {}).k));      // gs: where a group starts
   $("#players .ptable").classList.toggle("wide", !!lMore[lv]); $("#players .ptable").classList.toggle("fcw", wide());
   const HV = sheet() ? [...new Set([...VIS, ...[...LISTS[lv].cols, ...LISTS[lv].more].map(LC)])].filter(c => VIS.includes(c) || c.k !== "mix" && !lEmpty.has(c.k) && !(VSON && c.k === "adrs")) : VIS;
-  $("#phr").innerHTML = HV.map(c => `<th class="${c.n ? "n" : ""}"${so.k === c.k ? ` aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${so.k === c.k ? (so.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="vh">${esc(c.l)}</span>`}</th>`).join("");
+  $("#phr").innerHTML = HV.map(c => `<th class="${c.n ? "n" : ""}${gs.has(c.k) ? " gs" : ""}"${so.k === c.k ? ` aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${so.k === c.k ? (so.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="vh">${esc(c.l)}</span>`}</th>`).join("");
   $("#pbody").innerHTML = lRows.slice(0, lShow).map(x => {
     const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", sub = n.name || fn;
     return `<tr>` + VIS.map(c => c.k === "add" ? `<td class="ad">${starBtn(x.k, n.nick)}${addBtn(x.k, x.i, n.nick, "padd", inL)}</td>`
       : c.k === "nick" ? `<td class="pn">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc || "xx")}</span> ${esc(n.nick)}`)}<span class="ptop">${phoneTop(x)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${phoneBits(x, so.k)}</small>${lv === "upcoming" && r ? newTag(r) : ""}${repMarkEl(x.k)}</td>`
-      : `<td class="${[c.n ? "n" : "", c.cls || "", c.thin && c.thin(x) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(x)}</td>`).join("") + `</tr>`;
+      : `<td class="${[c.n ? "n" : "", c.cls || "", c.thin && c.thin(x) ? "thin" : "", gs.has(c.k) ? "gs" : ""].filter(Boolean).join(" ")}">${c.cell(x)}</td>`).join("") + `</tr>`;
   }).join("") || `<tr><td class="none" colspan="${VIS.length}">${nobody()}</td></tr>`;
   const hid = lv === "upcoming" && !wide() || $("#pst").value ? 0 : ROWS.filter(x => here(x) && !x.n.out && !inScene(x.n)).length, few = VSON ? lRows.filter(x => x.r.vs.from < vsLvl()).length : 0;
   $("#rvsnote").textContent = !VSON ? "" : `Every FACEIT stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
@@ -4366,7 +4373,12 @@ function syncMore() {
   for (const [id, t, n] of [["fbtn", "More filters", inside], ["ftog", "Filters", all]]) { const h = `${t}${n ? ` <b>${n}</b>` : ""}`; if ($("#" + id).innerHTML !== h) $("#" + id).innerHTML = h; $("#" + id).classList.toggle("on", !!n); }
   const load = $("#pcount").textContent === "Loading…", c = !R && FIRST && asOpened() ? FIRST.n : lRows.length;
   $("#fgo").textContent = load ? "Show players" : c ? `Show ${fmtN(c)} player${c === 1 ? "" : "s"}` : "No players match"; $("#fclr").hidden = !all;
-  $("#sbtn").setAttribute("aria-pressed", !!lMore[lv]); $("#sbtn").textContent = lMore[lv] ? "Fewer stats" : "More stats"; drawChips();
+  $("#sbtn").setAttribute("aria-pressed", !!lMore[lv]); $("#sbtn").textContent = lMore[lv] ? "Fewer stats" : "More stats"; drawGroups(); drawChips();
+}
+function drawGroups() {
+  const el = $("#sgrp"); el.hidden = !lMore[lv]; if (el.hidden) return;
+  const G = Object.keys(SGRP).filter(g => grpCols(g).some(k => !R || !lEmpty.has(k))), h = [["all", "All"], ...G.map(g => [g, onFc() && g === "team" ? grpCols(g).filter(k => !lEmpty.has(k)).map(k => LC(k).l).join(" and ") : SGRP[g][0]])].map(([g, t]) => `<button type="button" class="btn sm" data-sg="${g}" aria-pressed="${g === "all" ? G.every(x => lGrp[lv].includes(x)) : lGrp[lv].includes(g)}">${t}</button>`).join("");
+  if (el.innerHTML !== h) { const at = document.activeElement?.dataset?.sg; el.innerHTML = h; if (at) el.querySelector(`[data-sg="${at}"]`)?.focus(); }
 }
 // filters you can't see while the panel is folded: said in a row over the list, each with a × (ranges are remembered between visits, so a list
 // could be short without a reason in sight)
@@ -4436,6 +4448,7 @@ function findAll() {
     else if (b.id === "fgo") { $("#players .pfilters").classList.remove("fopen"); $("#ftog").setAttribute("aria-expanded", false); drawChips(); $("#players").scrollIntoView(); $("#ftog").focus({preventScroll: true}); }
     else if (b.id === "fbtn") { const on = $("#fmore").hidden; $("#fmore").hidden = !on; b.setAttribute("aria-expanded", on); drawChips(); }
     else if (b.id === "ftog") { b.setAttribute("aria-expanded", b.closest(".pfilters").classList.toggle("fopen")); drawChips(); }
+    else if (d.sg) { const G = Object.keys(SGRP), on = lGrp[lv]; lGrp[lv] = d.sg === "all" ? b.getAttribute("aria-pressed") === "true" ? [] : G : on.includes(d.sg) ? on.filter(g => g !== d.sg) : [...on, d.sg]; try { localStorage.setItem("pp-lgrp", JSON.stringify(lGrp)); } catch (e) {} renderList(); }
     else if (b.id === "sbtn") { lMore[lv] = !lMore[lv]; try { localStorage.setItem("pp-lmore", JSON.stringify(lMore)); } catch (e) {} renderList(); }
     else if (b.id === "rsfadd") { rSF.push({k: ["adr", "elo", "win"].find(k => !lEmpty.has(k) && (onFc() || k === "win")) || "age", min: "", max: ""}); saveSF(); renderList(); renderSF(); const a = document.querySelectorAll('#rsf [data-sf="min"]'); if (a.length) a[a.length - 1].focus(); }
     else if (d.sfdel) { rSF.splice(+d.sfdel, 1); saveSF(); renderList(); }
