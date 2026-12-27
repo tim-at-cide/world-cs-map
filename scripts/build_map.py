@@ -45,7 +45,7 @@ import pycountry
 
 from hltv import mark as mark_hltv
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, OPP_KEYS, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_read, OPP_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 import accounts
@@ -1129,6 +1129,8 @@ def main() -> None:
     add_consistency(rows)
     guess_roles(rows)
     print(f"HLTV link: {mark_hltv(rows, {x for n in nodes for x in (n['nick'], n['page'])}):,} talents")
+    for r in rows:
+        r.append(pack_read(F["form"].get(r[9]), F["detail"].get(r[9])) if F and r[9] else [])
     radar_cc = {}
     for r in rows:
         cc = r[1]
@@ -1164,6 +1166,7 @@ def main() -> None:
         # or [], 27 1 = the Elo is from an earlier season: the player isn't ranked in this one yet,
         # 28 [the opponents' average Elo, over how many matches this season] or [] (under 10 such matches),
         # 29 the nickname to look for on HLTV, or "" (scripts/hltv.py)
+        # 30 the days the form and Impact were read (pack_read), or []
         "rows": rows,
     }
     # the same stats against strong opponents only, loaded after the list itself

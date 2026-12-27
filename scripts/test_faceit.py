@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents
+from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents, pack_read
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -156,6 +156,14 @@ F.save("form", old)
 a, s, *_ = run()
 ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 37 and a.calls == 37, a.asked)
 
+# the next night: form and pros' Elo again (Tim, 27 Dec 2026: daily), lifetime stats aren't due
+for f in ("rankings", "players", "details", "form", "detail"):
+    older(f, 1)
+a, s, *_ = run()
+ok("form every night, for those who play", a.asked["form"] == 37 and F.load("form", {})["t00"]["t"] == F.TODAY, a.asked)
+ok("and pros' Elo", F.load("players", {})[PRO]["t"] == F.TODAY)
+ok("but no lifetime stats, and no match twice", not a.asked["lifetime talent"] and not a.asked["lifetime pro"] and not a.asked["match"], a.asked)
+
 # a week later: form and details again, the rest is left alone
 for f in ("rankings", "players", "details", "form", "detail"):
     older(f, 7)
@@ -233,6 +241,10 @@ ok("and costs next to nothing", a.asked["rating"] <= 40, a.asked)
 a, s, form, det, life = run(played=30)
 ok("once it is, it fills in", s["opponents"]["ok"] and all("b" in c for d in det.values() for c in d["c"]) and all(d["maps"] == 25 for d in det.values()), s["opponents"])
 ok("close to an Elo is an Elo", F.ratings_are_elo([(2900, 3000)] * 30) and not F.ratings_are_elo([(1500, 3000)] * 30) and not F.ratings_are_elo([(2900, 3000)] * 10 + [(None, 3000)] * 20))
+# the best meet teams far below their own Elo, more so as the season goes on; the rest meet their own
+gap = [(e - max(0, (e - 3200) * 0.6), e) for e in range(4600, 2200, -2)]
+ok("the check looks at players from the whole list", len(F.spread(gap, 40)) == 40 and F.spread(gap, 40)[0] == gap[0] and F.spread(gap, 40)[-1][1] < 2300 and F.spread([1, 2], 40) == [1, 2])
+ok("a big gap at the very top doesn't stop the opponents' Elo", not F.ratings_are_elo(gap[:40]) and F.ratings_are_elo(F.spread(gap, 40)))
 
 # everyone gets ten matches before anyone gets twenty; figures from before this way of counting are replaced
 F.save("detail", {"t00": {"maps": 10, "rounds": 200, "op": 1, "t": F.TODAY}})
@@ -525,6 +537,12 @@ for refuse in (True, False):
         lk = F.load("links", {})
         ok("found in a teammate's team", (lk["Lost.One"]["pid"], lk["Lost.One"]["how"]) == ("t30", "team") and not lk.get("noone", {}).get("pid"), lk)
         ok("one call per teammate, and only where two have an account", a.asked["teams"] == 2, a.asked)
+
+# the days shown on a profile: Impact is as new as the form when no match is missing, else from when matches were last added
+fm, dt = {"n": 50, "t": ago(0), "ids": ["a", "b"]}, {"maps": 50, "t": ago(3), "c": [{"ids": ["a"]}, {"ids": ["b", "c"]}]}
+ok("nothing missing: as new as the form", pack_read(fm, dt) == [ago(0), ago(0)], pack_read(fm, dt))
+ok("matches missing: when some were last added", pack_read({**fm, "ids": ["d", "a"]}, dt) == [ago(0), ago(3)])
+ok("no figures, no day", pack_read(fm, None) == [ago(0), ""] and pack_read(None, None) == [] and pack_read({"n": 3, "t": ago(0)}, None) == [])
 
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)

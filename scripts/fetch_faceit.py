@@ -37,10 +37,11 @@ Settings (environment variables)
   FACEIT_API_KEY   required: a server-side key from the FACEIT Developer Portal
   REQUEST_DELAY    seconds between calls (default 0.25)
   MAX_REQUESTS     calls per run (default 80000)
-  GEM_MAX          of them at most this many for talents' last 100 matches (default 9000: all of them)
+  GEM_MAX          of them at most this many for talents' last 100 matches (default 12000: all of them)
   DETAIL_TOP       talents who get single-match details, highest Elo first (default 12000: all of them)
   DETAIL_N         ... from this many of their latest matches (default 50)
-  REFRESH_DAYS     how old data may get before it is fetched again (default 6)
+  DAILY_DAYS       how old the form, and the Elo of pros outside the rankings, may get (default 1: every night)
+  REFRESH_DAYS     the same for everything else (default 6)
   DETAILS_DAYS     the same for talents' lifetime stats and for talents who don't play now (default 28)
   REGION_TOP       ranking depth per region (default "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
   COUNTRY_TO       a country gives everyone who'd be this high in its region (default "EU:12000,NA:2000,SA:2000,OCE:400,SEA:2000")
@@ -92,7 +93,7 @@ def _int_env(name: str, default: int) -> int:
 
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.25") or 0.25)
 MAX_REQUESTS = _int_env("MAX_REQUESTS", 80000)
-GEM_MAX = _int_env("GEM_MAX", 9000)   # calls a run for talents' last 100 matches (form)
+GEM_MAX = _int_env("GEM_MAX", 12000)   # calls a run for talents' last 100 matches (form)
 DETAIL_TOP = _int_env("DETAIL_TOP", 12000)   # talents a run who get single-match details, highest Elo first: all of them
 DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches (one call each, once)
 RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
@@ -105,6 +106,7 @@ OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (
 CHUNK = 10   # matches summed up together; a sum is dropped when all of them are older than the last DETAIL_N
 ELO_KEEP_DAYS = 400   # Elo history kept per account (privacy.html states this number)
 REFRESH_DAYS = float(os.environ.get("REFRESH_DAYS", "6") or 6)
+DAILY_DAYS = float(os.environ.get("DAILY_DAYS", "1") or 1)   # form for about 10,500 players and Elo for at most 1,800 pros: a call each
 DETAILS_DAYS = float(os.environ.get("DETAILS_DAYS", "28") or 28)
 ACTIVE_DAYS = 45   # a talent who hasn't played for longer gets no recent form
 REGION_TOP = os.environ.get("REGION_TOP", "EU:2000,NA:600,SA:600,OCE:200,SEA:400")
@@ -455,6 +457,11 @@ def match_ratings(m: dict | None, pids) -> dict:
         rate.append(v if v is not None and OPP_SEEN[0] <= v <= OPP_SEEN[1] else None)
     return {pl["player_id"]: (rate[i], rate[1 - i]) for i, t in enumerate(teams) for pl in t.get("roster") or []
             if isinstance(pl, dict) and pl.get("player_id") in pids}
+
+
+def spread(xs: list, n: int) -> list:
+    """n of them, evenly from first to last; all of them when there aren't more."""
+    return xs if len(xs) <= n else [xs[i * len(xs) // n] for i in range(n)]
 
 
 def ratings_are_elo(pairs: list) -> bool:
@@ -824,7 +831,7 @@ def run_full(client: Client) -> dict:
         # 3. Player details for everyone on the map (level, Elo, region)
         for k, *_ in mp:
             pid = resolved(k)
-            if pid and stale(players.get(pid, {}).get("t")):
+            if pid and stale(players.get(pid, {}).get("t"), DAILY_DAYS):
                 fetch_player(pid)
                 if done["players"] % 200 == 0:
                     flush()
@@ -922,7 +929,7 @@ def run_full(client: Client) -> dict:
             f = form.get(pid) or {}
             if f and not f.get("n"):                  # hadn't played for a while: look again now and then
                 return stale(f.get("t"), DETAILS_DAYS)
-            return stale(f.get("t")) or bool(f.get("n") and ("last" not in f or "idd" not in f or f.get("w") != FORM_N))
+            return stale(f.get("t"), DAILY_DAYS) or bool(f.get("n") and ("last" not in f or "idd" not in f or f.get("w") != FORM_N))
 
         cands = []
         for pid, rk_elo in ranked.items():
@@ -1015,10 +1022,11 @@ def run_full(client: Client) -> dict:
                 return rank + FULL_TOP * tens
             return FULL_TOP * (DETAIL_N // CHUNK + 1) + rank + NEXT_TEN * tens
 
-        # is a team's rating really its Elo? One match each of the first 40, every night there's something to fetch
+        # is a team's rating really its Elo? One match each of 40 spread over the whole list, every night there's something
+        # to fetch. Not the first 40: the very best have nobody near their own Elo to meet, and the gap grows with the season
         if any(missing(pid)[1] for pid in top):
             pairs = []
-            for pid in [p for p in top if this_season[p] and ranked.get(p)][:40]:
+            for pid in spread([p for p in top if this_season[p] and ranked.get(p)], 40):
                 mid = next(i for i in form[pid]["ids"] if i in this_season[pid])
                 pairs.append((rating(mid).get(pid, (None, None))[0], ranked[pid]))
             opp, off = ratings_are_elo(pairs), sorted(r - e for r, e in pairs if r is not None)
