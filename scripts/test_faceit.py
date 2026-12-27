@@ -172,6 +172,40 @@ a, s, form, det, life = run(played=30)
 ok("old matches fall away", all(25 <= d["maps"] < 35 for d in det.values()) and a.asked["match"] == 250, ([d["maps"] for d in det.values()], a.asked))
 ok("a month later: everything", a.asked["lifetime talent"] == 40 and a.asked["form"] == 41, a.asked)
 
+# FACEIT doesn't answer for two of them: they keep what they had and are asked again the next night
+class Silent(Api):
+    down, gone = ("t00", PRO), ()
+
+    def get(self, path, params=None):
+        a = path.strip("/").split("/")
+        if a[0] == "players" and a[1] in self.gone and a[2:] == ["games", "cs2", "stats"]:
+            self.calls += 1
+            self.errors[404] = self.errors.get(404, 0) + 1
+            return None
+        if a[0] == "players" and a[1] in self.down and len(a) > 2:
+            self.calls += 1
+            self.errors[503] = self.errors.get(503, 0) + 1
+            return None
+        return super().get(path, params)
+
+
+for f in ("form", "details"):
+    older(f, 30)
+was, Api, form0, life0 = Api, Silent, F.load("form", {}), F.load("details", {})
+a, s, form, det, life = run(played=30)
+ok("no answer: the figures stay as they were", all(form[p] == form0[p] and form[p]["n"] and life[p] == life0[p] and life[p]["m"] == 900 for p in Silent.down), (form["t00"], life["t00"], life[PRO]))
+ok("the others get theirs, and the log says how many didn't", form["t01"]["t"] == life["t01"]["t"] == F.TODAY and s["done"]["no answer"] == 4, s["done"])
+Silent.down = ()
+a, s, form, det, life = run(played=30)
+ok("asked again the next time, and only them", a.asked["form"] == 2 and all(form[p]["t"] == life[p]["t"] == F.TODAY for p in ("t00", PRO)), a.asked)
+kept = F.load("form", {})
+older("form", 30, only=["t02"])
+Silent.gone = ("t02",)
+a, s, form, det, life = run(played=30)
+ok("FACEIT says there's nothing: that is an answer", form["t02"]["n"] == 0 and form["t02"]["t"] == F.TODAY, form["t02"])
+F.save("form", kept)
+Api = was
+
 # figures from before the opponents' Elo was kept are redone, and nothing is counted twice
 d = F.load("detail", {})
 for c in d["t00"]["c"]:

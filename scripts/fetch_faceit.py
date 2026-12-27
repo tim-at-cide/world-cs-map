@@ -948,7 +948,11 @@ def run_full(client: Client) -> dict:
                 continue
             seen_g.add(pid)
             gem_calls += 1
-            form[pid] = parse_form(client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100}))
+            was, got_f = down(), client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
+            if down() > was:
+                done["no answer"] += 1
+                continue                       # keep the figures there are, and ask again next night
+            form[pid] = parse_form(got_f)
             if form[pid].get("last"):
                 details.setdefault(pid, {})["last"] = form[pid]["last"]
             done["gem forms"] += 1
@@ -1086,9 +1090,12 @@ def run_full(client: Client) -> dict:
                 fetch_player(pid)
             if (players.get(pid, {}).get("lvl") or 0) < 10 and (ranked.get(pid) or 0) < LEVEL10:
                 continue
-            st = parse_stats(client.get(f"/players/{pid}/stats/{GAME}"))
+            was, st = down(), parse_stats(client.get(f"/players/{pid}/stats/{GAME}"))
             st["last"] = (form[pid].get("last") or details.get(pid, {}).get("last") or "") if slow \
                 else parse_last(client.get(f"/players/{pid}/history", {"game": GAME, "offset": 0, "limit": 1}))
+            if down() > was:
+                done["no answer"] += 1
+                continue                       # as with the form above
             st["t"] = TODAY
             details[pid] = st
             done["details"] += 1
