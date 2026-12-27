@@ -457,6 +457,11 @@ def match_ratings(m: dict | None, pids) -> dict:
             if isinstance(pl, dict) and pl.get("player_id") in pids}
 
 
+def spread(xs: list, n: int) -> list:
+    """n of them, evenly from first to last; all of them when there aren't more."""
+    return xs if len(xs) <= n else [xs[i * len(xs) // n] for i in range(n)]
+
+
 def ratings_are_elo(pairs: list) -> bool:
     """pairs: (own team's rating, the player's own Elo). Matchmaking puts players of about the same Elo
     together, so an average Elo lies near the player's. Most matches must have a rating, too."""
@@ -1015,10 +1020,11 @@ def run_full(client: Client) -> dict:
                 return rank + FULL_TOP * tens
             return FULL_TOP * (DETAIL_N // CHUNK + 1) + rank + NEXT_TEN * tens
 
-        # is a team's rating really its Elo? One match each of the first 40, every night there's something to fetch
+        # is a team's rating really its Elo? One match each of 40 spread over the whole list, every night there's something
+        # to fetch. Not the first 40: the very best have nobody near their own Elo to meet, and the gap grows with the season
         if any(missing(pid)[1] for pid in top):
             pairs = []
-            for pid in [p for p in top if this_season[p] and ranked.get(p)][:40]:
+            for pid in spread([p for p in top if this_season[p] and ranked.get(p)], 40):
                 mid = next(i for i in form[pid]["ids"] if i in this_season[pid])
                 pairs.append((rating(mid).get(pid, (None, None))[0], ranked[pid]))
             opp, off = ratings_are_elo(pairs), sorted(r - e for r, e in pairs if r is not None)

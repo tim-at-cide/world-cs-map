@@ -233,6 +233,10 @@ ok("and costs next to nothing", a.asked["rating"] <= 40, a.asked)
 a, s, form, det, life = run(played=30)
 ok("once it is, it fills in", s["opponents"]["ok"] and all("b" in c for d in det.values() for c in d["c"]) and all(d["maps"] == 25 for d in det.values()), s["opponents"])
 ok("close to an Elo is an Elo", F.ratings_are_elo([(2900, 3000)] * 30) and not F.ratings_are_elo([(1500, 3000)] * 30) and not F.ratings_are_elo([(2900, 3000)] * 10 + [(None, 3000)] * 20))
+# the best meet teams far below their own Elo, more so as the season goes on; the rest meet their own
+gap = [(e - max(0, (e - 3200) * 0.6), e) for e in range(4600, 2200, -2)]
+ok("the check looks at players from the whole list", len(F.spread(gap, 40)) == 40 and F.spread(gap, 40)[0] == gap[0] and F.spread(gap, 40)[-1][1] < 2300 and F.spread([1, 2], 40) == [1, 2])
+ok("a big gap at the very top doesn't stop the opponents' Elo", not F.ratings_are_elo(gap[:40]) and F.ratings_are_elo(F.spread(gap, 40)))
 
 # everyone gets ten matches before anyone gets twenty; figures from before this way of counting are replaced
 F.save("detail", {"t00": {"maps": 10, "rounds": 200, "op": 1, "t": F.TODAY}})
