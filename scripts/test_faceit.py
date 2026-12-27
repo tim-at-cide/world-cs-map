@@ -156,6 +156,14 @@ F.save("form", old)
 a, s, *_ = run()
 ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 37 and a.calls == 37, a.asked)
 
+# the next night: form and pros' Elo again (Tim, 27 Dec 2026: daily), lifetime stats aren't due
+for f in ("rankings", "players", "details", "form", "detail"):
+    older(f, 1)
+a, s, *_ = run()
+ok("form every night, for those who play", a.asked["form"] == 37 and F.load("form", {})["t00"]["t"] == F.TODAY, a.asked)
+ok("and pros' Elo", F.load("players", {})[PRO]["t"] == F.TODAY)
+ok("but no lifetime stats, and no match twice", not a.asked["lifetime talent"] and not a.asked["lifetime pro"] and not a.asked["match"], a.asked)
+
 # a week later: form and details again, the rest is left alone
 for f in ("rankings", "players", "details", "form", "detail"):
     older(f, 7)

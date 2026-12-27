@@ -54,7 +54,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## Stats
 
 - **The yardstick is the prospects:** percentiles, Consistency, role guesses and the mix compare with the prospects (in the lists: within the open list).
-- Form = the last `FORM_N` = 50 matches; Impact = match details for `DETAIL_N` = 50 (kept as sums of ten matches, never the matches). `place()` decides who is fetched first: the highest `FULL_TOP` = 1,400 by Elo, then the rest, ten matches at a time (`NEXT_TEN`).
+- Form = the last `FORM_N` = 50 matches, read every night (`DAILY_DAYS`), as is the Elo of pros outside the rankings; Impact = match details for `DETAIL_N` = 50 (kept as sums of ten matches, never the matches). `place()` decides who is fetched first: the highest `FULL_TOP` = 1,400 by Elo, then the rest, ten matches at a time (`NEXT_TEN`).
 - Thin figures are grey: `NEED` maps per stat (opening duels won and flashes 50, clutches 100, the rest `THIN` = 20; ADR trend `TREND`). "What stands out" follows the same limits. Never one combined score for a player.
 - Opponents' Elo: `opponents.json`, levels with 10+ matches, this season only. `vsFor()` and `setVs()` swap every stat when a level is chosen. `ratings_are_elo()` checks FACEIT's team rating every night.
 - Seasons: FACEIT resets Elo. Add new ones to `SEASONS` in `faceit_season.py`. Last season's Elo is marked, sorted last and left out of filters.
