@@ -179,7 +179,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .ptable td.none{white-space:normal;padding:28px 12px;color:var(--mut);text-align:center}
 .ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
 .ptable td:first-child,.ptable th:first-child{width:1%;padding-left:8px}
-.ptable tbody tr:hover{background:var(--land)}
+.ptable tbody tr:hover{background:var(--land)}#pbody tr:has(.pn .lnk){cursor:pointer}#pbody td.ad{cursor:default}
 .ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .lnk{font:700 15.5px "Archivo",sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
 .lnk:hover{color:var(--acct)}
@@ -350,6 +350,7 @@ body:not([data-view=map]) :is(.stage,#home){display:none}
 .hsearch{display:flex;gap:8px;margin-top:22px}
 .hsearch input[type=search]{flex:1;width:auto;min-height:52px;font-size:17px;padding:12px 20px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
 .hsearch .btn{min-height:52px;padding:10px 20px;white-space:nowrap}
+.miss{max-width:620px;min-height:420px}.miss h2{font:800 clamp(28px,3.4vw,40px)/1.05 "Archivo",sans-serif;font-stretch:115%;margin:10px 0 6px}
 .hcta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hcta .btn{min-height:44px;background:var(--card)}
 .hstats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:24px 0 0}
 .hstats div{display:flex;flex-direction:column-reverse}
@@ -1900,7 +1901,7 @@ function teamHistHTML(o, t, cur) {
 function renderTeamProf() {
   const el = $("#teamprof"), backB = `<button type="button" class="back" data-tpback="1">← Back</button>`;
   if (!tprof) return;
-  if (tprof.miss) { el.innerHTML = backB + `<p class="meta">No team called “${esc(tprof.miss)}” in Playerpool. A team is here when someone in the pro pool has played for it.</p>`; document.title = "Playerpool"; return; }
+  if (tprof.miss) { missHTML(el, "team:" + tprof.miss, backB, "Team not found", `No team called “${esc(tprof.miss)}” in Playerpool. A team is here when someone in the pro pool has played for it.`); document.title = "Playerpool"; return; }
   const {o, t} = tprof, R0 = teamNow(o, t), five = R0.active.slice(0, 5).map(r => r.n), multi = o.teams.length > 1;
   // facts about the five who play now
   const rk = five.filter(n => n.rank).map(n => n.rank), rank = rk.length ? d3.rollups(rk, v => v.length, x => x).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] : null;
@@ -1964,12 +1965,19 @@ function searchHTML(q) {
   const html = teamsFirst ? tH + pH : pH + tH;
   return html || `<p>No player or team by that name on the map</p>`;
 }
-function searchBox(inp, box) {
+// a player or team that isn't here: say so, and search for another. Drawn once, so what you're typing stays when more data comes in
+function missHTML(el, id, back, title, text) {
+  if ((el.querySelector(".miss") || {dataset: {}}).dataset.for === id) return;
+  el.innerHTML = back + `<div class="miss" data-for="${esc(id)}"><h2>${title}</h2><p class="meta">${text}</p><form class="hsearch" role="search"><input type="search" placeholder="A pro or a team" autocomplete="off" aria-label="Search a pro or a team" role="combobox" aria-expanded="false" aria-controls="missres" aria-autocomplete="list"><button type="submit" class="btn pri">Search</button><div class="sres" id="missres" role="listbox" aria-label="Pros and teams" hidden></div></form></div>`;
+  const f = el.querySelector("form"), go = searchBox(f.querySelector("input"), f.querySelector(".sres"), (n, t) => n ? openProfile(pKey(n), true) : openTeam(t, true));
+  f.addEventListener("submit", ev => { ev.preventDefault(); go(); });
+}
+function searchBox(inp, box, pick) {
   const open = o => { box.hidden = !o; inp.setAttribute("aria-expanded", o); };
   const place = () => { if (box.classList.contains("msres")) box.style.left = inp.offsetLeft + "px"; };
   const show = () => { const h = searchHTML(inp.value); if (!h) return open(false); box.innerHTML = h; place(); open(true); };
   const go = b => {
-    open(false); inp.blur();
+    open(false); inp.blur(); if (pick) return pick(b.dataset.sp != null ? N[+b.dataset.sp] : null, b.dataset.only || (ORGS.find(x => x.core === b.dataset.so) || {}).name);
     if (b.dataset.sp != null) { const n = N[+b.dataset.sp]; inp.value = n.nick; showPlayer(n); }
     else { const o = ORGS.find(x => x.core === b.dataset.so); inp.value = b.dataset.only || o.name; showOrg(o, b.dataset.only); }
   };
@@ -2508,7 +2516,7 @@ function slotHTML(kind, k, x) {
   const where = n.out ? (a && a.k === "free" ? "" : esc(outWhere(n))) : n.status === "free" ? "" : `${n.now && TEAMST.includes(n.status) ? teamBtn(n.now, esc(n.vteam || n.now)) : esc(n.vteam || n.now || ST[n.status])}${n.rank ? " #" + n.rank : ""}`;
   const short = onPhone() ? role.replace("In-game leader", "IGL") : role, sub = [esc(n.guess ? short + " (guess)" : short), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = valShort(n) || "–";
-  const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "Estimated value (concept)") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
+  const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "A rough estimate of the player's value.") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
     + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span></div>`
     + `<div class="sfig">${figs}</div>`
@@ -3125,7 +3133,7 @@ function drawProfile() {
   const backB = `<button type="button" class="back" data-pfback="1">← Back</button>`;
   if (!n) {
     const r = radarRow(k), sn = r || slSnap(k);
-    if (!sn) { el.innerHTML = backB + (k.startsWith("fc:") && !R ? `<p class="meta">Loading…</p>` : `<p class="meta">This player isn't in Playerpool any more.</p>`); return; }
+    if (!sn) { if (k.startsWith("fc:") && !R) el.innerHTML = backB + `<p class="meta">Loading…</p>`; else missHTML(el, k, backB, "Player not found", "This player isn't in Playerpool, or not any more."); return; }
     return radarProfile(k, sn, r, backB);
   }
   const a = age(n.birth), av = avail(n), reg = vrsName(n.cc);
@@ -3295,11 +3303,13 @@ function valCheckHTML() {
 function ownFeeHTML([lo, hi, when, q, to, a, b], now) {
   return `<p class="small"><b>The player's own fee:</b> ${eurTxt(lo, hi)} to ${esc(to)} in ${esc(mon(when))} <span class="cert ${q}">${q} certainty</span>. ${now === vTxt(a, b) ? "It doesn't move the range" : "Without it the range would be " + vTxt(a, b)}.</p>`;
 }
+// an amount in euros first, and as it was given after it when that was in dollars
+const amtHTML = (lo, hi, amt, plus, note = "") => lo == null || !amt || /€|EUR/i.test(amt) ? `<b>${esc(amt)}</b>` : `<b>≈ ${eurTxt(lo, hi, plus)}</b> <span class="small">(${esc(amt)}${note})</span>`;
 // offers the team turned down and asking prices, denied ones too
 function saidHTML(L) {
   if (!L || !L.length) return "";
-  return `<h4 class="small" style="margin:10px 0 2px"><b>Said about the price</b></h4><ul class="claims">${L.map(([k, , , amt, d, who, out, src, no, note]) =>
-    `<li>${no ? "Denied: " : ""}<b>${esc(amt)}</b> ${k === "offer" ? "offer turned down" : k === "worth" ? "said to be worth" : "asking price"}<small>${[who, (who || "").includes(out) ? "" : out, day(d)].filter(Boolean).map(esc).join(", ")} · <a href="${esc(src)}" target="_blank" rel="noopener">source ↗</a>${note ? ` · ${esc(note)}` : ""}</small></li>`).join("")}</ul>`;
+  return `<h4 class="small" style="margin:10px 0 2px"><b>Said about the price</b></h4><ul class="claims">${L.map(([k, lo, hi, amt, d, who, out, src, no, note]) =>
+    `<li>${no ? "Denied: " : ""}${amtHTML(lo, hi, amt, /\+$/.test(amt))} ${k === "offer" ? "offer turned down" : k === "worth" ? "said to be worth" : "asking price"}<small>${[who, (who || "").includes(out) ? "" : out, day(d)].filter(Boolean).map(esc).join(", ")} · <a href="${esc(src)}" target="_blank" rel="noopener">source ↗</a>${note ? ` · ${esc(note)}` : ""}</small></li>`).join("")}</ul>`;
 }
 // whether the bands move with the reported fees yet (build_value.learn())
 function valFitHTML() {
@@ -3309,10 +3319,9 @@ function valFitHTML() {
 }
 function valueHTML(n) {
   if (!n.val) return "";
-  if (n.val === "free") return `<section class="pcard val"><h3>Estimated value <small>· concept</small></h3><p class="big">No fee</p><p class="small">A free agent can sign without a buyout; only salary and signing terms apply.</p></section>`;
-  return `<section class="pcard val"><h3>Estimated value <small>· concept</small></h3>
-    <p class="big">${vTxt(n.val[0], n.val[1])}${isFree(n) ? `<span class="av free" style="margin-left:6px;vertical-align:3px">Free agent</span>` : ""}<span class="est">rough estimate</span></p>
-    <p class="small"><span class="cert low" title="A rule of thumb, not a valuation">low certainty</span>${X.val_check && X.val_check.n ? ` · ${X.val_check.in} of ${X.val_check.n} reported fees fell inside their band` : ""}</p>
+  if (n.val === "free") return `<section class="pcard val"><h3>Estimated value</h3><p class="big">No fee</p><p class="small">A free agent can sign without a buyout; only salary and signing terms apply.</p></section>`;
+  return `<section class="pcard val"><h3>Estimated value</h3>
+    <p class="big">${vTxt(n.val[0], n.val[1])}${isFree(n) ? `<span class="av free" style="margin-left:6px;vertical-align:3px">Free agent</span>` : ""}<span class="est" title="A rule of thumb, not a valuation">rough estimate</span></p>
     <p class="small">${isFree(n) ? "What the player might be worth under contract. As a free agent there's no buyout to pay, only salary and signing terms." : "What buying the player out of their contract might cost."} Based on: ${esc(valWhy(n).join(", "))}.${n.val[1] == null ? " There's no upper end: on a top team it depends on how good the player is, and Playerpool doesn't rate players." : ""}</p>
     ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}${saidHTML(n.val[5])}
     <details class="cl"><summary>How it's worked out</summary>
@@ -3372,8 +3381,8 @@ function feeTag(m) {
 }
 function feeClaims(m) {
   return `<ul class="claims">` + m.c.map(c => {
-    const conv = c.fx && c.lo != null ? ` <span class="small">(≈ ${eurTxt(c.lo, c.hi, c.plus)}${c.cq ? "; currency not given, read as dollars" : ""})</span>` : "";
-    const head = (c.st === "denied" ? `Denied: <b>${esc(c.amt)}</b>` : `<b>${esc(c.amt) || "amount not given"}</b>${conv} · ${FST[c.st]}`) + " " + certTag(c);
+    const a = c.fx && c.lo != null ? amtHTML(c.lo, c.hi, c.amt, c.plus, c.cq ? "; currency not given, read as dollars" : "") : `<b>${esc(c.amt) || "amount not given"}</b>`;
+    const head = (c.st === "denied" ? `Denied: ${a}` : `${a} · ${FST[c.st]}`) + " " + certTag(c);
     const by = [c.who, c.out, saidTxt(c.said)].filter(Boolean).map(esc).join(", ");
     return `<li>${head}<small>${by} · <a href="${esc(c.src)}" target="_blank" rel="noopener">source ↗</a>${c.note ? ` · ${esc(c.note)}` : ""}</small></li>`;
   }).join("") + `</ul>`;
@@ -4411,6 +4420,11 @@ function dropChip(k) {
   saveSF(); lShow = PAGE(); renderList(); const b = $("#fchips button") || $("#fbtn"); if (document.activeElement === document.body && b) b.focus({preventScroll: true});
 }
 function clearList() { for (const id of LFALL) fSet(id, ""); lPctC = null; lSig = "clear"; layFilters(); fillCounts(); rSF = []; rMix = []; saveSF(); lShow = PAGE(); lSort[lv] = {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1}; $("#pqres").hidden = true; renderList(); }
+// a click anywhere on the row opens the player, as on phones; not beside + and ☆, and not while text is being marked
+$("#pbody").addEventListener("click", ev => {
+  if (ev.target.closest("a,button,input,label,summary,td.ad") || String(getSelection())) return;
+  const b = ev.target.closest("tr"), l = b && b.querySelector(".pn .lnk"); if (l) l.click();
+});
 // ---- the search: everyone, whatever list you're in and whatever is filtered, by list
 function findAll() {
   const q = $("#pq").value.trim().toLowerCase(), box = $("#pqres"); if (q.length < 2 || document.activeElement !== $("#pq")) { box.hidden = true; return; }
