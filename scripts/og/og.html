@@ -25,7 +25,7 @@ html,body{margin:0;background:#0f1114}canvas{display:block}
   x.fillStyle = '#ff6a3d'; x.fillRect(64, 318, 64, 6);
   x.fillStyle = '#c9cdd2'; x.font = '500 26px Archivo';
   ['Every pro Counter-Strike player', 'and who they have played with.', 'Build your five and share it.'].forEach((t, i) => x.fillText(t, 64, 378 + i * 38));
-  x.fillStyle = '#9da3aa'; x.font = '600 18px Archivo'; x.fillText(d.nodes.length.toLocaleString('en') + ' players  ·  ' + d.clusters.length + ' countries', 64, 540);
+  x.fillStyle = '#9da3aa'; x.font = '600 18px Archivo'; x.fillText(d.nodes.length.toLocaleString('en') + ' players  ·  ' + d.clusters.filter(c => c.cc !== 'xx').length + ' countries', 64, 540);
   x.font = '500 15px Archivo'; x.fillText('Player data: Liquipedia, CC-BY-SA 3.0', 64, 570);
   document.title = 'done';
 })();
