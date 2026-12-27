@@ -12,7 +12,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`;
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]}), c = await br.newContext({viewport: {width: 1440, height: 900}}), p = await c.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
   await c.route(u => !u.href.startsWith("http://localhost"), r => r.request().url().includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort());
-  const w = t => p.waitForTimeout(t || 500), txt = s => p.locator(s).first().innerText(), heads = () => p.$$eval("#phr th", t => t.filter(x => x.offsetWidth).map(x => x.innerText.replace(/[↑↓\s]+$/, "").trim()));
+  const w = t => p.waitForTimeout(t || 500), txt = s => p.locator(s).first().innerText(), heads = () => p.evaluate(() => [...document.querySelectorAll("#phr th")].filter(x => x.offsetWidth).map(x => x.innerText.replace(/[↑↓\s]+$/, "").trim()));   // in one go: the list can be drawn again between finding the headings and reading them
   const go = async (h, s = "#pbody td.pn") => { await p.goto("about:blank"); await p.goto(BASE + h); await p.waitForSelector(s); await w(900); }, opt = v => p.$$eval("#flg option", (o, v) => { const x = o.find(y => y.value === v); return x ? +x.textContent.match(/\(([\d,]+)\)/)[1].replace(/,/g, "") : null; }, v);
   const total = async () => +(await p.evaluate(() => document.querySelector("#pcount").textContent)).match(/^[\d,]+/)[0].replace(/,/g, "");
 

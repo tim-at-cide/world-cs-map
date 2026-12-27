@@ -823,7 +823,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 .lres{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 28px));max-height:min(660px,74vh);overflow:auto;background:var(--pop);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;box-shadow:0 18px 40px rgba(0,0,0,.16)}.lres h4{display:flex;justify-content:space-between;align-items:center;margin:8px 10px 2px;font:600 13.5px "Archivo",sans-serif;color:var(--mut)}.lres p{margin:8px 10px;color:var(--mut);font-size:14.5px}
 .fr1{display:grid;grid-template-columns:1.9em minmax(0,1fr) minmax(0,1.6fr);align-items:center;width:100%;min-height:42px;padding:4px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 15px "Archivo",sans-serif;text-align:left;cursor:pointer}.fr1:hover,.fr1.on{background:var(--land)}.fr1 b,.fr1>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr1>span:last-child{color:var(--mut);font-size:14.5px}
 .nil{color:var(--mut)}.ptable td.tn small.s2{overflow:hidden;text-overflow:ellipsis}.ptable small.s2{display:block;color:var(--mut);font-size:13px;font-weight:500;line-height:1.3}.ptable small.s2.av{width:max-content;color:var(--wac)}.ptable td.n b{font-weight:650}
-.ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}#players .ptable .pn small.mb{color:var(--wac);max-width:17em}
+.ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}
 #players .ptable .av.free{font-size:13px}#players .tablewrap{margin-top:0}#players .ptable td.tn{max-width:12em}.ptop{display:none}.more2{display:flex;gap:8px}
 @media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .ptable.wide thead th{z-index:2}#players .ptable.wide thead th:nth-child(2){left:0;z-index:3;box-shadow:1px 0 0 var(--line)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
@@ -964,7 +964,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
         <div class="vsbox" id="rvsbox" hidden><label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level to see the players who meet teams at least that strong, with every FACEIT stat from those matches.">Only count matches against <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label><span class="small" id="rvsnote" aria-live="polite"></span></div></div>
       <div class="fg" id="fshow"><h4>Also show</h4>
         <select id="pst" aria-label="Status"><option value="">Active players</option><option value="any">Also coaches and inactive</option><option value="all">Also unclear status</option></select>
-        <select id="pfc" aria-label="FACEIT account"><option value="">Any FACEIT account</option><option value="sure">Confirmed account</option><option value="name">Found by nickname</option><option value="none">No account</option><option value="maybe">Might be a pro</option></select>
+        <select id="pfc" aria-label="FACEIT account"><option value="">Any FACEIT account</option><option value="sure">Confirmed account</option><option value="name">Found by nickname</option><option value="none">No account</option></select>
         <label><input type="checkbox" id="ract"> On FACEIT in the last 30 days</label>
         <label><input type="checkbox" id="rgem"> Has FACEIT match stats</label></div>
       <div class="fg"><h4 data-tip="Rank players by several stats at once: each stat becomes a percentile in this list (0 to 100), and the Mix column is their average. Players missing one of the stats are put last.">Sort by a mix</h4>
@@ -1252,6 +1252,10 @@ const zoom = d3.zoom().scaleExtent([0.05, 40])
   .filter(ev => (!ev.ctrlKey || ev.type === "wheel") && !ev.button && (exploring() || (ev.type !== "wheel" && !ev.type.startsWith("touch"))))
   .on("zoom", e => { t = e.transform; if (e.sourceEvent && e.sourceEvent.type === "mousemove" && !exploring()) enterExplore(false); draw(); });
 
+// the first of the prospects: asked for along with the map's data when the page opens on them (loadFirst())
+let topP = null;
+const fetchFirst = () => topP || (topP = fetch(dataUrl("prospects.json")).then(r => r.ok ? r.json() : null).catch(() => null));
+if (document.body.dataset.view === "upcoming") fetchFirst();
 // data.json is the map; extra.json (team ranks, move chances, reported ends, Valve regions) can be missing
 Promise.all([fetch(dataUrl("data.json")).then(r => r.json()), fetch(dataUrl("extra.json")).then(r => r.ok ? r.json() : null).catch(() => null), fetch(dataUrl("lists.json")).then(r => r.ok ? r.json() : null).catch(() => null)])
   .then(([d, x, l]) => boot(d, x, l)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; const b = $("#boot"); b.removeAttribute("aria-busy"); b.querySelector("[role=status]").className = "meta"; b.querySelector("[role=status]").textContent = "Could not load the data. Reload the page to try again."; b.querySelector(".skel").hidden = true; });
@@ -3148,9 +3152,7 @@ function doneCard(n, r, k) {
   return `<section class="pcard done"><h3>How they've done</h3><table class="dtab"><thead><tr><th></th>${C.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${["Level", "Matches", "Won", "ADR", "K/D", "From"].map((t, i) => row(t, i + 1)).join("")}</tbody></table>
     ${say ? `<p>${say}</p>` : ""}${res.length && res[4] ? `<p class="small">Ranked matches are the team's results with the player in the lineup; Valve publishes no stats for each player.</p>` : ""}</section>`;
 }
-// someone with this nickname has played ranked matches, and it isn't anyone we know: said, but never joined
 const orList = L => L.length > 1 ? L.slice(0, -1).join(", ") + " or " + L.at(-1) : L[0] || "";
-const maybeHTML = k => { const m = k.startsWith("fc:") && LD.maybe[k.slice(3)]; return m ? `<p class="small"><b class="unsure">Might be a pro:</b> someone with this nickname played ${m[1]} ranked matches for ${esc(m[0])}, the last on ${esc(day(m[2]))}. A nickname isn't proof, so the results aren't added here.</p>` : ""; };
 // a talent-radar player who isn't on the map: what the radar knows
 // what sets a talent apart: at most three things in which they are ahead of most talents, and one that is slipping. Never added up to one score
 // [name, how good (few duels or clutches count for less, so a lucky week isn't a strength), what's shown, what it is]
@@ -3216,7 +3218,7 @@ function radarProfile(k, sn, r, backB) {
     <div class="pfacts">${(slHas(k) && !inTeam()) || !canEdit() ? "" : starBtn(k, sn.nick, true)}${inTeam() ? lineBtn(k) : team.p.includes("@" + k) ? `<button type="button" class="btn" data-view-go="team">In your lineup ✓</button>` : `<button type="button" class="btn" data-pfadd="${esc("@" + k)}">Add to a lineup</button>`}${sideJump(k)}<button type="button" class="btn" data-pfcopy="1">Copy a link</button>${sn.page ? `<a class="btn" href="${lpUrl(sn.page)}" target="_blank" rel="noopener">Liquipedia ↗</a>` : ""}</div></div>
     <p class="small" id="pfmsg" aria-live="polite"></p>
     <div class="pfgrid"><div>
-      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? `Plays league matches together with players from the team. ${r.lone.length ? `Could be ${esc(orList(r.lone))} under another name: we don't know ${r.lone.length > 1 ? "their FACEIT accounts" : "that player's FACEIT account"}.` : "Liquipedia doesn't have the player on it, so it can be as a stand-in."}` : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p>${maybeHTML(k)}</section>
+      <section class="pcard avail ${st === "free" ? "free" : ""}"><h3>Availability</h3><p class="big">${now ? `This is ${profLink(pKey(now), esc(now.nick))}${now.now ? `, ${esc(now.now.replace(/^Last: /, "last team "))}` : ""}.` : line}</p><p class="small">${now ? "The account belongs to a player we already have. Team, results and value are on that profile." : r && r.byLg ? `Plays league matches together with players from the team. ${r.lone.length ? `Could be ${esc(orList(r.lone))} under another name: we don't know ${r.lone.length > 1 ? "their FACEIT accounts" : "that player's FACEIT account"}.` : "Liquipedia doesn't have the player on it, so it can be as a stand-in."}` : r && r.vres ? "Another player has the same nickname, so the results are told apart by the teammates' countries." : "Outside the pro pool (no Valve top-150 roster since 2024 and not on a pro organisation's roster now), so there's no team history or shared-roster data here."}</p></section>
       ${doneCard(r && r.vres ? {res: r.vres, rank: r.vrank} : null, r, k)}${r ? outCard(r) : ""}
       <section class="pcard"><div class="facts"><div><b>${esc(roleTxt(sn.roles)) || (r && r.d && r.d.role ? esc(r.d.role) : "–")}</b><span>${roleTxt(sn.roles) || !(r && r.d && r.d.role) ? "role" : "role (guess from FACEIT)"}</span></div><div><b>${sn.age ?? "–"}</b><span>${sn.age != null ? "age (Liquipedia)" : "age unknown"}</span></div><div><b>${esc(vrsName(sn.cc)) || "–"}</b><span>Valve region (VRS)</span></div></div></section>
       <details class="allst"${r && outCard(r) ? "" : " open"}><summary>All stats</summary><section class="pcard"><h3>FACEIT</h3>${r ? faceitCard(null, r) : `<p class="meta">${sn.elo != null ? `${fmtN(sn.elo)} Elo, level ${sn.lvl} when you added them.` : ""} Loading…</p>`}</section>
@@ -4019,25 +4021,35 @@ const RCOLS = [
   {k: "team", l: "Team", sort: r => r.team ? r.team.replace("Last: ", "").toLowerCase() : null, first: 1, tip: "The player's team now, or their last team, from Liquipedia."},
   {k: "last", l: "Last match", sort: r => r.last || null, first: -1, tip: "Date of the player's last FACEIT match.", hm: 1},
 ];
+// rows of radar.json (and prospects.json, its first 100)
+function radarRows(rows) {
+  const L = rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
+      elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
+      f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
+      d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, k === "role" && a[26][i] === "Support" ? "Utility" : a[26][i]])) : null, old: a[27] === 1, opp: a[28] && a[28].length ? a[28] : null, hltv: a[29] || "", vs: null}));
+  // lists.json: split = this account is the one with the nickname in a team's ranked matches; on = plays league matches with two or more of a team's
+  // players, so is on it; same = it's someone in the pro pool, so not a prospect too
+  for (const r of L) {
+    const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
+    if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4]});
+    const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1, lone: o[5] || []});
+    if (n && r.where === "none" && (!n.fc.length || n.fc[0] === r.pid)) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
+  }
+  for (const r of L) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }
+  return L;
+}
+// radar.json is over 1 MB: Prospects opens on its first 100 (prospects.json, scripts/build_lists.py) while the rest is on its way. Only as the list
+// opens by itself; anything filtered, sorted, searched or compared waits for everyone
+let FIRST = null, firstP = null;
+const asOpened = () => lv === "upcoming" && !wide() && lSort[lv].k === "elo" && lSort[lv].dir < 0 && !lMore[lv] && !rSF.length && !rMix.length && !(wantF && Object.keys(FKEYS[lv]).some(k => wantF.q.has(k))) && !LFALL.some(fOn);
+const loadFirst = () => firstP || (firstP = fetchFirst().then(d => { if (!d || R) return; FIRST = d; LG = d.league; rAll = radarRows(d.rows); buildRows(); if (inFind()) renderList(); }));
 // loaded once, by the radar tab or a profile that needs FACEIT details
 function loadRadar() {
   if (rP) return rP;
   return rP = Promise.all([fetch(dataUrl("radar.json")).then(r => r.json()), fetch(dataUrl("league.json")).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, lg]) => {
     if (lg && lg.p) { LG = lg; lgDrop = null; }
     R = d;
-    rAll = d.rows.map(a => ({nick: a[0], cc: a[1], age: a[2], where: a[3], ni: a[4], page: a[5], status: a[6], team: a[7], roles: a[8], pid: a[9], fnick: a[10],
-      elo: a[11], lvl: a[12], region: a[13], rpos: a[14], cpos: a[15], m: a[16], kd: a[17], hs: a[18], wr: a[19], last: a[20], chg: a[21], since: a[22], how: a[23],
-      f: a[24] && a[24].length ? Object.fromEntries(FORMK.map((k, i) => [k, a[24][i]])) : null, flags: a[25] || [],
-      d: a[26] && a[26].length ? Object.fromEntries(DETK.map((k, i) => [k, k === "role" && a[26][i] === "Support" ? "Utility" : a[26][i]])) : null, old: a[27] === 1, opp: a[28] && a[28].length ? a[28] : null, hltv: a[29] || "", vs: null}));
-    // lists.json: split = this account is the one with the nickname in a team's ranked matches; on = plays league matches with two or more of a team's
-    // players, so is on it; same = it's someone in the pro pool, so not a prospect too
-    for (const r of rAll) {
-      const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
-      if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4]});
-      const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1, lone: o[5] || []});
-      if (n && r.where === "none" && !n.fc.length) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
-    }
-    for (const r of rAll) { r.f0 = r.f; r.d0 = r.d; r.opp0 = r.opp; }
+    rAll = radarRows(d.rows);
     document.querySelectorAll(".winn").forEach(e => { e.textContent = d.window || 100; });
     $("#rnote").innerHTML = (d.faceit_updated ? `FACEIT data from ${esc(day(d.faceit_updated))}. ` : `FACEIT numbers aren't in yet. `)
       + `<b>Leetify</b> under a name: the player has stats there, shown on the profile (checked for the 2,000 highest by Elo). Not affiliated with FACEIT or Leetify. <a href="privacy.html#removal">Leave the list</a>.`;
@@ -4063,7 +4075,7 @@ const PLACES = ["pro", "low", "upcoming"], ONE = {pro: "Pro", low: "Low tier", u
 const LEAGUE = ["lgn", "lgw", "lga", "lgk", "lgr", "lgm"], STATS2 = ["wr", "adrs", "kr", "mk", "adrl", "lo", "cons", "cl", "dm", "rrole", "last"];      // at the end of More stats, in every list
 LISTS.pro.more.push("opp", "n30", "adr", "kd", "op", "opw", "ud", "ef", "awp"); for (const v in LISTS) LISTS[v].more.push(...(v === "pro" ? ["lg"] : []), ...LEAGUE, ...STATS2);
 const LMIN = 20;      // ranked matches in a year before the share won says something
-let LD = {p: {}, fix: {}, maybe: {}, split: {}, same: {}, on: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
+let LD = {p: {}, fix: {}, split: {}, same: {}, on: {}}, ROWS = [], lv = "pro", lRows = [], lShow = PAGE0, lTimer = null, lSort = {}, lMore = {}, lPctC = null, lEmpty = new Set(), lFil = {}, lSig = "";
 for (const v in LISTS) lSort[v] = {k: LISTS[v].sort.replace("-", ""), dir: LISTS[v].sort[0] === "-" ? -1 : 1};
 try { lMore = JSON.parse(localStorage.getItem("pp-lmore") || "{}") || {}; } catch (e) {}
 const inFind = () => FINDV.includes(document.body.dataset.view);
@@ -4191,7 +4203,7 @@ function layFilters() {
   for (const id of ["prole", "pend", "plvl", "pst"]) $("#" + id).hidden = pr;
   $("#lsub").textContent = LISTS[lv].sub;
   $("#fteam").textContent = pr ? "Region" : "Team and region"; $("#fshow>h4").textContent = pr ? "Playing" : "Also show";
-  for (const o of $("#pfc").options) { const no = pr ? ["sure", "name", "none"].includes(o.value) : !fc && o.value === "maybe"; o.hidden = o.disabled = no; }
+  $("#pfc").hidden = pr;      // how an account was found says something about pros only
 }
 function useList(v) {
   if (v === lv && lReady) return;
@@ -4262,7 +4274,7 @@ function filtered() {
     if ((f.rgem || VSON) && !(r && r.f)) return false;
     if (f.rrole && !(r && r.d && r.d.role === f.rrole)) return false;
     if (f.rreg && !(r && r.region === f.rreg)) return false;
-    if (f.pfc && !(f.pfc === "maybe" ? r && LD.maybe[r.pid] : linkOf(x) === f.pfc)) return false;
+    if (f.pfc && !pr && linkOf(x) !== f.pfc) return false;
     for (const s of rSF) { const v = rngVal(s.k, x);
       if (s.min != null && s.min !== "" && !(v != null && v >= +s.min)) return false;
       if (s.max != null && s.max !== "" && !(v != null && v <= +s.max)) return false; }
@@ -4290,7 +4302,7 @@ function phoneBits(x, sk) {
   if (rMix.length && mixOf(x) != null) put("mix", `Mix ${mixOf(x)}`);
   if (lv === "pro") {   // who it is: role, age and value. The team's results are there when the list is sorted by them
     const a = ageOf(x.n); put("role", esc(roleTxt(x.n.roles))); put("age", a); put("val", Array.isArray(x.n.val) ? esc(valShort(x.n)) : ""); }
-  else { if (lv === "low") put("win", win); const g = x.lg && x.lg[1] >= LGMIN ? esc(lgName(x.lg)) : ""; if (lv === "low") put("lg", g); put("elo", elo); if (r && r.f && r.f.adr != null && !(lv === "low" && g)) put("adr", `${r.f.adr} ADR`); if (onFc() && r) {
+  else { if (lv === "low") put("win", win); const g = x.lg && x.lg[1] >= LGMIN ? esc(lgName(x.lg)) : ""; if (lv === "low") put("lg", g); put("elo", elo); if (r && r.f && r.f.adr != null && !(lv === "low" && g)) put("adr", `${r.f.adr} ADR`); if (onFc() && r && R) {
       // what they're best at (top 15%), while the list is by Elo (Tim, 23 Dec 2026)
       const o = sk === "elo" && !rMix.length && r.f ? standOut(r, 85).L[0] : null; if (o) put("sot", `<span class="sot">${o.l}</span>`); else if (r.f && r.f.kd != null) put("kd", `${r.f.kd.toFixed(2)} K/D`); } }
   if (!["nick", "now", "rank", "mix", "who"].includes(sk) && !has.has(sk)) { const t = plainOf(sk); if (t) out.unshift(`<b>${t}</b>`); if (t && LC(sk).thin && LC(sk).thin(x)) out.splice(1, 0, `<i>only ${LEAGUE.includes(sk) ? x.lg[1] : r.d.maps} maps</i>`); }
@@ -4301,9 +4313,11 @@ function renderList() {
   if (!D || !inFind()) return;
   useList(document.body.dataset.view);
   const need = lv !== "pro" || lMore.pro || LFOWN.some(id => { const v = fGet(id); return v && v !== "none"; }) || rSF.length || rMix.length || !!(LC(lSort[lv].k) || {}).stat || fGet("pq").trim().length > 1;
+  if (!R && lv === "upcoming") loadFirst();
   if (!R && need) loadRadar();
+  const first = !R && !!FIRST && asOpened();
   if (R) { loadLeetifyOn(); loadOpp(); setVs(); }
-  if (!R && need && lv !== "low" || $("#rvs").value && !OPP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : $("#boot .skel").outerHTML}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
+  if (!R && need && lv !== "low" && !first || $("#rvs").value && !OPP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : $("#boot .skel").outerHTML}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
   const S = lSort[lv]; if (S.k === "mix" && !rMix.length || VSON && S.k === "adrs") lSort[lv] = S.k === "adrs" ? {k: "adr", dir: S.dir} : {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1};
   lPct(); const so = lSort[lv], col = LC(so.k);
   lRows = filtered().map(x => [col && col.sort ? col.sort(x) ?? null : null, x]).sort(([a, x], [b, y]) => {
@@ -4312,20 +4326,21 @@ function renderList() {
     return (rankOf(x) ?? 999) - (rankOf(y) ?? 999) || (x.n.best - y.n.best) || (onFc() ? (y.r && y.r.elo || 0) - (x.r && x.r.elo || 0) : 0) || x.n.nick.localeCompare(y.n.nick);
   }).map(a => a[1]);
   renderSF();
-  const VIS = lCols(), inL = lineSet(), maybe = $("#pfc").value === "maybe";
+  const VIS = lCols(), inL = lineSet();
   $("#players .ptable").classList.toggle("wide", !!lMore[lv]); $("#players .ptable").classList.toggle("fcw", wide());
   const HV = sheet() ? [...new Set([...VIS, ...[...LISTS[lv].cols, ...LISTS[lv].more].map(LC)])].filter(c => VIS.includes(c) || c.k !== "mix" && !lEmpty.has(c.k) && !(VSON && c.k === "adrs")) : VIS;
   $("#phr").innerHTML = HV.map(c => `<th class="${c.n ? "n" : ""}"${so.k === c.k ? ` aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.sort ? `<button type="button" data-sort="${c.k}"${c.tip ? ` data-tip="${esc(c.tip)}" aria-description="${esc(c.tip)}"` : ""}>${esc(c.l)}${so.k === c.k ? (so.dir > 0 ? " ↑" : " ↓") : ""}</button>` : `<span class="vh">${esc(c.l)}</span>`}</th>`).join("");
   $("#pbody").innerHTML = lRows.slice(0, lShow).map(x => {
-    const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", mb = maybe && r && LD.maybe[r.pid], sub = mb ? `${mb[0]}? ${mb[1]} ranked matches` : n.name || fn;
+    const n = x.n, r = x.r, fn = r && r.fnick && n.out && r.fnick.toLowerCase() !== n.nick.toLowerCase() ? `FACEIT: ${r.fnick}` : "", sub = n.name || fn;
     return `<tr>` + VIS.map(c => c.k === "add" ? `<td class="ad">${starBtn(x.k, n.nick)}${addBtn(x.k, x.i, n.nick, "padd", inL)}</td>`
-      : c.k === "nick" ? `<td class="pn">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc || "xx")}</span> ${esc(n.nick)}`)}<span class="ptop">${phoneTop(x)}</span>${sub ? `<small${mb ? ' class="mb"' : ""}>${esc(sub)}</small>` : ""}<small class="psub">${mb ? esc(sub) : phoneBits(x, so.k)}</small>${lv === "upcoming" && r ? newTag(r) : ""}${repMarkEl(x.k)}</td>`
+      : c.k === "nick" ? `<td class="pn">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc || "xx")}</span> ${esc(n.nick)}`)}<span class="ptop">${phoneTop(x)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}<small class="psub">${phoneBits(x, so.k)}</small>${lv === "upcoming" && r ? newTag(r) : ""}${repMarkEl(x.k)}</td>`
       : `<td class="${[c.n ? "n" : "", c.cls || "", c.thin && c.thin(x) ? "thin" : ""].filter(Boolean).join(" ")}">${c.cell(x)}</td>`).join("") + `</tr>`;
   }).join("") || `<tr><td class="none" colspan="${VIS.length}">${nobody()}</td></tr>`;
   const hid = lv === "upcoming" && !wide() || $("#pst").value ? 0 : ROWS.filter(x => here(x) && !x.n.out && !inScene(x.n)).length, few = VSON ? lRows.filter(x => x.r.vs.from < vsLvl()).length : 0;
   $("#rvsnote").textContent = !VSON ? "" : `Every FACEIT stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
   $("#pcount").textContent = `${fmtN(lRows.length)} of ${fmtN(ROWS.filter(x => here(x)).length)} ${lName()}${VSON ? ` with opponents at ${vsTxt()} Elo` : ""}${hid ? ` (${hid} coaches, inactive or unclear hidden: see More filters)` : ""}${lShow < lRows.length ? `, showing the first ${lShow}` : ""}`;
-  $("#pmore").hidden = lShow >= lRows.length;
+  if (first) $("#pcount").textContent = `The first ${lRows.length} of ${fmtN(FIRST.n)} ${lName()}. Loading the rest…`;
+  $("#pmore").hidden = first || lShow >= lRows.length;
   syncMore(); syncUrl(lv); syncFinds();
 }
 function listNow() { return {all: ROWS, rows: lRows, col: LC, mix: mixOf, link: linkOf, rank: rankOf}; }   // for the tests

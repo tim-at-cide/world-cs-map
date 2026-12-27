@@ -1,7 +1,7 @@
 """Checks of the three player lists: python3 scripts/test_lists.py (part of it reads the real files in map/)"""
 import json
 
-from build_lists import PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, kin, matches_of, namesakes, same_people, same_team, strangers
+from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers
 
 ran = 0
 
@@ -71,4 +71,13 @@ check("nearly everyone on the map is here", len(known) > 0.95 * len(nodes))
 check("nobody has more matches in six months than in a year", all(v[1] <= (nodes[k][23][4] if nodes[k][23] else 0) + 5 for k, v in known.items()))
 check("some are in both", sum(v[0] == 3 for v in known.values()) > 100)
 check("nothing from FACEIT but ids", set(d) == {"to", "rules", "p", "fix", "maybe", "split", "same", "on"} and all(len(v) == 4 for v in d["maybe"].values()))
+
+# the first prospects: by Elo, last season's last, without those who are on a team or someone we have
+row = lambda pid, elo, where="none", old=0: [pid, "se", None, where, -1, "", "", "", "", pid, pid, elo] + [None] * 15 + [old]
+radar = {"rows": [row("a", 3000), row("b", 3500), row("old", 3900, old=1), row("pro", 4000, "pool"), row("team", 3600), row("we", 3700), row("own", 3400)] + [row(f"x{i}", 2000 + i) for i in range(200)]}
+L = {"split": {}, "on": {"team": []}, "same": {"we": ["We", "name"], "own": ["Own", "name"]}}
+f = first_prospects(radar, {"divs": ["Pro"], "p": {"b": [1], "x0": [2]}}, L, {"Own"})
+check("the first prospects", ([r[0] for r in f["rows"][:4]], len(f["rows"]), f["n"]), (["b", "own", "a", "x199"], FIRST, 204))
+check("with only their own league figures", f["league"], {"divs": ["Pro"], "p": {"b": [1]}})
+check("none without FACEIT data", first_prospects({"rows": [row("pro", 4000, "pool")]}, {}, L, set()), None)
 print(ran, "checks passed")
