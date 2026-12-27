@@ -85,6 +85,12 @@ def key_of(n: dict) -> str:
     return n["page"] or f"{n['nick']}|{n['cc']}"
 
 
+def one_place(places: list, played_for) -> tuple:
+    """(rank, team) of a player who stands under several teams in one of Valve's tables: the team Liquipedia has the player on
+    then, else the highest ranked (jkaem was on BC.Game at #22 and still under the old five at #121, 7 Apr 2025)."""
+    return places[0] if len(places) == 1 else min([p for p in places if played_for(p[1])] or places)
+
+
 def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player: dict, transfers: list[dict],
                    people: dict, country_code, norm, norm_team, team_name, parse_date, vrs_top: int = 150) -> None:
     V = load_valve(root)
@@ -121,16 +127,27 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
                 return True
         return False
 
-    series = defaultdict(dict)       # node index -> {YYYY-MM: (rank, team)}
+    series = defaultdict(dict)       # node index -> {YYYY-MM: (rank, team)}, from the month's last table
+    peak = defaultdict(dict)         # the same, from the table that month where the rank was best (Valve had several a month until March 2025)
     for d in dates:
         when = date.fromisoformat(d)
+        rows = defaultdict(list)     # someone who changed teams stands under both for a while
         for rank, _pts, team, roster in snaps[d]:
             for nick in roster:
                 cands = sorted(by_name.get(norm(nick), ()))
                 if len(cands) > 1:
                     cands = [i for i in cands if on_team(i, team, when)] or [i for i in cands if norm(nodes[i].get("vnick") or "") == norm(nick)]
                 if len(cands) == 1:
-                    series[cands[0]][d[:7]] = (rank, team)
+                    rows[cands[0]].append((rank, team))
+        for i, places in rows.items():
+            hit = series[i][d[:7]] = one_place(places, lambda team: on_team(i, team, when))
+            peak[i][d[:7]] = min(hit, peak[i].get(d[:7], hit))
+
+    # the best rank on the profile, in the filters and in the database is the best one in the career, so the two never disagree.
+    # Someone in none of the tables keeps the one from Valve's match data.
+    for i, months in peak.items():
+        rank, month, team = min((r, m, t) for m, (r, t) in months.items())
+        nodes[i].update(best=rank, bteam=team, bdate=month)
 
     # ---- who played for a Liquipedia team when: strict team name -> [(nicknames, start, end)].
     # A loose name match to a Valve team (one name inside the other) only counts when someone in
@@ -414,7 +431,7 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
             sts.append([team_name(s["team"]), ym(s["start"]), "" if s["current"] else ym(s["end"]),
                         "p" if s["type"] == "player" else "s", s["role"] or "",
                         ym(s["inactive"]) if s.get("inactive") and s["inactive"] >= s["start"] else "", flag])
-        ser = series.get(i) or {}
+        ser = peak.get(i) or {}
         teams = sorted({t for _, t in ser.values()})
         tix = {t: k for k, t in enumerate(teams)}
         fees = F["moves"].get(page_key(n["page"])) if n["page"] else None

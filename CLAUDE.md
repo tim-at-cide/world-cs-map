@@ -90,7 +90,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 
 ## Team ranks and results
 
-- Ranks come from Valve's monthly global standings. `strict_team()` keeps academies apart. `close_team()` allows a loose name match only when someone in Valve's roster has played for the Liquipedia team; else the rank most teammates have.
+- Ranks come from Valve's monthly global standings. `strict_team()` keeps academies apart. A player under two teams in one table: Liquipedia's team, else the highest ranked (`one_place()`). The best team rank in `data.json` is the best in `careers.json`, so they always agree. `close_team()` allows a loose name match only when someone in Valve's roster has played for the Liquipedia team; else the rank most teammates have.
 - `build_results.py`: ranked matches with the player in the lineup, against the top 30, per spell, and with and without the player. The same match is counted once (same day, same result, four of five the same).
 
 ## Data files
