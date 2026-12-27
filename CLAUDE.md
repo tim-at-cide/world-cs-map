@@ -114,7 +114,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - Words: lineup, prospects, chemistry, "Worked with". Gender-neutral.
 - **Look:** three levels, `--bg`, `--card`, `--pop`. Orange = buttons, links and who's picked (`--acct` for text, `--accb` under white text, `--acc` for lines); green = free, high certainty; yellow = benched, on trial, medium; blue = strengths. Text at least 4.5:1. Light is the default; use `isDark()`, never the media query.
 - **Phones:** fields 16 px or more under 700 px (iPhones zoom in otherwise), heights in `svh`, never `dvh`. Check at 360 and 390 px, and tables from 1,280 px.
-- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates are ranked by team level, role, chemistry and region (`candidates()`). A roster's region follows Valve's rule.
+- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates come from the same three lists as Players (`candidates()` for Pros and Low tier, `talCands()` for Prospects). Pros and Low tier are ranked by team level, role, chemistry and region. A roster's region follows Valve's rule.
 - Team pages, the map's team search and organizations: `openTeam()`, `buildOrgs()`; short names in `TALIAS` (keep in step with `SHORT` in the MCP).
 - Supabase's library loads only for people who sign in; change `LIB` and `LIBHASH` together.
 - No photos of players. Link pictures are static: `map/og.png`, drawn by `scripts/og/`.

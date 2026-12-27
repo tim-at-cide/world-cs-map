@@ -1034,7 +1034,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
     <div class="cands">
       <h3 id="shead">Candidates</h3>
       <p class="small" id="ssub"></p>
-      <div class="cfil crow"><div class="seg" id="scof" role="group" aria-label="Candidates from"><button type="button" data-of="pro" aria-pressed="true">Pros</button><button type="button" data-of="tal" aria-pressed="false">Prospects</button></div><button type="button" class="btn sm cft" id="cft" aria-expanded="false">Filters</button></div>
+      <div class="cfil crow"><div class="seg" id="scof" role="group" aria-label="Candidates from"><button type="button" data-of="pro" aria-pressed="true">Pros</button><button type="button" data-of="low" aria-pressed="false">Low tier</button><button type="button" data-of="tal" aria-pressed="false">Prospects</button></div><button type="button" class="btn sm cft" id="cft" aria-expanded="false">Filters</button></div>
       <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="bal" aria-pressed="true">Team level and role</button><button type="button" data-rk="fit" aria-pressed="false">Chemistry</button></div></div>
       <div class="cfil pfilters">
         <label class="chk"><input type="checkbox" id="savail"> Available only</label>
@@ -1622,8 +1622,8 @@ $("#clist").addEventListener("change", ev => { const cc = ev.target.dataset.cc; 
 document.addEventListener("click", ev => { if (!pop.hidden && !pop.contains(ev.target) && ev.target !== cbtn) openPop(false); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") openPop(false); });
 $("#chips").addEventListener("click", ev => { const b = ev.target.closest("[data-cc]"); if (b) toggleC(b.dataset.cc); });
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); lvl = +b.dataset.lvl; apply(1); renderCountries(); renderPanel(); }));
+document.querySelectorAll(".seg [data-lvl]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg [data-lvl]").forEach(x => x.setAttribute("aria-pressed", x === b)); lvl = +b.dataset.lvl; apply(1); renderCountries(); renderPanel(); }));
 document.querySelectorAll(".flt").forEach(b => b.addEventListener("click", () => {
   const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? sts.add(b.dataset.st) : sts.delete(b.dataset.st); apply(); renderPanel(); }));
 $("#min").addEventListener("input", ev => { minS = +ev.target.value; $("#minv").textContent = minS; apply(); renderPanel(); });
@@ -1638,7 +1638,7 @@ function showPlayer(n) {
   select(n, true);
 }
 // clears every map filter so whoever was searched for is on the map
-function showAll() { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
+function showAll() { ctr.clear(); lvl = 9999; sts.clear(); ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(b => b.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg [data-lvl]").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); }
 
 // ================= Teams: everyone in the pool who has played for an organization =================
 // From the Liquipedia stints in careers.json (loaded the first time someone searches). An organization is a team plus
@@ -2528,11 +2528,12 @@ function candidates(k) {
   const ref = midRank(out ? [...keep, out] : keep);   // the five's level, with the player being replaced
   const fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, W = RANKW[rankBy];
   const res = [];
-  for (const n of N) {
-    if (team.p.includes(n.i) || ["retired", "staff", "unknown"].includes(n.status)) continue;
-    const a = avail(n); if (availOnly && !a) continue;
+  // the open list, as in Players; in Low tier also those outside the pro pool, once the FACEIT data is in
+  for (const x of ROWS) {
+    if (!inList(x, candOf === "low" ? "low" : "pro") || team.p.includes(x.i) || ["retired", "staff", "unknown"].includes(x.n.status) || (x.n.out && !x.r)) continue;
+    const n = x.n.out ? {...plr(x.i), res: x.n.res} : x.n, a = x.av; if (availOnly && !a) continue;
     const nR = roleSet(n); if (fRole && !nR.has(fRole)) continue;
-    const g = age(n.birth); if (fAge && (g === "" || g > fAge)) continue;
+    const g = ageOf(n); if (fAge && (g === "" || g > fAge)) continue;
     const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
     if ((fReg === "keep" && !keeps) || (/^\d$/.test(fReg) && vrsOf(n.cc) !== +fReg)) continue;
     const same = [...need].filter(r => nR.has(r)).sort((a, b) => CORE.includes(b) - CORE.includes(a)), role = keep.length ? roleFit(nR, need, have, out) : 0.5;
@@ -2559,15 +2560,15 @@ let tWant = [], tShow = 15; try { tWant = JSON.parse(localStorage.getItem("pp-tw
 const tVal = (k, r) => k === "cl" && !(r.d && r.d.cln >= 5) ? null : statCol(k).sort(r), tPct = (k, r) => pctOf(k, tVal(k, r));
 const tOpen = () => TST.filter(([k]) => (pctCache()[k] || []).length >= 20);
 $("#twant").addEventListener("click", ev => { const b = ev.target.closest("[data-want]"); if (!b) return; const k = b.dataset.want; tWant = tWant.includes(k) ? tWant.filter(x => x !== k) : [...tWant, k]; tShow = 15; try { localStorage.setItem("pp-twant", JSON.stringify(tWant)); } catch (e) {} renderCands(); const n = $(`#twant [data-want="${k}"]`); if (n) n.focus(); });
-let candOf = "pro"; try { if (localStorage.getItem("pp-candof") === "tal") candOf = "tal"; } catch (e) {}
+let candOf = "pro"; try { const v = localStorage.getItem("pp-candof"); if (["low", "tal"].includes(v)) candOf = v; } catch (e) {}   // the lists in Players: Pros, Low tier, Prospects (tal)
 // Utility is only ever a guess for talents, so it's a choice only there
 const syncOf = () => { $$("#scof [data-of]").forEach(x => x.setAttribute("aria-pressed", x.dataset.of === candOf)); const o = [...$("#srole").options].find(o => o.value === "Utility"); o.hidden = o.disabled = candOf !== "tal"; if (o.disabled && o.selected) $("#srole").value = ""; }; syncOf();
-$("#scof").addEventListener("click", ev => { const b = ev.target.closest("[data-of]"); if (!b) return; candOf = b.dataset.of; try { localStorage.setItem("pp-candof", candOf); } catch (e) {} syncOf(); renderCands(); });
+$("#scof").addEventListener("click", ev => { const b = ev.target.closest("[data-of]"); if (!b) return; candOf = b.dataset.of; try { localStorage.setItem("pp-candof", candOf); } catch (e) {} cShow = 5; syncOf(); renderCands(); });
 function talCands(ctx) {
   const {keep, curReg} = ctx, fRole = $("#srole").value, fReg = $("#sreg").value, fAge = +$("#sage").value || 0, fElo = +$("#selo").value || 0, want = tWant.filter(k => tOpen().some(t => t[0] === k)), res = [];
   const from = new Date(Date.parse(R.faceit_updated || new Date().toISOString()) - 90 * 864e5).toISOString().slice(0, 10);
-  for (const r of rAll) {
-    if (r.where === "pool" || !r.pid || r.elo == null || (fElo && r.old) || r.elo < fElo || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
+  for (const {r} of ROWS.filter(x => x.r && x.in & 4)) {
+    if (r.elo == null || (fElo && r.old) || r.elo < fElo || ["retired", "staff"].includes(r.status) || r.flags.includes("new") || (r.last && r.last < from) || team.p.includes("@fc:" + r.pid)) continue;
     if (fAge && (r.age == null || r.age > fAge)) continue;
     if (fRole && !roleSet({roles: r.roles || (r.d && r.d.role ? r.d.role.toLowerCase() : "")}).has(fRole)) continue;
     if (/^\d$/.test(fReg) && vrsOf(r.cc) !== +fReg) continue;
@@ -2601,8 +2602,8 @@ function candHTML(c, ctx) {
   else if (!out && need.size && c.same.length) role = `the ${c.same[0]} you're missing`;
   else { const dup = CORE.filter(r => c.nR.has(r) && have.has(r)); role = [...c.nR].slice(0, 2).join(", ") + (keep.length && dup.length ? ` (you have ${dup[0] === "AWPer" ? "an AWPer" : "an IGL"})` : out && oR.size ? ` for ${out.nick}'s ${[...oR][0]}` : ""); }
   const av = c.a ? (c.a.k === "free" ? `free agent${n.ct[0] ? " since " + mon(n.ct[0]) : ""}` : c.a.k === "likely" ? `on ${n.now}` : `${lowF(c.a.t)}${c.a.k === "benched" ? " at " + n.now : ""}`)
-    : `on ${n.now}`;
-  const key = [role, av, c.g !== "" ? `${c.g} y` : "", valLine(n)].filter(Boolean);
+    : n.now ? `on ${n.now}`.replace("on Last: ", "last on ") : n.out ? "no team we know of" : "";
+  const key = [role + (n.guess && c.nR.size ? " (guess)" : ""), av, c.g !== "" ? `${c.g} y` : "", valLine(n)].filter(Boolean);
   // where his team stands next to the five, and its results with him
   const tl = L.t ? `${L.now ? "" : "last on "}${L.t} ${tlRank(L.r)}${!L.now && L.mo > 2 ? `, ${durTxt(L.mo)} ago` : ""}` : "no ranked team";
   const m30 = n.res[6] || 0, why = [ctx.ref ? `${tl} (your lineup: ${ctx.ref < UNR ? "around " : ""}${tlRank(ctx.ref)})` : tl, m30 ? `team ${wl(n.res[7] || 0, m30)} vs top 30 with the player in 12 mo` : "no top-30 matches in 12 mo"];
@@ -2611,7 +2612,7 @@ function candHTML(c, ctx) {
   if (curReg && !c.keeps) why.push(`would make the lineup ${c.reg.name}`);
   const bars = keep.length ? `<span class="cbars">${pctBar("tl", `Team ${tlRank(L.r)}`, c.part.lv, `How close the player's team is to your lineup's level. ${TLNOTE}`)}${pctBar("", "Role", c.part.role, "How well the player's Liquipedia role fits the slot")}${pctBar("", "Chemistry", c.part.fam, "How well the player knows your other picks: the average over each of them, from how long they've shared a roster")}${pctBar("", "Region", c.part.reg, "Keeps your lineup's Valve region (VRS)")}</span>` : "";
   const tip = keep.length ? `Score out of 100: team level ${W.lv}, role ${W.role}, chemistry ${W.fam}, keeps your Valve region ${W.reg}` : TLNOTE;
-  return `<div class="cand"><button type="button" class="cmain" data-prof="${esc(pKey(n))}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status])}</span>`}</span>`
+  return `<div class="cand"><button type="button" class="cmain" data-prof="${esc(pKey(n))}"><span class="cn"><span class="fl">${flag(n.cc)}</span> ${esc(n.nick)} ${c.a ? `<span class="av ${c.a.k}">${esc(AVK[c.a.k])}</span>` : `<span class="small">${esc(n.now || ST[n.status] || "")}</span>`}</span>`
     + `<span class="cs" title="${esc(tip)}">${keep.length ? Math.round(c.score) : L.r ? "#" + L.r : "–"}<small>${keep.length ? "match" : L.now ? "team rank" : "last team"}</small></span>${bars}<span class="ck">${esc(key.join(" · "))}</span><span class="cw">${esc(why.join(" · "))}</span></button>${candBtns(n.i, pKey(n), n.nick)}</div>`;
 }
 function famGrid() {
@@ -2683,7 +2684,7 @@ function renderCands() {
     const tal = candOf === "tal"; $(".rankby").hidden = tal || !ctx.keep.length; $("#savail").closest("label").hidden = tal; $("#selo").hidden = !tal; $("#twant").hidden = !tal || !R;
     if (tal) {
       $("#shead").textContent = ctx.out ? `Prospects to replace ${ctx.out.nick}` : `Prospects for slot ${k + 1}`;
-      $("#ssub").textContent = "Players outside the pro pool. Pick what you want them to be strong in.";
+      $("#ssub").textContent = "Players we only know from FACEIT. Pick what you want them to be strong in.";
       if (!R) { $("#sugg").innerHTML = `<p class="meta">Loading the prospects…</p>`; loadRadar().then(() => { if (!R) $("#sugg").innerHTML = `<p class="meta">The prospects couldn't be loaded. Try again in a moment.</p>`; }); return; }
       $("#twant").innerHTML = tOpen().map(([k, l]) => `<button type="button" class="chip" data-want="${k}" aria-pressed="${tWant.includes(k)}" title="${esc(statCol(k).tip)}">${l}</button>`).join("");
       const {want, none, list} = talCands(ctx), few = want.filter(w => TST.find(t => t[0] === w)[4]), known = few.length ? Math.min(...few.map(w => pctCache()[w].length)) : 0;
@@ -2693,6 +2694,7 @@ function renderCands() {
         + `<p class="meta tend">${list.length > tShow ? `<button type="button" class="btn sm" data-tmore="1">Show 15 more</button> ` : ""}<button type="button" class="lnk und" data-view-go2="upcoming">All prospects, with exact ranges for every stat</button></p>`;
       return;
     }
+    if (candOf === "low" && !R && !rP) loadRadar();   // draws the builder again when it's in
     $("#shead").textContent = ctx.out ? `Replacements for ${ctx.out.nick}` : !ctx.keep.length ? "Players you could sign" : `Candidates for slot ${k + 1}`;
     const slot = ctx.out ? `${ctx.out.nick}'s role` : ctx.need.size ? `the missing ${[...ctx.need].join(" and ")}` : "the role";
     $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your lineup's team level and roles."
@@ -3227,7 +3229,7 @@ $("#profile").addEventListener("toggle", ev => { const c = ev.target.classList; 
 $("#profile").addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.pfback) { if (history.state && history.state.pp) history.back(); else setView(lastView === "profile" ? "map" : lastView); }
-  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map", false); enterExplore(false); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
+  else if (b.dataset.pfmap) { const n = N[+b.dataset.pfmap]; setView("map", false); enterExplore(false); if (!isV(n)) { ctr.clear(); lvl = 9999; ALLST.forEach(s => sts.add(s)); document.querySelectorAll(".flt").forEach(x => x.setAttribute("aria-pressed", true)); document.querySelectorAll(".seg [data-lvl]").forEach(x => x.setAttribute("aria-pressed", x.dataset.lvl === "9999")); apply(); renderCountries(); } select(n, true); }
   else if (b.dataset.pfadd) { putInTeam(ix(b.dataset.pfadd), profKey, b); renderProfile(); }
   else if (b.dataset.viewGo) setView(b.dataset.viewGo);
   else if (b.dataset.pfside) $("#pfside").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
