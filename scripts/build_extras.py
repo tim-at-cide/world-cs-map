@@ -209,6 +209,18 @@ def pack_detail(d: dict | None) -> list:
     return [d.get(k) for k in DETAIL_KEYS] if d and (d.get("maps") or 0) >= DETAIL_MIN_MAPS else []
 
 
+def pack_read(f: dict | None, d: dict | None) -> list:
+    """Field 30: the days the form and the Impact figures were read, "" when there are none. Impact counts as read with the
+    form when it has all the matches the form is from; otherwise it's the day matches were last added."""
+    fm, dt = pack_form(f), pack_detail(d)
+    if not fm and not dt:
+        return []
+    have = {i for c in (d or {}).get("c") or [] for i in c.get("ids") or []}
+    ids = (f or {}).get("ids") or []
+    whole = ids and all(i in have for i in ids)
+    return [f.get("t") or "" if fm else "", ((f.get("t") if whole else d.get("t")) or "") if dt else ""]
+
+
 # Against strong opponents only (20 Dec 2026, Tim: "choose only against above x elo and that adjusts the stats").
 # map/opponents.json: per talent, the same stats from this season's matches (at most the last 50) where the other
 # team's average Elo was at least so much. Finished figures, and only from 10+ matches, so no single match shows.

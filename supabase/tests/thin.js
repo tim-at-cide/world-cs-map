@@ -12,6 +12,7 @@ tal.forEach((r, i) => { const m = MAPS[i % 4]; r[26] = [m, m * 21, 25 - i / 20, 
 // what else could stand out is made average
 for (const r of tal) if (r[24].length) { r[24][4] = 50; r[24][9] = 10; r[24][7] = 0; }
 tal[3][24][7] = 12;   // a change in ADR big enough to mean something; under 11 is grey
+tal[1][30] = ["2026-12-20", "2026-12-18"]; tal[3][30] = ["2026-12-20", "2026-12-20"]; tal[0].length = Math.min(tal[0].length, 30);   // when they were read; the first from a file without it
 const MADE = {"radar.json": JSON.stringify(radar), "opponents.json": JSON.stringify({keys: [], rows: {}})};
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")), made = MADE[path.basename(f)]; if (!f.startsWith(ROOT) || (!made && !fs.existsSync(f))) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "application/octet-stream"}); r.end(made || fs.readFileSync(f)); });
 let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
@@ -30,8 +31,12 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const prof = async r => { await go(p, "#player=fc:" + r[9], ".pfhead"); await p.waitForSelector(".gemcard", {state: "attached"}); return p.evaluate(() => { const g = document.querySelector(".gemcard"); document.querySelectorAll("details.allst").forEach(d => { d.open = true; }); return {thin: g.querySelectorAll(".facts .thin").length, says: /Grey because under 20 maps/.test(g.textContent), so: [...document.querySelectorAll(".so li strong")].map(x => x.textContent)}; }); };
   let v = await prof(tal[0]); ok("profile, 10 maps: grey, says why, and nothing from it stands out", v.thin >= 8 && v.says && !v.so.some(t => /opening|clutch|flash/.test(t)), v); await p.locator(".gemcard").screenshot({path: "/tmp/thin-card.png"});
   v = await prof(tal[1]); ok("20 maps: three figures and the small change in ADR still grey; flashes can stand out, opening fights not yet", v.thin === 4 && !v.says && v.so.includes("Helps with flashes") && !v.so.includes("Wins the opening fights"), v);
+  const said = () => p.evaluate(() => [...document.querySelectorAll(".gemcard h3")].map(x => x.textContent).join("|") + (/added on a later night/.test(document.querySelector(".gemcard").textContent) ? "|later" : ""));
+  let u = await said(); ok("when they were updated, and that the rest comes", /^Recent form · updated 20 Dec.*\|Impact · updated 18 Dec.*\|later$/.test(u), u);
   v = await prof(tal[2]); ok("30 maps: opening fights not yet", v.thin === 4 && !v.so.includes("Wins the opening fights"), v);
   v = await prof(tal[3]); ok("50 maps: opening fights too, clutches never from this few", v.thin === 1 && !v.so.includes("Wins the clutches") && v.so.includes("Wins the opening fights"), v);
+  u = await said(); ok("nothing missing: only the day", /updated 20 Dec.*updated 20 Dec/.test(u) && !/later/.test(u), u);
+  await prof(tal[0]); u = await said(); ok("no day in the file: none shown", !/updated/.test(u), u);
   const m = await open({width: 390, height: 844}); await go(m, "#view=upcoming", "#pbody tr"); await go(m, "#view=upcoming&sort=-op", "#pbody td.pn"); ok("phone, sorted by one of them: the row says why it's grey", (await m.locator("#pbody .psub").allInnerTexts()).slice(0, 80).some(t => /only 10 maps/.test(t)), (await m.locator("#pbody .psub").allInnerTexts()).slice(0, 4)); ok("fits on a phone", await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await m.screenshot({path: "/tmp/thin-phone.png"});
   ok("no script errors", !errs.length, errs); await br.close(); srv.close(); console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

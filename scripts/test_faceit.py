@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents
+from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents, pack_read
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -537,6 +537,12 @@ for refuse in (True, False):
         lk = F.load("links", {})
         ok("found in a teammate's team", (lk["Lost.One"]["pid"], lk["Lost.One"]["how"]) == ("t30", "team") and not lk.get("noone", {}).get("pid"), lk)
         ok("one call per teammate, and only where two have an account", a.asked["teams"] == 2, a.asked)
+
+# the days shown on a profile: Impact is as new as the form when no match is missing, else from when matches were last added
+fm, dt = {"n": 50, "t": ago(0), "ids": ["a", "b"]}, {"maps": 50, "t": ago(3), "c": [{"ids": ["a"]}, {"ids": ["b", "c"]}]}
+ok("nothing missing: as new as the form", pack_read(fm, dt) == [ago(0), ago(0)], pack_read(fm, dt))
+ok("matches missing: when some were last added", pack_read({**fm, "ids": ["d", "a"]}, dt) == [ago(0), ago(3)])
+ok("no figures, no day", pack_read(fm, None) == [ago(0), ""] and pack_read(None, None) == [] and pack_read({"n": 3, "t": ago(0)}, None) == [])
 
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)
