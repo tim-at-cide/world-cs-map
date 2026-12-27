@@ -314,7 +314,7 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 .rankby{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 2px;font-size:14px;font-weight:600}
 @media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "more" "cands";grid-template-rows:auto;gap:14px}.bmore{margin-top:0}.cands{position:static;max-height:none}
   .slot .thint .rt{display:none}.slot .thint .dn{display:inline}.slot:not(.tgt) .thint{display:inline;color:var(--mut)}}
-@media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .sfig{grid-column:2/-1;grid-row:2}
+@media(max-width:700px){.slot.has{grid-template-columns:2.2em minmax(0,1fr) auto}.slot.has .who{display:contents}.slot.has .who>b{min-width:0}.slot.has .who>span{grid-column:2/-1;grid-row:2;margin-top:-6px}.slot.has .sfig{grid-column:2/-1;grid-row:3}
   .tstats{grid-template-columns:repeat(2,minmax(0,1fr))}#tstats b{font-size:clamp(15px,4.6vw,21px)}.btool input{min-width:0;flex:1}}
 @media(max-width:700px){.drawer{top:auto;left:0;width:auto;height:58%;transform:translateY(100%)}
   aside{border-left:0;box-shadow:none}#panel{padding-top:6px}
@@ -591,7 +591,7 @@ details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{
   .slist .sc.side{grid-template-columns:minmax(0,1fr)}.sc.open .smain{display:none}.sc:not(.open) .spanel{display:none}.sc .spanel{border:0}.sc .say{position:static}.sback{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--mut)}.sphd{padding-top:10px}.sphd,.spset,.sfacts,.tally,.slog,.say,.sprm{padding-left:16px;padding-right:16px}.askd,.slm{margin-left:16px;margin-right:16px}
   .sc.lst:not(.shared) .shd{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}   /* the row above says it */
   .smain{padding:12px 16px 40px}.snav{margin:0 0 14px}
-  .ppick{grid-template-columns:minmax(0,1fr);min-height:60px}.ppick:has(.sig:not(:empty)) small:not(.inr){display:none}.prow,.grp>h3{padding-left:2px;padding-right:2px}.pow{width:auto;max-width:5.5em}.vds{min-width:0}.vd{width:24px;height:24px}.grp>h3 small{display:none}
+  .ppick{grid-template-columns:minmax(0,1fr);min-height:60px}.sig.dup{display:none}.prow,.grp>h3{padding-left:2px;padding-right:2px}.pow{width:auto;max-width:5.5em}.vds{min-width:0}.vd{width:24px;height:24px}.grp>h3 small{display:none}
   .nrow,.nrow.m4{grid-template-columns:minmax(0,1fr) auto;padding:6px 2px}.nrow>.npick{grid-column:1;min-height:38px;padding:6px 0}.nrow.m4>.mb{grid-column:2;grid-row:1;align-self:center}.nrow>div,.nrow>small{grid-column:1/-1;text-align:left;padding:0 0 4px}.nrow.al>small{grid-column:1/-1}.nrow>small .lnk{margin:0}
   .nrow.nw{padding-left:12px}.sfr li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sfr li>span:nth-child(3){display:none}.sfl .chp{padding:8px 13px}.sfl .two{gap:12px}
   .toast{left:12px;right:12px;bottom:12px;width:auto;max-width:none;transform:translateY(14px)}.toast.on{transform:none}.toast .fld{flex:1 1 40%}.toast .fld select{max-width:none}.rtop .mbox{left:auto;right:0}
@@ -669,7 +669,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 @media(max-width:700px){
   .mtabs{justify-content:space-between;gap:8px;margin-bottom:10px}.mtabs button{font-size:15.5px;padding:8px 2px}.mtabs .lg{display:none}
   .mnbar.pfilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.mnbar input[type=search]{width:100%}.mnbar select{max-width:11em;font-size:14.5px;padding-left:12px;padding-right:32px}.mnbar label{grid-column:1/-1;font-size:14px}
-  .news{border-width:1px 0 0;border-radius:0;overflow:visible}#market .vhead{flex-wrap:nowrap}#market #mnupd{font-size:13px;white-space:nowrap}
+  .news{border-width:1px 0 0;border-radius:0;overflow:visible}#market .vhead{display:block}#market #mnupd{font-size:13px;margin-top:4px}
   .mt,.mt tbody{display:block}.mt thead{display:none}
   /* two lines a row: player and date, then "from → to" and the certainty; the button sits at the end of both */
   .mt tr:first-child{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr) auto auto;gap:2px 7px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -2506,7 +2506,7 @@ function slotHTML(kind, k, x) {
   }
   const n = x, a = avail(n), g = ageOf(n), kn = knowsFive(n.i), role = roleTxt(n.roles).split(", ")[0];
   const where = n.out ? (a && a.k === "free" ? "" : esc(outWhere(n))) : n.status === "free" ? "" : `${n.now && TEAMST.includes(n.status) ? teamBtn(n.now, esc(n.vteam || n.now)) : esc(n.vteam || n.now || ST[n.status])}${n.rank ? " #" + n.rank : ""}`;
-  const sub = [esc(n.guess ? role + " (guess)" : role), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
+  const short = onPhone() ? role.replace("In-game leader", "IGL") : role, sub = [esc(n.guess ? short + " (guess)" : short), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = valShort(n) || "–";
   const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "Estimated value (concept)") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
@@ -3190,6 +3190,8 @@ const SOUT = [
   ["Few bad games", r => r.f && r.f.lo, r => fv(r.f.lo), () => "ADR in the worst 10% of matches"],
   ["Big rounds", r => r.f && r.f.mk, r => String(r.f.mk), () => "Rounds with two or more kills, per 100"],
   ["Helps with flashes", r => r.d && !thin(r.d) ? r.d.ef : null, r => String(r.d.ef), () => "Enemies flashed per round"]];
+// shorter in the phone's list, where they share a line with Elo and ADR
+const SOUTS = {"Wins the opening fights": "Wins opening duels", "Good against the best": "Good vs the best"};
 let soC = null, soK = "";
 function standOut(r, min) {
   const key = [rAll.length, !!OPP, VSON, typeof vsTxt === "function" ? vsTxt() : ""].join(); if (soK !== key) { soK = key; soC = null; }
@@ -3619,7 +3621,7 @@ const verdLabel = L => L.length ? ` aria-label="Verdicts: ${esc(L.map(v => `${v.
 function rowHTML(it, o = {}) {
   const [sig, hot] = o.add ? ["", 0] : SHARED ? [it.note ? esc(it.note.slice(0, 90)) : "", 0] : o.sig || sigOf(it), V = inTeam() && !SHARED ? ACC.verdicts(it.k) : [], sp = repNow(), rp = SHARED || o.fit ? [] : repsOf(it.k).filter(n => n !== sp), inR = rp.length ? `<small class="inr">${o.add ? "In " : sp ? "Also in " : ""}${esc(orL(rp.map(n => n.name), "and"))}</small>` : "";
   return `<li class="prow${SC.sel === it.k ? " on" : ""}">`
-    + `<button type="button" class="ppick" data-sc="pick" data-v="${esc(it.k)}" data-fk="p${esc(it.k)}" aria-current="${SC.sel === it.k}"><span class="pnm"><b><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</b><small>${esc(subOf(it))}</small>${inR}</span><span class="sig${hot ? " hot" : ""}">${sig}</span></button>`
+    + `<button type="button" class="ppick" data-sc="pick" data-v="${esc(it.k)}" data-fk="p${esc(it.k)}" aria-current="${SC.sel === it.k}"><span class="pnm"><b><span class="fl">${flag(it.cc)}</span> ${esc(it.nick)}</b><small>${esc(subOf(it))}</small>${inR}</span><span class="sig${hot ? " hot" : ""}${sig === AVK.free ? " dup" : ""}">${sig}</span></button>`
     + (o.add ? `<span class="fita"><button type="button" class="btn sm" data-sc="addold" data-v="${esc(it.k)}" data-fk="a${esc(it.k)}" aria-label="Add ${esc(it.nick)} to ${esc(sp.name)}">Add</button></span>` : o.fit ? `<span class="fita"><button type="button" class="btn sm" data-sc="watch" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>Add</button><button type="button" class="lnk" data-sc="nofit" data-v="${esc(it.k)}"${canEdit() ? "" : " disabled"}>${o.hidden ? "Bring back" : "Not for us"}</button></span>`
       : inTeam() && !ACC.team.personal && !SHARED ? `<span class="pow">${it.ow ? esc(ACC.who(it.ow) === "you" ? "You" : ACC.who(it.ow)) : ""}</span><span class="vds"${verdLabel(V)}>${V.slice(-4).map(verdDot).join("")}</span>` : V.length ? `<span class="vds"${verdLabel(V)}>${V.map(verdDot).join("")}</span>` : "") + `</li>`;
 }
@@ -4330,7 +4332,7 @@ function phoneBits(x, sk) {
     const a = ageOf(x.n); put("role", esc(roleTxt(x.n.roles))); put("age", a); put("val", Array.isArray(x.n.val) ? esc(valShort(x.n)) : ""); }
   else { if (lv === "low") put("win", win); const g = x.lg && x.lg[1] >= LGMIN ? esc(lgName(x.lg)) : ""; if (lv === "low") put("lg", g); put("elo", elo); if (r && r.f && r.f.adr != null && !(lv === "low" && g)) put("adr", `${r.f.adr} ADR`); if (onFc() && r && R) {
       // what they're best at (top 15%), while the list is by Elo (Tim, 23 Dec 2026)
-      const o = sk === "elo" && !rMix.length && r.f ? standOut(r, 85).L[0] : null; if (o) put("sot", `<span class="sot">${o.l}</span>`); else if (r.f && r.f.kd != null) put("kd", `${r.f.kd.toFixed(2)} K/D`); } }
+      const o = sk === "elo" && !rMix.length && r.f ? standOut(r, 85).L[0] : null; if (o) put("sot", `<span class="sot">${SOUTS[o.l] || o.l}</span>`); else if (r.f && r.f.kd != null) put("kd", `${r.f.kd.toFixed(2)} K/D`); } }
   if (!["nick", "now", "rank", "mix", "who"].includes(sk) && !has.has(sk)) { const t = plainOf(sk); if (t) out.unshift(`<b>${t}</b>`); if (t && LC(sk).thin && LC(sk).thin(x)) out.splice(1, 0, `<i>only ${LEAGUE.includes(sk) ? x.lg[1] : r.d.maps} maps</i>`); }
   if (!out.length) out.push(`<i>No recent matches</i>`);
   return out.slice(0, 4).join(" · ");
