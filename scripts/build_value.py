@@ -169,12 +169,12 @@ def shift(lo: float, hi: float, f: float) -> tuple[int, int]:
 
 
 def fee_of(m: dict):
-    """(low, high, certainty, players it covers) of the claim shown for a move, per player; None without an amount."""
+    """(low, high, certainty, players it covers) of the claim shown for a move, per player; None without an amount (0 counts as none)."""
     c = m["c"][m["b"]] if m.get("b") is not None else None
-    if not c or c.get("lo") is None or m.get("k") != "buyout":
+    if not c or not c.get("lo") or m.get("k") != "buyout":
         return None
     per = 1 + len(m.get("sh") or [])
-    return round(c["lo"] / per), round((c["hi"] if c.get("hi") is not None else c["lo"]) / per), c["q"], per
+    return round(c["lo"] / per), round((c.get("hi") or c["lo"]) / per), c["q"], per
 
 
 def day(s: str) -> date | None:
@@ -284,6 +284,6 @@ def check(moves, nodes_by_key: dict, rank_before, past_ranks=lambda key, team, w
         #  status, in/above/below]
         if top:
             hi = row[6] = None
-        row[10] = "in" if f_hi >= lo and (hi is None or f_lo <= hi) else "above" if f_lo > hi else "below"
+        row[10] = "below" if f_hi < lo else "in" if hi is None or f_lo <= hi else "above"
     rows.sort(key=lambda x: x[2], reverse=True)
     return {"n": len(rows), "in": sum(r[-1] == "in" for r in rows), "deals": rows, "fit": fit}
