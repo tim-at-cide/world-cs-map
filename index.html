@@ -1043,7 +1043,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
       <div class="cfil crow"><div class="seg" id="scof" role="group" aria-label="Candidates from"><button type="button" data-of="pro" aria-pressed="true">Pros</button><button type="button" data-of="low" aria-pressed="false">Low tier</button><button type="button" data-of="tal" aria-pressed="false">Prospects</button></div><button type="button" class="btn sm cft" id="cft" aria-expanded="false">Filters</button></div>
       <div class="rankby cfil"><span>Rank by</span><div class="seg" id="srank" role="group" aria-label="Rank candidates by"><button type="button" data-rk="bal" aria-pressed="true">Team level and role</button><button type="button" data-rk="fit" aria-pressed="false">Chemistry</button></div></div>
       <div class="cfil pfilters">
-        <label class="chk"><input type="checkbox" id="savail"> Available only</label>
+        <select id="savail" aria-label="Availability"><option value="">Any availability</option><option value="avail">Available now</option><option value="free">Free agents</option><option value="benched">Benched</option><option value="ending">Contract ending</option><option value="likely">Likely to move</option></select>
         <select id="srole" aria-label="Role"><option value="">Any role</option><option>AWPer</option><option>In-game leader</option><option>Rifler</option><option>Entry</option><option>Lurker</option><option>Support</option><option hidden disabled>Utility</option><option>Anchor</option></select>
         <select id="sreg" aria-label="Region"><option value="">Any region</option><option value="keep">Keep the lineup's region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option></select>
         <select id="selo" aria-label="FACEIT Elo, at least" hidden></select>
@@ -2343,15 +2343,17 @@ document.addEventListener("click", ev => {
 });
 
 // ---- picking
-let availOnly = true;
-try { availOnly = localStorage.getItem("pp-avail") !== "0"; } catch (e) {}
-$("#savail").checked = availOnly;
-$("#savail").addEventListener("change", ev => { availOnly = ev.target.checked; try { localStorage.setItem("pp-avail", availOnly ? "1" : "0"); } catch (e) {} renderBuilder(); });
+// availability, with the same choices as in Players; "0" and "1" are from when it was a box to tick
+let availF = "avail";
+try { const v = localStorage.getItem("pp-avail"); if (v === "0" || v === "any") availF = ""; else if (["free", "benched", "ending", "likely"].includes(v)) availF = v; } catch (e) {}
+const availOk = a => !availF || !!a && (availF === "avail" || a.k === availF);
+$("#savail").value = availF;
+$("#savail").addEventListener("change", ev => { availF = ev.target.value; cShow = 5; try { localStorage.setItem("pp-avail", availF || "any"); } catch (e) {} renderBuilder(); });
 function fitPlayers() {   // players who have played most with the picks (only those who could be had, if asked)
   const sc = new Map();
   for (const i of team.p) if (i != null && !isOut(i)) for (const e of adj[i]) {
     const o = e.a.i === i ? e.b : e.a; if (team.p.includes(o.i) || o.status === "retired" || o.status === "staff") continue;
-    if (availOnly && !avail(o)) continue;
+    if (!availOk(avail(o))) continue;
     const v = sc.get(o.i) || {s: 0, w: []}; v.s += e.score; v.w.push(N[i].nick); sc.set(o.i, v);
   }
   return [...sc.entries()].sort((a, b) => b[1].s - a[1].s).map(([j, v]) => [N[j], v.s, v.w]);
@@ -2457,7 +2459,8 @@ slotsEl.addEventListener("click", ev => { const el = ev.target.closest("[data-sl
 $("#tload").addEventListener("change", ev => { const v = ev.target.value.trim().toLowerCase(); if (v && teamNames().some(t => t.toLowerCase() === v)) showPicks(ev.target.value); });
 $(".cands").addEventListener("click", ev => {
   if (ev.target.closest("[data-tmore]")) { tShow += 15; renderCands(); return; }
-  if (ev.target.closest("[data-cmore]")) { cShow = 15; renderCands(); return; }
+  if (ev.target.closest("[data-cmore]")) { cShow = cN() < 15 ? 15 : cN() + 15; renderCands(); return; }
+  if (ev.target.closest("[data-call]")) { candsInPlayers(); return; }
   if (ev.target.closest("#cft")) { $("#cft").setAttribute("aria-expanded", $(".cands").classList.toggle("cfo")); return; }
   const op = ev.target.closest(".cexp"); if (op) { const c = op.closest(".cand"), on = c.classList.toggle("cop"); op.setAttribute("aria-expanded", on); return; }   // the same everywhere: the card opens the player, + adds, the arrow opens the details
   const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
@@ -2465,7 +2468,7 @@ $(".cands").addEventListener("click", ev => {
   team.p[k] = n.i; goneN = 0; replK = null; renderBuilder(); msgUndo(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`, sv);
   if (matchMedia("(max-width:1100px)").matches) slotsEl.children[k]?.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "center"});
 });
-["srole", "sreg", "sage", "selo"].forEach(id => $("#" + id).addEventListener("change", () => { tShow = 15; renderBuilder(); }));
+["srole", "sreg", "sage", "selo"].forEach(id => $("#" + id).addEventListener("change", () => { tShow = 15; cShow = 5; renderBuilder(); }));
 $("#tloadb").addEventListener("click", () => showPicks($("#tload").value));
 $("#tload").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); showPicks(ev.target.value); } });
 $("#tload").addEventListener("focus", () => { if (!$("#tlist").children.length) $("#tlist").innerHTML = teamNames().map(t => `<option value="${esc(t)}">`).join(""); }, {once: true});
@@ -2550,7 +2553,7 @@ function candidates(k) {
   // the open list, as in Players; in Low tier also those outside the pro pool, once the FACEIT data is in
   for (const x of ROWS) {
     if (!inList(x, candOf === "low" ? "low" : "pro") || team.p.includes(x.i) || ["retired", "staff", "unknown"].includes(x.n.status) || (x.n.out && !x.r)) continue;
-    const n = x.n.out ? {...plr(x.i), res: x.n.res} : x.n, a = x.av; if (availOnly && !a) continue;
+    const n = x.n.out ? {...plr(x.i), res: x.n.res} : x.n, a = x.av; if (!availOk(a)) continue;
     const nR = roleSet(n); if (fRole && !nR.has(fRole)) continue;
     const g = ageOf(n); if (fAge && (g === "" || g > fAge)) continue;
     const reg = curReg ? vrsRegion([...keep, n].map(p => p.cc)) : null, keeps = !curReg || !reg || reg.name === curReg.name;
@@ -2567,7 +2570,7 @@ function candidates(k) {
   const ease = n => n.status === "free" ? 101 : n.p6 ?? 0;
   const mates = c => rankBy === "fit" && c.fam.length ? 1 : 0;
   res.sort((x, y) => mates(y) - mates(x) || Math.round(y.score) - Math.round(x.score) || ease(y.n) - ease(x.n) || y.score - x.score);
-  return {k, out, keep, need, oR, have, curReg, ref, list: res.slice(0, 15)};
+  return {k, out, keep, need, oR, have, curReg, ref, list: res};
 }
 // Talents aren't matched to the five (19 Dec 2026, Tim: "maybe just have that you can filter on what you want, someone with high opening stats"):
 // you pick what they should be strong in and see those in the top quarter of the talents for all of it, best average first; without a pick, by FACEIT Elo.
@@ -2690,6 +2693,20 @@ function loadLineup(name) {
 }
 let lastVRS = null, vrsMsg = "";
 let cShow = 5;   // phones show five first
+const cN = () => sheet() ? cShow : Math.max(15, cShow), candV = () => candOf === "tal" ? "upcoming" : candOf;
+// the way on to everyone in that list in Players, with what's chosen here
+const allBtn = () => { const on = candOf === "tal" ? $("#selo").value || tWant.length : availF; return `<button type="button" class="btn sm" data-call="1">See all ${{pro: "pros", low: "low tier players", tal: "prospects"}[candOf]}${on || ["#srole", "#sreg", "#sage"].some(i => $(i).value) ? " with these filters" : ""}</button>`; };
+function candsInPlayers() {
+  const v = candV(), tal = v === "upcoming", ctx = candidates(target()), q = new URLSearchParams(), put = (k, x) => { if (x) q.set(k, x); }, role = $("#srole").value, reg = $("#sreg").value;
+  put("role", tal ? {AWPer: "AWP", Entry: "Entry", Utility: "Utility", Rifler: "Rifler"}[role] : role); put("to", $("#sage").value);
+  put(tal ? "valve" : "region", reg === "keep" ? ctx.curReg && ctx.curReg.r >= 0 ? String(ctx.curReg.r) : "" : reg);
+  if (tal) put("elo", $("#selo").value); else put("available", availF);
+  // strong in = the top quarter, so from the lowest value that is in it; best first, as among the candidates
+  const want = tal && R ? tWant.filter(k => tOpen().some(t => t[0] === k)) : [];
+  useList(v); rMix = want.length > 1 ? want.filter(k => MIXK.includes(k)) : []; if (want.length === 1) q.set("sort", "-" + want[0]);
+  rSF = want.map(k => ({k, min: String(+((pctCache()[k].find(x => pctOf(k, x) >= 75) ?? 0) / (LC(k).u || 1)).toFixed(3)), max: ""}));
+  saveSF(); setFilters(v, q); if ($("#fage").hidden) fSet("pamax", ""); setView(v);
+}
 function renderCands() {
   // the candidate list: for the slot being replaced or suggested, else the first empty one
   const k = target();
@@ -2700,7 +2717,7 @@ function renderCands() {
   } else {
     $$(".cands .cfil").forEach(x => x.hidden = false);
     const ctx = candidates(k);
-    const tal = candOf === "tal"; $(".rankby").hidden = tal || !ctx.keep.length; $("#savail").closest("label").hidden = tal; $("#selo").hidden = !tal; $("#twant").hidden = !tal || !R;
+    const tal = candOf === "tal"; $(".rankby").hidden = tal || !ctx.keep.length; $("#savail").hidden = tal; $("#selo").hidden = !tal; $("#twant").hidden = !tal || !R;
     if (tal) {
       $("#shead").textContent = ctx.out ? `Prospects to replace ${ctx.out.nick}` : `Prospects for slot ${k + 1}`;
       $("#ssub").textContent = "Players we only know from FACEIT. Pick what you want them to be strong in.";
@@ -2710,7 +2727,7 @@ function renderCands() {
       const said = none && list.length ? `Nobody is in the top quarter for all of this. The closest:` : !list.length ? "" : `${fmtN(list.length)} ${list.length === 1 ? "prospect" : "prospects"}${want.length ? `, all in the top quarter${want.length > 1 ? " for each of these" : " for this"}. Best first.` : ", highest FACEIT Elo first."}`;
       $("#sugg").innerHTML = (said ? `<p class="small tsaid">${said}${known ? ` ${few.length === want.length ? "This is" : "Some of this is"} only known for ${fmtN(known)} prospects so far.` : ""}</p>` : "")
         + (list.slice(0, tShow).map(c => talHTML(c, ctx, want)).join("") || `<p class="meta">No prospects match. Age, role and some stats are only known for part of them, so try fewer filters.</p>`)
-        + `<p class="meta tend">${list.length > tShow ? `<button type="button" class="btn sm" data-tmore="1">Show 15 more</button> ` : ""}<button type="button" class="lnk und" data-view-go2="upcoming">All prospects, with exact ranges for every stat</button></p>`;
+        + `<p class="meta tend">${list.length > tShow ? `<button type="button" class="btn sm" data-tmore="1">Show 15 more</button> ` : ""}${allBtn()}</p>`;
       return;
     }
     if (candOf === "low" && !R && !rP) loadRadar();   // draws the builder again when it's in
@@ -2719,8 +2736,9 @@ function renderCands() {
     $("#ssub").textContent = !ctx.keep.length ? "Players from the highest-ranked teams first. Pick a few and the rest are matched to your lineup's team level and roles."
       : (rankBy === "fit" ? `Players who have played with your picks first, ranked by chemistry, then team level, ${slot} and your Valve region.` : `Players from teams around your lineup's level (${tlRank(ctx.ref)}) who fit ${slot} first. Chemistry with your picks and your Valve region count a little.`)
         + ` + puts them ${ctx.out ? `in for ${ctx.out.nick}` : `in slot ${k + 1}`}.`;
-    const few = sheet() && ctx.list.length > cShow; $("#sugg").innerHTML = (few ? ctx.list.slice(0, cShow) : ctx.list).map(c => candHTML(c, ctx)).join("") + (few ? `<p class="meta tend"><button type="button" class="btn sm" data-cmore="1">Show ${ctx.list.length - cShow} more</button></p>` : "")
-      || `<p class="meta">No one matches.${availOnly ? " Untick “Available only” to see players who are under contract too." : " Try fewer filters."}</p>`;
+    const n = cN(), left = ctx.list.length - n;
+    $("#sugg").innerHTML = (ctx.list.slice(0, n).map(c => candHTML(c, ctx)).join("") || `<p class="meta">No one matches.${availF ? " Choose “Any availability” to see players who are under contract too." : " Try fewer filters."}</p>`)
+      + `<p class="meta tend">${left > 0 ? `<button type="button" class="btn sm" data-cmore="1">Show ${Math.min(left, n < 15 ? 15 - n : 15)} more</button> ` : ""}${allBtn()}</p>`;
   }
 }
 $("#tfold").open = matchMedia("(min-width:1101px)").matches;   // folded under the coach on phones, open on computers
