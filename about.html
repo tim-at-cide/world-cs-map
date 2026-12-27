@@ -7,14 +7,18 @@
 <title>About · Playerpool</title>
 <meta name="description" content="What Playerpool is, where its data comes from and how the numbers are worked out.">
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0c0e11);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--land:light-dark(#f0eee8,#1a1d21)}
+/* the same colours, typeface and top bar as index.html. About and Privacy have the same styles: change both */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0c0e11);--ink:light-dark(#121417,#f1f1ee);--mut:light-dark(#5b6168,#9da3aa);--acc:light-dark(#e8401a,#ff6a3d);--line:light-dark(#e2e0da,#2a2e33);--land:light-dark(#f0eee8,#1a1d21);--card:light-dark(#fff,#181b20)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(20px,4vw,48px) max(5vw,18px) 64px}
-main{max-width:46em}
+body{font:17px/1.6 "Archivo",system-ui,sans-serif}
+main{max-width:46em;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px;box-sizing:content-box}
 a{color:inherit}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800}
 h1{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin:8px 0 6px}
 h2{font-size:21px;margin:34px 0 6px}
 p,li{margin:0 0 10px}
@@ -22,11 +26,22 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 .mut{color:var(--mut)}
 .box{background:var(--land);border-radius:14px;padding:16px 18px;margin:16px 0}
 .box p:last-child{margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:10px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.top a{text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:23px;line-height:1.2;font-stretch:115%;letter-spacing:-.01em;min-height:44px}
+.brand svg{width:26px;height:26px;fill:var(--ink);stroke:var(--acc);stroke-width:1.3}.brand svg circle:nth-child(3){fill:var(--acc)}
+.top nav{display:flex;gap:4px}
+.top nav a{display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:99px;font-weight:650;font-size:15px;color:var(--mut)}
+.top nav a:hover{color:var(--ink);background:var(--land)}
+.top nav .lg{white-space:pre}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:700px){.top nav{width:100%;justify-content:space-between}.top nav a{padding:0 6px}.top nav .lg{display:none}}
 </style>
 </head>
 <body>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Playerpool</a>
+<nav aria-label="Sections"><a href="./#view=players">Players</a><a href="./#view=market"><span class="lg">Market </span>News</a><a href="./#view=team">Team<span class="lg"> Builder</span></a><a href="./#view=scouting">Scouting</a></nav></header>
 <main>
-<p><a href="./">← Playerpool</a></p>
 <h1>About</h1>
 <p><b>Playerpool</b> is a free fan project, not affiliated with or endorsed by FACEIT, Leetify, Valve or Liquipedia. Players can <a href="privacy.html#removal">ask to be left out</a>. Code on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>, to read but not to reuse. Site and code © 2026 Tim Fors Elington.</p>
 
@@ -35,6 +50,17 @@ ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 
 <h2 id="map">The map, scores and chemistry</h2>
 <p>Each line is a pair who were on the same team's roster at the same time, at any point in their careers. The score grows with months together, separate stints together and how recently they played together. Countries sit roughly where they are on a world map, and teammates sit side by side. Click a line in the panel to see what makes up its score. In the team builder, chemistry (0 to 100) is the average over the lineup's ten pairs, scaled so a core that has played together for about three years, and still does, scores around 90.</p>
+
+<h2 id="lists">The lists and their numbers</h2>
+<p>Who is in Pros, Low tier and Prospects is under the lists themselves, in Players.</p>
+<p><b>Which FACEIT account is whose:</b> most come from the player's Liquipedia page, some from the same Steam ID or a check by hand. Those are certain. The rest are found by nickname and country, or a nickname in a team's lineup, and are marked with a question mark until someone confirms them. For the 738 pros where both ways gave an account (25 Dec 2026), the nickname led to the right one every time. A prospect with the same nickname as someone in ranked matches is never joined with them.</p>
+<p><b>League:</b> team matches played on FACEIT in the last 6 months: ESEA, ESL Challenger League (ECL), qualifiers, national leagues and cups, all in one figure. They are kept apart from pugs, because the same player usually has a lower ADR there than in pugs, and the order between players is another. The division is the highest ESEA one with three maps or more. Players who don't play ESEA show what most of their matches were instead: ECL, Qualifiers or Other leagues. Opponents are better in a higher division, so compare ADR within one, not between them. Figures show from 10 maps and are grey under 20.</p>
+<p><b>Team results:</b> Won, Vs top 30 and Best win are how the team did in Valve-ranked matches with the player in the lineup over the last 12 months, not personal stats. Team rank is the team's place in Valve's latest rankings, grey for the team they last played for. May leave: how likely a player is to leave their team within 6 months, learned from Liquipedia roster history since 2019, because real contract dates aren't public (about half of all pros do). "to Dec 2028" marks a contract end that was announced publicly. Available now is all of these together: free agents who have played lately, benched players, contracts the news says end within six months, players on trial, and players with a 65% or higher chance of leaving within six months.</p>
+<p><b>FACEIT region:</b> matchmaking is split by region (Europe, North America, South America, Oceania, Asia), and Elo and stats are earned against players in the same region, so compare players within one region. Nationality doesn't decide it: players can queue in another region.</p>
+<p><b>Elo and rank:</b> read every night for the top of each region and country, and for everyone else within about a week. FACEIT resets Elo when a season starts, and a player isn't ranked until they have played their placement matches. Until then their Elo is marked <b>last season</b> and sorted last, since it can't be compared with the others.</p>
+<p><b>Match stats</b> come from each player's last 50 FACEIT 5v5 matches, refreshed every night (shown from 20 matches), every stat from the same ones. <b>In 30 days</b> how many matches they played in the last 30 days · <b>Win %</b> (matchmaking pushes most players towards 50%) · <b>ADR</b> typical, with a bar from the worst 10% of matches to the best · <b>Bad games</b> ADR in the worst 10% · <b>Consistency</b> how little ADR, K/R, K/D and multi-kill rounds swing between matches, as a share of players outside the pro pool who swing more (100 = steadiest) · <b>Losses</b> typical ADR in lost matches · <b>K/D</b> kills per death · <b>K/R</b> kills per round · <b>Multi</b> rounds with 2+ kills per 100.</p>
+<p><b>Opponents:</b> <b>Opp. Elo</b> is the average Elo of the teams the player has met this season, over at most their last 50 matches. The small number is how many have been counted (shown from 10). Only this season's, because FACEIT resets Elo between seasons, so early in a season it rests on fewer matches than the other stats. <b>ADR vs</b> is their ADR in a typical match where the other team averaged at least 3,000. Choose a level under <b>Only count matches against</b> and the list keeps everyone whose opponents average at least that, and everyone with 10 or more matches against teams that strong. Every stat, Opp. Elo too, is then worked out from those matches alone. For a player with under 10 of them, matches a little below the level are counted too, down to the Elo shown under <b>Matches</b>. Consistency then compares with the other players who have met opponents that strong. Bad games and Consistency are shaky under about 30 matches. Filled in night by night like Impact, the 1,400 with the highest Elo first, and it starts over when FACEIT resets Elo.</p>
+<p><b>Impact</b> comes from the detailed stats of up to the last 50 matches, filled in night by night: the 1,400 players with the highest Elo first, pros included, then the rest. <b>Maps</b> says how many are counted so far. Under 20 says little, so those numbers are grey. Openings won needs 50 and clutches 100, because they swing much more. <b>Plays like</b> is a guess: AWP when a quarter of the player's kills are with a sniper, Entry when they take more opening duels than 70% of these players, Utility when their grenade damage and flashes beat 70% and they take fewer opening duels than most, else Rifler. Checked against the pros whose role is known, it finds AWPers well, but can't tell who plays support in a team · <b>Openings</b> opening duels taken per 100 rounds · <b>Openings won</b> share of them won · <b>Clutch</b> 1v1 and 1v2 won, with how many · <b>Utility</b> utility damage per round · <b>Flashed</b> enemies flashed per round · <b>AWP</b> share of kills with a sniper. FACEIT matches aren't team play: a reason to take a look, not a verdict.</p>
 
 <h2 id="contracts">Contracts and the chance of leaving</h2>
 <p>Real contract dates aren't public in Counter-Strike, so the chance of a player leaving their team within 6 and 12 months is an estimate. It is learned from every Liquipedia roster stint on a pro team since 2019. It looks at time on the team (or benched), the team's level (prize money its players won the year before), the region, how long the player's earlier stints lasted, and how many teammates left lately. Tested against what really happened since 2022, the percentages hold up: of players given about 60%, about 60% left. <a href="https://github.com/tim-at-cide/world-cs-map/blob/main/docs/contract-backtest.md">How it's tested</a>. Contract ends that were announced publicly are shown with their source. Join dates, loans, transfers and announcements come from Liquipedia. Team ranks and regions come from Valve's monthly rankings (VRS).</p>
