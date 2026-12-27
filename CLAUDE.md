@@ -7,7 +7,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## What the site publishes
 
 - GitHub Pages builds `main` from the top folder. `_config.yml` is a list of what goes on the site: everything else is left out. **A new page, picture or data file needs a line there**, or it's missing on the site. `scripts/test_site.py` checks it with GitHub's own builder on every pull request.
-- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
+- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`, and `404.html` for addresses that don't exist (its links start with `/`). The icon is `favicon.svg`; `favicon.ico` and `apple-touch-icon.png` are drawn from it. A new page also goes in `sitemap.xml`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
 - Don't delete `CNAME`: GitHub Pages reads the domain from it.
 - Every push to `main` is live about a minute later, whether the tests pass or not.
 
@@ -29,7 +29,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 
 ## Building
 
-- `python scripts/build_map.py` (needs `pip install pycountry numpy` and `npm ci` in `scripts/layout`) writes everything in `map/`. It calls `build_profiles.py` (`extra.json`, `careers.json`, `market.json`, `teams.json`), `build_fees.py`, `build_value.py`, `build_results.py`, `build_extras.py` (`radar.json`) and last `build_lists.py` (`lists.json`).
+- `python scripts/build_map.py` (needs `pip install pycountry numpy` and `npm ci` in `scripts/layout`) writes everything in `map/`. It calls `build_profiles.py` (`extra.json`, `careers.json`, `market.json`, `teams.json`), `build_fees.py`, `build_value.py`, `build_results.py`, `build_extras.py` (`radar.json`) and last `build_lists.py` (`lists.json`, `prospects.json`).
 - **Never commit `map/data.json` or `map/radar.json` from a local build.** Local builds have no FACEIT data and would wipe it. After one: `git checkout map/data.json map/radar.json data/build/faceit_review.csv`. `extra.json`, `careers.json`, `market.json`, `teams.json` and `lists.json` use no FACEIT figures and can be committed (run `python scripts/build_lists.py` again after the checkout).
 - Local builds use Monday's Liquipedia tables, so moves from the last days may be missing.
 - Look through `data/build/match_review.csv` after changes to the matching.
@@ -46,7 +46,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ### Accounts and people
 - `data/accounts.csv` is confirmed by hand and always wins (page, nickname, FACEIT id, HLTV `<id>/<name>`, source).
 - Otherwise: FACEIT id on Liquipedia, Steam ID (`by_steam()`), then nickname with checks (`by_nickname()`, `by_teammates()`, `by_team()`). `linkOf()`: `liquipedia`, `steam`, `hand` are sure; `name`, `nickname`, `team` show "Not confirmed". A nickname alone is never enough to join two people.
-- `lists.json`: `same` = a prospect joined with a pro (`league` = proven by teammates, `name` = shown with "?"), `on` = placed on a team by league matches, `fix` and `split` = a namesake's ranked matches taken off, `maybe` = listed as "Might be a pro", never joined. The page and the MCP (`untangle()`) apply them.
+- `lists.json`: `same` = a prospect joined with a pro (`league` = proven by teammates, `name` = shown with "?"), `on` = placed on a team by league matches, `fix` and `split` = a namesake's ranked matches taken off, `maybe` = a prospect whose nickname has ranked matches nobody we have played: never joined, and not shown on the site. The page and the MCP (`untangle()`) apply them.
 - **FACEIT's team names are never shown.** They're only used to work out who plays with whom.
 - `scripts/hltv.py` works out who has an HLTV profile from our own data; overrides in `data/hltv.csv`. **Never read HLTV with a script or a browser tool:** its terms forbid it.
 
@@ -99,6 +99,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - `data.json` `nodes`: 0 nick, 1 cc, 2 est, 3 tier, 4 best Valve rank or 999, 5 best team, 6 date, 7 status, 8 team now, 9 last ranked match, 10 ranked matches, 11 x, 12 y, 13 r, 14 Liquipedia page, 15 name, 16 birth date, 17 roles, 18 nationality source, 19 other nationalities, 20 earnings, 21 contract [0 since, 1 kind, 2–4 months by which it's 25/50/75% likely they've left, 5 loan from, 6 loan to, 7 benched since, 8 source, 9 % within 6 months, 10 within 12, 11 signs, 12 reported end, 13 its source, 14 its confidence], 22 FACEIT [id, nickname, Elo, level, how linked, 1 = last season's] or [], 23 team results [matches, wins, vs top 30, wins vs top 30, the same four for 12 months, spells] or [], 24 last FACEIT match (only for unclear status).
 - `data.json` `edges`: 0 a, 1 b, 2 score, 3 months, 4 ranked matches together, 5 stints, 6 together now, 7–9 score parts, 10 teams. Also `coaches`, `regions`, `valve`, `clusters`, `countries`.
 - `radar.json` rows: 0 nick, 1 cc, 2 age, 3 pool/lp/none, 4 map index or -1, 5 page, 6 status, 7 team, 8 roles, 9 FACEIT id, 10 FACEIT nick, 11 Elo, 12 level, 13 region, 14 region rank, 15 country rank, 16 matches, 17 K/D, 18 HS %, 19 win %, 20 last match, 21 Elo change, 22 FACEIT since, 23 how linked, 24 form, 25 flags, 26 Impact and role guess, 27 last season's Elo, 28 [opponents' average Elo, matches], 29 HLTV nickname.
+- `prospects.json`: the first 100 of `radar.json`'s prospects (same rows), `n` = how many there are, `league` = their part of `league.json`. Prospects opens on it while the rest loads, only without filters or another sorting (`asOpened()`).
 - `extra.json`: `p` key → [team rank, Valve's team name, then a copy of the contract estimate], `val` value, `nw` news, `x` X account, `hl` HLTV, `vrs` country → region. `careers.json` `p`: `s` stints, `t` Valve names, `r` rank by month, `f` fees. `market.json`: `transfers`, `fees`, `rumours`. `teams.json`: roster stints of people not on the map. `lists.json`: see the docstring in `build_lists.py`. `league.json`: the docstring in `fetch_league.py`.
 - **The database reads `data.json`, `extra.json` and `market.json` by position and name**, and the MCP and Leetify functions read `map/` too. A change to these files, or to `avail()`, needs the same change in `private.take_data()` and `supabase/functions/mcp/data.ts`.
 - Statuses: signed, benched, staff, free, retired, unknown. Unknown is hidden unless the player was on FACEIT in the last 30 days or is searched by name.
@@ -114,10 +115,10 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - Words: lineup, prospects, chemistry, "Worked with". Gender-neutral.
 - **Look:** three levels, `--bg`, `--card`, `--pop`. Orange = buttons, links and who's picked (`--acct` for text, `--accb` under white text, `--acc` for lines); green = free, high certainty; yellow = benched, on trial, medium; blue = strengths. Text at least 4.5:1. Light is the default; use `isDark()`, never the media query.
 - **Phones:** fields 16 px or more under 700 px (iPhones zoom in otherwise), heights in `svh`, never `dvh`. Check at 360 and 390 px, and tables from 1,280 px.
-- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates are ranked by team level, role, chemistry and region (`candidates()`). A roster's region follows Valve's rule.
+- Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates come from the same three lists as Players (`candidates()` for Pros and Low tier, `talCands()` for Prospects). Pros and Low tier are ranked by team level, role, chemistry and region. A roster's region follows Valve's rule.
 - Team pages, the map's team search and organizations: `openTeam()`, `buildOrgs()`; short names in `TALIAS` (keep in step with `SHORT` in the MCP).
 - Supabase's library loads only for people who sign in; change `LIB` and `LIBHASH` together.
-- No photos of players. Link pictures are static: `map/og.png`, drawn by `scripts/og/`.
+- No photos of players. Link pictures are static: `map/og.jpg`, drawn by `scripts/og/`.
 
 ## Accounts, workspaces and the AI connection
 

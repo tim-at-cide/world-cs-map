@@ -8,6 +8,7 @@ Someone we know from Liquipedia but not from the pro pool is in Low tier.
 
 Reads what the build has already written (map/data.json, extra.json, careers.json, radar.json) and data/valve/vrs.json.gz, and
 writes map/lists.json. No FACEIT figures go in, so it can be run by itself and committed: python scripts/build_lists.py
+Also map/prospects.json, the first of radar.json's prospects, which the page shows while the rest loads.
 
 It also takes out a namesake's matches. Valve's lineups only have nicknames: the French "rain" on aAa played while the Norwegian
 rain was on 100 Thieves, and the results of both ended up on one profile.
@@ -34,6 +35,7 @@ OVERLAP = 21         # days on two teams at once before one of them is someone e
 MIXED = ["ru ua by kz uz kg md am az ge", "rs ba hr mk me si al xk bg", "dk se no fi", "us ca"]      # countries that often share teams
 FOREIGN = 5          # ranked matches with a team from somewhere else before they can be another person's
 ON_MAPS, ON_DAYS = 5, 90        # a prospect is on a team of ours: league maps in 180 days, and how lately
+FIRST = 100          # prospects in map/prospects.json, which the page shows while radar.json loads: a phone's first page of the list
 MAYBE = 5            # ranked matches under a prospect's nickname before we ask whether it's them
 
 
@@ -334,10 +336,26 @@ def build_lists(root: Path = ROOT) -> dict:
     maybe = {k: v for k, v in maybe.items() if k not in same and k not in split and k not in on}
     out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "on": on}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    first = first_prospects(read("radar.json"), league, out, {n[14] or f"{n[0]}|{n[1]}" for n in nodes if n[22]})
+    if first:                            # none in a build without FACEIT: keep what we had
+        (root / "map" / "prospects.json").write_text(json.dumps(first, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Player lists: {count['pros']:,} pros, {count['low tier']:,} low tier ({count['both']:,} in both), {count['prospects']:,} prospects, "
           f"{count['maybe']} of them with a nickname from ranked matches. {len(fix)} players had a namesake's matches, "
           f"{len(split)} of them given to the other person. {len(same)} prospects are someone we have ({sum(v[1] == 'league' for v in same.values())} proven by who they play with), {len(on)} are on a team we have")
     return out
+
+
+def first_prospects(radar: dict, league: dict, lists: dict, linked: set[str]) -> dict | None:
+    """The top of Prospects as it opens, for map/prospects.json: radar.json with only its FIRST highest by Elo, how many there are in all (n),
+    and their part of league.json. `linked` = players on the map with a FACEIT account of their own. None without FACEIT data."""
+    theirs = lambda pid: pid in lists["split"] or pid in lists["on"] or pid in lists["same"] and lists["same"][pid][0] not in linked
+    L = [r for r in radar["rows"] if r[3] == "none" and r[9] and not theirs(r[9])]
+    if not L:
+        return None
+    now = lambda r: r[11] if r[11] is not None and not (len(r) > 27 and r[27] == 1) else -1      # last season's Elo goes last, as on the page
+    top = sorted(L, key=lambda r: (-now(r), r[0].lower()))[:FIRST]
+    ids = {r[9] for r in top}
+    return {"n": len(L), "league": {"divs": league.get("divs", []), "p": {k: v for k, v in league.get("p", {}).items() if k in ids}}, "rows": top}
 
 
 if __name__ == "__main__":
