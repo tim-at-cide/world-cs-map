@@ -693,7 +693,7 @@ details.cl summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:2px
 .views .cn{font-size:.82em}
 button,a,select,summary,label,input{touch-action:manipulation}
 .mnu,.mpg,.exp,.pho,.ptable .pn small.psub{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.seg2 .sm,.mtabs .sm,.mfil,.ftog,.msel{display:none}
+.seg2 .sm,.mtabs .sm,.mfil,.ftog,.msel,.fgo{display:none}
 .top{transition:transform .25s ease}
 @media(max-width:700px){
   /* one row: the logo, your name and a menu with the sections (22 Dec 2026, Tim: "a 3-stripe menu thing", the row of tabs took too much space) */
@@ -722,6 +722,8 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .pfilters.fold>.ftog{display:inline-flex;grid-column:2;align-items:center;gap:6px;min-height:44px}
   .ftog b{background:var(--accb);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 5px}
   .pfilters.fold:not(.fopen)>:not(.lsearch):not(.ftog){display:none}
+  /* how many the filters leave, always in reach: closes them and goes to the list */
+  .pfilters.fold.fopen>.fgo{display:flex;order:11;gap:8px;position:sticky;bottom:0;z-index:5;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.fgo .btn{min-height:48px;font-size:16px}#fgo{flex:1}.fgo [hidden]{display:none}#fmore #preset{display:none}#players{scroll-margin-top:54px}
   .pfilters.fold select{width:100%}
   .pfilters.fold>label{justify-content:flex-start}
   .pfilters.fold input[type=number]{flex:1;width:auto}
@@ -971,6 +973,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
         <div><span id="rmixc"></span><select id="rmixadd" class="sfk" aria-label="Add a stat to the mix"><option value="">+ Add a stat</option></select></div>
         <div><button type="button" class="btn" id="preset">Clear filters</button></div></div>
     </div>
+    <div class="fgo"><button type="button" class="btn" id="fclr" hidden>Clear</button><button type="button" class="btn pri" id="fgo">Show players</button></div>
   </div>
   <div class="fchips" id="fchips" hidden aria-label="Filters in use"></div>
   <div class="phead"><span id="pcount" class="vh" aria-live="polite"></span><span id="pmsg" aria-live="polite"></span></div>
@@ -4361,6 +4364,8 @@ const fOn = id => { const e = $("#" + id); return !e.hidden && !e.closest("[hidd
 function syncMore() {
   const inside = LFALL.filter(id => $("#fmore").contains($("#" + id)) && fOn(id)).length + rSF.filter(f => f.min || f.max).length + (rMix.length ? 1 : 0), all = inside + LFALL.filter(id => id !== "pq" && id !== "fpros" && !$("#fmore").contains($("#" + id)) && fOn(id)).length;
   for (const [id, t, n] of [["fbtn", "More filters", inside], ["ftog", "Filters", all]]) { const h = `${t}${n ? ` <b>${n}</b>` : ""}`; if ($("#" + id).innerHTML !== h) $("#" + id).innerHTML = h; $("#" + id).classList.toggle("on", !!n); }
+  const load = $("#pcount").textContent === "Loading…", c = !R && FIRST && asOpened() ? FIRST.n : lRows.length;
+  $("#fgo").textContent = load ? "Show players" : c ? `Show ${fmtN(c)} player${c === 1 ? "" : "s"}` : "No players match"; $("#fclr").hidden = !all;
   $("#sbtn").setAttribute("aria-pressed", !!lMore[lv]); $("#sbtn").textContent = lMore[lv] ? "Fewer stats" : "More stats"; drawChips();
 }
 // filters you can't see while the panel is folded: said in a row over the list, each with a × (ranges are remembered between visits, so a list
@@ -4427,7 +4432,8 @@ function findAll() {
     else if (d.padd && !inTeam()) { const i = ix(d.padd); if (team.p.includes(i)) takeFromTeam(i, d.line); else putInTeam(i, d.line, b); renderList(); }
     else if (d.golist) { box.hidden = true; q.blur(); const t = q.value; setView(d.golist); if (d.all) { clearList(); q.value = t; renderList(); } }
     else if (d.chip) dropChip(d.chip);
-    else if (b.id === "preset" || d.clear) clearList();
+    else if (b.id === "preset" || b.id === "fclr" || d.clear) clearList();
+    else if (b.id === "fgo") { $("#players .pfilters").classList.remove("fopen"); $("#ftog").setAttribute("aria-expanded", false); drawChips(); $("#players").scrollIntoView(); $("#ftog").focus({preventScroll: true}); }
     else if (b.id === "fbtn") { const on = $("#fmore").hidden; $("#fmore").hidden = !on; b.setAttribute("aria-expanded", on); drawChips(); }
     else if (b.id === "ftog") { b.setAttribute("aria-expanded", b.closest(".pfilters").classList.toggle("fopen")); drawChips(); }
     else if (b.id === "sbtn") { lMore[lv] = !lMore[lv]; try { localStorage.setItem("pp-lmore", JSON.stringify(lMore)); } catch (e) {} renderList(); }
