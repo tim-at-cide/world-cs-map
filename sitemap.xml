@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages with an address of their own. Players, teams and lists come after a # on the start page, which search engines don't count as pages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://playerpool.app/</loc></url>
+  <url><loc>https://playerpool.app/about.html</loc></url>
+  <url><loc>https://playerpool.app/privacy.html</loc></url>
+</urlset>
