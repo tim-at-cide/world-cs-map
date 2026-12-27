@@ -1,5 +1,5 @@
 """Checks of the estimated value's rules: python3 scripts/test_value.py"""
-from build_value import band, claims, free_agent, held_rank, open_top
+from build_value import band, check as score, claims, free_agent, held_rank, open_top
 
 ran = 0
 
@@ -43,4 +43,13 @@ check("offer above the range", claims(100_000, 500_000, [say("offer", 1_000_000)
 for lo, hi in (claims(a, b, r) for a, b in ((5_000, 50_000), (600_000, None)) for r in
                ([say("asking", 20_000)], [say("offer", 30_000), say("asking", 25_000)], [say("offer", 9e9)], [say("asking", 9e9)])):
     assert hi is None or lo < hi, (lo, hi)
+
+# reported fees against the ranges: any amount the daily task can add has to get through
+sold = lambda lo, hi=None: {"key": "a", "d": "2026-12-01", "fr": "Top", "to": "New", "k": "buyout", "b": 0, "c": [{"lo": lo, "hi": hi, "q": "low", "st": "reported"}]}
+scored = lambda rank, *fee: [(d[6], d[10]) for d in score([sold(*fee)], {"a": {"nick": "a", "birth": "", "roles": ""}}, lambda t, d: (rank, t))["deals"]]
+check("sold by a top team for less than the range", scored(3, 200_000), [(None, "below")])
+check("no fee is too high for a top team", scored(3, 9_000_000), [(None, "in")])
+top = band(40, None, "")[1]
+check("further down there is an upper end", [scored(40, f) for f in (1, top, 9_000_000)], [[(top, "below")], [(top, "in")], [(top, "above")]])
+check("0 is no amount", (scored(3, 0), scored(3, 1_000_000, 0)), ([], [(None, "in")]))
 print(f"{ran} checks passed")
