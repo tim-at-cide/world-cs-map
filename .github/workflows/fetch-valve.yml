@@ -88,6 +88,8 @@ jobs:
             pip install --quiet pycountry numpy
             (cd scripts/layout && npm ci --silent)
             python scripts/build_map.py
+            # nothing is saved when much of the data is gone: the site keeps what it has (scripts/check_data.py)
+            python scripts/check_data.py
           else
             echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
           fi

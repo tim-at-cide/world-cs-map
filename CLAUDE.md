@@ -31,6 +31,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 
 - `python scripts/build_map.py` (needs `pip install pycountry numpy` and `npm ci` in `scripts/layout`) writes everything in `map/`. It calls `build_profiles.py` (`extra.json`, `careers.json`, `market.json`, `teams.json`), `build_fees.py`, `build_value.py`, `build_results.py`, `build_extras.py` (`radar.json`) and last `build_lists.py` (`lists.json`, `prospects.json`).
 - **Never commit `map/data.json` or `map/radar.json` from a local build.** Local builds have no FACEIT data and would wipe it. After one: `git checkout map/data.json map/radar.json data/build/faceit_review.csv`. `extra.json`, `careers.json`, `market.json`, `teams.json` and `lists.json` use no FACEIT figures and can be committed (run `python scripts/build_lists.py` again after the checkout).
+- **Nothing goes live when much of the data is gone:** in every workflow `scripts/check_data.py` compares each build with the last one (`data/build/counts.json`, limits in `LIMITS`). Too big a drop fails the run and the site keeps what it has; it goes through by itself once the data is whole. A drop that's meant: run Fetch Liquipedia data by hand with the box ticked. A new data file needs a line in `count()`.
 - Local builds use Monday's Liquipedia tables, so moves from the last days may be missing.
 - Look through `data/build/match_review.csv` after changes to the matching.
 

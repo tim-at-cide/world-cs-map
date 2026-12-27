@@ -12,6 +12,10 @@ on:
         description: "Most API calls this run (full mode). It stops early and keeps its progress if Liquipedia's rate limit is reached."
         type: string
         default: "300"
+      accept:
+        description: "Publish even if much of the data is gone. Only when a run was stopped for that and the drop is right."
+        type: boolean
+        default: false
   # Every morning (times are UTC; 05:17 and 06:47 in Sweden in winter, an hour later in summer).
   # The first run starts a fresh full pull (~120 calls). If Liquipedia's rate limit stops it
   # part-way, the second run finishes it; when the first run got everything, the second
@@ -135,6 +139,8 @@ jobs:
             pip install --quiet pycountry numpy
             (cd scripts/layout && npm ci --silent)
             python scripts/build_map.py
+            # nothing is saved when much of the data is gone: the site keeps what it has (scripts/check_data.py)
+            python scripts/check_data.py ${{ inputs.accept && '--accept' || '' }}
           else
             echo "The Liquipedia pull isn't finished yet, so the map wasn't rebuilt."
           fi
@@ -152,8 +158,8 @@ jobs:
       # The map goes to the repo every time; the raw tables (~6 MB) only on Mondays or when
       # the run was started by hand, so the repo doesn't grow by 6 MB a day. Local builds
       # (and the daily fees task) use that weekly copy.
+      # Not when a step before failed: half a map or bad data would go live. What was fetched is in the cache
       - name: Save data and map to the repo
-        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -176,7 +182,7 @@ jobs:
   # outside the queue so nothing else is held up, and start a run that finishes it.
   again:
     needs: fetch
-    if: needs.fetch.outputs.left == '1' && inputs.mode != 'catchup'
+    if: ${{ !cancelled() && needs.fetch.outputs.left == '1' && inputs.mode != 'catchup' }}   # also when the first run's data was held back
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
