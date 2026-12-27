@@ -17,7 +17,9 @@
 <meta property="og:image:alt" content="Playerpool: a map of pro Counter-Strike players grouped by country">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<!-- the flags' own font is large (about 700 kB), and phones, Macs and Linux draw flags without it: only for Windows, which doesn't -->
+<script>if(/Windows/.test(navigator.userAgent))document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">')</script>
 <style>
 /* VOICE a poster for X that holds up when someone clicks through; calm, factual
    IDEA a world atlas of the scene: every country an island of its players, roster lines as sea routes
@@ -320,6 +322,10 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
   .hint{display:none}}
 @media(max-width:600px){.map{min-height:420px}.top{grid-template-columns:minmax(0,1fr)}.about .cols{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}}
 body:not([data-view=map]) :is(.stage,#home){display:none}
+/* the outline of a page while its data loads */
+#boot{display:none}body[data-boot]:not([data-view=map]) #boot{display:block;padding-top:20px;min-height:100svh}#boot .vhead[hidden]{display:none}body[data-boot]>section:not(#boot,#home){display:none!important}#boot h2:empty{width:min(240px,60%);height:34px;border-radius:8px;background:var(--line)}
+.skel i{display:block;height:64px;border-top:1px solid var(--line);position:relative}.skel i:first-child{border-top:0}.skel i::before,.skel i::after{content:"";position:absolute;left:0;height:12px;border-radius:6px;background:var(--line)}.skel i::before{top:15px;width:min(190px,45%)}.skel i::after{top:37px;width:min(300px,70%);opacity:.6}.skel i:nth-child(3n+2)::before{width:min(140px,34%)}.skel i:nth-child(3n)::after{width:min(240px,56%)}
+@media(prefers-reduced-motion:no-preference){.skel{animation:skel 1.6s ease-in-out infinite alternate}@keyframes skel{to{opacity:.45}}}
 .mkey{display:none;position:absolute;left:12px;bottom:10px;z-index:2;list-style:none;margin:0;padding:5px 10px;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:10px;pointer-events:none;max-width:calc(100% - 24px)}
 .mkey li{display:flex;align-items:center;gap:6px}.mkey .k{width:10px;height:10px}.mkey .k.sz{margin-left:9px;width:14px;height:14px;box-shadow:-8px 3px 0 -4px var(--ink)}
 /* header tabs */
@@ -859,6 +865,11 @@ button,a,select,summary,label,input{touch-action:manipulation}
 </style>
 </head>
 <body data-view="map">
+<!-- a link opens on its own page at once: this sets which one while the data loads (the outline is #boot), and boot() takes over -->
+<script>{const q=new URLSearchParams(location.hash.slice(1)),w=q.get("view")||"",a={list:"pro",radar:"upcoming",shortlist:"scouting",news:"market",avail:"pro"},k=["pro","low","upcoming","market","scouting","team","me"];
+let v=q.has("p")?"team":q.has("player")?"profile":q.has("teampage")?"teamprof":q.has("org")||w==="map"?"map":q.has("scout")?"scouting":a[w]||w;
+if(v==="find"||v==="players"){try{v=localStorage.getItem("pp-find")}catch(e){}if(!k.slice(0,3).includes(v))v="pro"}
+if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;document.body.dataset.boot=""}}</script>
 <header class="band top" id="top">
   <div class="brandrow"><button type="button" class="brand" id="brand" aria-label="Playerpool: home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="17" cy="5" r="2.2"/><circle cx="16" cy="17" r="3.4"/><circle cx="5.5" cy="18" r="1.8"/><path d="M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17" fill="none"/></svg>Playerpool</button>
   <!-- the game this page is about; becomes a game menu once a second game is added (see GAMES in the script) -->
@@ -927,6 +938,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   <p class="small lsub" id="lsub"></p>
   <div class="saveto" id="saveto" hidden></div>
 </nav>
+<section class="band" id="boot" aria-busy="true"><div class="vhead"><h2></h2></div><p class="vh" role="status">Loading…</p><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
 <section class="band plist" id="players" hidden aria-label="Players in this list">
   <div class="pfilters fold">
     <div class="lsearch"><input type="search" id="pq" placeholder="Search all players" autocomplete="off" aria-label="Search all players"><div class="lres" id="pqres" role="listbox" aria-label="Players found" hidden></div></div>
@@ -1241,10 +1253,12 @@ const zoom = d3.zoom().scaleExtent([0.05, 40])
 
 // data.json is the map; extra.json (team ranks, move chances, reported ends, Valve regions) can be missing
 Promise.all([fetch(dataUrl("data.json")).then(r => r.json()), fetch(dataUrl("extra.json")).then(r => r.ok ? r.json() : null).catch(() => null), fetch(dataUrl("lists.json")).then(r => r.ok ? r.json() : null).catch(() => null)])
-  .then(([d, x, l]) => boot(d, x, l)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; });
+  .then(([d, x, l]) => boot(d, x, l)).catch(e => { console.error(e); $("#cnt").textContent = "Could not load the data."; const b = $("#boot"); b.removeAttribute("aria-busy"); b.querySelector("[role=status]").className = "meta"; b.querySelector("[role=status]").textContent = "Could not load the data. Reload the page to try again."; b.querySelector(".skel").hidden = true; });
 
 let X = {p: {}, vrs: {}}, KEY = new Map();
 function boot(d, x, l) {
+  // the outline goes, and the page starts from the map as it always has: route() opens what the address says, before anything is drawn
+  if ("boot" in document.body.dataset) { delete document.body.dataset.boot; document.body.dataset.view = "map"; $("#findnav").hidden = true; }
   if (l) LD = {...LD, ...l};
   D = d; NAME = d.countries; CL = d.clusters; if (x) X = x; VRS = X.vrs || {};
   N = d.nodes.map((a, i) => ({i, nick:a[0], cc:a[1], est:a[2], tier:a[3], best:a[4], bteam:a[5], bdate:a[6], status:a[7], now:a[8], last:a[9], m:a[10], x:a[11], y:a[12], r:a[13],
@@ -2142,6 +2156,14 @@ function toPlace(at) {
 }
 let lastView = "map", lastFind = "pro";
 try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] || f)) lastFind = VALIAS[f] || f; } catch (e) {}
+// while the data loads: the page's name over the outline, the tabs in the lists, and its place in the menu
+function bootView() {
+  const v = document.body.dataset.view, f = FINDV.includes(v);
+  $("#boot h2").textContent = f ? "" : TITLES[v] || ""; $("#boot .vhead").hidden = f; $("#findnav").hidden = !f;
+  document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
+  document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && f)));
+}
+if ("boot" in document.body.dataset) bootView();
 const compact = () => {};   // the header used to shrink after the first visit; it's always one line now
 function setView(v, url) {
   if (v === "find" || v === "players") v = lastFind;
@@ -2151,13 +2173,14 @@ function setView(v, url) {
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
   if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = TITLES[v] ? `${TITLES[v]} · Playerpool` : "Playerpool"; }
   if (FINDV.includes(v)) useList(v);
-  document.body.dataset.view = v; setVs();
+  document.body.dataset.view = v; if (!D && v !== "map") document.body.dataset.boot = ""; setVs();
   builder.hidden = v !== "team"; $("#players").hidden = !FINDV.includes(v);
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
   $("#findnav").hidden = !FINDV.includes(v);
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
   if (FINDV.includes(v)) { if (ACC) drawSaveTo(); redrawAdds(); if (SC_TO) redrawAllStars(); } closePick();
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
+  if ("boot" in document.body.dataset) bootView();
   // every page has its own address, so refresh, Back and a copied link land where you were
   if (url !== false && v !== "profile" && v !== "teamprof") {
     const base = location.href.split("#")[0], linked = new URLSearchParams(location.hash.slice(1)).has("p");   // a shared lineup's address
@@ -4262,7 +4285,8 @@ function phoneBits(x, sk) {
   const plainOf = k => { const c = LC(k); if (!c || !c.cell || c.sort(x) == null) return ""; const v = String(c.cell(x)).replace(/<small class="s2">.*?<\/small>/g, "").replace(/<span class="fband".*?<\/span>/g, "").replace(/<span class="lvl">([^<]*)<\/span>/g, "($1)").replace(/<span class="unv".*?<\/span>/g, "").replace(/<[^>]*>/g, "").replace("()", "").trim(); return `${esc(c.l)} ${v}`; };
   const win = m12(x) >= LMIN ? `${winPct(winR(x.n))} won` : m12(x) ? `<i>${m12(x)} matches</i>` : "", elo = LC("elo").sort(x) != null ? `${fmtN(LC("elo").sort(x))} Elo` : "";
   if (rMix.length && mixOf(x) != null) put("mix", `Mix ${mixOf(x)}`);
-  if (lv === "pro") { put("win", win); put("best", x.l[4] ? `beat ${esc(x.l[4])} #${x.l[5]}` : ""); }
+  if (lv === "pro") {   // who it is: role, age and value. The team's results are there when the list is sorted by them
+    const a = ageOf(x.n); put("role", esc(roleTxt(x.n.roles))); put("age", a); put("val", Array.isArray(x.n.val) ? esc(valShort(x.n)) : ""); }
   else { if (lv === "low") put("win", win); const g = x.lg && x.lg[1] >= LGMIN ? esc(lgName(x.lg)) : ""; if (lv === "low") put("lg", g); put("elo", elo); if (r && r.f && r.f.adr != null && !(lv === "low" && g)) put("adr", `${r.f.adr} ADR`); if (onFc() && r) {
       // what they're best at (top 15%), while the list is by Elo (Tim, 23 Dec 2026)
       const o = sk === "elo" && !rMix.length && r.f ? standOut(r, 85).L[0] : null; if (o) put("sot", `<span class="sot">${o.l}</span>`); else if (r.f && r.f.kd != null) put("kd", `${r.f.kd.toFixed(2)} K/D`); } }
@@ -4276,7 +4300,7 @@ function renderList() {
   const need = lv !== "pro" || lMore.pro || LFOWN.some(id => { const v = fGet(id); return v && v !== "none"; }) || rSF.length || rMix.length || !!(LC(lSort[lv].k) || {}).stat || fGet("pq").trim().length > 1;
   if (!R && need) loadRadar();
   if (R) { loadLeetifyOn(); loadOpp(); setVs(); }
-  if (!R && need && lv !== "low" || $("#rvs").value && !OPP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : "Loading…"}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
+  if (!R && need && lv !== "low" || $("#rvs").value && !OPP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : $("#boot .skel").outerHTML}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
   const S = lSort[lv]; if (S.k === "mix" && !rMix.length || VSON && S.k === "adrs") lSort[lv] = S.k === "adrs" ? {k: "adr", dir: S.dir} : {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1};
   lPct(); const so = lSort[lv], col = LC(so.k);
   lRows = filtered().map(x => [col && col.sort ? col.sort(x) ?? null : null, x]).sort(([a, x], [b, y]) => {
