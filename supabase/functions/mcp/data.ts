@@ -93,7 +93,7 @@ const full = (D, p) => { const a = p.a, ct = p.ct, c = D.c[p.key], fees = (D.m.f
   coached_by: (L => L.length ? L : undefined)(D.coaches.flatMap(k => k[6].filter(y => y[0] === p.i).map(y => ({coach: k[0], months: y[1], coach_team_now: k[4] || undefined}))).sort((x, y) => y.months - x.months).slice(0, 6)),
   team_results_with_the_player: results(a), career: career(c), team_valve_rank_by_month: ranks(c && D.fix[p.key] ? {...c, r: (c.r || []).filter(r => !D.fix[p.key][2].includes(c.t[r[2]]))} : c), rumours: rumours(D.m.rumours, r => r.key === p.key).slice(0, 8), x_account: p.xAcc ? "https://x.com/" + p.xAcc : undefined, hltv: p.hl ? "https://www.hltv.org/player/" + p.hl : undefined, liquipedia: a[14] && !a.namesake ? "https://liquipedia.net/counterstrike/" + encodeURIComponent(a[14]) : undefined}; };
 // the short names the site's search knows (TALIAS in index.html), and Team / Esports / Gaming left out
-const SHORT = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", faze: "faze clan", g2: "g2 esports"};
+const SHORT = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", faze: "faze clan", g2: "g2 esports", "100t": "100 thieves"};
 const bareTeam = n => n.toLowerCase().replace(/\b(team|esports?|e-sports|gaming|clan)\b/g, " ").replace(/[^\p{L}\p{N}]/gu, "");
 export function findTeam(D, q) {
   const now = D.ps.filter(p => p.team && ["signed", "benched"].includes(p.status)), names = [...new Set([...now, ...D.ps.filter(p => p.team)].map(p => p.team))], w = String(q || "").trim(), want = SHORT[bareTeam(w)] || SHORT[w.toLowerCase()] || w, b = bareTeam(want);

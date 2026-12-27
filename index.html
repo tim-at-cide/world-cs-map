@@ -113,7 +113,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}
 th{text-align:left;color:var(--mut);font-weight:600;padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}
 td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:13.5px;color:var(--mut)}
-.cols1{margin:6px 0 0}.cols1 summary{font-size:14px!important;font-weight:600}.cols1 summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.cols1[open] summary::after{transform:rotate(225deg);margin-top:4px}.cols1 p{margin:0 0 8px;max-width:90ch}.profile .small a{color:inherit}
+.cols1{margin:6px 0 0}.cols1 summary{font-size:14px!important;font-weight:600}.cols1 summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}.cols1[open] summary::after{transform:rotate(225deg);margin-top:4px}.cols1 p{margin:0 0 8px;max-width:90ch}.profile .small a,#rnote a{color:inherit}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;color:var(--mut);font-size:14px;padding-top:12px;padding-bottom:14px}.foot .about{margin:0}.foot .about[open]{flex-basis:100%;order:3}.foot .about summary{font-weight:400;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:2px;padding:6px 0}
 .foot p{margin:0}.foot .lnk{font:inherit;color:inherit;font-weight:400;padding:0;text-decoration:underline}@media(max-width:700px){.foot p{padding:4px 0}}.foot b{color:var(--ink)}.foot a,aside a{color:inherit}
 .about summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0 4px;min-height:44px;display:flex;align-items:center}
@@ -818,7 +818,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 .nil{color:var(--mut)}.ptable td.tn small.s2{overflow:hidden;text-overflow:ellipsis}.ptable small.s2{display:block;color:var(--mut);font-size:13px;font-weight:500;line-height:1.3}.ptable small.s2.av{width:max-content;color:var(--wac)}.ptable td.n b{font-weight:650}
 .ptable .bw{display:inline-block;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.unv{display:inline-grid;place-items:center;width:16px;height:16px;border:1px dashed var(--mut);border-radius:50%;font-size:11px;font-weight:700;color:var(--mut);cursor:help;vertical-align:1px}.unsure{color:var(--wac)}#players .ptable .pn small.mb{color:var(--wac);max-width:17em}
 #players .ptable .av.free{font-size:13px}#players .tablewrap{margin-top:0}#players .ptable td.tn{max-width:12em}.ptop{display:none}.more2{display:flex;gap:8px}
-@media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
+@media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}#players .ptable.wide thead th{z-index:2}#players .ptable.wide thead th:nth-child(2){left:0;z-index:3;box-shadow:1px 0 0 var(--line)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
 @media(min-width:1001px) and (max-width:1400px){.lsearch{flex-basis:190px}#prole{max-width:136px;text-overflow:ellipsis}#pend{max-width:164px}#rlvl{max-width:140px;text-overflow:ellipsis}.fmore :is(#prole,#pend,#rlvl){max-width:100%}.fmain #pamin,.fmain #pamax{width:4.7em;padding-left:12px;padding-right:8px}
   #players .ptable .pn small{max-width:8.4em}#players .ptable td.tn{max-width:8em}#players .bw{max-width:4em}#players .fband{width:28px}#players .fcw .fband{display:none}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
@@ -1634,7 +1634,10 @@ const YOUTHW = "academy|junior|junio|youth|young|nxt|next|rising|talent|force|pr
 const isYouth = t => new RegExp(`\\b(${YOUTHW})\\b`, "i").test(t);
 const orgCore = t => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(new RegExp(`\\b(${YOUTHW}|team|e-?sports?|gaming|gg|cs|cs2|csgo)\\b`, "g"), " ").replace(/[^a-z0-9]+/g, " ").trim() || t.toLowerCase();
 // short names people type for teams whose full name is longer
-const TALIAS = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", tyloo: "tyloo"};
+const TALIAS = {navi: "natus vincere", vp: "virtus pro", nip: "ninjas in pyjamas", c9: "cloud9", col: "complexity", eg: "evil geniuses", tl: "liquid", tyloo: "tyloo", "100t": "100 thieves"};
+const fullName = q => TALIAS[q.toLowerCase().replace(/[^a-z0-9]/g, "")] || "";
+// is q in a team's name, or in a text with one: as typed, or as the short name for it
+const byShort = (t, q) => { const f = fullName(q); return !!f && (" " + t.toLowerCase().replace(/[^a-z0-9]+/g, " ")).includes(" " + f); }, teamHit = (t, q) => t.toLowerCase().includes(q) || byShort(t, q);
 let ORGS = null, org = null, TEAMS = null, teamsP = null;
 // map/teams.json: per team, everyone else (not on the map) on its Liquipedia rosters; loaded with the search
 const loadTeams = () => teamsP || (teamsP = fetch(dataUrl("teams.json")).then(r => r.ok ? r.json() : null).then(d => (TEAMS = (d && d.t) || {})).catch(() => (TEAMS = {})));
@@ -1654,7 +1657,7 @@ function buildOrgs() {
 }
 function matchOrgs(q) {
   q = q.trim().toLowerCase(); if (!q || !buildOrgs()) return [];
-  const qc = TALIAS[q.replace(/[^a-z0-9]/g, "")] || orgCore(q);
+  const qc = fullName(q) || orgCore(q);
   return ORGS.map(o => { const names = o.teams.map(x => x.t.toLowerCase());
     const r = names.includes(q) || o.core === qc ? 0 : names.some(t => t.startsWith(q)) || o.core.startsWith(qc) ? 1 : o.key.includes(q) || (qc.length > 2 && o.core.includes(qc)) ? 2 : -1;
     return [r, o]; }).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || b[1].now - a[1].now || b[1].n - a[1].n).slice(0, 6);
@@ -2606,7 +2609,7 @@ function teamNames() {
 function findTeam(name) {
   const want = name.trim().toLowerCase(); if (!want) return null;
   const ts = teamNames();
-  return ts.find(t => t.toLowerCase() === want) || ts.find(t => t.toLowerCase().startsWith(want)) || ts.find(t => t.toLowerCase().includes(want)) || null;
+  return ts.find(t => t.toLowerCase() === want) || ts.find(t => byShort(t, want) && !isYouth(t)) || ts.find(t => t.toLowerCase().startsWith(want)) || ts.find(t => t.toLowerCase().includes(want)) || null;
 }
 // the five who play: signed, not benched or on trial, most ranked matches in 12 months first
 const lineupOf = real => N.filter(n => n.status === "signed" && n.now === real && !["benched", "trial"].includes(n.ct[1]))
@@ -3231,7 +3234,7 @@ const valSort = n => n.val === "free" ? 0 : n.val ? n.val[1] == null ? n.val[0] 
 function valWhy(n) {
   if (!n.val || n.val === "free") return [];
   const fr = isFree(n);
-  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" && fr ? (n.val[4] ? `last ranked team ${n.val[6]}, #${n.val[4]} in Valve's ranking (${mon(n.val[7])})` : "no team in Valve's ranking in the last two years") : fr && !n.val[4] && /^free\d/.test(w) ? (w === "free6" ? "over 6 months" : "over a year") + " without a team or a ranked match" : w === "rank" ? (n.rank ? n.val[4] ? `${n.vteam || n.now} #${n.val[4]} or better in three of the last 12 months (now #${n.rank})` : `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : (VWHY[w] || "") + (/^end/.test(w) && repLow(n) ? " (low-confidence report)" : ""));
+  return n.val[2].split(",").filter(Boolean).map(w => w === "rank" && fr ? (n.val[4] ? `last ranked team ${n.val[6]}, #${n.val[4]} in Valve's ranking (${mon(n.val[7])})` : "no team in Valve's ranking in the last two years") : fr && !n.val[4] && /^free\d/.test(w) ? (w === "free6" ? "over 6 months" : "over a year") + " without a team or a ranked match" : w === "rank" ? (n.rank ? n.val[4] ? `${n.vteam || n.now} #${n.val[4]}${n.val[4] > 1 ? " or better" : ""} in three of the last 12 months (now #${n.rank})` : `${n.vteam || n.now} #${n.rank} in Valve's ranking` : "team not in Valve's ranking") : (VWHY[w] || "") + (/^end/.test(w) && repLow(n) ? " (low-confidence report)" : ""));
 }
 function valCheckHTML() {
   const c = X.val_check; if (!c || !c.n) return "";
@@ -3444,7 +3447,7 @@ function renderMarket() {
   const claims = mnType === "rum" || mnType === "fee";
   $("#mnlvl").hidden = claims; $("#mncert").hidden = $("#mnhelp").hidden = !claims; $("#mnclosedl").hidden = mnType !== "rum";
   const q = $("#mnq").value.trim().toLowerCase(), cert = claims ? $("#mncert").value : "", lvl = claims ? 0 : +$("#mnlvl").value, closed = $("#mnclosed").checked;
-  const all = newsRows(), rows = all.filter(r => (closed || !r.closed) && (!cert || CERTN[r.c.q] >= CERTN[cert]) && (!lvl || r.lvl <= lvl) && (!q || r.text.toLowerCase().includes(q)))
+  const all = newsRows(), rows = all.filter(r => (closed || !r.closed) && (!cert || CERTN[r.c.q] >= CERTN[cert]) && (!lvl || r.lvl <= lvl) && (!q || teamHit(r.text, q)))
     .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
   $("#mnupd").textContent = MK.updated ? `Updated ${updTxt(MK)}` : "";
   const [a, b] = MNCOL[mnType];
@@ -4202,7 +4205,7 @@ function vsCounts() {
   for (const o of $("#rvs").options) if (o.value) o.textContent = `${fmtN(+o.value)}+ Elo (${fmtN(met.filter(x => vsFor(x.r, +o.value)).length)})`;
 }
 const lHas = (x, q) => x.n.nick.toLowerCase().includes(q) || (" " + (x.n.name || "").toLowerCase()).includes(" " + q) || !!(x.r && (x.r.fnick || "").toLowerCase().includes(q));
-const shownBy = n => n.out ? !["staff", "retired"].includes(n.status) : inScene(n), lHit = (x, q) => lHas(x, q) || (x.n.now || "").toLowerCase().includes(q) && shownBy(x.n);
+const shownBy = n => n.out ? !["staff", "retired"].includes(n.status) : inScene(n), lHit = (x, q) => lHas(x, q) || teamHit(x.n.now || "", q) && shownBy(x.n);
 function filtered() {
   const f = Object.fromEntries(LFALL.map(id => [id, fGet(id)])), pr = lv === "upcoming" && !wide(), q = f.pq.trim().toLowerCase(), st = pr ? "" : f.pst, pend = pr ? "" : f.pend, role = pr ? "" : f.prole, lev = pr ? 9999 : +f.plvl;
   const noAge = $("#fage").hidden, amin = noAge ? 0 : +f.pamin || 0, amax = noAge ? 99 : +f.pamax || 99, since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), minElo = +f.rlvl || 0;
@@ -4237,7 +4240,7 @@ function filtered() {
     for (const s of rSF) { const v = rngVal(s.k, x);
       if (s.min != null && s.min !== "" && !(v != null && v >= +s.min)) return false;
       if (s.max != null && s.max !== "" && !(v != null && v <= +s.max)) return false; }
-    if (q && !lHas(x, q) && !(n.now || "").toLowerCase().includes(q)) return false;
+    if (q && !lHas(x, q) && !teamHit(n.now || "", q)) return false;
     return true;
   });
 }
@@ -4335,8 +4338,8 @@ function findAll() {
   // nicknames first, then real names that start with it
   const real = x => { const s = " " + (x.n.name || "").toLowerCase(), i = s.indexOf(" " + q); return i >= 0 ? 3 : -1; };
   const hit = ROWS.map(x => { const h = hitOf(q, x.n.nick, x.r && x.r.fnick); return [h >= 0 ? h : real(x), x]; }).filter(a => a[0] >= 0);
-  const T = new Map(); for (const x of ROWS) if (TEAMST.includes(x.n.status) && !x.n.out && x.n.now && (" " + x.n.now.toLowerCase()).includes(" " + q) && !(T.get(x.n.now) <= (x.n.rank || 999))) T.set(x.n.now, x.n.rank || 999);
-  const teams = [...T].sort((a, b) => a[1] - b[1]).slice(0, 3);
+  const T = new Map(); for (const x of ROWS) if (TEAMST.includes(x.n.status) && !x.n.out && x.n.now && ((" " + x.n.now.toLowerCase()).includes(" " + q) || byShort(x.n.now, q)) && !(T.get(x.n.now) <= (x.n.rank || 999))) T.set(x.n.now, x.n.rank || 999);
+  const teams = [...T].sort((a, b) => byShort(b[0], q) - byShort(a[0], q) || a[1] - b[1]).slice(0, 3);
   box.innerHTML = (teams.length ? `<h4>Teams</h4>` + teams.map(([t, r]) => `<button type="button" class="fr1" data-tprof="${esc(t)}"><span></span><b>${esc(t)}</b><span>${r < 999 ? `#${r} in Valve's ranking` : "not ranked"}</span></button>`).join("") : "") + PLACES.map(v => {
     const L = hit.filter(a => listOf(a[1]) === v).sort((a, b) => a[0] - b[0] || (rankOf(a[1]) ?? 999) - (rankOf(b[1]) ?? 999) || (b[1].r && b[1].r.elo || 0) - (a[1].r && a[1].r.elo || 0));
     const all = ROWS.filter(x => inList(x, v) && lHit(x, q)).length;
@@ -4455,9 +4458,9 @@ function drawCard() {
     cx.fillStyle = K.mut; cx.font = `500 17px ${FF}`; cx.fillText(clip(`${dur(e.months)}${where ? " on " + where : ""}`, W - L - PX), PX, y + 23);
   });
   // where it's from
-  cx.font = `500 19px ${FF}`; cx.fillStyle = K.mut; const t1 = "Build your own five on ";
+  cx.font = `500 19px ${FF}`; cx.fillStyle = K.mut; const t1 = "Build your own five at ";
   cx.fillText(t1, L, 626); const w1 = cx.measureText(t1).width;
-  cx.fillStyle = K.acc; cx.font = `700 19px ${FF}`; cx.fillText("Playerpool", L + w1, 626);
+  cx.fillStyle = K.acc; cx.font = `700 19px ${FF}`; cx.fillText("playerpool.app", L + w1, 626);
   cx.textAlign = "right"; cx.fillStyle = K.soft; cx.font = `500 14px ${FF}`; cx.fillText("Player data: Liquipedia, CC-BY-SA 3.0", W - L, 626);
   cx.restore();
 }
