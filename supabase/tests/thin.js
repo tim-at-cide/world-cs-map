@@ -21,7 +21,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   const open = async vp => { const c = await br.newContext({viewport: vp}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await c.route(u => !u.href.startsWith("http://localhost"), r => new URL(r.request().url()).pathname.includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort()); return p; };
   const go = async (p, h, sel) => { await p.goto("about:blank"); await p.goto(BASE + h); await p.waitForSelector(sel, {timeout: 20000}); await p.waitForTimeout(600); };
-  const p = await open({width: 1440, height: 900}); await go(p, "#view=upcoming", "#pbody tr"); await p.click("#sbtn"); await p.waitForTimeout(400);
+  const p = await open({width: 1440, height: 900}); await go(p, "#view=upcoming", "#pbody tr"); await p.click("#sbtn"); await p.click("#sgrp [data-sg=all]"); await p.waitForTimeout(400);
   const row = nick => p.evaluate(n => { const r = [...document.querySelectorAll("#pbody tr")].find(r => r.querySelector(".pn .lnk, .pn [data-prof]").innerText.trim().endsWith(n)), t = r && [...r.querySelectorAll("td.thin")]; return r && {grey: t.length, which: t.map(x => x.textContent.trim().split(" ")[0]),  color: t.length && getComputedStyle(t[0]).color, name: getComputedStyle(r.querySelector("td.n")).color, sub: ""}; }, nick);
   const [a, b, c, d] = [await row(tal[0][0]), await row(tal[1][0]), await row(tal[2][0]), await row(tal[3][0])];
   ok("10 maps: every Impact figure is grey", a && a.grey >= 8 && a.color !== a.name, a); 
