@@ -25,7 +25,7 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
   await p.locator("#pbody [data-prof]").nth(3).click(); await w(700); ok("a profile opens", (await st()).v === "profile", await st());
   await p.click("[data-pfback]"); await w(700); ok("its Back button returns to the same list", (await count()) === n && (await st()).h === h, [n, await count(), await st()]);
   await p.selectOption("#prole", ""); await p.selectOption("#pend", "free"); await w(); const free = (await count()).split(" ")[0]; ok("free agents", +free.replace(",", "") > 50, free); const fa = await p.evaluate(() => listNow().all.filter(x => !x.n.out && x.av && x.av.k === "free").length.toLocaleString("en")); ok("as many in the lists together as the home page says", home.includes("free agents now " + fa + " ") || home.includes(fa + " free agents now"), [fa, home]);
-  await p.click("#fbtn"); await p.click("#preset"); await w(); ok("Clear empties the address", (await st()).h === "#view=pro", await st()); ok("300 at a time", (await p.locator("#pbody tr").count()) === 300); await p.click("#pmore"); await w(); ok("show more", (await p.locator("#pbody tr").count()) === 600);
+  await p.click("#fbtn"); await p.click("#preset"); await w(); ok("Clear empties the address", (await st()).h === "#view=pro", await st()); ok("100 at a time", (await p.locator("#pbody tr").count()) === 100); await p.click("#pmore"); await w(); ok("show more", (await p.locator("#pbody tr").count()) === 200);
 
   // three lists over one database
   await p.click('[data-find="low"]'); await w(1500); ok("Low tier has an address", (await st()).h === "#view=low" && /low tier players/.test(await count()), [await st(), await count()]);
