@@ -1417,6 +1417,7 @@ function drawCalm() {
   }
   ctx.globalAlpha = 1;
 }
+const LINES = 40;
 function draw() {
   if (!D) return; if (calm()) return drawCalm();
   const W = map.clientWidth, H = map.clientHeight, k = t.k;
@@ -1436,15 +1437,23 @@ function draw() {
   if (tm) for (const n of tm.keys()) nb.add(n);
   ctx.lineCap = "round";
   const wk = Math.pow(Math.min(1, k / k0), 0.4);
+  // vE is sorted by score, so lines that look the same come in a row and are drawn in one go: one stroke a line took most of the time while the
+  // map moves. At most LINES at once, since lines that cross within one stroke don't get darker there
+  let look = null, held = 0;
   for (const e of vE) {
-    const on = tm ? org.E.has(e) : sel && (e.a === sel || e.b === sel);
-    if ((sel || tm) && !on) { ctx.strokeStyle = rgba(col.ink, 0.025); ctx.lineWidth = 0.6; }
-    else if (on) { ctx.strokeStyle = rgba(e === selE ? col.ink : col.acc, e === selE ? 1 : 0.35 + e.score / 160); ctx.lineWidth = (e === selE ? 3.5 : 1 + e.score / 30) * Math.max(0.7, wk); }
-    else { ctx.strokeStyle = rgba(col.ink, 0.04 + e.score / 100 * 0.22); ctx.lineWidth = (0.4 + e.score / 70) * wk; }
-    const [x1, y1] = P(e.a), [x2, y2] = P(e.b);
+    const x1 = t.x + k * e.a.x, y1 = t.y + k * e.a.y, x2 = t.x + k * e.b.x, y2 = t.y + k * e.b.y;
     if ((x1 < 0 && x2 < 0) || (x1 > W && x2 > W) || (y1 < 0 && y2 < 0) || (y1 > H && y2 > H)) continue;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const on = tm ? org.E.has(e) : sel && (e.a === sel || e.b === sel), l = on ? e : sel || tm ? "off" : e.score;
+    if (l !== look || held === LINES) {
+      if (held) ctx.stroke();
+      ctx.beginPath(); look = l; held = 0;
+      if (on) { ctx.strokeStyle = rgba(e === selE ? col.ink : col.acc, e === selE ? 1 : 0.35 + e.score / 160); ctx.lineWidth = (e === selE ? 3.5 : 1 + e.score / 30) * Math.max(0.7, wk); }
+      else if (l === "off") { ctx.strokeStyle = rgba(col.ink, 0.025); ctx.lineWidth = 0.6; }
+      else { ctx.strokeStyle = rgba(col.ink, 0.04 + e.score / 100 * 0.22); ctx.lineWidth = (0.4 + e.score / 70) * wk; }
+    }
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); held++;
   }
+  if (held) ctx.stroke();
   for (const n of vN) {
     const [x, y] = P(n); const r = rad(n);
     if (x < -r || x > W + r || y < -r || y > H + r) continue;
@@ -3299,7 +3308,7 @@ function valueHTML(n) {
     </details></section>`;
 }
 
-const PAGE0 = matchMedia("(max-width:700px)").matches ? 100 : 300;
+const PAGE0 = 100;   // rows at a time in the lists; more makes every sort and filter slower
 
 // ================= Market: who's available and who's moving =================
 let MK = null, mP = null;
@@ -4082,7 +4091,7 @@ const inFind = () => FINDV.includes(document.body.dataset.view);
 const PLAYING = ["signed", "benched", "free"];
 // in the list without asking: also an unclear status with a FACEIT match in the last 30 days (data.json field 24; Tim, 25 Dec 2026)
 const inScene = n => PLAYING.includes(n.status) || !!n.fl;
-const PAGE = () => sheet() ? 100 : 300;   // rows at a time
+const PAGE = () => PAGE0;
 
 // a row: k key, i index for the lineup, n the player as the pro pool has them (or the same shape for someone outside it), r their FACEIT row or null,
 // in which lists (bits), l what lists.json says: [lists, ranked matches in 6 months, of them for a top 150 team, last team's rank, best win: team, rank, day]
