@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "about.html", "privacy.html"]
 SITE = {"CNAME", *PAGES, "connect.html", *("map/" + f for f in [
     *PAGES, "careers.json", "data.json", "extra.json", "league.json", "lists.json", "market.json", "opponents.json",
-    "radar.json", "teams.json", "og.png", "leetify-on-dark.png", "leetify-on-light.png"])}
+    "prospects.json", "radar.json", "teams.json", "og.png", "leetify-on-dark.png", "leetify-on-light.png"])}
 
 out = Path(sys.argv[1]).resolve()
 BUILDER = {"assets/css/style.css"}   # the builder's own theme, which it always adds; no page uses it

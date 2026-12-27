@@ -15,6 +15,7 @@ include:
   - lists.json
   - market.json
   - opponents.json
+  - prospects.json
   - radar.json
   - teams.json
   - og.png
