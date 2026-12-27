@@ -57,11 +57,14 @@ jobs:
 
       # Pick up where the last run left off: the newest tables live in the Actions cache, and
       # the repo only gets a weekly copy (Mondays, or a run started by hand) for local builds
+      # _partial/ holds the table a rate limit stopped halfway. The paths must be the same in every
+      # workflow that restores liquipedia-*: the cache isn't found with other paths (test_liquipedia.py)
       - name: Restore Liquipedia data
         uses: actions/cache/restore@v6
         with:
           path: |
             data/liquipedia/*.json.gz
+            data/liquipedia/_partial/*.json.gz
             data/liquipedia/_state.json
           key: liquipedia-${{ github.run_id }}
           restore-keys: liquipedia-
@@ -142,6 +145,7 @@ jobs:
         with:
           path: |
             data/liquipedia/*.json.gz
+            data/liquipedia/_partial/*.json.gz
             data/liquipedia/_state.json
           key: liquipedia-${{ github.run_id }}
 

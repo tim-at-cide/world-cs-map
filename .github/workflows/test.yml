@@ -54,6 +54,9 @@ jobs:
       - name: Who is in which list, and whose ranked matches are whose
         run: python scripts/test_lists.py
 
+      - name: Liquipedia fetch
+        run: python scripts/test_liquipedia.py
+
       - name: FACEIT fetch
         run: python scripts/test_faceit.py
 

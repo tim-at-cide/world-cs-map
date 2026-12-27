@@ -24,6 +24,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - **Morning:** the scheduled task pushes `data/transfers/` around 07:30 in Sweden, which starts the Liquipedia run (about 120 calls, stops cleanly at HTTP 429, waits an hour and finishes in a second run). It restores the FACEIT cache and rebuilds the map. The scheduled times in the workflow are the backup, since GitHub often starts them hours late.
 - **Night:** the FACEIT run (set for 15:41 UTC, usually starts around 23 in Sweden) only fetches; the morning's rebuild shows the numbers. The job `league` after it commits only `map/league.json`. At most 80,000 calls, 10 a second. A 429 ends it cleanly. A cache made on a branch can't be read on `main`.
 - The Claude GitHub connection can't start workflows: Tim does that under Actions.
+- The `liquipedia-*` cache holds the finished tables, the place and the table a rate limit stopped halfway (`_partial/`). Its paths must be the same in all three workflows, or the cache isn't found.
 - Cache and commit: never commit raw FACEIT data (`.gitignore`) or Steam IDs. Only what the pages show goes into `map/`. The build log and `data/build/faceit_review.csv` are public, so no unconfirmed account names there.
 
 ## Building
