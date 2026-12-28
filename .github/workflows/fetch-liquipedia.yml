@@ -82,9 +82,10 @@ jobs:
           REQUEST_DELAY: "2"
           MAX_REQUESTS: ${{ inputs.max_calls || '300' }}
           PAGE_SIZE: "1000"
-          # A new full pull when the last one is more than 18 hours old, so each morning
-          # starts one and the catch-up run later the same morning doesn't
-          REFRESH_DAYS: "0.75"
+          # A new full pull when the last one is more than 12 hours old: each morning starts one and the backup
+          # runs later the same day don't. It was 18 hours: after a day when only a backup run had fetched (about
+          # 14 in Sweden), the next morning's was "fresh" and did nothing, so that day was late too
+          REFRESH_DAYS: "0.5"
         run: python scripts/fetch_liquipedia.py --mode "${{ inputs.mode == 'sample' && 'sample' || 'full' }}"
 
       # Did the rate limit stop it before every table was done?
