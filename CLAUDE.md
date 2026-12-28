@@ -42,7 +42,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - `profile_stints()`: when a team keeps no roster on Liquipedia, the player's profile gives the team.
 - **Prospects** (`radar.json`): FACEIT level 10 from the rankings per region and country (`REGION_TOP`, `COUNTRY_TO`, `COUNTRY_MIN`, `COUNTRY_MAX`) and from every other flag in Europe's ranking at the same Elo (`FLAGS`, kept as `jp/EU`), plus Liquipedia players with under a year on rosters (`UPCOMING_MAX_ROSTER_DAYS`).
 - **Three lists** (`build_lists.py`, constants at the top; `LISTS` in `index.html`): Pros = a top 150 team now, 5+ ranked matches for one in 6 months, or 20+ for any team. Low tier = the team outside the top 100, or not a pro by that. Prospects = only FACEIT. A player can be in two. Prospects with 20+ ESEA maps (`LGLOW`) in Advanced or higher are in Low tier too (`buildRows()` on the page).
-- `data/faceit/exclude.txt`: people who asked to be left out, everywhere.
+- `data/faceit/exclude.txt`: people who asked to be left out, everywhere. `accounts.left_out()` finds every account that belongs to them; an account that would only be guessed to be theirs leaves Prospects too.
 
 ### Accounts and people
 - `data/accounts.csv` is confirmed by hand and always wins (page, nickname, FACEIT id, HLTV `<id>/<name>`, source).

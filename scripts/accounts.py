@@ -25,6 +25,56 @@ def by_hand(root=ROOT):
         return {r["page"].replace(" ", "_"): r for r in csv.DictReader(fh) if r["page"]}
 
 
+def asked_out(root=ROOT) -> set[str]:
+    """Those who asked to be left out: data/faceit/exclude.txt, one FACEIT id, FACEIT nickname or Liquipedia page per line."""
+    path = Path(root) / "data" / "faceit" / "exclude.txt"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return {x.strip().lower() for x in lines if x.strip() and not x.startswith("#")}
+
+
+def left_out(asked, names, steam, profiles, links, hand):
+    """Everything that is known to belong to those who asked, whichever way they gave their name: (FACEIT ids, players' keys),
+    all in lower case. A key is the Liquipedia page, or "<nickname>|<country>" for someone without one.
+
+    One of a player's accounts or pages is enough: a second account with their Steam ID goes too, so nothing brings them back.
+
+    asked: asked_out(). names: FACEIT id -> the nicknames it has had. steam: FACEIT id -> Steam ID. profiles: Liquipedia page ->
+    (FACEIT id, [Steam IDs]). links: key -> {"pid": FACEIT id}. hand: by_hand()."""
+    if not asked:
+        return set(), set()
+    asked = asked | {x.replace(" ", "_") for x in asked}
+    key_of = lambda k: k.removeprefix("nick:").lower()
+    accounts_of, keys_of, by_sid = defaultdict(set), defaultdict(set), defaultdict(set)
+    for pid, sid in steam.items():
+        if sid:
+            by_sid[sid].add(pid.lower())
+
+    def belongs(key, pid):
+        if pid:
+            accounts_of[key_of(key)].add(pid.lower())
+            keys_of[pid.lower()].add(key_of(key))
+
+    for page, (fid, sids) in profiles.items():
+        belongs(page, fid)
+        for sid in sids:
+            for pid in by_sid.get(sid, ()):
+                belongs(page, pid)
+    for key, lk in links.items():
+        belongs(key, lk.get("pid"))
+    for key, row in hand.items():
+        belongs(key, row.get("faceit_id"))
+    pids = {pid.lower() for pid, ns in names.items() if pid.lower() in asked or any((n or "").lower() in asked for n in ns)}
+    pids |= asked & set(keys_of)
+    keys = set(asked)
+    while True:
+        more_keys = {k for pid in pids for k in keys_of.get(pid, ())} - keys
+        more_pids = {pid for k in keys for pid in accounts_of.get(k, ())} - pids
+        if not more_keys and not more_pids:
+            return pids, keys
+        keys |= more_keys
+        pids |= more_pids
+
+
 def own_word(nick: str) -> bool:
     """A nickname two people are unlikely to have come up with: a digit, a capital inside, or a long one."""
     return len(nick) >= 8 or len(nick) >= 5 and (any(c.isdigit() for c in nick) or any(c.isupper() for c in nick[1:]) and not nick.isupper())

@@ -98,5 +98,19 @@ ok("not someone else's account", accounts.by_team(lone, mates, seen, {"x1", "x2"
 hand = accounts.by_hand()
 ok("every row by hand has something to say", [k for k, r in hand.items() if not (r["faceit_id"] or r["hltv"]) or not r["source"]], [])
 ok("no FACEIT account twice", len({r["faceit_id"] for r in hand.values() if r["faceit_id"]}), sum(1 for r in hand.values() if r["faceit_id"]))
+# someone who asked to be left out is gone with every account known to be theirs, whichever way they gave their name
+P = {"Ann_(player)": ("f1", ["s1"]), "Bo": ("", []), "Cy": ("f4", [])}
+out = lambda *asked: accounts.left_out(set(asked), {"f1": ["ann", "ann-old"], "f2": ["second"], "f3": ["bo-"], "f4": ["cy"], "f5": ["loner"]}, {"f1": "s1", "f2": "s1", "f3": ""},
+                                       P, {"Bo": {"pid": "f3"}, "nick:Dee|se": {"pid": "f6"}}, {"Cy": {"faceit_id": "f7"}})
+ann = ({"f1", "f2"}, True)
+for how, x in {"the Liquipedia page": "ann_(player)", "the page with a space": "ann (player)", "the FACEIT id": "f1", "the FACEIT nickname": "ann", "the nickname in the rankings": "ann-old", "the second account": "second"}.items():
+    pids, keys = out(x)
+    ok(f"left out by {how}: both accounts and the page", (pids, "ann_(player)" in keys), ann)
+ok("an account found by a lookup", out("bo")[0], {"f3"})
+ok("one confirmed by hand, and the one on the profile", out("cy")[0], {"f4", "f7"})
+ok("someone without a Liquipedia page", (out("f6")[0], "dee|se" in out("f6")[1]), ({"f6"}, True))
+ok("a prospect nobody knows more about", out("loner")[0], {"f5"})
+ok("nobody asked", out(), (set(), set()))
+
 print(f"{fails} FAILED" if fails else "Pool and accounts: all passed")
 raise SystemExit(1 if fails else 0)

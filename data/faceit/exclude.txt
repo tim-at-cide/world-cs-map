@@ -1,2 +1,2 @@
 # Players who asked to be left out of the talent radar.
-# One per line: FACEIT nickname, FACEIT player id or Liquipedia page name.
+# One per line: FACEIT player id, FACEIT nickname or Liquipedia page name. The id is best: nicknames change.

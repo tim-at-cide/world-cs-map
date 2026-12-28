@@ -100,7 +100,7 @@ def strangers(n, spells, career, crew, land, accounts) -> tuple[set[int], str]:
     return set(), ""
 
 
-def same_people(nodes, rows, league, key_of, part_of=None):
+def same_people(nodes, rows, league, key_of, part_of=None, skip=()):
     """Accounts among the prospects that belong to someone we already have, and prospects who play for a team we have
     (26 Dec 2026: motya of Young TigeRES was also a prospect, motya- with China's flag, so the same player could be put in a
     lineup twice. Tim: "better to merge them: might be the same").
@@ -113,6 +113,8 @@ def same_people(nodes, rows, league, key_of, part_of=None):
               FACEIT team, when the player is the only one there without an account. Shown as not confirmed
     Never when the account plays in another part of the world than the player's country (kenny of KODEX, a Czech account), or when
     the player's team plays somewhere else on FACEIT.
+
+    skip: keys of players who are never joined with anyone (they asked to be left out).
 
     on: FACEIT id -> team. Two or more players we have play league matches in the same FACEIT team: the prospect is on theirs."""
     P, teams, part_of = league.get("p") or {}, league.get("teams") or [], part_of or {}
@@ -133,7 +135,7 @@ def same_people(nodes, rows, league, key_of, part_of=None):
             here[side(pid)].append(pid)
     playing = lambda n: n[7] in ("signed", "benched") and bool(n[8])
     of = {i: n[22][0] for i, n in enumerate(nodes) if n[22]}               # player -> account
-    lone = [i for i, n in enumerate(nodes) if not n[22] and n[7] not in ("staff", "retired") and len(plain(n[0])) >= 3]
+    lone = [i for i, n in enumerate(nodes) if not n[22] and key_of(n) not in skip and n[7] not in ("staff", "retired") and len(plain(n[0])) >= 3]
     same, used = {}, set()
 
     def squads():
@@ -225,7 +227,17 @@ def matches_of(spells, by_team, nicks):
     return sorted(out), used
 
 
-def build_lists(root: Path = ROOT) -> dict:
+def without(root: Path, gone: set[str]) -> None:
+    """Takes these FACEIT accounts out of the finished files."""
+    for f in ("radar.json", "opponents.json"):
+        path = root / "map" / f
+        d = json.loads(path.read_text(encoding="utf-8"))
+        d["rows"] = [r for r in d["rows"] if r[9] not in gone] if f == "radar.json" else {k: v for k, v in d["rows"].items() if k not in gone}
+        path.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
+    """left_out: keys of the players on the map who asked to be left out."""
     read = lambda f: json.loads((root / "map" / f).read_text(encoding="utf-8"))
     nodes, extra, careers, rows = read("data.json")["nodes"], read("extra.json"), read("careers.json")["p"], read("radar.json")["rows"]
     vrs = load_vrs(root)
@@ -242,6 +254,12 @@ def build_lists(root: Path = ROOT) -> dict:
     land = {n[0].lower(): n[1] for n in nodes if nick_n[n[0].lower()] == 1 and n[1] != "xx"}      # nickname -> country
 
     league = read("league.json") if (root / "map" / "league.json").exists() else {}
+    key_of = lambda n: n[14] or f"{n[0]}|{n[1]}"
+    if left_out:                         # an account that would be joined with one of them leaves the prospects instead
+        gone = {pid for pid, v in same_people(nodes, rows, league, key_of, extra.get("vrs") or {})[0].items() if v[0] in left_out}
+        if gone:
+            without(root, gone)
+            rows = [r for r in rows if r[9] not in gone]
     who = {r[9]: [r[0], r[1]] for r in rows if r[9]}
     named = defaultdict(list)                # plain nickname -> prospects' accounts
     for r in rows:
@@ -324,7 +342,7 @@ def build_lists(root: Path = ROOT) -> dict:
         maybe = json.loads(old.read_text(encoding="utf-8")).get("maybe", {})
     count["low tier"] += sum(r[3] == "lp" for r in rows)
     count["prospects"] = sum(r[3] == "none" for r in rows)
-    same, theirs = same_people(nodes, rows, league, lambda n: n[14] or f"{n[0]}|{n[1]}", extra.get("vrs") or {})
+    same, theirs = same_people(nodes, rows, league, key_of, extra.get("vrs") or {}, left_out)
     same = {k: v for k, v in same.items() if k not in split}
     on, taken_by = {}, {v[0] for v in same.values()}
     for pid, team in theirs.items():
