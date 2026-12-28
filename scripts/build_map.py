@@ -607,11 +607,22 @@ def main() -> None:
 
     # ---- FACEIT (data/faceit/, from scripts/fetch_faceit.py)
     hand = accounts.by_hand(ROOT)      # data/accounts.csv
-    # players who asked to be left out: FACEIT nickname or id, or Liquipedia page, one per line.
-    # They get no FACEIT numbers on the map and no row on the talent radar.
-    excl_file = ROOT / "data" / "faceit" / "exclude.txt"
-    excluded = {x.strip().lower() for x in excl_file.read_text(encoding="utf-8").splitlines()
-                if x.strip() and not x.startswith("#")} if excl_file.exists() else set()
+    # players who asked to be left out (data/faceit/exclude.txt): no FACEIT numbers on the map and no row on the talent
+    # radar, for any account known to be theirs. The build log is public, so it never says who
+    asked = accounts.asked_out(ROOT)
+    fc_names = defaultdict(set)
+    if F:
+        for x, a in F["players"].items():
+            fc_names[x].add(a.get("nick") or "")
+        for block in list(F["rankings"].get("regions", {}).values()) + list(F["rankings"].get("countries", {}).values()):
+            for _, x, fnick, *_ in block.get("items") or []:
+                fc_names[x].add(fnick)
+    out_pids, out_keys = accounts.left_out(asked, fc_names, {x: a.get("steam") or "" for x, a in F["players"].items()} if F else {},
+                                           {page: profile_faceit(p) for page, p in P.items()}, F["links"] if F else {}, hand)
+
+    def is_out(pid="", key=""):
+        return bool(pid) and pid.lower() in out_pids or bool(key) and key.removeprefix("nick:").lower() in out_keys
+
     print("FACEIT data: " + (f"{len(F['players']):,} accounts, {sum(len(b.get('items') or []) for b in list(F['rankings'].get('regions', {}).values()) + list(F['rankings'].get('countries', {}).values())):,} ranking rows" if F else "none yet"))
 
     # Elo from before the season started can't be compared with today's (faceit_season.py)
@@ -638,11 +649,14 @@ def main() -> None:
         if not pid:
             return []
         fp = (F["players"].get(pid) if F else None) or {}
-        if excluded & {x.lower() for x in (pid, fp.get("nick") or "", page or "") if x}:
+        if is_out(pid, key):
             return []
         if how == "name" and (fp.get("lvl") or 0) < 8:
             return []      # a nickname match on a low-level account is most likely someone else
         return [pid, fp.get("nick") or "", fp.get("elo"), fp.get("lvl"), how] + ([1] if old_elo(pid) else [])
+
+    def node_key(n):       # as pKey on the page
+        return n["page"] or f"{n['nick']}|{n['cc']}"
 
     # ---- nodes
     nodes = []
@@ -989,8 +1003,7 @@ def main() -> None:
         # Liquipedia players outside the pool with a year or more on rosters are left out
         if cat == "lp" and page and roster_days(page) >= UPCOMING_MAX_ROSTER_DAYS:
             return
-        fnick = ((F["players"].get(pid) or {}).get("nick") or (ranked.get(pid) or ("",))[0]) if F and pid else ""
-        if excluded & {x.lower() for x in (pid, fnick, page or "") if x}:
+        if is_out(pid, page):
             return
         if page and page in w_players:
             return
@@ -1017,10 +1030,7 @@ def main() -> None:
             if lk.get("pid") and key in P:
                 own.setdefault(key, lk["pid"])
         plays_on, by_sid, second = accounts.by_steam({pid: a[2] for pid, a in ranked.items()}, F["players"], page_of_steam, own, last_match, hand)
-        for page, pid in list(plays_on.items()):
-            nick = lambda x: ((F["players"].get(x) or {}).get("nick") or (ranked.get(x) or ("",))[0]).lower()
-            if excluded & ({page.lower(), pid.lower(), nick(pid)} | ({own[page].lower(), nick(own[page])} if own.get(page) else set())):
-                del plays_on[page]      # asked to be left out, under either account
+        plays_on = {page: pid for page, pid in plays_on.items() if not is_out(pid, page)}
         moved = 0
         for page, pid in plays_on.items():
             i = node_of_page.get(page)
@@ -1050,7 +1060,9 @@ def main() -> None:
                                    ranked_as, taken, {k: len(v) for k, v in nicks.items()}, vpart)
         for i, pid in got.items():
             fnick, fcc, elo, lvl, _ = ranked_as[pid]
-            if not excluded & {pid.lower(), fnick.lower()}:
+            if is_out(pid, node_key(nodes[i])):
+                out_pids.add(pid.lower())      # most likely theirs: not on the profile, and not a prospect without a name either
+            else:
                 nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
         print(f"FACEIT accounts found by nickname in the rankings: {len(got)}")
         # the same with signs ignored (-wazak), for those whose teammates are from the account's country
@@ -1067,7 +1079,9 @@ def main() -> None:
                                     ranked_as, taken, {k: len(v) for k, v in bare.items()}, lands)
         for i, pid in got.items():
             fnick, fcc, elo, lvl, _ = ranked_as[pid]
-            if not excluded & {pid.lower(), fnick.lower()}:
+            if is_out(pid, node_key(nodes[i])):
+                out_pids.add(pid.lower())      # most likely theirs: not on the profile, and not a prospect without a name either
+            else:
                 nodes[i]["faceit"] = [pid, fnick, elo, lvl, "name"] + ([1] if old_elo(pid) else [])
         print(f"FACEIT accounts found by nickname and the teammates' country: {len(got)}")
 
@@ -1219,7 +1233,7 @@ def main() -> None:
     print(f"Review: {len(review)} rows in data/build/match_review.csv")
 
     subprocess.run(["node", str(ROOT / "scripts" / "layout" / "layout.mjs"), str(BUILD_DIR / "graph.json"), str(OUT)], check=True)
-    build_lists(ROOT)      # which list each player is in; reads the finished files
+    build_lists(ROOT, {node_key(n) for n in nodes if is_out(key=node_key(n))})      # which list each player is in; reads the finished files
 
 
 if __name__ == "__main__":

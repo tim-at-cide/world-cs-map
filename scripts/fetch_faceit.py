@@ -72,7 +72,7 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from accounts import by_hand, by_team, parse_teams
+from accounts import asked_out, by_hand, by_team, left_out, parse_teams
 from faceit_season import ELO_SLACK, PLACEMENTS, elo_is_old, epoch, find_reset, list_end, listed, season_start
 
 API_BASE = os.environ.get("FACEIT_API_BASE", "https://open.faceit.com/data/v4").rstrip("/")
@@ -915,10 +915,9 @@ def run_full(client: Client) -> dict:
         # Never looked at first, then longest ago (20 Dec 2026, Tim: all players should get their turn),
         # then fastest climbers, then by Elo. One call each; it also
         # says when they last played. Only summary figures are kept.
-        excl = set()
-        ef = OUT_DIR / "exclude.txt"
-        if ef.exists():
-            excl = {x.strip().lower() for x in ef.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")}
+        # Nothing more is asked for about those who asked to be left out
+        excl = left_out(asked_out(), {p: [a.get("nick") or ""] for p, a in players.items()}, {p: a.get("steam") or "" for p, a in players.items()},
+                        {page: (pg["fid"], pg["steam"]) for page, pg in people.items()}, links, hand)[0]
 
         def climb(pid):
             h = elo.get(pid) or []
@@ -933,7 +932,7 @@ def run_full(client: Client) -> dict:
 
         cands = []
         for pid, rk_elo in ranked.items():
-            if pid in excl or (players.get(pid, {}).get("nick") or "").lower() in excl:
+            if pid in excl:
                 continue
             e = players.get(pid, {}).get("elo") or rk_elo
             if (e or 0) < LEVEL10:
@@ -942,11 +941,11 @@ def run_full(client: Client) -> dict:
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(e or 0), pid))
         for pid in map_pids - set(ranked):   # pros who aren't in any of the ranking lists we read
             pl = players.get(pid) or {}
-            if pid not in excl and (pl.get("nick") or "").lower() not in excl and (pl.get("elo") or 0) >= LEVEL10 and form_due(pid):
+            if pid not in excl and (pl.get("elo") or 0) >= LEVEL10 and form_due(pid):
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -pl["elo"], pid))
         for page, pg in people.items():   # young Liquipedia players outside the pool
             pid = pg["fid"] or (links.get(page) or {}).get("pid")
-            if (pid and pid not in map_pids and pg["active"] and pg["player"] and young(pg["birth"])
+            if (pid and pid not in map_pids and pid not in excl and pg["active"] and pg["player"] and young(pg["birth"])
                     and (players.get(pid, {}).get("lvl") or 0) >= 10 and form_due(pid)):
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(players[pid].get("elo") or 0), pid))
         gem_calls, seen_g = 0, set()
