@@ -2114,7 +2114,7 @@ const LADDER = [5e3, 1e4, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5];
 function talVal(s, roles) {
   if (["retired", "staff"].includes(s.status)) return null;
   const a = s.age, e = s.old ? null : s.elo, f = (a == null || a === "" ? 1 : a <= 20 ? 1.4 : a <= 23 ? 1.15 : a <= 27 ? 1 : a <= 30 ? 0.75 : 0.5) * (/awp/i.test(roles) ? 1.15 : 1) * (e == null ? 1 : e >= 3600 ? 2 : e >= 3300 ? 1.5 : e >= 2800 ? 1 : 0.5) * (s.status === "free" ? 0.5 : 1);
-  return [LADDER.filter(x => x <= 5e3 * f).pop() || LADDER[0], LADDER.find(x => x >= 5e4 * f) || LADDER[LADDER.length - 1]];
+  return [LADDER.filter(x => x <= 5e3 * f).pop() || LADDER[0], LADDER.find(x => x >= 25e3 * f) || LADDER[LADDER.length - 1]];
 }
 const TVNOTE = "Estimated value, rougher than for pros: the price range of an unranked team's player, moved by age, role and FACEIT level.";
 function plr(i) {
@@ -2552,7 +2552,7 @@ function slotHTML(kind, k, x) {
   const where = n.out ? (a && a.k === "free" ? "" : esc(outWhere(n))) : n.status === "free" ? "" : `${n.now && TEAMST.includes(n.status) ? teamBtn(n.now, esc(n.vteam || n.now)) : esc(n.vteam || n.now || ST[n.status])}${n.rank ? " #" + n.rank : ""}`;
   const short = onPhone() ? role.replace("In-game leader", "IGL") : role, sub = [esc(n.guess ? short + " (guess)" : short), where, g !== "" ? g + " y" : ""].filter(Boolean).join(" · ") + (a ? ` · <span class="av ${a.k}">${esc(AVK[a.k])}</span>` : "");
   const val = valShort(n) || "–";
-  const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "A rough estimate of the player's value.") + (isFree(n) ? " A free agent: no buyout to pay." : ""))}"><b>${esc(val)}</b><span>est. value</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
+  const figs = `<div title="${esc((n.out && n.val !== "free" ? TVNOTE : "A rough estimate of the player's value.") + (isFree(n) ? " A free agent: this is if under contract, there's no buyout to pay." : ""))}"><b>${esc(val)}</b><span>${isFree(n) && Array.isArray(n.val) ? "if under contract" : "est. value"}</span></div><div title="${esc(FAMNOTE)}"><b>${kn == null ? "–" : kn}</b><span>chemistry</span></div>`;
   return `<div class="${cls} has${on ? " repl" : ""}"><span class="num" aria-hidden="true">${num}</span>`
     + `<div class="who"><b>${profLink(pKey(n), `<span class="fl">${flag(n.cc)}</span> ${esc(n.nick)}`)}</b><span>${sub}</span></div>`
     + `<div class="sfig">${figs}</div>`
@@ -2803,7 +2803,7 @@ function renderBuilder() {
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", s.picks.some(n => n.guess) ? "roles covered (Liquipedia, or a guess from FACEIT)" : "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
-    [s.lo ? vTxt(s.lo, s.hi) : "–", `est. team value${left ? ` (${left})` : ""}`, "Adds up your picks' estimated value ranges (a rough concept built on reported fees). Free agents count with what they might be worth, though there is no buyout to pay for them."],
+    [s.lo ? vTxt(s.lo, s.hi) : "–", `est. team value${left ? ` (${left})` : ""}`, "Adds up your picks' estimated value ranges (a rough concept built on reported fees). Free agents count with what they might cost if under contract, though there is no buyout to pay for them."],
   ].map(([b, l, tip]) => `<div${tip ? ` title="${esc(tip)}"` : ""}><b>${b}</b><span>${esc(l)}${tip ? " ⓘ" : ""}</span></div>`).join("");
   const w = [];
   if (goneN) w.push(`${goneN === 1 ? "1 player" : goneN + " players"} in this lineup ${goneN === 1 ? "isn't" : "aren't"} on Playerpool any more, so ${goneN === 1 ? "that slot is" : "those slots are"} empty.`);
@@ -3336,7 +3336,7 @@ const vTxt = (lo, hi) => hi == null ? `€${valN(lo)}+` : `€${valN(lo)}–${va
 const valSum = L => L.filter(n => Array.isArray(n.val)).reduce(([a, b], n) => [a + n.val[0], b == null || n.val[1] == null ? null : b + n.val[1]], [0, 0]);
 const isFree = n => n.status === "free" || n.val === "free";
 // in a line of text: a free agent's value, and that there's nothing to pay a team
-const valLine = n => isFree(n) ? Array.isArray(n.val) ? `est. ${valShort(n)}, no buyout` : "no buyout" : valShort(n) ? `est. ${valShort(n)}` : "";
+const valLine = n => isFree(n) ? Array.isArray(n.val) ? `est. ${valShort(n)} if under contract, no buyout` : "no buyout" : valShort(n) ? `est. ${valShort(n)}` : "";
 const valShort = n => n.val === "free" ? "free" : n.val ? vTxt(n.val[0], n.val[1]) : "";
 const valSort = n => n.val === "free" ? 0 : n.val ? n.val[1] == null ? n.val[0] * 2 : (n.val[0] + n.val[1]) / 2 : null;
 function valWhy(n) {
@@ -3372,10 +3372,10 @@ function valueHTML(n) {
   if (n.val === "free") return `<section class="pcard val"><h3>Estimated value</h3><p class="big">No fee</p><p class="small">A free agent can sign without a buyout; only salary and signing terms apply.</p></section>`;
   return `<section class="pcard val"><h3>Estimated value</h3>
     <p class="big">${vTxt(n.val[0], n.val[1])}${isFree(n) ? `<span class="av free" style="margin-left:6px;vertical-align:3px">Free agent</span>` : ""}<span class="est" title="A rule of thumb, not a valuation">rough estimate</span></p>
-    <p class="small">${isFree(n) ? "What the player might be worth under contract. As a free agent there's no buyout to pay, only salary and signing terms." : "What buying the player out of their contract might cost."} Based on: ${esc(valWhy(n).join(", "))}.${n.val[1] == null ? " There's no upper end: on a top team it depends on how good the player is, and Playerpool doesn't rate players." : ""}</p>
+    <p class="small">${isFree(n) ? "What the player might cost to buy <b>if under contract</b>. As a free agent there's no buyout to pay, only salary and signing terms." : "What buying the player out of their contract might cost."} Based on: ${esc(valWhy(n).join(", "))}.${n.val[1] == null ? " There's no upper end: on a top team it depends on how good the player is, and Playerpool doesn't rate players." : ""}</p>
     ${n.val[3] ? ownFeeHTML(n.val[3], vTxt(n.val[0], n.val[1])) : ""}${saidHTML(n.val[5])}
     <details class="cl"><summary>How it's worked out</summary>
-      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: from €1M, down to €10k–75k below #100). It goes by the place the team has had, or bettered, in at least three of the last 12 months with the player, so one bad month doesn't make them cheap. The band is raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If the player was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since the player has usually moved up since. An offer the team turned down sets the low end, and an asking price the high end. On top 10 teams there is no upper end, unless the player's age, the bench or a contract ending pulls the price down. A free agent goes by the last ranked team they were on, lowered like the bench (×0.5), and further after 6 months (×0.35) and a year (×0.2). Ranges are kept wide on purpose.</p>
+      <p class="small">Real buyout fees are rarely published in Counter-Strike, so this is a rule of thumb, not a valuation: a price band from the team's place in Valve's ranking (top 5: from €1M, down to €5k–45k below #100). It goes by the place the team has had, or bettered, in at least three of the last 12 months with the player, so one bad month doesn't make them cheap. The band is raised for young players (×1.15–1.4) and AWPers (×1.15), lowered for players over 27 (×0.5–0.75), the bench (×0.5) and a contract that's reported to end within a year (×0.4–0.7). If the player was bought for a known fee, the range moves towards it: most for recent, official amounts, least for old ones and rumours; a fee below the range is left out, since the player has usually moved up since. An offer the team turned down sets the low end, and an asking price the high end. On top 10 teams there is no upper end, unless the player's age, the bench or a contract ending pulls the price down. A free agent goes by the last ranked team they were on, lowered like the bench (×0.5), and further after 6 months (×0.35) and a year (×0.2). Time as a stand-in doesn't count. The ranges are the usual price: fees that get reported are mostly the expensive ones, so a player many teams want can cost more. They are kept wide on purpose.</p>
       ${valFitHTML()}${valCheckHTML()}
     </details></section>`;
 }
@@ -4232,7 +4232,7 @@ const LCOLS = [
   {k: "m6", l: "Matches", n: 1, rng: "Ranked matches, 6 months", sort: x => x.l[1] || null, first: -1, tip: "Valve-ranked matches the player has played in the last 6 months.", cell: x => x.l[1] || dash},
   {k: "move", l: "May leave", n: 1, rng: "May leave in 6 months, %", sort: x => moveSort(x.n), first: -1, tip: "Chance that the player leaves their team within 6 months, learned from Liquipedia roster history; real contract dates aren't public. The 12-month chance is on the profile. \"to Dec 2028\" marks a contract end that was announced publicly.", cls: "ce", cell: x => x.n.out ? dash : moveCell(x.n, 1) || dash},
   {k: "val", l: "Est. value", n: 1, rng: "Value, €1,000s", u: 1000, sort: x => { const v = x.n.val; return v == null || v === "free" ? null : v[1] == null ? v[0] * 2 : (v[0] + v[1]) / 2; }, first: -1, tip: "Rough estimated buyout in euros, from the team's Valve rank over the last year, age, role, bench, a reported contract end, and fees, offers and asking prices when known. €1M+ means there's no upper end. A concept: see a profile for how it's worked out. Free agents have a value too, but no buyout to pay. Filters and sorting go by the middle of the range.",
-    cell: x => x.n.val && x.n.val !== "free" ? `<span title="${esc(x.n.out ? TVNOTE : "Rough estimate: " + valWhy(x.n).join(", "))}">${valShort(x.n)}</span>` : dash},
+    cell: x => x.n.val && x.n.val !== "free" ? `<span title="${esc(x.n.out ? TVNOTE : (isFree(x.n) ? "Rough estimate if under contract, no buyout to pay: " : "Rough estimate: ") + valWhy(x.n).join(", "))}">${valShort(x.n)}</span>` : dash},
   {k: "since", l: "Since", sort: x => x.n.ct[0] || null, first: 1, tip: "When the player joined their team, or for a free agent when they left the last one. From Liquipedia.", cell: x => PLAYING.includes(x.n.status) && x.n.ct[0] ? esc(mon(x.n.ct[0])) : dash},
   // the level first, and the figures within it: nobody is ranked across levels by ADR
   {k: "lg", l: "League", n: 1, stat: true, sort: x => x.lg ? lgLevel(x.lg) * 1000 + (x.lg[4][1] ?? 0) : null, first: -1, tip: "Team matches on FACEIT in the last 6 months, never pugs: ESEA, qualifiers, national leagues and cups together. The highest ESEA division, ADR and how many maps. Sorts by division first, since ADR can't be compared between divisions.",
@@ -4616,7 +4616,7 @@ function drawCard() {
     const role = (roleTxt(n.roles).split(", ")[0] || "").replace("In-game leader", "IGL"), g = ageOf(n), at = n.now ? n.now.replace("Last: ", "ex-") : n.out ? "prospect" : ST[n.status];
     const sub = [role, g, at].filter(Boolean).join(", "); fitFont(sub, 354, 24, 400, false, 20); text(clip(sub, 354), L + 152, m + 36, K.mut);
     if (n.out && n.elo && !n.old) { elo = true; figure(n.elo.toLocaleString("en-US"), "FACEIT Elo", R - 290, m); } else figure(n.best < 999 ? "#" + n.best : "–", "best team rank", R - 290, m);
-    figure(valShort(n).replace("free", "Free") || "–", "estimated value", R - 32, m);
+    figure(valShort(n).replace("free", "Free") || "–", isFree(n) && n.val !== "free" ? "if under contract" : "estimated value", R - 32, m);
   });
   let y = T + 5 * (RH + G);
   if (s.coach) {

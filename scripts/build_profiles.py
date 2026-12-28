@@ -34,7 +34,7 @@ from pathlib import Path
 from accounts import by_hand
 from build_extras import LOAN_ROLE, TEMP_ROLE
 from build_fees import build_fees, news_layer, page_key
-from build_value import CLAIM_MONTHS, FREE_FADE, age_on, band, band_no, check, claims, factors, free_agent, held_rank, months_until, open_top, own_fee, shift
+from build_value import CLAIM_MONTHS, FREE_FADE, age_on, band, band_no, check, claims, factors, free_agent, held_rank, months_until, open_top, own_fee, shift, STANDIN_MONTHS
 
 TRANSFER_DAYS = 120
 # like build_map's norm_team, but academy and junior teams stay apart from the main team
@@ -298,12 +298,22 @@ def build_profiles(root: Path, today: date, nodes: list[dict], stints_by_player:
         t = strict_team(team)
         first, last = f"{when.year - 1}-{when.month:02d}", f"{when.year}-{when.month:02d}"
         return [r for m, (r, name) in series[idx[key]].items() if first < m <= last and strict_team(name) == t] if key in idx else []
+    def own_team(i: int, team: str) -> bool:
+        """Whether the player was in a Valve team as more than a stand-in or on trial. Without a roster spell there, it's no
+        when the team has a roster on Liquipedia and the player was in at most STANDIN_MONTHS of Valve's monthly tables
+        with it: jL had Vitality's level from 13 matches as a stand-in. Longer than that is a team Liquipedia missed."""
+        page, nt = nodes[i]["page"], strict_team(team)
+        spells = [s for s in stints_by_player.get(page, []) if s["type"] == "player"] if page else []
+        there = [s for s in spells if close_team(strict_team(s["team"]), nt)]
+        if there:
+            return any(not TEMP_ROLE.search(s["role"] or "") for s in there)
+        return not spells or nt not in lineups or sum(strict_team(t) == nt for _, t in series[i].values()) > STANDIN_MONTHS
     vcheck = check(F["fees"], by_key, rank_before, past_ranks)
     fit = vcheck["fit"]
     value, n_val, n_free, anchored, priced = {}, 0, 0, [], []
     for i, n in enumerate(nodes):
         if n["status"] == "free":
-            past = sorted(series[i].items())          # by the last ranked team they were on
+            past = sorted((m, v) for m, v in series[i].items() if own_team(i, v[1]))     # by the last ranked team they were on
             m, (_, vteam) = past[-1] if past else ("", (None, ""))
             ago = lambda s: -months_until(s, today) if s else None
             seen = max(n["last"] or "", (n["contract"] or [""])[0] or "")[:7]

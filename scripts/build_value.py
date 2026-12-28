@@ -16,6 +16,11 @@ Learning from reported fees (18 Dec 2026, Tim: "can't this be trained over time 
   learn()    every deal nudges the bands near the selling team's, but only once that predicts deals it
              hasn't seen better than the hand-set bands do (see GATE_*); until then the bands stay as they are
 
+Changed 28 Dec 2026: the bands outside the top 10 are about half of what they were (low end x0.4, high end x0.6, and a
+step of its own for 11-15 so there's no sudden drop at 10). Single fees that get reported are mostly the expensive ones,
+and what teams say they paid in total is far lower: 100 Thieves about $400k for a roster, CYBERSHOKE $181,700 for every
+buyout in 2.5 years. The bands are the usual price; a player many teams want can cost more.
+
 Changed 19 Dec 2026 (review: donk cost the same as PR, and Twistzz EUR 100k-500k because FaZe had dropped to #31):
   held_rank()  the level the team has held with the player in the last 12 months, not only today's place
   open_top()   no upper end on a top-10 team: nothing here says how good the player is, so the top can't be known
@@ -31,13 +36,14 @@ from datetime import date
 BANDS = [
     (5, 1_000_000, 2_500_000),
     (10, 600_000, 1_500_000),
-    (20, 400_000, 1_250_000),
-    (30, 200_000, 700_000),
-    (50, 100_000, 500_000),
-    (100, 25_000, 150_000),
-    (10**9, 10_000, 75_000),   # ranked below 100
+    (15, 300_000, 1_000_000),
+    (20, 160_000, 750_000),
+    (30, 80_000, 420_000),
+    (50, 40_000, 300_000),
+    (100, 10_000, 90_000),
+    (10**9, 5_000, 45_000),    # ranked below 100
 ]
-UNRANKED = (5_000, 50_000)      # a team that isn't in Valve's ranking
+UNRANKED = (5_000, 25_000)      # a team that isn't in Valve's ranking
 
 # Rough numbers the ranges snap to, so the page never shows false precision
 LADDER = [5e3, 10e3, 25e3, 50e3, 75e3, 100e3, 150e3, 200e3, 250e3, 300e3, 400e3, 500e3, 600e3,
@@ -115,6 +121,7 @@ def band(rank: int | None, age: int | None, roles: str, benched: bool = False, m
 
 
 FREE_FADE = [(6, 0.5, "free"), (12, 0.35, "free6"), (10**9, 0.2, "free12")]   # months without a team like that: like the bench, then less
+STANDIN_MONTHS = 3      # this many monthly tables or fewer with a team that never had the player on its roster: a stand-in
 FREE_MONTHS = 24        # a ranked team longer ago than this says nothing any more
 
 
@@ -214,7 +221,8 @@ LEARN_W = {"high": 1.0, "medium": 0.6, "low": 0.3}   # what a deal counts for, b
 LEARN_PRIOR = 4.0      # the hand-set bands count as much as this many official fees
 LEARN_NEAR = 0.5       # a deal counts half for the next band, a quarter for the one after
 LEARN_CAP = math.log(2.5)   # one odd deal can't pull more than this
-GATE_DEALS = 12        # separate deals needed (several players for one fee = one deal), and
+GATE_DEALS = 40        # separate deals needed (several players for one fee = one deal). Until 28 Dec 2026 it was 12, but
+                       # reported fees are mostly the expensive ones, so a handful would only pull the bands up
 GATE_GAIN = 0.05       # the typical miss on unseen deals must shrink by this share
 
 
