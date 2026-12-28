@@ -120,6 +120,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - Team pages, the map's team search and organizations: `openTeam()`, `buildOrgs()`; short names in `TALIAS` (keep in step with `SHORT` in the MCP).
 - Supabase's library loads only for people who sign in; change `LIB` and `LIBHASH` together.
 - No photos of players. Link pictures are static: `map/og.jpg`, drawn by `scripts/og/`.
+- Team Builder's picture (`drawCard()`): 1080 × 1350 at twice the size, in the same style as Playerpool's pictures on X. Its flags are in `map/flags.png` (`scripts/og/flags.js`), loaded only when someone saves a picture.
 
 ## Accounts, workspaces and the AI connection
 
