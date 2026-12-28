@@ -1,6 +1,6 @@
 """Checks of the estimated value's rules: python3 scripts/test_value.py"""
 from build_profiles import one_place
-from build_value import band, check as score, claims, free_agent, held_rank, open_top
+from build_value import BANDS, band, check as score, claims, free_agent, held_rank, learn, open_top
 
 ran = 0
 
@@ -18,6 +18,11 @@ check("a team on the way up", held_rank(4, [23, 26, 19]), 4)
 check("not ranked", held_rank(None, []), None)
 
 check("top 5", band(3, 26, "rifle"), (1_000_000, 2_500_000, ["rank"]))
+check("the usual price further down", [band(r, 26, "rifle")[:2] for r in (11, 18, 25, 40, 80, 150, None)],
+      [(300_000, 1_000_000), (150_000, 750_000), (75_000, 500_000), (25_000, 300_000), (10_000, 100_000), (5_000, 50_000), (5_000, 25_000)])
+for a, b in zip(BANDS, BANDS[1:]):
+    assert b[1] >= a[1] * 0.2 and b[2] >= a[2] * 0.15 and b[1] < a[1] and b[2] < a[2], (a, b)
+check("a few reported fees don't move the bands", learn([{"g": i, "b": 4, "w": 1, "x": 1.0} for i in range(39)])["on"], False)
 check("top team: no upper end", open_top(3, ["rank", "young"]), True)
 check("but not for an older player", open_top(3, ["rank", "older"]), False)
 check("nor on the bench", open_top(3, ["rank", "bench"]), False)
@@ -27,7 +32,7 @@ check("nor unranked", open_top(None, ["rank"]), False)
 check("free agent from a top 10 team", free_agent([12, 9, 8, 7], 1, 1, 25, "rifle"), (300_000, 750_000, ["rank", "free"], 7))
 check("same as on the bench", free_agent([40, 40, 40], 2, 2, 22, "awp")[:2], band(40, 22, "awp", benched=True)[:2])
 check("a short stay counts by its last place", free_agent([18], 0, 0, 25, "")[3], 18)
-check("worth less the longer it's been", [free_agent([18], g, g, 25, "")[1] for g in (6, 7, 13)], [750_000, 500_000, 250_000])
+check("worth less the longer it's been", [free_agent([18], g, g, 25, "")[1] for g in (6, 7, 13)], [400_000, 300_000, 150_000])
 check("too long ago: as unranked", free_agent([3, 3, 3], 25, 25, 25, "")[3], None)
 for a in (None, 18, 35):
     for g in (None, 0, 9, 99):

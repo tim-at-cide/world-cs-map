@@ -86,8 +86,9 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## Estimated value
 
 - `scripts/build_value.py`: a band from the team's Valve rank (`held_rank()`: held in 3+ of the last 12 monthly tables with the player) × age, AWP, bench and contract end, moved by the player's own newest fee (`own_fee()`) and by offers and prices (`claims()`). No upper end on a top-10 team (`open_top()`).
-- Free agents: the band of the last ranked team × 0.5, falling with time. They cost nothing in every budget filter, by status.
-- `learn()` turns itself on at 12 deals (`GATE_DEALS`) if it helps (`GATE_GAIN`). `talVal()` on the page is for prospects: keep it in step with this file.
+- The bands are the usual price. Reported fees are mostly the expensive ones, so check them against what teams say they paid in total too, not only against `fees.csv`.
+- Free agents: the band of the last ranked team × 0.5, falling with time, shown as "if under contract". A team they only stood in for does not count (`own_team()`, `STANDIN_MONTHS`). They cost nothing in every budget filter, by status.
+- `learn()` turns itself on at 40 deals (`GATE_DEALS`) if it helps (`GATE_GAIN`). `talVal()` on the page is for prospects: keep it in step with this file.
 
 ## Team ranks and results
 
