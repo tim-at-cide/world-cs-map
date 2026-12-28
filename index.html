@@ -4554,7 +4554,7 @@ function drawCard() {
   const facts = [from, s.avgAge ? `${s.picks.length === 1 ? "" : "average "}age ${Math.round(s.avgAge)}` : ""].filter(Boolean).join(", ") || "Team Builder";
   cx.fillStyle = K.bg; cx.fillRect(0, 0, W, H); cx.textBaseline = "alphabetic";
   // the logo, as in favicon.svg
-  cx.save(); cx.translate(L - 3.2, 46); cx.scale(1.58, 1.58); cx.strokeStyle = cx.fillStyle = K.acc; cx.lineWidth = 1.7; cx.stroke(new Path2D("M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17"));
+  cx.save(); cx.translate(L - 3.2, 49); cx.scale(1.58, 1.58); cx.strokeStyle = cx.fillStyle = K.acc; cx.lineWidth = 1.7; cx.stroke(new Path2D("M6 7L17 5M6 7l10 10M17 5l-1 12M6 7L5.5 18M5.5 18L16 17"));
   for (const [x, y, r] of [[6, 7, 3.5], [17, 5, 2.7], [5.5, 18, 2.4], [16, 17, 4]]) { cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); } cx.restore();
   font(35, 700, true); text("Playerpool", L + 46, 80, K.ink); font(25, 600); text(facts, R, 77, K.ink, true);
   // the name: as large as fits on one line, or on two
