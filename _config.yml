@@ -25,5 +25,6 @@ include:
   - radar.json
   - teams.json
   - og.jpg
+  - flags.png       # the flags in Team Builder's picture
   - leetify-on-dark.png
   - leetify-on-light.png
