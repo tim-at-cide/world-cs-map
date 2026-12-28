@@ -391,6 +391,21 @@ try:
     for i in range(11):
         last = act(bo, f"select create_team('t{i}')")
     check("no more than 10 shared workspaces each", last, refused)
+    # how the site is used: anyone can add to today's totals, only an admin can read them
+    hit = lambda who, what, src, phone="false": act(who, f"select count_visit('{what}', '{src}', {phone})")
+    for a in [(None, "visit", "x"), (None, "visit", "X", "true"), (bo, "visit", "again"), (None, "do:star", "x"), (None, "visit", "<script>"), (None, "drop", "x")]: hit(*a)
+    check("visits are totals, and only known things count", psql("select string_agg(what || ' ' || src || ' ' || phone || ' ' || n, ',' order by what, src, phone) from private.visit_counts"), "do:star x false 1,visit again false 1,visit other false 1,visit x false 1,visit x true 1")
+    hit(None, "visit", "x"); check("the same again adds one", psql("select n from private.visit_counts where what = 'visit' and src = 'x' and not phone"), "2")
+    psql("".join(f"select public.count_visit('visit', 's{i}', false);" for i in range(80)))
+    check("at most 60 sources a day, the rest together", psql("select (select count(distinct src) from private.visit_counts) || ' ' || (select sum(n) > 20 from private.visit_counts where src = 'other')"), "60 true")
+    check("the totals hold no time, id or address", psql("select string_agg(attname, ',' order by attnum) from pg_attribute where attrelid = 'private.visit_counts'::regclass and attnum > 0"), "day,what,src,phone,n")
+    for who, nm in [(None, "a visitor"), (bo, "someone signed in")]:
+        check(f"{nm} can't read the totals", act(who, "select visit_numbers(7)"), denied)
+        check(f"{nm} can't read the table", act(who, "select * from private.visit_counts"), denied)
+        check(f"{nm} can't make themselves admin", act(who, f"insert into private.admins values ('{bo}')"), denied)
+    tim = user(); psql(f"insert into private.admins values ('{tim}')")
+    got = json.loads(act(tim, "select visit_numbers(7)")[1])
+    check("the admin can: 7 days, today's visits, those on phones and pages opened again", (len(got["days"]), got["days"][-1][1:4], got["what"]["x"]), lambda g: g[0] == 7 and g[1][1:] == [1, 1] and g[1][0] == 84 and g[2] == {"visit": 3, "do:star": 1})
     check("every table has row security", psql("select count(*) from pg_class c where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"), "0")
 finally:
     psql(f"drop database {DB} with (force)", "postgres")
