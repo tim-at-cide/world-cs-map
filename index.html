@@ -1067,6 +1067,42 @@ const $$ = s => [...document.querySelectorAll(s)];
 const GAMES = {cs: {name: "Counter-Strike 2", short: "CS2", dir: "map/"}};
 const GAME = GAMES.cs;
 const dataUrl = f => GAME.dir + f;
+// ---- How the site is used, as totals per day (count_visit() in supabase/migrations, shown on numbers.html, explained on privacy.html).
+// COUNT("do:star") adds one to today's number, at most once per visit. Along goes only where the visit came from and whether the screen is a
+// phone's. Nothing is stored in the browser and there is no id, so two visits can't be told to be the same person's.
+// A link for a post: playerpool.app/?from=x-awp. The tag is taken out of the address at once, so copied links don't carry it on.
+const COUNT = (() => {
+  const u = new URL(location.href), tag = u.searchParams.get("from") || u.searchParams.get("utm_source") || "", nav = performance.getEntriesByType("navigation")[0], signed = u.searchParams.has("code");
+  if (tag) { u.searchParams.delete("from"); for (const k of [...u.searchParams.keys()]) if (k.startsWith("utm_")) u.searchParams.delete(k); history.replaceState(history.state, "", u.href); }
+  let no = false; try { no = localStorage.getItem("pp-nocount") === "1"; } catch (e) {}
+  if (no || location.hostname !== "playerpool.app" || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return () => {};
+  const from = () => {
+    if (signed || (nav && nav.type !== "navigate" && nav.type !== "prerender")) return "again";   // refreshed, Back, a tab the phone opened again, or back from Discord
+    if (tag) return tag.toLowerCase().slice(0, 40);
+    let h = ""; try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^(www|m|l|lm|out|old|mobile)\./, "") : ""; } catch (e) {}
+    if (h === location.hostname) return "again";
+    return !h ? "direct" : /^(t\.co|x\.com|twitter\.com|com\.twitter\.android)$/.test(h) ? "x" : /(^|\.)google\./.test(h) ? "google" : /(^|\.)discord(app)?\.com$/.test(h) ? "discord" : h.slice(0, 40);
+  };
+  const src = from(), phone = matchMedia("(max-width:700px)").matches, done = new Set(), start = document.body.dataset.view === "map" && !/^#(view=map|org=)/.test(location.hash) ? "home" : document.body.dataset.view;
+  const send = what => fetch("https://izgxecebxoflmlitnmgh.supabase.co/rest/v1/rpc/count_visit", {method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+    headers: {apikey: "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-", "content-type": "application/json"}, body: JSON.stringify({what, src, phone})}).catch(() => {});
+  const count = what => { if (!done.has(what)) { done.add(what); send(what); } };
+  const begin = () => {
+    count("visit"); count("start:" + start); count("page:" + start); if (signed) count("do:signedin");
+    let s = 0; const t = setInterval(() => { if (document.hidden) return; s += 5; if (s === 30) count("stay:30s"); if (s >= 180) { count("stay:3m"); clearInterval(t); } }, 5000);
+  };
+  if (document.prerendering) document.addEventListener("prerenderingchange", begin, {once: true}); else begin();   // a browser may load the page before anyone opens it
+  document.addEventListener("click", ev => {
+    const e = ev.target.closest("a[href],button"); if (!e) return;
+    if (e.matches("#cplink,[data-pfcopy],[data-tcopy],[data-orgcopy],[data-sc=link]")) count("do:link");
+    else if (e.id === "dl") count("do:picture");
+    else if (e.dataset.acc === "discord") count("do:signin");
+    else if (e.tagName === "A" && /^http/.test(e.protocol) && e.hostname !== location.hostname) count("do:out");
+  }, true);
+  document.addEventListener("input", ev => { if (ev.target.type === "search" && ev.target.value.trim().length > 1) count("do:search"); }, true);
+  document.addEventListener("change", ev => { if (LFALL.includes(ev.target.id) && ev.target.id !== "pq") count("do:filter"); }, true);
+  return count;
+})();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const flag = cc => cc === "xx" ? "🏳️" : String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
 const ST = {signed:"On a team", free:"Free agent", benched:"Benched", staff:"Coach or staff", retired:"Inactive or retired", unknown:"Status unclear"};
@@ -2002,7 +2038,7 @@ function searchBox(inp, box, pick) {
 
 // ================= The landing page: the map behind an intro, a player in the spotlight =================
 function enterExplore(refit) {
-  if (exploring()) return;
+  if (exploring()) return; COUNT("page:map");
   if (!/^#(view=map$|org=)/.test(location.hash)) history.pushState(null, "", location.href.split("#")[0] + "#view=map");   // so Back closes the map again
   stopSpot(); document.body.classList.add("explore"); ctrlH(); if (sheet()) { window.scrollTo({top: 0}); size(); draw(); }
   if (refit) requestAnimationFrame(() => fit(vN, 700));
@@ -2197,6 +2233,7 @@ function setView(v, url) {
   if (FINDV.includes(v)) { lastFind = v; try { localStorage.setItem("pp-find", v); } catch (e) {} }
   if (v !== "profile" && v !== "teamprof") { lastView = v; document.title = TITLES[v] ? `${TITLES[v]} · Playerpool` : "Playerpool"; }
   if (FINDV.includes(v)) useList(v);
+  if (v !== "map") COUNT("page:" + v); else if (url !== false) COUNT("page:home");
   document.body.dataset.view = v; if (!D && v !== "map") document.body.dataset.boot = ""; setVs();
   builder.hidden = v !== "team"; $("#players").hidden = !FINDV.includes(v);
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
@@ -2299,7 +2336,7 @@ function addToTeam(i) {
   if (team.p.includes(i)) return "in";
   const k = team.p.indexOf(null);
   if (k < 0) return "full";
-  team.p[k] = i; goneN = 0; saveTeam(); if (!builder.hidden) renderBuilder();
+  team.p[k] = i; goneN = 0; COUNT("do:lineup"); saveTeam(); if (!builder.hidden) renderBuilder();
   return "added";
 }
 function removeFromTeam(i) { const k = team.p.indexOf(i); if (k >= 0) { team.p[k] = null; saveTeam(); } }
@@ -2411,7 +2448,7 @@ function showRes(inp) {
   box.innerHTML = html; box.hidden = false;
 }
 function pick(kind, k, idx) {
-  if (kind === "p") { team.p[k] = idx; goneN = 0; if (replK === k) replK = null; } else team.c = idx;
+  if (kind === "p") { team.p[k] = idx; goneN = 0; COUNT("do:lineup"); if (replK === k) replK = null; } else team.c = idx;
   renderBuilder();
   const next = slotsEl.querySelector(".sq"); if (next) next.focus();
 }
@@ -2469,7 +2506,7 @@ $(".cands").addEventListener("click", ev => {
   const op = ev.target.closest(".cexp"); if (op) { const c = op.closest(".cand"), on = c.classList.toggle("cop"); op.setAttribute("aria-expanded", on); return; }   // the same everywhere: the card opens the player, + adds, the arrow opens the details
   const r = ev.target.closest("[data-replpick]"), k = target(); if (!r || k == null) return;
   const was = team.p[k] != null ? plr(team.p[k]).nick : null, n = plr(ix(r.dataset.replpick)), sv = snap();
-  team.p[k] = n.i; goneN = 0; replK = null; renderBuilder(); msgUndo(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`, sv);
+  team.p[k] = n.i; goneN = 0; COUNT("do:lineup"); replK = null; renderBuilder(); msgUndo(was ? `${n.nick} in for ${was}.` : `${n.nick} added in slot ${k + 1}.`, sv);
   if (matchMedia("(max-width:1100px)").matches) slotsEl.children[k]?.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "center"});
 });
 ["srole", "sreg", "sage", "selo"].forEach(id => $("#" + id).addEventListener("change", () => { tShow = 15; cShow = 5; renderBuilder(); }));
@@ -2829,7 +2866,7 @@ const redrawAllStars = () => { document.querySelectorAll("[data-star]").forEach(
 function redrawList() { const v = document.body.dataset.view; if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); }
 function addOne(k, more) {
   if (slHas(k)) return;
-  SL.push({k, t: new Date().toISOString().slice(0, 10), st: "watching", s: snapOf(k) || (KEY.has(k) ? null : {nick: nickOf(k)}), ...(inTeam() ? {by: ACC.me, rp: []} : {}), ...more});
+  COUNT("do:star"); SL.push({k, t: new Date().toISOString().slice(0, 10), st: "watching", s: snapOf(k) || (KEY.has(k) ? null : {nick: nickOf(k)}), ...(inTeam() ? {by: ACC.me, rp: []} : {}), ...more});
 }
 function putIn(k, id, more) { addOne(k, more); const x = slGet(k); if (!x.rp.includes(id)) x.rp = [...x.rp, id]; }
 function takeOut(k, id) { const x = slGet(k); if (x && x.rp) x.rp = x.rp.filter(i => i !== id); }
@@ -2956,7 +2993,7 @@ pickEl.addEventListener("click", ev => {
   if (b.dataset.pk === "swap") {
     const L = swapId ? ACC.lineupList().find(x => x.id === swapId) : null, j = +b.dataset.v, i = idxOf(k), sv = snap(), was = L ? nickOf(L.p[j]) : plr(team.p[j]).nick;
     if (isOut(i)) { const it = plr(i); if (it.known) regOut({[k]: [it.nick, it.cc]}); }
-    if (L) { ACC.setInLineup(L.id, L.p[j], false); ACC.setInLineup(L.id, k, true); } else { team.p[j] = i; goneN = 0; }
+    if (L) { ACC.setInLineup(L.id, L.p[j], false); ACC.setInLineup(L.id, k, true); } else { team.p[j] = i; goneN = 0; COUNT("do:lineup"); }
     closePick(); redrawTeam(); toast(`<span><b>${esc(nickOf(k))} in for ${esc(was)}</b><small>${L ? `In ${esc(L.name)}` : "In your lineup"}</small></span>${LUGO}${L ? "" : luUndo}`, {sv});
   } else if (b.dataset.pk === "fresh") {
     const sv = {...snap(), name: team.name}; team.p = [idxOf(k), null, null, null, null]; team.c = null; team.name = team.base = ""; $("#tname").value = ""; replK = null; goneN = 0;
@@ -4711,7 +4748,7 @@ $("#tclear").addEventListener("click", () => { team.name = ""; team.base = ""; r
 // A workspace holds a scouting list, notes and lineups. Everyone who signs in has a private one, and can create or join
 // shared ones (table teams; the private one has personal_of).
 //
-// Visitors who don't sign in never contact Supabase: its library loads when someone opens the sign-in window, follows
+// Visitors who don't sign in never load Supabase's library (only Leetify's stats and COUNT() ask it for something): it loads when someone opens the sign-in window, follows
 // an invite, comes back from signing in, or is already signed in.
 ACC = (() => {
   const URL_ = "https://izgxecebxoflmlitnmgh.supabase.co", KEY_ = "sb_publishable_mpR0ByqNT9Jy0aFLRy93fg_Hkseen_-";   // public by design
@@ -5094,6 +5131,7 @@ ACC = (() => {
     return lq;
   }
   function setInLineup(id, k, on) {
+    if (on) COUNT("do:lineup");
     const x = lineups.find(y => y.id === id); if (!x || id.startsWith("new")) return; const open = isOpen(x), d = withPlayer(x, k, on); if (!d) return;
     x.data = d; if (open) { if (on) addToTeam(idxOf(k)); else removeFromTeam(idxOf(k)); }
     lrun(async () => {   // someone else may have changed it since it was loaded

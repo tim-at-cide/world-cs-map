@@ -7,6 +7,7 @@ include:
   - about.html
   - privacy.html
   - connect.html
+  - numbers.html    # how the site is used, only for the person who runs it
   - 404.html        # for every address that doesn't exist
   - robots.txt
   - sitemap.xml

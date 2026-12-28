@@ -24,6 +24,7 @@ h2{font-size:21px;margin:34px 0 6px}
 p,li{margin:0 0 10px}
 ul{padding-left:1.2em}li ul{margin-top:8px}li li{margin-bottom:6px}
 .mut{color:var(--mut)}
+#nocount{font:650 15px/1.3 "Archivo",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 16px;margin:4px 0;cursor:pointer}#nocount:hover{background:var(--land)}#nocount:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .box{background:var(--land);border-radius:14px;padding:16px 18px;margin:16px 0}
 .box p:last-child{margin:0}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:10px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
@@ -43,7 +44,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <nav aria-label="Sections"><a href="./#view=players">Players</a><a href="./#view=market"><span class="lg">Market </span>News</a><a href="./#view=team">Team<span class="lg"> Builder</span></a><a href="./#view=scouting">Scouting</a></nav></header>
 <main>
 <h1>Privacy</h1>
-<p class="mut">Last updated 26 December 2026</p>
+<p class="mut">Last updated 28 December 2026</p>
 
 <p>Playerpool is a free, non-commercial fan project about professional Counter-Strike, run by Tim Fors Elington as a private person. It has no ads and no paid features. You can use it without an account; signing in is for saving your scouting to your account and sharing workspaces with others. Questions about this page: message <a href="https://x.com/tforselington">@tforselington on X</a>, or open an issue on <a href="https://github.com/tim-at-cide/world-cs-map/issues">GitHub</a> (issues there are public).</p>
 
@@ -95,7 +96,14 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 <h2>What Playerpool stores about you as a visitor</h2>
 <ul>
-  <li><b>No cookies, analytics or tracking.</b></li>
+  <li><b>No cookies, no ads and no tracking of who you are.</b></li>
+  <li id="counting"><b>Visits are counted, as totals per day.</b> This is to learn whether anyone finds the site, and which parts of it are used.
+    <ul>
+      <li><b>What is counted.</b> That there was a visit, the site it came from (such as X or Google) or the tag in a link we posted, whether the screen is the size of a phone's, which of the site's sections were opened, which things were used (search, filters, lineups, saving a player, sharing, signing in, links to other sites), and whether the visit lasted over 30 seconds or 3 minutes.</li>
+      <li><b>What isn't.</b> Who you are, what you search for, which players you look at or save, your IP address, or whether you've been here before. There is no ID, and nothing is saved in your browser for it. Only the totals are kept, such as "28 December, from X, on a phone: 14 visits".</li>
+      <li><b>Where it goes.</b> To Playerpool's own database at <a href="https://supabase.com/privacy">Supabase</a>, which receives your IP address when your browser sends it. No analytics company is involved, and the numbers aren't sold or used for advertising.</li>
+      <li><b>Not being counted.</b> Browsers that send "Do Not Track" or "Global Privacy Control" are left out. You can also turn it off here, in this browser: <button type="button" id="nocount" aria-pressed="false">Don't count my visits</button> <span id="ncmsg" role="status"></span></li>
+    </ul></li>
   <li><b>Your own scouting list, notes and lineup are saved in your own browser</b> (local storage), and the site doesn't send them anywhere. They stay on that device and in that browser, unless you copy a link to share: a team link holds the team, and a scouting list link holds the players and your labels, plus your notes if you tick "with my notes". Anyone with the link can read what's in it. So is your choice of light or dark, and, until you close the tab, where you were on each page. To remove it all, clear the site data for this website in your browser.</li>
   <li><b>Hosting.</b> The site is served by GitHub Pages, so GitHub receives your IP address and browser details when you visit, as for any website: see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
   <li><b>Fonts and code from other services.</b> Your browser loads fonts from Google Fonts and the D3 chart library from cdnjs (Cloudflare), which receive your IP address when it does.</li>
@@ -118,5 +126,14 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <h2>Changes</h2>
 <p>If this page changes, the date at the top changes too. The site's code, and the history of this page, are public on <a href="https://github.com/tim-at-cide/world-cs-map">GitHub</a>.</p>
 </main>
+<script>
+{
+  // the only thing saved for this: that you don't want to be counted (COUNT in index.html reads it)
+  const b = document.getElementById("nocount"), m = document.getElementById("ncmsg"), off = () => { try { return localStorage.getItem("pp-nocount") === "1"; } catch (e) { return false; } };
+  const show = () => { const o = off(); b.setAttribute("aria-pressed", o); b.textContent = o ? "Count my visits again" : "Don't count my visits"; m.textContent = o ? "Your visits aren't counted in this browser." : ""; };
+  b.addEventListener("click", () => { try { if (off()) localStorage.removeItem("pp-nocount"); else localStorage.setItem("pp-nocount", "1"); show(); } catch (e) { m.textContent = "Your browser doesn't let the site save that."; } });
+  show();
+}
+</script>
 </body>
 </html>

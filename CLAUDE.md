@@ -7,7 +7,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## What the site publishes
 
 - GitHub Pages builds `main` from the top folder. `_config.yml` is a list of what goes on the site: everything else is left out. **A new page, picture or data file needs a line there**, or it's missing on the site. `scripts/test_site.py` checks it with GitHub's own builder on every pull request.
-- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`, and `404.html` for addresses that don't exist (its links start with `/`). The icon is `favicon.svg`; `favicon.ico` and `apple-touch-icon.png` are drawn from it. A new page also goes in `sitemap.xml`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
+- Pages: `index.html` (the whole app), `about.html`, `privacy.html`, `connect.html`, `numbers.html` (how the site is used, only for the owner), and `404.html` for addresses that don't exist (its links start with `/`). The icon is `favicon.svg`; `favicon.ico` and `apple-touch-icon.png` are drawn from it. A new page also goes in `sitemap.xml`. Data files and pictures are in `map/`; the small pages in `map/` only send old links on. Keep them.
 - Don't delete `CNAME`: GitHub Pages reads the domain from it.
 - Every push to `main` is live about a minute later, whether the tests pass or not.
 
@@ -135,6 +135,7 @@ Read `supabase/README.md` first. Run `supabase/tests/run.py` and `page.js` after
 - Discord posts (`team_hooks`, `set_discord()`) are built but closed to everyone.
 - **MCP** (`supabase/functions/mcp/`, deploy without JWT checks): read-only, only for accounts that turned it on (`private.ai_access`, `private.ai_is_on()`). It never gives FACEIT or Leetify figures. New data on the site needs a line in `full()` or `get_team`.
 - **An app's token counts as the person**, so `public.check_request()` runs before every request and lets apps reach only `ai_on`, `ai_scouting`, `ai_notes` and `ai_lineups`. A new function for apps must be added there. Never remove it while Supabase's OAuth server is on.
+- **Counting visits:** `COUNT()` in `index.html` → `count_visit()` → daily totals, shown on `numbers.html` to `private.admins` only. No id, IP address, search text or player, ever: see `supabase/README.md`. Tag links in posts with `?from=x-…`.
 - Leetify function: deploy without JWT checks. Its keys are secrets in Supabase.
 
 ## Tests

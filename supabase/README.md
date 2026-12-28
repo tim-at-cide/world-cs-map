@@ -15,6 +15,14 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 - **No FACEIT or Leetify figures in the database**, only the site's key for a player and the nickname. `private.leetify_marks` holds a yes or no per talent (has Leetify stats), wiped after 7.5 hours because of Leetify's 8-hour rule.
 - Sign in with the PKCE flow (`flowType: "pkce"`): the site uses the part of the address after `#` for its own pages, and the default flow puts the sign-in there.
 
+## How the site is used
+
+- `public.count_visit()` adds one to a daily total in `private.visit_counts` (what, where the visit came from, phone or not). `COUNT` in `index.html` calls it, at most once per thing and visit, only on playerpool.app. Never add an id, an IP address, a time of day, a search text or a player to it: `privacy.html` promises that.
+- A new thing to count: `COUNT("do:…")` on the page, the name in the function's list, a line in `numbers.html` and, if it's a new kind, in `privacy.html`.
+- Anyone can call the function, so someone could push the numbers up. They're for learning, not for proof.
+- `numbers.html` shows them through `visit_numbers()`, only to the accounts in `private.admins` (added by hand in the SQL editor).
+- Links in posts: `https://playerpool.app/?from=x-awp`. Lowercase letters, numbers and hyphens, at most 40.
+
 ## Settings
 
 - Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).

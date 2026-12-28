@@ -60,7 +60,7 @@ It runs every morning when the day's transfer news is pushed to `data/transfers/
 
 ## Privacy
 
-[`privacy.html`](privacy.html) says what the site shows about players, what it stores about visitors (nothing beyond your own browser), and how a player can ask to be left out.
+[`privacy.html`](privacy.html) says what the site shows about players, what it stores about visitors (daily totals of visits, nothing about who), and how a player can ask to be left out.
 
 ## Docs
 
