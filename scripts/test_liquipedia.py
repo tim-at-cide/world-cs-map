@@ -85,5 +85,9 @@ ok("four places use the Liquipedia cache", len(found) == 4)
 ok("all with the same paths", len({p for _, p in found}) == 1)
 ok("and the unfinished table is one of them", all("data/liquipedia/_partial/*.json.gz" in p for _, p in found))
 
+# the morning's run (06:30 UTC) fetches also after a day when the backup run did it at 13, and the backup doesn't fetch what the morning did
+hours = 24 * float(re.search(r'REFRESH_DAYS: "([\d.]+)"', (Path(__file__).resolve().parent.parent / ".github/workflows/fetch-liquipedia.yml").read_text(encoding="utf-8"))[1])
+ok("the morning after a late day fetches, the backup the same day doesn't", 8 < hours < 16)
+
 print("all passed" if not fails else f"{fails} failed")
 raise SystemExit(bool(fails))
