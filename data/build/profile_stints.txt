@@ -100,14 +100,12 @@ K1to → Nordic Partners Gaming since 2026-07-27
 K4nfuz → Lunacy Team since 2026-11-01
 KL1o → WhiteBIT Academy since 2026-11-18
 KRYSTAL → Huskies eSport since 2026-03-31
-Kat → Clutchain Female since 2026-04-02
 KayC → Nixuh Female since 2026-03-21
 Keen → PURE since 2026-08-27
 KiTKaT → MASONIC NexGen since 2026-04-14
 Kind0 → Hype Tech since 2026-11-13
 Kmrn → EMPIRE since 2026-09-15
 Krad → ASTRAL Esports since 2026-11-27
-Kyojin → Clutchain since 2026-04-08
 LEARSI → Ex-Overtake Sector since 2026-12-14
 Lambdacore → Al Ahli Esports since 2026-06-27
 Lan → Avengers (Chinese team) since 2026-12-02
@@ -155,7 +153,6 @@ ProSHOW → Alka Esports since 2025-07-24
 PsychoDoctor → PsychoFace since 2026-04-07
 Pullox → Hindsight since 2025-08-02
 Purely → Just Swing (Chinese team) since 2025-07-30
-Python → Clutchain since 2026-04-08
 QqGOD_(Russian_player) → Just Swing (Chinese team) since 2025-07-30
 REGIANE → Atrix Esports since 2025-07-13
 RIPablo → RAVENS (Japanese team) since 2025-08-12
@@ -175,7 +172,6 @@ S3rum → FarmVille since 2026-11-20
 SSen → Spectre Esports since 2026-11-29
 Sapec → Sökerorg since 2026-10-15
 Saveeey → Diamant Esports since 2025-04-01
-ScreaM_(Belgian_player) → Clutchain since 2026-04-08
 Seabraez → FC Famalicão Esports since 2025-09-23
 SecretAgent → Club 333 since 2026-05-05
 Sh1nejezzz → PRIVATE since 2026-09-25
@@ -203,15 +199,12 @@ Tatazin → Vasco eSports since 2025-09-01
 Tein → PURE since 2026-08-27
 Thamlike → Linx Legacy Esport since 2026-08-20
 Tired73 → WhiteBIT Academy since 2026-09-01
-Tory → Clutchain Female since 2026-04-02
 Tw1sterzaza → LUNTIKI since 2026-11-10
-Twenty3 → Clutchain Female since 2026-04-02
 Twinkey → Megoshort since 2024-11-04
 TyRa → KODEX Esports since 2026-10-18
 Umar → Ex-Overtake Sector since 2026-12-14
 VLDN → Hype Tech since 2026-11-13
 VarK → Team Spire since 2026-12-01
-Vicu → Clutchain Female since 2026-04-02
 VinaabEAST → Alka Esports since 2025-08-14
 Walco → EMPIRE since 2026-05-14
 WieenN- → K27 Female since 2026-11-20
@@ -227,7 +220,6 @@ YAmi → 100RA since 2026-11-09
 Ykis → ROUNDS since 2025-07-08
 Z1Nny → Hitech Esports since 2026-12-26
 Z3ndy → Young TigeRES since 2025-11-05
-ZAAz → Clutchain Female since 2026-04-02
 Zeak → Hermine Esports Club since 2026-10-07
 Zewts → Aimclub (Romanian team) since 2025-06-22
 Zmb → BARCA esports since 2026-10-20
