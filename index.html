@@ -818,7 +818,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(max-width:345px){.hcta .btn,#lbox .btn{padding-left:9px;padding-right:9px;font-size:13px}}
 @media(min-width:701px) and (max-width:1000px){.brandrow{flex:1 0 100%}}
 /* ---- Duos & trios (29 Dec 2026) */
-.dutop{margin-bottom:10px}.duroles{display:flex;flex-wrap:wrap;gap:8px}.dunote{margin:14px 0 4px;max-width:75ch}#ducount{margin:14px 0 6px}.dunote:not([hidden])+#ducount{margin-top:0}
+.dutop{margin-bottom:10px}.duroles{display:flex;flex-wrap:wrap;gap:8px}.pfilters .durl{margin-left:8px}#duprosl{margin-left:auto}.dunote{margin:14px 0 4px;max-width:75ch}#ducount{margin:14px 0 6px}.dunote:not([hidden])+#ducount{margin-top:0}
 .du{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px;padding:14px 0;border-top:1px solid var(--line)}.du h3{margin:0;font:700 16px/1.3 "Archivo",sans-serif;overflow-wrap:anywhere}.du h3 small{font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap}
 .dug{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 24px;align-items:start}.dug+.dug{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.dug>.av{grid-column:1/-1;justify-self:start}
 .dup{display:grid;gap:6px 28px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.dupl{display:flex;align-items:center;gap:6px;min-width:0}.dun{flex:1;min-width:0}.dun .lnk{padding:0;max-width:100%;overflow-wrap:anywhere}.dun small{display:block;color:var(--mut);font-size:13px}.dust{display:none}
@@ -826,7 +826,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 #duos:not(.queue) .duqo,#duos.queue .dutm{display:none}.queue .dug{border-top:1px solid var(--line);margin:0;padding:12px 0}.tri .dug{grid-template-columns:minmax(0,1fr)}.tri .ducs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1280px){.dug{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.du{grid-template-columns:minmax(0,1fr);padding:12px 0 8px}.dup{grid-template-columns:minmax(0,1fr);gap:0}.duc.no,.duc.each{display:none}.dun{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dun .lnk{overflow-wrap:normal}.dun small{display:inline;margin-left:4px;font-size:14px}.dust{display:block;font-size:14px}.dupl{min-height:46px}.ducs,.tri .ducs{display:flex;flex-wrap:wrap;gap:0 14px}.duc b,.duc small{display:inline;font-size:14px}.dug{gap:4px}.queue .dug{padding:8px 0 10px}.queue .ducs{order:-1}.queue .duc b{font-size:16px}.dugs>.lnk.und{min-height:44px}#dunote,#ducount{display:inline}#dulist{margin-top:8px}}
-@media(max-width:700px){.dupl .add{display:none}body[data-view=duos] #lsub{display:none}.dutop{margin-bottom:8px}.duroles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.duroles select{width:100%;padding-left:12px;padding-right:28px;text-overflow:ellipsis}#duos .fold:not(.fopen){margin:0}#duos .fmain label:has([type=checkbox]){min-height:44px}}
+@media(max-width:700px){.dupl .add{display:none}body[data-view=duos] #lsub{display:none}.dutop{margin-bottom:8px}.pfilters .durl{display:block;margin:0}.durl span{display:block;margin:2px 0 3px 14px;font-size:13px;line-height:1.3}.duinfo{display:flex;align-items:center;gap:12px;margin-top:8px;line-height:1.35}#duprosl{flex:none;white-space:nowrap;font-size:14px}.duroles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.duroles select{width:100%;padding-left:12px;padding-right:28px;text-overflow:ellipsis}#duos .fold:not(.fopen){margin:0}#duos .fmain label:has([type=checkbox]){min-height:44px}}
 /* ---- Players: three lists, one search and the filters (25 Dec 2026) */
 .lsub{margin:0}.findnav .vhead{margin:0 6px 0 0}#players{padding-top:20px}#sbtn+*{order:9}#fprosl{margin-left:auto;order:9}.fmore{order:10}
 .fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}.fchips[hidden]{display:none}.fchip{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:34px;padding:4px 12px;cursor:pointer}.fchip span{color:var(--mut);margin-left:3px}.fchip:hover{border-color:var(--ink)}
@@ -1007,6 +1007,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
   <div class="dutop pfilters">
     <div class="seg2" role="group" aria-label="How many players"><button type="button" data-dun="2" aria-pressed="true">Duos</button><button type="button" data-dun="3" aria-pressed="false">Trios</button><button type="button" data-dun="q" aria-pressed="false" id="duqb" hidden>FACEIT duos</button></div>
     <span class="duroles" id="duroles" role="group" aria-label="Roles, one per player"></span>
+    <label class="sw duqo" id="duprosl" data-tip="Adds duos with one or two pros or low tier players."><input type="checkbox" id="dupros" role="switch"> Show pros</label>
   </div>
   <div class="pfilters fold" id="dufold">
     <div class="lsearch"><input type="search" id="duq" placeholder="Player or team" autocomplete="off" aria-label="Player or team"></div>
@@ -1020,12 +1021,11 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
       <select id="dumon" class="dutm" aria-label="Time together"><option value="">Any time together</option><option value="6">6+ months together</option><option value="12">1+ year together</option><option value="24">2+ years together</option></select>
       <select id="dusort" aria-label="Sort by"></select>
       <label class="dutm"><input type="checkbox" id="dumoved"> Changed teams together before</label>
-      <label class="duqo"><input type="checkbox" id="dunew"> Prospects only</label>
     </div>
     <div class="fgo"><button type="button" class="btn" id="duclr">Clear</button><button type="button" class="btn pri" id="dugo">Show</button></div>
   </div>
-  <p class="small dunote" id="dunote"></p>
-  <p class="small" id="ducount" aria-live="polite"></p>
+  <div class="duinfo"><div><p class="small dunote" id="dunote"></p>
+  <p class="small" id="ducount" aria-live="polite"></p></div></div>
   <div class="dul" id="dulist"></div>
   <div class="more2"><button type="button" class="btn" id="dumore" hidden>Show more</button></div>
   <details class="gemhow"><summary>About duos and trios</summary>
@@ -4602,7 +4602,7 @@ function findAll() {
 // ================= Duos & trios: players on the same team now, by role (29 Dec 2026) =================
 // One group = two or three on the same team, all playing or all benched. Matches together are in groups.json (together() in scripts/build_lists.py).
 // Every team is shown once, with the group that comes first by what it's sorted by; the others open under it
-const DUROLE = ["AWPer", "Rifler", "In-game leader", "Entry", "Lurker", "Support"], DUF = {q: "duq", from: "dufrom", to: "duto", region: "dureg", age: "duage", months: "dumon", moved: "dumoved", elo: "duelo", played: "duqn", prospects: "dunew", sort: "dusort"};
+const DUROLE = ["AWPer", "Rifler", "In-game leader", "Entry", "Lurker", "Support"], DUF = {q: "duq", from: "dufrom", to: "duto", region: "dureg", age: "duage", months: "dumon", moved: "dumoved", elo: "duelo", played: "duqn", pros: "dupros", sort: "dusort"};
 let duN = 2, duQ = false, duQD = null, duQP = null, duR = ["", "", ""], duShow = 50, duG = {}, duM = null, duMP = null, duT = null; const duOpen = new Set();
 const loadGroups = () => duMP || (duMP = fetch(dataUrl("groups.json")).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { duM = new Map(Object.entries((d && d.t) || {})); duG = {}; if (document.body.dataset.view === "duos") renderDuos(); }));
 // no role on Liquipedia (most of the players outside the top 150): AWPer or rifler by how they play on FACEIT, always shown as a guess
@@ -4653,7 +4653,7 @@ const duXRoles = x => { const L = duXRole(x)[0].split(", ").filter(Boolean); ret
 function duQFound() {
   const f = Object.fromEntries(Object.entries(DUF).map(([k, id]) => [k, fGet(id)])), q = f.q.trim().toLowerCase(), want = duR.slice(0, 2), [by, dir] = DUQSORT[f.sort] || DUQSORT.win, out = [];
   for (const g of duQD || []) {
-    if (f.elo && !g.elo.every(e => e >= +f.elo) || f.played && g.n < +f.played || f.prospects && !g.X.every(x => x.in & 4)) continue;
+    if (f.elo && !g.elo.every(e => e >= +f.elo) || f.played && g.n < +f.played || !f.pros && !g.X.every(x => x.in & 4)) continue;
     if (f.region && !g.X.every(x => String(vrsOf(x.n.cc)) === f.region) || f.age && !g.ages.every(a => a !== "" && a <= +f.age)) continue;
     if (q && !g.X.some(x => x.n.nick.toLowerCase().includes(q) || (x.n.now && teamHit(x.n.now, q)) || (" " + (x.n.name || "").toLowerCase()).includes(" " + q))) continue;
     const can = o => o.every((j, i) => !want[i] || duXRoles(g.X[j]).includes(want[i])), o = [[0, 1], [1, 0]].find(can);      // in the order of the roles asked for
@@ -4693,11 +4693,11 @@ function duRow(g, S) {
 }
 function renderDuos() {
   if (!D || document.body.dataset.view !== "duos") return; loadGroups(); if (!R && duRP === null) duRP = loadRadar().then(() => { duRP = 0; renderDuos(); });
-  document.querySelectorAll("[data-dun]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dun === (duQ ? "q" : String(duN)))); $("#duqb").hidden = !duQ && !(R && R.queue); $("#duos").classList.toggle("queue", duQ); $("#lsub").textContent = duQ ? "Queue together on FACEIT" : "On the same team now";
-  const box = $("#duroles"); if (box.children.length !== duN) box.innerHTML = Array.from({length: duN}, (_, i) => `<select data-dur="${i}" aria-label="Role of player ${i + 1}"><option value="">Any role</option>${DUROLE.map(r => `<option>${r}</option>`).join("")}</select>`).join("");
+  document.querySelectorAll("[data-dun]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dun === (duQ ? "q" : String(duN)))); $("#duqb").hidden = !duQ && !(R && R.queue); $("#duos").classList.toggle("queue", duQ); { const to = $(sheet() ? ".duinfo" : ".dutop"), sw = $("#duprosl"); if (sw.parentElement !== to) to.append(sw); } $("#lsub").textContent = duQ ? "Queue together on FACEIT" : "On the same team now";
+  const box = $("#duroles"); if (box.children.length !== duN) box.innerHTML = Array.from({length: duN}, (_, i) => `<label class="durl"><span>Player ${i + 1}</span><select data-dur="${i}" aria-label="Role of player ${i + 1}"><option value="">Any role</option>${DUROLE.map(r => `<option>${r}</option>`).join("")}</select></label>`).join("");
   box.querySelectorAll("select").forEach((s, i) => { s.value = duR[i]; });
   $("#dunote").textContent = duQ ? "On the same side in 20+ of their last 100 FACEIT matches." : duN === 3 ? "Three players who stay together usually keep their roster's points in Valve's ranking." : ""; $("#dunote").hidden = !duQ && duN !== 3; $("#duos").classList.toggle("tri", duN === 3);
-  const on = Object.entries(DUF).filter(([k, id]) => id !== "duq" && id !== "dusort" && fGet(id) && duMine(k)).length; $("#dutog").innerHTML = `Filters${on ? ` <b>${on}</b>` : ""}`; $("#dutog").classList.toggle("on", !!on);
+  const on = Object.entries(DUF).filter(([k, id]) => !["duq", "dusort", "dupros"].includes(id) && fGet(id) && duMine(k)).length; $("#dutog").innerHTML = `Filters${on ? ` <b>${on}</b>` : ""}`; $("#dutog").classList.toggle("on", !!on);
   if (duQ) { if (R) loadQueue(); renderQueue(); return syncUrl("duos"); }
   const L = duFound(), T = d3.group(L, g => g.t), S = lineSet(), word = n => `${fmtN(n)} ${duN === 2 ? "duo" : "trio"}${n === 1 ? "" : "s"}`;
   $("#ducount").textContent = L.length ? `${word(L.length)} in ${fmtN(T.size)} team${T.size === 1 ? "" : "s"}${!R && duRP && duR.some(Boolean) ? ". Looking up more roles…" : ""}` : "";
@@ -4708,7 +4708,7 @@ function renderDuos() {
   $("#dugo").textContent = L.length ? `Show ${word(L.length)}` : "None match"; syncUrl("duos");
 }
 // which filters go with what's open: the others are out of sight and do nothing
-const duMine = k => duQ ? !["from", "to", "months", "moved"].includes(k) : !["elo", "played", "prospects"].includes(k);
+const duMine = k => duQ ? !["from", "to", "months", "moved"].includes(k) : !["elo", "played", "pros"].includes(k);
 function duHash(q) {
   if (duQ) q.set("size", "faceit"); else if (duN === 3) q.set("size", 3); if (duR.slice(0, duN).some(Boolean)) q.set("roles", duR.slice(0, duN).map(r => DUROLE.indexOf(r) < 0 ? "any" : ["awp", "rifle", "igl", "entry", "lurk", "support"][DUROLE.indexOf(r)]).join("-"));
   for (const [k, id] of Object.entries(DUF)) if (duMine(k)) { const v = fGet(id), x = v === true ? "1" : v === false ? "" : v.trim(); if (x && !(k === "sort" && x === (duQ ? "win" : "rank"))) q.set(k, x); }
