@@ -87,7 +87,9 @@ check("found under the name in Valve's lineups", (len(ms), used), (2, {("ateam",
 sq = [["a", "se"] + [None] * 5 + ["signed", "Y"], ["b", "se"] + [None] * 5 + ["signed", "Y"], ["c", "se"] + [None] * 5 + ["benched", "Y"], ["w", "se"] + [None] * 5 + ["signed", "W"], ["f", "se"] + [None] * 5 + ["free", "Y"]]
 m1, m2, m3 = ("2025-01-01", "X", "O", 1, 5), ("2026-06-01", "Y", "O", 1, 5), ("2026-06-02", "Y", "O", 0, 50)
 check("matches together: once each, under everyone who played, old teams too", together(sq, {"a": [m1, m2, m3], "b": [m1, m2], "c": [m2, m3], "w": [m2], "f": [m2]}, lambda n: n[0], "2026-01-01"),
-      {"Y": [["a", "b", "c"], [[3, 1, 0, 0, 0, 0], [5, 1, 1, 0, 0, 0], [7, 1, 1, 1, 1, 1]]]})
+      {"Y": [["a", "b", "c"], [[3, 1, 0, 0, 0, 0], [5, 1, 1, 0, 0, 0], [7, 1, 1, 1, 1, 1]], []]})
+tb = [[9, 900, "X", ["A", "b", "c", "q", "r"]], [80, 500, "Y", ["a", "b", "q", "r", "s"]]]
+check("the points a trio has: a roster with all three", together(sq, {}, lambda n: n[0], "2026-01-01", (), {k: {k} for k in "abc"}, tb)["Y"][2], [[7, 9, 900]])
 check("not with someone who asked to be left out", together(sq, {}, lambda n: n[0], "2026-01-01", {"c"})["Y"][0], ["a", "b"])
 
 d = json.loads((ROOT / "map" / "lists.json").read_text(encoding="utf-8"))

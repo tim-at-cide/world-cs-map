@@ -823,8 +823,9 @@ button,a,select,summary,label,input{touch-action:manipulation}
 .dug{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 24px;align-items:start}.dug+.dug{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.dug>.av{grid-column:1/-1;justify-self:start}
 .dup{display:grid;gap:6px 28px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.dupl{display:flex;align-items:center;gap:6px;min-width:0}.dun{flex:1;min-width:0}.dun .lnk{padding:0;max-width:100%;overflow-wrap:anywhere}.dun small{display:block;color:var(--mut);font-size:13px}
 .ducs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px}.duc b{display:block;font-weight:650;font-size:15px}.duc small{display:block;color:var(--mut);font-size:13px;line-height:1.3;overflow-wrap:anywhere}.dugs>.lnk.und{font-size:14px;color:var(--mut)}
+.tri .dug{grid-template-columns:minmax(0,1fr)}.tri .ducs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1280px){.dug{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.du{grid-template-columns:minmax(0,1fr)}.dup{grid-template-columns:minmax(0,1fr)}.ducs{grid-template-columns:1fr 1fr}.dutop{margin-bottom:8px}.duroles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.duroles select{width:100%;padding-left:12px;padding-right:28px;text-overflow:ellipsis}#duos .fold:not(.fopen){margin:0}#duos .fmain label:has([type=checkbox]){min-height:44px}}
+@media(max-width:700px){.du{grid-template-columns:minmax(0,1fr)}.dup{grid-template-columns:minmax(0,1fr)}.ducs,.tri .ducs{grid-template-columns:1fr 1fr}.dutop{margin-bottom:8px}.duroles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.duroles select{width:100%;padding-left:12px;padding-right:28px;text-overflow:ellipsis}#duos .fold:not(.fopen){margin:0}#duos .fmain label:has([type=checkbox]){min-height:44px}}
 /* ---- Players: three lists, one search and the filters (25 Dec 2026) */
 .lsub{margin:0}.findnav .vhead{margin:0 6px 0 0}#players{padding-top:20px}#sbtn+*{order:9}#fprosl{margin-left:auto;order:9}.fmore{order:10}
 .fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}.fchips[hidden]{display:none}.fchip{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:34px;padding:4px 12px;cursor:pointer}.fchip span{color:var(--mut);margin-left:3px}.fchip:hover{border-color:var(--ink)}
@@ -1014,7 +1015,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
       <select id="dureg" aria-label="Region of every player"><option value="">Any region</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select>
       <label>Up to <input type="number" id="duage" min="13" max="50" inputmode="numeric" placeholder="age" aria-label="Oldest age of every player"> years</label>
       <select id="dumon" aria-label="Time together"><option value="">Any time together</option><option value="6">6+ months together</option><option value="12">1+ year together</option><option value="24">2+ years together</option></select>
-      <select id="dusort" aria-label="Sort by"><option value="rank">Sort by team rank</option><option value="mon">Longest together</option><option value="win">Won the most together</option><option value="top">Best against the top 30</option><option value="age">Youngest</option><option value="val">Lowest value</option></select>
+      <select id="dusort" aria-label="Sort by"><option value="rank">Sort by team rank</option><option value="pts">Most Valve points</option><option value="mon">Longest together</option><option value="win">Won the most together</option><option value="top">Best against the top 30</option><option value="age">Youngest</option><option value="val">Lowest value</option></select>
       <label><input type="checkbox" id="dumoved"> Changed teams together before</label>
     </div>
     <div class="fgo"><button type="button" class="btn" id="duclr">Clear</button><button type="button" class="btn pri" id="dugo">Show</button></div>
@@ -1025,7 +1026,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
   <div class="more2"><button type="button" class="btn" id="dumore" hidden>Show more</button></div>
   <details class="gemhow"><summary>About duos and trios</summary>
     <p><b>Won</b> and <b>vs top 30</b>: Valve-ranked matches with all of them in the lineup, last 12 months. <b>Probably AWPer</b> or <b>Rifler</b>: no role on Liquipedia, so it's a guess from FACEIT. Riflers include entry, lurker and support.</p>
-    <p>The rule about Valve's points is from December 2026 and can change. It takes three players, so a duo doesn't bring them.</p>
+    <p>The rule about Valve's points is from December 2026 and can change. It takes three players, so a duo doesn't bring them. <b>Points</b> are those of the ranked roster all three are in now, from Valve's latest table. A move can change them a little, or more.</p>
   </details>
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
@@ -4617,10 +4618,10 @@ function duGroups(k) {
   for (const L of by.values()) {
     const t = L[0].now, m = duM && duM.get(t), rank = d3.min(L, n => n.rank || undefined) || null;
     const add = P => {
-      const bits = m ? P.map(n => m[0].indexOf(pKey(n))) : [], w = [0, 0, 0, 0, 0];
-      if (m && !bits.includes(-1)) { const all = bits.reduce((a, b) => a | 1 << b, 0); for (const r of m[1]) if ((r[0] & all) === all) for (let i = 0; i < 5; i++) w[i] += r[i + 1]; }
+      const bits = m ? P.map(n => m[0].indexOf(pKey(n))) : [], w = [0, 0, 0, 0, 0]; let pts = null;
+      if (m && !bits.includes(-1)) { const all = bits.reduce((a, b) => a | 1 << b, 0); for (const r of m[1]) if ((r[0] & all) === all) for (let i = 0; i < 5; i++) w[i] += r[i + 1]; if (k === 3) for (const r of m[2] || []) if ((r[0] & all) === all && !(pts && pts[1] >= r[2])) pts = [r[1], r[2]]; }
       const o = duTime(P), ages = P.map(ageOf), v = P.every(n => Array.isArray(n.val)) ? valSum(P) : null;
-      out.push({t, rank, P, w, mon: o.mon, was: o.teams.filter(x => x !== t), ages, val: v, bench: P[0].status === "benched"});
+      out.push({t, rank, P, w, pts, mon: o.mon, was: o.teams.filter(x => x !== t), ages, val: v, bench: P[0].status === "benched"});
     };
     for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { if (k === 2) add([L[a], L[b]]); else for (let c = b + 1; c < L.length; c++) add([L[a], L[b], L[c]]); }
   }
@@ -4632,7 +4633,7 @@ function duFit(P, want) {
   const go = (left, i) => { if (i === want.length) return []; for (const n of left) if (!want[i] || duRoles(n).includes(want[i])) { const r = go(left.filter(x => x !== n), i + 1); if (r) return [n, ...r]; } return null; };
   return go(P, 0);
 }
-const DUSORT = {rank: [g => g.rank, 1], mon: [g => g.mon || null, -1], win: [g => g.w[1] >= LMIN ? g.w[2] / g.w[1] : null, -1], top: [g => g.w[3] >= 5 ? g.w[4] / g.w[3] : null, -1],
+const DUSORT = {rank: [g => g.rank, 1], pts: [g => g.pts && g.pts[1], -1], mon: [g => g.mon || null, -1], win: [g => g.w[1] >= LMIN ? g.w[2] / g.w[1] : null, -1], top: [g => g.w[3] >= 5 ? g.w[4] / g.w[3] : null, -1],
   age: [g => g.ages.some(a => a === "") ? null : d3.mean(g.ages), 1], val: [g => g.val ? g.val[1] == null ? g.val[0] * 2 : (g.val[0] + g.val[1]) / 2 : null, 1]};
 function duFound() {
   const f = Object.fromEntries(Object.entries(DUF).map(([k, id]) => [k, fGet(id)])), q = f.q.trim().toLowerCase(), want = duR.slice(0, duN), [by, dir] = DUSORT[f.sort] || DUSORT.rank, out = [];
@@ -4649,14 +4650,14 @@ function duFound() {
 function duRow(g, S) {
   const [, m, w, tm, tw] = g.w, mo = Math.round(g.mon), time = mo < 1 ? "New" : mo < 24 ? `${mo} month${mo === 1 ? "" : "s"}` : `${Math.floor(mo / 12)} years`, cell = (a, b) => `<div class="duc"><b>${a}</b><small>${b}</small></div>`;
   return `<div class="dup">${g.P.map(n => `<div class="dupl"><span class="dun">${profLink(pKey(n), `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc)}</span> ${esc(n.nick)}`)}<small>${[esc(roleTxt(n.roles)) || (duGuess(n) ? `<span title="A guess from FACEIT: no role on Liquipedia">probably ${duGuess(n)}</span>` : R || duRP === 0 ? "role not known" : ""), ageOf(n)].filter(Boolean).join(" · ")}</small></span>${starBtn(pKey(n), n.nick)}${addBtn(pKey(n), n.i, n.nick, "padd", S)}</div>`).join("")}</div>`
-    + `<div class="ducs">${cell(time, g.was.length ? `also in ${esc(g.was.slice(-2).join(", "))}` : "together")}${m >= LMIN ? cell(`${winPct(w / m)} won`, `${m} matches together`) : cell("–", m ? `${m} match${m === 1 ? "" : "es"}, too few to say` : g.w[0] ? "no matches together in 12 months" : duM ? "no ranked matches together" : "matches loading")}${tm ? cell(wl(tw, tm), "vs top 30") : cell("–", "none vs top 30")}${g.val ? cell(vTxt(...g.val), "est. value") : cell("–", "no value estimate")}</div>`;
+    + `<div class="ducs">${g.P.length < 3 ? "" : g.pts ? cell(`${fmtN(g.pts[1])} points`, `#${g.pts[0]} in Valve's ranking`) : cell("–", "no ranked roster together")}${cell(time, g.was.length ? `also in ${esc(g.was.slice(-2).join(", "))}` : "together")}${m >= LMIN ? cell(`${winPct(w / m)} won`, `${m} matches together`) : cell("–", m ? `${m} match${m === 1 ? "" : "es"}, too few to say` : g.w[0] ? "no matches together in 12 months" : duM ? "no ranked matches together" : "matches loading")}${tm ? cell(wl(tw, tm), "vs top 30") : cell("–", "none vs top 30")}${g.val ? cell(vTxt(...g.val), "est. value") : cell("–", "no value estimate")}</div>`;
 }
 function renderDuos() {
   if (!D || document.body.dataset.view !== "duos") return; loadGroups(); if (!R && duRP === null) duRP = loadRadar().then(() => { duRP = 0; renderDuos(); });
   document.querySelectorAll("[data-dun]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dun === duN));
   const box = $("#duroles"); if (box.children.length !== duN) box.innerHTML = Array.from({length: duN}, (_, i) => `<select data-dur="${i}" aria-label="Role of player ${i + 1}"><option value="">Any role</option>${DUROLE.map(r => `<option>${r}</option>`).join("")}</select>`).join("");
   box.querySelectorAll("select").forEach((s, i) => { s.value = duR[i]; });
-  $("#dunote").textContent = duN === 3 ? "Three players who stay together keep their team's points in Valve's ranking." : ""; $("#dunote").hidden = duN !== 3;
+  $("#dunote").textContent = duN === 3 ? "Three players who stay together usually keep their roster's points in Valve's ranking." : ""; $("#dunote").hidden = duN !== 3; $("#duos").classList.toggle("tri", duN === 3); $("#dusort [value=pts]").hidden = duN !== 3; if (duN !== 3 && fGet("dusort") === "pts") fSet("dusort", "rank");
   const L = duFound(), T = d3.group(L, g => g.t), S = lineSet(), word = n => `${fmtN(n)} ${duN === 2 ? "duo" : "trio"}${n === 1 ? "" : "s"}`;
   $("#ducount").textContent = L.length ? `${word(L.length)} in ${fmtN(T.size)} team${T.size === 1 ? "" : "s"}${!R && duRP && duR.some(Boolean) ? ". Looking up more roles…" : ""}` : "";
   $("#dulist").innerHTML = [...T].slice(0, duShow).map(([t, G]) => { const on = duOpen.has(t), more = G.length - 1;
