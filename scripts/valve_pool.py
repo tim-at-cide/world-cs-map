@@ -28,6 +28,10 @@ MIN_MATCHES = 3
 ACTIVE_DAYS = 90
 NOW_DAYS = 45            # last match this close to the newest data: on that team now
 GAP_DAYS = 120           # a longer break between matches together is a new period
+PAIR_DAYS = 4            # days with a ranked match together before two players count as having shared a team
+PAIR_SPAN = 14           # and from the first to the last of them: as long as a shared roster has to be
+PAIR_GAP = 60            # a longer break between those is a new time together
+PAIR_NEAR = 31           # this close to a shared roster on Liquipedia: the same time together
 STAFF = re.compile(r"coach|analyst|manager|owner|ceo|founder|director|staff|content|streamer|caster", re.I)
 INACTIVE = re.compile(r"inactive|bench", re.I)
 OUT = re.compile(r"retired", re.I)
@@ -105,6 +109,36 @@ def newcomers(vrs: dict, valve: dict) -> tuple[dict, dict]:
                        "months": round(sum(max(1, (date.fromisoformat(b) - date.fromisoformat(a)).days) for a, b, *_ in spells) / 30.44, 1),
                        "periods": len(spells), "now": 1 if max(s[1] for s in spells) >= now_from else 0}
     return players, links
+
+
+def played_together(lineups: list, rostered: dict, skip=lambda i, team, day: False) -> dict:
+    """(i, j) -> [(team, first day, last day, matches)]: the times two players were in the same ranked lineup and Liquipedia
+    has no roster with both (29 Dec 2026: ayano and Kurama had 149 ranked matches together and no link). Many teams below the
+    top store no roster there, and loans and stand-ins are often missing.
+
+    lineups: [(day, team, {players})]; rostered: (i, j) -> [(first day, last day)] from Liquipedia, as dates. A time within
+    PAIR_NEAR days of one of those is the same one, so it isn't counted again. skip(player, team, day) = a namesake's match."""
+    days = defaultdict(set)
+    for day, team, five in lineups:
+        if team.lower() == "undefined":        # Valve's file has some matches without a team name
+            continue
+        five = sorted(i for i in five if not skip(i, team, day))
+        for x, i in enumerate(five):
+            for j in five[x + 1:]:
+                days[i, j, team].add(day)
+    out = defaultdict(list)
+    near = timedelta(days=PAIR_NEAR)
+    for (i, j, team), ds in sorted(days.items()):
+        ds = [date.fromisoformat(d) for d in sorted(ds)]
+        start = 0
+        for k in range(len(ds)):
+            if k + 1 < len(ds) and (ds[k + 1] - ds[k]).days <= PAIR_GAP:
+                continue
+            a, b, n = ds[start], ds[k], k + 1 - start
+            start = k + 1
+            if n >= PAIR_DAYS and (b - a).days >= PAIR_SPAN and not any(a <= y + near and b >= x - near for x, y in rostered.get((i, j), ())):
+                out[i, j].append((team, a, b, n))
+    return out
 
 
 def same_teams(vrs: dict, transfers: list[dict], stints: dict, norm, norm_team, team_name, parse_date) -> dict:

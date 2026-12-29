@@ -107,7 +107,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - `extra.json`: `p` key → [team rank, Valve's team name, then a copy of the contract estimate], `val` value, `nw` news, `x` X account, `hl` HLTV, `vrs` country → region. `careers.json` `p`: `s` stints, `t` Valve names, `r` rank by month, `f` fees. `market.json`: `transfers`, `fees`, `rumours`. `teams.json`: roster stints of people not on the map. `lists.json`: see the docstring in `build_lists.py`. `league.json`: the docstring in `fetch_league.py`.
 - **The database reads `data.json`, `extra.json` and `market.json` by position and name**, and the MCP and Leetify functions read `map/` too. A change to these files, or to `avail()`, needs the same change in `private.take_data()` and `supabase/functions/mcp/data.ts`.
 - Statuses: signed, benched, staff, free, retired, unknown. Unknown is hidden unless the player was on FACEIT in the last 30 days or is searched by name.
-- Pair score: 54·(1−e^(−months/13.6)), +8 per extra stint (at most 24), +10 if together now, +5 if within a year. Chemistry = the average over the pairs of min(100, score × 100/66).
+- Pair score: 54·(1−e^(−months/13.6)), +8 per extra stint (at most 24), +10 if together now, +5 if within a year. Time together comes from Liquipedia's rosters; where it has none for the pair, from Valve's lineups (`valve_pool.played_together()`: 4+ match days over 14+ days). Chemistry = the average over the pairs of min(100, score × 100/66).
 
 ## The page (`index.html`)
 
