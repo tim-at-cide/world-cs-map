@@ -4664,7 +4664,7 @@ function duQRow(g, S) {
   const cell = (a, b) => `<div class="duc"><b>${a}</b><small>${b}</small></div>`, two = (L, f) => L.map(v => v == null ? "–" : f(v)).join(" · ");
   return `<article class="dug"><div class="dup">${g.X.map(x => { const n = x.n, [role, guess] = duXRole(x);
     return `<div class="dupl"><span class="dun">${profLink(x.k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${unsure(x)}<small>${[x.in & 4 ? "Prospect" : n.status === "free" ? "Free agent" : esc(n.now), role && guess ? `<span title="A guess from FACEIT">probably ${role}</span>` : esc(role), ageOf(n)].filter(Boolean).join(" · ")}</small></span>${starBtn(x.k, n.nick)}${addBtn(x.k, x.i, n.nick, "padd", S)}</div>`; }).join("")}</div>`
-    + `<div class="ducs">${cell(`${winPct(g.w / g.n)} won`, `in ${g.n} matches`)}${cell(two(g.st.map(s => s[0]), v => Math.round(v)), "ADR together")}${cell(two(g.st.map(s => s[1]), v => v.toFixed(2)), "K/D together")}${cell(two(g.elo, fmtN), "Elo")}</div></article>`;
+    + `<div class="ducs">${cell(`${winPct(g.w / g.n)} won`, `in ${g.n} matches`)}${cell(two(g.st.map(s => s[0]), v => Math.round(v)), "ADR together")}${cell(two(g.st.map(s => s[1]), v => v.toFixed(2)), "K/D together")}${g.elo.some(e => e != null) ? cell(two(g.elo, fmtN), "Elo") : cell("–", "no Elo this season")}</div></article>`;
 }
 function renderQueue() {
   const L = duQFound(), S = lineSet(), word = n => `${fmtN(n)} duo${n === 1 ? "" : "s"}`;
