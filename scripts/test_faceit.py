@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import OPP_KEYS, elo_change, pack_detail, pack_opponents, pack_read
+from build_extras import OPP_KEYS, SAMPLE_KEYS, elo_change, pack_detail, pack_opponents, pack_read, pack_samples
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -137,11 +137,16 @@ for _ in range(50):       # one made-up player: the figures must be those of the
 f = F.parse_form({"items": [{"stats": {"Game Mode": "5v5", **{k: str(v) for k, v in m.items()}}} for m in real]})
 sums = [F.match_sums({"rounds": [{"round_stats": {"Rounds": str(m["Rounds"])}, "teams": [{"players": [{"player_id": pid, "player_stats": {k: str(v) for k, v in m.items()}}]}]}]}, {pid})[pid] for m in real]
 o = dict(zip(OPP_KEYS, pack_opponents({"c": [{"from": "s", "b": F.split_by_opponent([(3050, x) for x in sums[i:i + 10]])} for i in range(0, 50, 10)]}, "s")[0]))
-ok("exactly the form step's figures", all(o[k] == f[k] for k in ("n", "wr", "kd", "kr", "mk")) and abs(o["cv"] - f["cv"]) < .002, (o, f))
+ok("exactly the form step's figures", all(o[k] == f[k] for k in ("n", "wr", "kd", "kr", "mk", "avk")) and abs(o["cv"] - f["cv"]) < .002, (o, f))
 ok("and ADR within a step", all(abs(o[k] - f[k]) <= 2 for k in ("adr", "lo", "hi", "adrl")), (o, f))
 many = [{**m, "Match Id": str(i)} for i, m in enumerate(real + [{**m, "ADR": 10, "Kills": 1, "Result": 0} for m in real])]      # 50 good ones, then 50 bad ones before that
 g = F.parse_form({"items": [{"stats": {"Game Mode": "5v5", **{k: str(v) for k, v in m.items()}}} for m in many]})
 ok("the form figures are from the last 50, the same stretch as the rest", g["n"] == 50 and all(g[k] == f[k] for k in ("adr", "lo", "wr", "kd", "cv")) and g["ids"] == [str(i) for i in range(F.DETAIL_N)], (g, f))
+ok("kills per match", f["avk"] == round(sum(m["Kills"] for m in real) / 50, 1), f["avk"])
+few = lambda n: F.parse_form({"items": [{"stats": {"Game Mode": "5v5", **{k: str(v) for k, v in m.items()}}} for m in many[:n]]})
+ok("the same from the last 20, 30 and 100 matches", all(all(g["samples"][str(n)][k] == few(n)[k] for k in ("n", "wr", "adr", "avk", "kr", "kd", "mk", "cv")) for n in (20, 30)) and g["samples"]["100"]["n"] == 100 and g["samples"]["100"]["avk"] == round((sum(m["Kills"] for m in real) + 50) / 100, 1), g["samples"])
+ok("someone with fewer matches has all of theirs", few(35)["samples"]["100"]["n"] == 35 and pack_samples(few(35))["100"][0] == 35)
+ok("under 20 matches, and before they've been read: nothing", pack_samples(few(19)) == {} and pack_samples({k: v for k, v in f.items() if k != "samples"}) == {} and dict(zip(SAMPLE_KEYS, pack_samples(g)["30"]))["avk"] == g["samples"]["30"]["avk"])
 ok("matches in 30 days still count them all", g["n30"] == 100, g["n30"])
 ok("nothing from another season", pack_opponents(det["t00"], ago(-1)) == [])
 ok("no match fetched twice", len(set(a.matches)) == len(a.matches) == 250, len(a.matches))
@@ -155,6 +160,12 @@ for x in old.values():
 F.save("form", old)
 a, s, *_ = run()
 ok("figures from another stretch of matches are redone at once, and nothing else", a.asked["form"] == 37 and a.calls == 37, a.asked)
+old = F.load("form", {})
+for x in old.values():
+    x.pop("samples", None)
+F.save("form", old)
+a, s, *_ = run()
+ok("and so are those without the other numbers of matches", a.asked["form"] == 37 and a.calls == 37, a.asked)
 
 # the next night: form and pros' Elo again (Tim, 27 Dec 2026: daily), lifetime stats aren't due
 for f in ("rankings", "players", "details", "form", "detail"):

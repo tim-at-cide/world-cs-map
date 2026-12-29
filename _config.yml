@@ -24,6 +24,7 @@ include:
   - opponents.json
   - prospects.json
   - radar.json
+  - samples.json
   - teams.json
   - og.jpg
   - flags.png       # the flags in Team Builder's picture
