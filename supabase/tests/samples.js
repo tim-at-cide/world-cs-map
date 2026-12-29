@@ -29,7 +29,7 @@ let fails = 0, asked = 0; const ok = (n, c, got) => { if (!c) fails++; console.l
   ok("from 50 matches to begin with", was[0] === T[24][15].toFixed(1) && was[1].startsWith(String(T[24][3])), was);
   await p.click("#fbtn"); await p.selectOption("#rwin", "30"); await w(p); await w(p); const got = [await cell(p, T[0], "Avg. kills"), await cell(p, T[0], "ADR"), await cell(p, T[0], "K/D"), await cell(p, T[0], "Openings won"), await cell(p, T[0], "In 30 days")];
   ok("30 matches: kills, ADR and K/D follow", got[0] === "23.5" && got[1] === "105" && got[2] === "1.25", got); ok("Impact and activity don't", got[3] === was[2] && got[4] === was[3], got);
-  ok("and it says so", /still come from at most the last 50/.test(await p.locator("#rwinnote").innerText())); ok("in the address", /matches=30/.test(await p.evaluate(() => location.hash)));
+  ok("and it says so", /last 50 at most/.test(await p.locator("#rwinnote").innerText())); ok("in the address", /matches=30/.test(await p.evaluate(() => location.hash)));
   ok("the column's text says 30", /last 30 FACEIT/.test(await p.locator('#phr [data-sort="avk"]').getAttribute("data-tip"))); await p.fill("#pq", ""); await w(p); await shot(p, "computer-filter");
   await p.selectOption("#rwin", "100"); await p.fill("#pq", FEW[0]); await w(p); ok("someone with fewer matches: how many", (await cell(p, FEW[0], "Avg. kills")) === "20.0 35", await cell(p, FEW[0], "Avg. kills"));
   await p.click("#fbtn"); await w(p); ok("in sight with the filters folded", /Stats from the last 100 matches/.test(await p.locator("#fchips").innerText()), await p.locator("#fchips").innerText());

@@ -4446,7 +4446,7 @@ function renderList() {
   }).join("") || `<tr><td class="none" colspan="${VIS.length}">${nobody()}</td></tr>`;
   const hid = lv === "upcoming" && !wide() || $("#pst").value ? 0 : ROWS.filter(x => here(x) && !x.n.out && !inScene(x.n)).length, few = VSON ? lRows.filter(x => x.r.vs.from < vsLvl()).length : 0;
   $("#rvsnote").textContent = !VSON ? "" : `Every FACEIT stat is from those matches: this season's, at most the last 50.${few ? ` ${fmtN(few)} ${few === 1 ? "player has" : "players have"} under 10 so far: for them, matches down to the Elo shown under Matches count too.` : ""}`;
-  $("#rwinnote").textContent = !WIN ? "" : `Win %, ADR, kills and the rest of the form. Opponents' Elo, openings, clutches, utility and AWP still come from at most the last 50.`;
+  $("#rwinnote").textContent = !WIN ? "" : "Openings, clutches, utility and AWP: last 50 at most.";
   $("#pcount").textContent = `${fmtN(lRows.length)} of ${fmtN(ROWS.filter(x => here(x)).length)} ${lName()}${VSON ? ` with opponents at ${vsTxt()} Elo` : ""}${hid ? ` (${hid} coaches, inactive or unclear hidden: see More filters)` : ""}${lShow < lRows.length ? `, showing the first ${lShow}` : ""}`;
   if (first) $("#pcount").textContent = `The first ${lRows.length} of ${fmtN(FIRST.n)} ${lName()}. Loading the rest…`;
   $("#pmore").hidden = first || lShow >= lRows.length;
