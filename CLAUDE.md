@@ -120,7 +120,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - Team Builder: a slot holds an index into `N` or `"@" + key`; always read it with `plr(i)`. Candidates come from the same three lists as Players (`candidates()` for Pros and Low tier, `talCands()` for Prospects). Pros and Low tier are ranked by team level, role, chemistry and region. A roster's region follows Valve's rule.
 - Team pages, the map's team search and organizations: `openTeam()`, `buildOrgs()`; short names in `TALIAS` (keep in step with `SHORT` in the MCP).
 - Supabase's library loads only for people who sign in; change `LIB` and `LIBHASH` together.
-- No photos of players. Link pictures are static: `map/og.jpg`, drawn by `scripts/og/`.
+- No photos of players. Link pictures are static: `map/og.jpg`, drawn by `scripts/og/og.js` in the front page's style. Change it, and the `og:` texts, when the front page's headline changes.
 - Team Builder's picture (`drawCard()`): 1080 × 1350 at twice the size, in the same style as Playerpool's pictures on X. Its flags are in `map/flags.png` (`scripts/og/flags.js`), loaded only when someone saves a picture.
 
 ## Accounts, workspaces and the AI connection
