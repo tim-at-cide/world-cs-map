@@ -2,7 +2,8 @@
 
 data/accounts.csv is kept by hand and wins over everything else: Liquipedia page (or "nick:<nickname>|<country>"
 for someone without one), nickname, FACEIT id, HLTV as "<id>/<name>" from the address of the profile, source, date,
-note. Never fill it by reading HLTV with a script: its terms forbid that. Links people send are fine.
+note. Or "valve:<nickname in Valve's lineups>" for a prospect who plays ranked matches but isn't on the map (build_lists.valve_only()).
+Never fill it by reading HLTV with a script: its terms forbid that. Links people send are fine.
 
 by_nickname() finds the rest among the accounts in FACEIT's rankings. The fetch only looks for a nickname in the
 player's own country, but many fly another flag on FACEIT (China, South Korea, Svalbard), and those showed up twice:

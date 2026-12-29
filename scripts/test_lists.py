@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, without
+from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, valve_only, without
 
 ran = 0
 
@@ -59,6 +59,16 @@ check("both accounts on the same team: two people, and the other one is on the t
 check("too few matches to be on it", who([node("motya", "kz", "Young TigeRES", "a0")] + A[1:], [row("x", "abc", "cn")], lg(0, n=2)), ({}, {}))
 two = {"teams": [["REVENIX", day]], "p": {k: ["", 9, 0, day, [], 0, [], [], 0] for k in "xy"}}
 check("two of a team, both found on another name: they prove each other", who([node("petro", "xx", "SNITKO"), node("fortuna", "xx", "SNITKO")], [row("x", "petro-", "ua"), row("y", "-fortuna", "ua")], two), ({"x": ["petro", "league"], "y": ["fortuna", "league"]}, {}))
+
+# MaLLiC of TTG isn't on the map; Tim confirmed the FACEIT account (29 Dec 2026)
+vr = {"snapshots": ["2026-10-01"], "standings": {"2026-10-01": [[300, 500, "TTG", ["MaLLiC"]]]}, "matches": [["2026-10-31", "TTG", "X", 1, ["MaLLiC", "a", "b", "c", "d"], 20], ["2026-10-30", "TTG", "Y", 0, ["MaLLiC", "a", "b", "c", "d"], 0]]}
+hand = {"valve:MaLLiC": {"faceit_id": "x", "hltv": "1/mallic"}, "Other": {"faceit_id": "y", "hltv": ""}}
+only = lambda nodes, who={"x": 1, "y": 1}: valve_only(hand, nodes, who, vr, lambda n: n[0])
+got = only([])
+check("confirmed by hand: the results from Valve's lineups", (list(got[0]), got[0]["x"][0], got[0]["x"][1][:4], got[0]["x"][2], got[1]), (["x"], "mallic", [2, 1, 1, 1], "1/mallic", {}))
+check("on the map since: the account is that player's", only([node("MaLLiC", "ru")]), ({}, {"x": ["MaLLiC", "hand"]}))
+check("on the map with another account: nothing", only([node("MaLLiC", "ru", "", "z")]), ({}, {}))
+check("the account isn't among the prospects", only([], {}), ({}, {}))
 
 # rain (Norway) on 100 Thieves, while a French rain plays for aAa
 spells = [["100 Thieves", "2026-02-20", "2026-12-01", 106], ["aAa", "2026-04-23", "2026-06-12", 23], ["FaZe", "2024-02-09", "2025-10-12", 143]]
