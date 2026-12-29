@@ -5,6 +5,7 @@ The database behind sign-in and workspaces (table `teams`): a private one for ev
 - `migrations/` – the database, in order. The row level security in here is what keeps a team's list private, since the key in the page is public.
 - `tests/page.js` – the same in a real browser: signing in, inviting, saving, on computer and phone sizes.
 - `functions/leetify/` – Leetify stats for one player, asked for live. Needs the secrets `LEETIFY_API_KEY` and `FACEIT_API_KEY` under Edge Functions → Secrets. Keeps answers in memory for at most 7.5 hours.
+- `emails/code.html` – the email with the code. Pasted into Supabase by hand, see Settings.
 - `tests/run.py` – acts as teammates, outsiders and visitors and checks what each can reach. Run it after every change: `python3 supabase/tests/run.py "host=... user=postgres"` (any local Postgres, makes and drops its own database).
 
 Leftovers nothing uses any more: the table `reports` (written verdicts from the first version, not scout reports), `tracked_players.label` and `tracked_players.spot_id`, `needs.role`.
@@ -27,10 +28,22 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 
 - Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
-- Email sign-in waits for an email provider: Supabase's own sender is for testing only.
+- Authentication → Sign In / Providers → Email: on, "Confirm email" on, codes last 3600 seconds.
+- Authentication → Emails → SMTP: Resend (`smtp.resend.com`, port 465, user `resend`, password = a Resend API key that may only send), from `login@playerpool.app`. Supabase's own sender only reaches the project's members. The free plan sends 100 a day; Supabase's limit is 30 an hour (Authentication → Rate Limits).
+- Authentication → Emails → Templates: **both** "Confirm sign up" (new people) and "Magic link or OTP" (the rest) hold `emails/code.html`, with the subject `{{ .Token }} is your Playerpool code`.
+- `private.no_password()` keeps passwords out of `auth.users`, and `private.drop_unused()` deletes accounts whose code was never used.
 - Authentication → OAuth Server: on, with dynamic client registration and Authorization Path `/connect` (`connect.html`), so AI assistants can sign people in. `public.check_request()` keeps their tokens to reading: see `migrations/20261225190000_ai_sign_in.sql`.
 - The free plan pauses a project after a week without use and has no backups, so there are copies, see below.
 - `private.tick()` (every 3 hours) and `private.backup()` (nightly) run through pg_cron. What happened: `select * from private.runs order by at desc`.
+
+## News by email
+
+Nothing is sent yet, only the yes is collected: a box in the welcome window and under Settings, off until ticked.
+
+- Who to send to: `select * from private.news_list()`, taken fresh before every send.
+- Every email needs a working way to say no (a link, and an address that answers), and who it's from. Someone who says no there gets a row in `news_consent` with `yes = false`.
+- Send from another address than the sign-in codes (`news@…`), so complaints about one don't stop the other.
+- New words next to the box: change `NEWS_ASK` and `set_news()` together. Old rows keep the old words.
 
 ## Copies of the workspaces
 

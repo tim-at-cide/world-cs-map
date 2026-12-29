@@ -6,8 +6,8 @@
 -- A copy from the other project ("Playerpool backup": select data from private.copies where day = ...) goes in as '...'::jsonb.
 --
 -- It only adds rows that are gone. Nothing that is there now is changed or deleted.
--- In a new project: run the migrations, let people sign in with Discord first, then restore. They are recognised by their
--- Discord ID and get their workspaces back. Whoever hasn't signed in, or deleted their account, isn't brought back:
+-- In a new project: run the migrations, let people sign in first, then restore. They are recognised by their
+-- Discord ID or email address and get their workspaces back. Whoever hasn't signed in, or deleted their account, isn't brought back:
 -- what they wrote in shared workspaces comes back without a name, their private workspace doesn't.
 
 create or replace function pg_temp.restore(d jsonb, only_team uuid default null) returns table (tab text, added bigint)
@@ -18,6 +18,7 @@ begin
   for p in select * from jsonb_array_elements(coalesce(nullif(d -> 'people', 'null'), '[]')) loop
     select id into now_ from public.profiles where id = (p ->> 'id')::uuid;
     if now_ is null then select i.user_id into now_ from auth.identities i join public.profiles x on x.id = i.user_id where i.provider = 'discord' and i.provider_id = p ->> 'discord'; end if;
+    if now_ is null then select u.id into now_ from auth.users u join public.profiles x on x.id = u.id where u.email_confirmed_at is not null and encode(sha256(convert_to(lower(u.email), 'UTF8')), 'hex') = p ->> 'mail' limit 1; end if;
     if now_ is null then t := replace(t, '"' || (p ->> 'id') || '"', 'null');
     elsif now_::text <> p ->> 'id' then t := replace(t, '"' || (p ->> 'id') || '"', '"' || now_ || '"'); end if;
   end loop;
@@ -32,7 +33,7 @@ begin
     select x ->> 'id' as id from jsonb_array_elements(coalesce(nullif(d -> 'teams', 'null'), '[]')) x
       join jsonb_array_elements(t::jsonb -> 'teams') y on y ->> 'id' = x ->> 'id' where x ->> 'personal_of' is not null and y ->> 'personal_of' is null;
   d := t::jsonb;
-  foreach tab in array array['teams', 'team_members', 'tracked_players', 'needs', 'need_players', 'need_matches', 'player_notes', 'asks', 'lineups', 'player_log'] loop
+  foreach tab in array array['teams', 'team_members', 'tracked_players', 'needs', 'need_players', 'need_matches', 'player_notes', 'asks', 'lineups', 'player_log', 'news_consent'] loop
     src := coalesce(nullif(d -> tab, 'null'), '[]'); added := 0;
     if jsonb_array_length(src) > 0 then
       -- only columns the copy has: a column added since gets its default. player_log's numbers may be taken, so it gets new ones
@@ -40,6 +41,7 @@ begin
         where c.table_schema = 'public' and c.table_name = tab and src -> 0 ? c.column_name and not (tab = 'player_log' and c.column_name = 'id');
       cond := case tab
         when 'teams' then '($2 is null or r.id = $2) and r.id::text not in (select id from skip_) and exists (select 1 from jsonb_array_elements($3) m where m ->> ''team_id'' = r.id::text and m ->> ''user_id'' is not null)'
+        when 'news_consent' then '$2 is null and r.user_id is not null'
         when 'need_matches' then 'exists (select 1 from public.needs n where n.id = r.need_id and ($2 is null or n.team_id = $2))'
         else '($2 is null or r.team_id = $2) and exists (select 1 from public.teams x where x.id = r.team_id)' end
         || case tab when 'team_members' then ' and r.user_id is not null' when 'asks' then ' and r.to_id is not null and r.from_id is not null'
