@@ -2,7 +2,7 @@
 
 Makes a throwaway database, runs the migration in it and acts as different people, the way the site's API does.
 """
-import copy, json, pathlib, subprocess, sys, uuid
+import copy, json, pathlib, re, subprocess, sys, uuid
 
 HERE = pathlib.Path(__file__).parent
 CONN = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -406,6 +406,26 @@ try:
     tim = user(); psql(f"insert into private.admins values ('{tim}')")
     got = json.loads(act(tim, "select visit_numbers(7)")[1])
     check("the admin can: 7 days, today's visits, those on phones and pages opened again", (len(got["days"]), got["days"][-1][1:4], got["what"]["x"]), lambda g: g[0] == 7 and g[1][1:] == [1, 1] and g[1][0] == 84 and g[2] == {"visit": 3, "do:star": 1})
+    # news by email: off until someone says yes, every change kept, only the owner of the account
+    nw = psql("insert into auth.users (email, email_confirmed_at) values ('news@x.se', now()) returning id")[1]
+    check("news: off from the start", act(nw, "select my_news()"), "f")
+    check("news: yes, twice is once, then no, then yes", [act(nw, f"select set_news({x})")[1] for x in ("true", "true", "false", "true")] and psql(f"select string_agg(yes::text, ',' order by at) from public.news_consent where user_id = '{nw}'"), "true,false,true")
+    check("news: on the list", psql("select string_agg(email, ',') from private.news_list()"), "news@x.se")
+    act(nw, "select set_news(false)"); check("news: off it at once", psql("select count(*) from private.news_list()"), "0")
+    words = re.search(r'NEWS_ASK = \["([^"]+)", "([^"]+)"\]', (HERE.parents[1] / "index.html").read_text())
+    check("news: the words kept are the words shown", psql("select distinct wording from public.news_consent"), " ".join(words.groups()))
+    for w in (None, nw, bo): check("news: the table is closed", act(w, "select * from public.news_consent"), denied)
+    check("news: nor the list", act(bo, "select * from private.news_list()"), denied)
+    check("news: a visitor can't say yes", act(None, "select set_news(true)"), denied)
+    check("news: nor a connected app", act(nw, """set request.jwt.claims = '{"client_id": "c1"}'; select set_news(true)"""), denied)
+    act(nw, "select delete_my_account()"); check("news: gone with the account", psql("select count(*) from public.news_consent"), "0")
+    # signing in by email
+    pw = psql("insert into auth.users (email, encrypted_password) values ('e@x.se', 'theirs') returning id")[1]; psql(f"update auth.users set encrypted_password = 'again' where id = '{pw}'")
+    check("no password is ever kept", psql(f"select encrypted_password is null from auth.users where id = '{pw}'"), "t")
+    check("a name nobody can tell the address from", psql(f"select display_name = 'Scout ' || left(id::text, 4) from public.profiles where id = '{pw}'"), "t")
+    psql("insert into auth.users (email, created_at, email_confirmed_at, last_sign_in_at) values ('old1@x.se', now() - interval '2 days', null, null), ('old2@x.se', now() - interval '2 days', now(), null), ('old3@x.se', now() - interval '2 days', null, now())")
+    psql("select private.drop_unused()"); check("accounts whose code was never used go after a day, no others", psql(f"select string_agg(email, ',' order by email) from auth.users where email like 'old%' or id = '{pw}'"), "e@x.se,old2@x.se,old3@x.se")
+    for f in ("private.drop_unused()", "private.backup()"): check(f"nobody can run {f}", act(bo, f"select {f}"), denied)
     check("every table has row security", psql("select count(*) from pg_class c where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"), "0")
 finally:
     psql(f"drop database {DB} with (force)", "postgres")
