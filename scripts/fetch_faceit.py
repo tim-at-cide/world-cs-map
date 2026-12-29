@@ -1015,30 +1015,32 @@ def run_full(client: Client) -> dict:
                     and (players.get(pid, {}).get("lvl") or 0) >= 10 and form_due(pid)):
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(players[pid].get("elo") or 0), pid))
         gem_calls, seen_g, met, read = 0, set(), {}, set()
-        for _, _, _, pid in sorted(cands):
-            if pid in seen_g or gem_calls >= GEM_MAX:
-                continue
-            seen_g.add(pid)
-            gem_calls += 1
-            was, got_f = down(), client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
-            if down() > was:
-                done["no answer"] += 1
-                continue                       # keep the figures there are, and ask again next night
-            form[pid] = parse_form(got_f)
-            add_matches(met, pid, matches_of(got_f))
-            read.add(pid)
-            if form[pid].get("last"):
-                details.setdefault(pid, {})["last"] = form[pid]["last"]
-            done["gem forms"] += 1
-            if done["gem forms"] % 200 == 0:
-                flush()
-                print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
+        try:
+            for _, _, _, pid in sorted(cands):
+                if pid in seen_g or gem_calls >= GEM_MAX:
+                    continue
+                seen_g.add(pid)
+                gem_calls += 1
+                was, got_f = down(), client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
+                if down() > was:
+                    done["no answer"] += 1
+                    continue                       # keep the figures there are, and ask again next night
+                form[pid] = parse_form(got_f)
+                add_matches(met, pid, matches_of(got_f))
+                read.add(pid)
+                if form[pid].get("last"):
+                    details.setdefault(pid, {})["last"] = form[pid]["last"]
+                done["gem forms"] += 1
+                if done["gem forms"] % 200 == 0:
+                    flush()
+                    print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
+        finally:                               # also when the calls run out halfway
+            queues = queue_pairs(met, read, queues, excl)
+            met.clear()
         # forget figures for players who left the candidates long ago (no permanent copies)
         cutoff = date.fromordinal(date.today().toordinal() - 60).isoformat()
         for pid in [p for p, f in form.items() if (f.get("t") or "") < cutoff]:
             del form[pid]
-        queues = queue_pairs(met, read, queues, excl)
-        met.clear()
         flush()
 
         # 4b. Single-match details (18 Dec 2026: last 10 matches of the top 300 talents; since 19 Dec

@@ -577,6 +577,13 @@ ok("both read again: counted anew. One not read: kept for 60 days", set(F.queue_
 F.save("pairs", {"t00 t01": {"n": 30, "t": ago(1)}, "t00 zz": {"n": 30, "t": ago(1)}})
 older("form", 2)
 run()
+F.save("pairs", {f"{a} {b}": {"n": 30, "t": ago(1)} for i, a in enumerate(T) for b in T[i + 1:]})
+older("form", 2)
+run(budget=30)
+ok("also when the calls run out halfway: the pairs it got to", 0 < len(F.load("pairs", {})) < 780, len(F.load("pairs", {})))
+F.save("pairs", {"t00 t01": {"n": 30, "t": ago(1)}, "t00 zz": {"n": 30, "t": ago(1)}})
+older("form", 2)
+run()
 ok("a night's run does it", set(F.load("pairs", {})) == {"t00 zz"}, F.load("pairs", {}))
 
 print(f"{fails} FAILED" if fails else "all passed")
