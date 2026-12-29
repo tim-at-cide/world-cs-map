@@ -818,7 +818,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(max-width:345px){.hcta .btn,#lbox .btn{padding-left:9px;padding-right:9px;font-size:13px}}
 @media(min-width:701px) and (max-width:1000px){.brandrow{flex:1 0 100%}}
 /* ---- Duos & trios (29 Dec 2026) */
-.dutop{margin-bottom:10px}.duroles{display:flex;flex-wrap:wrap;gap:8px}.dunote{margin:14px 0 4px;max-width:75ch}#ducount{margin:0 0 6px}
+.dutop{margin-bottom:10px}.duroles{display:flex;flex-wrap:wrap;gap:8px}.dunote{margin:14px 0 4px;max-width:75ch}#ducount{margin:14px 0 6px}.dunote:not([hidden])+#ducount{margin-top:0}
 .du{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px;padding:14px 0;border-top:1px solid var(--line)}.du h3{margin:0;font:700 16px/1.3 "Archivo",sans-serif;overflow-wrap:anywhere}.du h3 small{font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap}
 .dug{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 24px;align-items:start}.dug+.dug{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.dug>.av{grid-column:1/-1;justify-self:start}
 .dup{display:grid;gap:6px 28px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.dupl{display:flex;align-items:center;gap:6px;min-width:0}.dun{flex:1;min-width:0}.dun .lnk{padding:0;max-width:100%;overflow-wrap:anywhere}.dun small{display:block;color:var(--mut);font-size:13px}
@@ -1023,9 +1023,8 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
   <div class="dul" id="dulist"></div>
   <div class="more2"><button type="button" class="btn" id="dumore" hidden>Show more</button></div>
   <details class="gemhow"><summary>About duos and trios</summary>
-    <p>Everyone here is on the same team now, and either all of them play or all of them are benched. Each team shows the pair that comes first, and the rest open under it. <b>Together</b> is the time they have shared a team, from Liquipedia, and the earlier teams they shared. <b>Won</b> and <b>Vs top 30</b> are Valve-ranked matches with all of them in the lineup over the last 12 months, for any team. They are team results, so the others in the lineup count too. <b>Value</b> is the rough estimates added up.</p>
-    <p>Roles come from Liquipedia, where many players in lower tiers have none. For them, "probably AWPer" or "probably Rifler" is a guess from how they play on FACEIT, and it can be wrong. A rifler is anyone listed as rifler, entry, lurker or support.</p>
-    <p>Points in Valve's ranking follow three players who stay together, as the rules were in December 2026. Valve can change that, and a roster that changes region has another rule to meet for Majors, so check before a move.</p>
+    <p><b>Won</b> and <b>vs top 30</b>: Valve-ranked matches with all of them in the lineup, last 12 months. <b>Probably AWPer</b> or <b>Rifler</b>: no role on Liquipedia, so it's a guess from FACEIT. Riflers include entry, lurker and support.</p>
+    <p>The rule about Valve's points is from December 2026 and can change. It takes three players, so a duo doesn't bring them.</p>
   </details>
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
@@ -4645,7 +4644,7 @@ function renderDuos() {
   document.querySelectorAll("[data-dun]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.dun === duN));
   const box = $("#duroles"); if (box.children.length !== duN) box.innerHTML = Array.from({length: duN}, (_, i) => `<select data-dur="${i}" aria-label="Role of player ${i + 1}"><option value="">Any role</option>${DUROLE.map(r => `<option>${r}</option>`).join("")}</select>`).join("");
   box.querySelectorAll("select").forEach((s, i) => { s.value = duR[i]; });
-  $("#dunote").textContent = duN === 3 ? "A roster keeps its points in Valve's ranking while three of its players stay together, so a trio can bring them to a new team." : "In Valve's ranking it takes three players together to bring a roster's points, so a duo needs one more teammate for that.";
+  $("#dunote").textContent = duN === 3 ? "Three players who stay together keep their team's points in Valve's ranking." : ""; $("#dunote").hidden = duN !== 3;
   const L = duFound(), T = d3.group(L, g => g.t), S = lineSet(), word = n => `${fmtN(n)} ${duN === 2 ? "duo" : "trio"}${n === 1 ? "" : "s"}`;
   $("#ducount").textContent = L.length ? `${word(L.length)} in ${fmtN(T.size)} team${T.size === 1 ? "" : "s"}${!R && duRP && duR.some(Boolean) ? ". Looking up more roles…" : ""}` : "";
   $("#dulist").innerHTML = [...T].slice(0, duShow).map(([t, G]) => { const on = duOpen.has(t), more = G.length - 1;
