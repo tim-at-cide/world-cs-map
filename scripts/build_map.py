@@ -52,9 +52,9 @@ import accounts
 import valve_pool
 from faceit_season import elo_is_old, listed, season_no, season_start
 from build_fees import contract_rumours
-from build_lists import build_lists
-from build_profiles import build_profiles
-from build_results import load_vrs, team_results
+from build_lists import build_lists, namesakes
+from build_profiles import build_profiles, strict_team
+from build_results import load_vrs, team_key, team_results
 
 ROOT = Path(__file__).resolve().parent.parent
 LP_DIR = ROOT / "data" / "liquipedia"
@@ -779,6 +779,7 @@ def main() -> None:
 
     # ---- team results with each player in the lineup (Valve ranked matches)
     vrs_summary = None
+    rostered, from_lineups = {}, {}      # (i, j) -> {team: ranked matches}, for times together only Valve's lineups know
     if VRS:
         node_page = {index[nid]: info["page"] for nid, info in pool.items() if info["page"]}
 
@@ -787,7 +788,8 @@ def main() -> None:
             return any(norm_team(s["team"]) == tk and s["start"] and s["start"] <= d + timedelta(days=14)
                        and (s["current"] or (s["end"] and s["end"] >= d - timedelta(days=14)))
                        for s in stints_by_player.get(node_page.get(i), []))
-        res, vrs_summary = team_results(VRS, valve, vmatch, norm_team, on_team)
+        lineups = []
+        res, vrs_summary = team_results(VRS, valve, vmatch, norm_team, on_team, lineups)
         for i, r in res.items():
             nodes[i]["res"] = r
             nodes[i]["m"] = r[0]                               # fresher than the earlier maps' count
@@ -796,6 +798,30 @@ def main() -> None:
         print(f"Team results: {len(res):,} map players with Valve ranked matches ({vrs_summary['from']} to {vrs_summary['to']}, "
               f"snapshot {vrs_summary['snapshot']}); lineup names not on the map {vrs_summary['unmatched_nicks']:,}, "
               f"ambiguous {vrs_summary['ambiguous_nicks']:,}")
+        # times together Liquipedia has no shared roster for. Someone else's matches under the same nickname don't count
+        lp_name = defaultdict(set)
+        for t in by_team:
+            lp_name[strict_team(team_name(t))].add(t)
+        on_page = lambda i: {s["team"] for s in stints_by_player.get(node_page.get(i), [])}
+        theirs = {}
+        for i, r in res.items():
+            odd = namesakes(r[8], [(team_name(s["team"]),) for s in stints_by_player.get(node_page.get(i), [])])
+            theirs[i] = [(team_key(r[8][k][0]), r[8][k][1], r[8][k][2]) for k in odd]
+        not_them = lambda i, team, day: any(k == team_key(team) and a <= day <= b for k, a, b in theirs.get(i, ()))
+        known = {frozenset((vmatch[a], vmatch[b])) for a, b in map(tuple, valve_edges) if a in vmatch and b in vmatch}
+        still = date.fromisoformat(vrs_summary["to"]) - timedelta(days=valve_pool.NOW_DAYS)
+        rostered.update({pair: [(a, b) for _, a, b, _ in sp] for pair, sp in pair_spans.items()})
+        for (i, j), times in valve_pool.played_together(lineups, rostered, not_them).items():
+            if (i, j) not in rostered and frozenset((i, j)) in known and not (nodes[i]["page"] and nodes[j]["page"]):
+                continue       # has a link from Valve already, below
+            for team, a, b, n in times:
+                now = b >= still and nodes[i]["status"] == nodes[j]["status"] == "signed" and nodes[i]["now"] == nodes[j]["now"]
+                # the team's name on Liquipedia, when one of them has been there or only one team is called that
+                pages = lp_name.get(strict_team(team), set())
+                pages = pages & (on_page(i) | on_page(j)) or {p for p in pages if len(pages) == 1 and "(" not in p}
+                page = min(pages) if pages else team
+                pair_spans[i, j].append((page, a, b, now))
+                from_lineups.setdefault((i, j), Counter())[page] += n
     else:
         print("No data/valve/vrs.json.gz (scripts/fetch_valve_matches.py), so no team results")
 
@@ -836,12 +862,15 @@ def main() -> None:
         if i in vkey and j in vkey:
             ve = valve_edges.get(frozenset((vkey[i], vkey[j])))
         vt = {norm_team(t[0]): t[3] for t in ve["teams"]} if ve else {}
+        seen = from_lineups.get((i, j), {})
+        for t, n in seen.items():
+            vt[norm_team(t)] = max(n, vt.get(norm_team(t)) or 0)
         teams = []
         for team, a, b, _ in spans:
             nt = norm_team(team)
             mcount = vt.get(nt) or next((c for k, c in vt.items() if k and nt and (k in nt or nt in k)), None)
             teams.append([team_name(team), month(a), month(b), mcount])
-        edges.append([i, j, score, months, ve["n"] if ve else 0, periods, 1 if now else 0, p0, p1, p2, teams])
+        edges.append([i, j, score, months, max(ve["n"] if ve else 0, sum(seen.values())), periods, 1 if now else 0, p0, p1, p2, teams])
 
     # Valve links only where Liquipedia can't speak for the pair (a player has no page)
     lp_pairs = set(pair_spans)
@@ -864,7 +893,8 @@ def main() -> None:
         extra += 1
     n_rep = sum(1 for n in nodes if n["contract"][12])
     print(f"Reported contract ends shown: {n_rep}" + (f"; passed but still on the team: {'; '.join(late_reported)}" if late_reported else ""))
-    print(f"Links: {len(edges) - extra:,} from Liquipedia rosters, {extra:,} from Valve lineups (players without a Liquipedia page)")
+    print(f"Links: {len(edges) - extra:,} from Liquipedia rosters, {extra:,} from Valve lineups (players without a Liquipedia page); "
+          f"{sum(1 for p in from_lineups if p not in rostered):,} of the first only and {sum(1 for p in from_lineups if p in rostered):,} partly from Valve's lineups")
 
     # ---- coaches for the team builder: anyone with a coaching role on a pro-pool team
     # in the last three years, and which map players they coached (months together)

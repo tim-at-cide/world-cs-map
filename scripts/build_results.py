@@ -56,7 +56,7 @@ def _rec(ms) -> list[int]:
     return [len(ms), sum(m[3] for m in ms), len(top), sum(m[3] for m in top)]
 
 
-def team_results(vrs: dict, valve: dict, vmatch: dict, norm_team, on_team=None) -> tuple[dict, dict]:
+def team_results(vrs: dict, valve: dict, vmatch: dict, norm_team, on_team=None, lineups: list | None = None) -> tuple[dict, dict]:
     """Node index -> packed results, plus a summary of the data.
 
     valve: Valve player key -> {"nick", "teams"}; vmatch: Valve player key -> node index.
@@ -64,6 +64,7 @@ def team_results(vrs: dict, valve: dict, vmatch: dict, norm_team, on_team=None) 
     players share it, to the one whose Valve teams include the team that played, and if
     that still leaves more than one, to the one on_team(node index, team, day) says was on
     that team's Liquipedia roster that day.
+    lineups: a list to fill with who that gave for each match, [(day, team, {node indexes})].
     """
     by_nick = defaultdict(list)          # lower nick -> [(node index, {team keys})]
     for key, i in vmatch.items():
@@ -89,6 +90,7 @@ def team_results(vrs: dict, valve: dict, vmatch: dict, norm_team, on_team=None) 
     unmatched = ambiguous = 0
     for day, team, opp, won, lineup, opp_rank in vrs["matches"]:
         tk = norm_team(team)
+        five = set()
         for nick in lineup:
             cands = by_nick.get(nick.lower(), [])
             if len({c[0] for c in cands}) > 1:
@@ -97,10 +99,13 @@ def team_results(vrs: dict, valve: dict, vmatch: dict, norm_team, on_team=None) 
                 cands = [c for c in cands if on_team(c[0], team, day)]
             if len({c[0] for c in cands}) == 1:
                 per_node[cands[0][0]].append((day, team, opp, won, opp_rank))
+                five.add(cands[0][0])
             elif cands:
                 ambiguous += 1
             else:
                 unmatched += 1
+        if lineups is not None and len(five) > 1:
+            lineups.append((day, team, five))
 
     days = [m[0] for m in vrs["matches"]]
     first, last = min(days), max(days)
