@@ -4131,7 +4131,7 @@ function radarRows(rows) {
   // players, so is on it; same = it's someone in the pro pool, so not a prospect too
   for (const r of L) {
     const s = LD.split[r.pid], j = LD.same[r.pid], n = j && KEY.get(j[0]);
-    if (s && r.where === "none") Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : "", vrank: s[2] || null, vres: s[5], vl: s[4], vhand: !s[0], hl: s[8] || ""});
+    if (s && (r.where === "none" || r.where === "lp" && !s[0])) Object.assign(r, {where: "lp", team: s[3] ? s[1] : `Last: ${s[1]}`, status: s[3] ? "signed" : r.status, vrank: s[2] || null, vres: s[5], vl: s[4], vhand: !s[0], hl: s[8] || ""});
     const o = LD.on[r.pid]; if (o && r.where === "none") Object.assign(r, {where: "lp", team: o[0], status: "signed", vrank: o[1] || null, vl: o[2], byLg: 1, lone: o[5] || []});
     if (n && r.where === "none" && (!n.fc.length || n.fc[0] === r.pid)) { r.where = "pool"; r.ni = n.i; r.how = j[1]; n.fc = [r.pid, r.fnick || r.nick, r.elo, r.lvl, j[1], r.old ? 1 : 0]; }
   }

@@ -15,7 +15,8 @@ let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok
 (async () => {
   await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, errs = [];
   // the one a namesake's matches went to is on a team now (split), and someone we already have isn't a prospect (same)
-  const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, "map/lists.json"))), SPLIT = Object.values(LJ.split).filter(s => s[4][0] & 2).length + Object.values(LJ.on).filter(o => o[2][0] & 2).length;
+  const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, "map/lists.json"))), LPS = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "lp").map(r => r[9])),   // those are counted with Liquipedia's
+    SPLIT = Object.entries(LJ.split).filter(([k, s]) => !LPS.has(k) && s[4][0] & 2).length + Object.values(LJ.on).filter(o => o[2][0] & 2).length;
   // prospects with 20+ ESEA maps in Advanced or higher are in Low tier too (Tim, 26 Dec 2026)
   const LGP = JSON.parse(fs.readFileSync(path.join(ROOT, "map/league.json"))).p, ESEA = JSON.parse(fs.readFileSync(path.join(ROOT, "map/radar.json"))).rows.filter(r => r[3] === "none" && !LJ.same[r[9]] && !LJ.split[r[9]] && !LJ.on[r[9]] && LGP[r[9]] && LGP[r[9]][2] >= 20 && /(Pro|Challenger|Advanced)$/.test(LGP[r[9]][0])).length;
   const br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});

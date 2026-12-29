@@ -45,7 +45,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 - `data/faceit/exclude.txt`: people who asked to be left out, everywhere. `accounts.left_out()` finds every account that belongs to them; an account that would only be guessed to be theirs leaves Prospects too.
 
 ### Accounts and people
-- `data/accounts.csv` is confirmed by hand and always wins (page, nickname, FACEIT id, HLTV `<id>/<name>`, source). Page `valve:<nickname>` = a prospect who is that nickname in Valve's lineups but isn't on the map: gets the team and results (`valve_only()`, in `split`).
+- `data/accounts.csv` is confirmed by hand and always wins (page, nickname, FACEIT id, HLTV `<id>/<name>`, source). Page `valve:<nickname>` = a prospect who is that nickname in Valve's lineups but isn't on the map: gets the team and results (`valve_only()`, in `split`). Also for one Liquipedia has a page for but no team.
 - Otherwise: FACEIT id on Liquipedia, Steam ID (`by_steam()`), then nickname with checks (`by_nickname()`, `by_teammates()`, `by_team()`). `linkOf()`: `liquipedia`, `steam`, `hand` are sure; `name`, `nickname`, `team` show "Not confirmed". A nickname alone is never enough to join two people.
 - `lists.json`: `same` = a prospect joined with a pro (`league` = proven by teammates, `name` = shown with "?"), `on` = placed on a team by league matches, `fix` and `split` = a namesake's ranked matches taken off, `maybe` = a prospect whose nickname has ranked matches nobody we have played: never joined, and not shown on the site. The page and the MCP (`untangle()`) apply them.
 - **FACEIT's team names are never shown.** They're only used to work out who plays with whom.

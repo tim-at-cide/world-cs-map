@@ -230,7 +230,8 @@ def matches_of(spells, by_team, nicks):
 def valve_only(hand, nodes, who, vrs, key_of):
     """Prospects a person has confirmed as someone in Valve's lineups who isn't on the map (29 Dec 2026: MaLLiC of TTG is -MaLLiC- on
     FACEIT): rows in data/accounts.csv with the page "valve:<nickname>". (results, same): FACEIT id -> (nickname, team results as in data.json, HLTV page),
-    and FACEIT id -> [key, "hand"] once the player has come onto the map, so nobody is there twice."""
+    and FACEIT id -> [key, "hand"] once the player has come onto the map, so nobody is there twice.
+    who: the accounts it can be about: not those Liquipedia has on a team, which goes first (Dis1 had none there since QUAZAR)."""
     results, same = {}, {}
     for page, row in hand.items():
         pid, nick = row["faceit_id"], page.removeprefix("valve:").lower()
@@ -340,7 +341,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
         if status not in ("staff", "retired"):
             count["pros"] += pro; count["low tier"] += low; count["both"] += pro and low
 
-    by_valve, by_us = valve_only(by_hand(root), nodes, who, vrs, key_of)
+    by_valve, by_us = valve_only(by_hand(root), nodes, {r[9] for r in rows if r[9] and r[6] not in ("signed", "benched")}, vrs, key_of)
     for pid, (nick, res, hltv) in by_valve.items():      # no namesake to take them from
         ms, used = matches_of(res[8], by_team, [nick])
         taken |= used
