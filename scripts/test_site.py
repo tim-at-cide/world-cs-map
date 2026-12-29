@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "about.html", "privacy.html"]
 ICONS = ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]
 SITE = {"CNAME", *PAGES, "connect.html", "numbers.html", "404.html", "robots.txt", "sitemap.xml", *ICONS, *("map/" + f for f in [
-    *PAGES, "careers.json", "data.json", "extra.json", "league.json", "lists.json", "market.json", "opponents.json",
+    *PAGES, "careers.json", "data.json", "extra.json", "groups.json", "league.json", "lists.json", "market.json", "opponents.json",
     "prospects.json", "radar.json", "teams.json", "og.jpg", "flags.png", "leetify-on-dark.png", "leetify-on-light.png"])}
 
 out = Path(sys.argv[1]).resolve()

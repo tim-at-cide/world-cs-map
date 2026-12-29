@@ -18,6 +18,7 @@ include:
   - careers.json
   - data.json
   - extra.json
+  - groups.json
   - league.json
   - lists.json
   - market.json

@@ -8,7 +8,7 @@ Someone we know from Liquipedia but not from the pro pool is in Low tier.
 
 Reads what the build has already written (map/data.json, extra.json, careers.json, radar.json) and data/valve/vrs.json.gz, and
 writes map/lists.json. No FACEIT figures go in, so it can be run by itself and committed: python scripts/build_lists.py
-Also map/prospects.json, the first of radar.json's prospects, which the page shows while the rest loads.
+Also map/groups.json, the matches teammates have played together (Duos & trios), and map/prospects.json, the first of radar.json's prospects, which the page shows while the rest loads.
 
 It also takes out a namesake's matches. Valve's lineups only have nicknames: the French "rain" on aAa played while the Norwegian
 rain was on 100 Thieves, and the results of both ended up on one profile.
@@ -227,6 +227,34 @@ def matches_of(spells, by_team, nicks):
     return sorted(out), used
 
 
+def together(nodes, played, key_of, year, skip=()) -> dict:
+    """Ranked matches that players who are on a team together now have played in the same lineup, for Duos & trios (29 Dec 2026).
+
+    team -> [[keys], [[who, matches, matches in 12 months, won, against the top 30, won], ...]]. Each match is counted once, under
+    everyone of them who played it: who is a number with bit i set for the i-th key. So a duo's matches are the rows with both bits
+    set, a trio's those with all three. Whatever team it was for: they may have moved together."""
+    squads, out = defaultdict(list), {}
+    for n in nodes:
+        if n[8] and n[7] in ("signed", "benched") and key_of(n) not in skip:
+            squads[n[8]].append(key_of(n))
+    for team, keys in squads.items():
+        if len(keys) < 2:
+            continue
+        lineup = defaultdict(int)
+        for i, k in enumerate(keys):
+            for m, times in Counter((m[0], team_key(m[1]), *m[2:]) for m in played.get(k, [])).items():
+                for j in range(times):       # the same teams, twice in a day, with the same result
+                    lineup[(*m, j)] |= 1 << i
+        rows = defaultdict(lambda: [0] * 5)
+        for (day, _, _, won, rank, _), who in lineup.items():
+            if who & (who - 1):              # two of them or more
+                new, top = day >= year, day >= year and 0 < rank <= 30
+                for i, x in enumerate((1, new, new and won, top, top and won)):
+                    rows[who][i] += int(x)
+        out[team] = [keys, [[who, *r] for who, r in sorted(rows.items())]]
+    return out
+
+
 def valve_only(hand, nodes, who, vrs, key_of):
     """Prospects a person has confirmed as someone in Valve's lineups who isn't on the map (29 Dec 2026: MaLLiC of TTG is -MaLLiC- on
     FACEIT): rows in data/accounts.csv with the page "valve:<nickname>". (results, same): FACEIT id -> (nickname, team results as in data.json, HLTV page),
@@ -297,7 +325,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
         return [team[0], (r or 0) if on else 0, 1 if on else 0,
                 [pro + 2 * (not pro or not (r and r <= LOW_RANK)), len(hy), top, 0 if on else r or 0] + ([best[2], best[4], best[0]] if best else [])]
 
-    p, fix, split, taken, mates, count = {}, {}, {}, set(), defaultdict(Counter), Counter()
+    p, fix, split, taken, mates, count, played = {}, {}, {}, set(), defaultdict(Counter), Counter(), {}
     for n in nodes:
         key = n[14] or f"{n[0]}|{n[1]}"
         res, status, rank = n[23] or [], n[7], (extra["p"].get(key) or [None])[0]
@@ -313,6 +341,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
         drop |= its
         ms, used = matches_of([s for i, s in enumerate(spells) if i not in drop], by_team, nicks)
         taken |= used
+        played[key] = ms
         for team, _ in used:
             mates[team][n[1]] += 1
         if drop:                             # the profile's totals without them: [the first eight numbers, which spells to leave out, those teams]
@@ -384,6 +413,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
     maybe = {k: v for k, v in maybe.items() if k not in same and k not in split and k not in on}
     out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "on": on}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (root / "map" / "groups.json").write_text(json.dumps({"to": newest.isoformat(), "t": together(nodes, played, key_of, year, left_out)}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     first = first_prospects(read("radar.json"), league, out, {n[14] or f"{n[0]}|{n[1]}" for n in nodes if n[22]})
     if first:                            # none in a build without FACEIT: keep what we had
         (root / "map" / "prospects.json").write_text(json.dumps(first, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

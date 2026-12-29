@@ -1,0 +1,38 @@
+// Duos & trios: roles, filters, the address, + and ☆, Back, and that matches together agree with Valve's lineups. Needs Playwright and D3=<path to
+// d3.min.js>. SHOTS=<folder> saves pictures.
+const {chromium} = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright");
+const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../..");
+const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", ".png": "image/png"};
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": TYPE[path.extname(f)] || "text/plain"}); r.end(fs.readFileSync(f)); });
+let fails = 0; const ok = (n, c, got) => { if (!c) fails++; console.log((c ? "ok    " : "FAIL  ") + n + (c ? "" : " " + JSON.stringify(got))); };
+(async () => {
+  await new Promise(go => srv.listen(0, go)); const BASE = `http://localhost:${srv.address().port}/`, errs = [], br = await chromium.launch({executablePath: process.env.CHROME || undefined, args: ["--no-sandbox"]});
+  const mk = async o => { const c = await br.newContext(o); await c.route(u => !u.href.startsWith("http://localhost"), r => r.request().url().includes("/d3/") ? r.fulfill({path: process.env.D3, contentType: "text/javascript"}) : r.abort()); const p = await c.newPage(); p.setDefaultTimeout(20000); p.on("pageerror", e => errs.push(e.message)); return p; };
+  const p = await mk({viewport: {width: 1440, height: 1000}}), full = () => p.waitForFunction(() => !/Looking up|matches loading/.test(document.querySelector("#duos").innerText) && (document.querySelector(".dug") || document.querySelector("#dulist .none")));
+  const go = async h => { await p.goto("about:blank"); await p.goto(BASE + h); await full(); await p.waitForTimeout(300); await full(); }, w = () => p.waitForTimeout(400), shot = async (q, n) => { if (process.env.SHOTS) await q.screenshot({path: path.join(process.env.SHOTS, n + ".png")}); };
+  const rows = () => p.evaluate(() => [...document.querySelectorAll(".dug")].map(g => ({who: [...g.querySelectorAll("[data-prof]")].map(b => b.dataset.prof), roles: [...g.querySelectorAll(".dun small")].map(s => s.innerText), cells: [...g.querySelectorAll(".duc")].map(c => c.innerText), rank: +(g.closest(".du").querySelector("h3 small").innerText.slice(1)) || 0})));
+
+  await go("#view=duos"); let R = await rows(); ok("duos open under Players", R.length === 50 && R.every(r => r.who.length === 2) && await p.locator('[data-find="duos"][aria-pressed="true"]').count() === 1 && await p.locator('.views [data-view="players"][aria-pressed="true"]').count() === 1, R.length);
+  await p.click(".du [data-dumore]"); await w(); ok("the rest of a team's open under it", (await p.locator(".du").first().locator(".dug").count()) >= 3); await shot(p, "duos");
+  await p.selectOption('[data-dur="0"]', "Rifler"); await p.selectOption('[data-dur="1"]', "AWPer"); await w(); await full(); R = await rows();
+  ok("a role each, in that order", R.length > 20 && R.every(r => /Rifler|Entry|Lurker|Support/.test(r.roles[0]) && /AWPer/.test(r.roles[1])), R.slice(0, 5)); ok("and in the address", /view=duos&roles=rifle-awp$/.test(p.url()), p.url());
+  await p.fill("#dufrom", "100"); await p.fill("#duto", "200"); await w(); R = await rows(); ok("team rank from and to", R.length > 5 && R.every(r => r.rank >= 100 && r.rank <= 200), R.map(r => r.rank));
+  ok("without a role on Liquipedia: said to be a guess", R.some(r => r.roles.some(t => /^probably /.test(t))), R.slice(0, 5).map(r => r.roles)); await shot(p, "duos-roles");
+  const same = R.map(r => r.who.join()), u = p.url().split("/").pop(); await go(u); ok("the address opens the same", (await rows()).map(r => r.who.join()).join("|") === same.join("|"));
+  await p.click('.dug [data-prof]'); await p.waitForFunction(() => document.body.dataset.view === "profile"); await p.goBack(); await full(); await w(); ok("Back from a profile: the same search", (await rows()).map(r => r.who.join()).join("|") === same.join("|") && p.url().endsWith(u), p.url());
+  await p.click(".dug .add"); await w(); ok("+ adds to the lineup", await p.evaluate(() => JSON.parse(localStorage.getItem("wcsm-team")).p.filter(Boolean).length) === 1 && (await p.locator(".dug .add").first().innerText()) === "✓");
+  await p.click(".dug .star"); await w(); ok("☆ saves", (await p.locator('.dug .star[aria-pressed="true"]').count()) === 1);
+  await p.click('[data-dun="3"]'); await w(); R = await rows(); ok("trios, with the roles kept", R.length && R.every(r => r.who.length === 3 && /AWPer/.test(r.roles[1])) && /size=3/.test(p.url()), p.url());
+  await p.click('[data-find="pro"]'); await p.waitForSelector("#pbody .pn"); ok("on to Pros", !(await p.locator("#duos").isVisible()) && /^Top 150/.test(await p.innerText("#lsub"))); await p.click('[data-find="duos"]'); await w(); ok("and back to the trios", (await rows()).every(r => r.who.length === 3) && await p.locator("#duos").isVisible());
+  await p.fill("#duq", "zzzzzz"); await w(); await p.click("#dulist [data-duclr]"); await w(); ok("nobody found: one button clears it", (await rows()).length === 50 && /view=duos&size=3$/.test(p.url()), p.url());
+  await p.selectOption("#dusort", "win"); await w(); const won = (await rows()).map(r => +/(\d+)% won/.exec(r.cells[1])[1]); ok("sorted by won together", won.every((x, i) => !i || x <= won[i - 1]), won); await p.check("#dumoved"); await w(); R = await rows(); ok("changed teams together before: every one names the earlier team", R.length && R.every(r => /also in/.test(r.cells[0])), R.slice(0, 3));
+
+  // counted again from the raw lineups, for a trio whose nicknames nobody else has
+  const vrs = JSON.parse(require("zlib").gunzipSync(fs.readFileSync(path.join(ROOT, "data/valve/vrs.json.gz")))), last = vrs.matches.reduce((a, m) => m[0] > a ? m[0] : a, ""), cut = new Date(Date.parse(last) - 365 * 864e5).toISOString().slice(0, 10), names = ["pleynnn", "SquEzxc", "tw1sterzaza"];
+  const G = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "map/groups.json"))).t).find(t => ["Pleynnn", "SquEzxc", "Tw1sterzaza"].every(k => t[0].includes(k)));
+  if (G) { const M = vrs.matches.filter(m => m[0] >= cut && names.every(n => m[4].includes(n))), bits = ["Pleynnn", "SquEzxc", "Tw1sterzaza"].reduce((a, k) => a | 1 << G[0].indexOf(k), 0), S = G[1].filter(r => (r[0] & bits) === bits); ok("matches together agree with Valve's lineups", S.reduce((a, r) => a + r[2], 0) === M.length && S.reduce((a, r) => a + r[3], 0) === M.filter(m => m[3]).length, [S, M.length]); }
+
+  for (const width of [360, 390]) { const m = await mk({viewport: {width, height: 800}, isMobile: true, hasTouch: true}); await m.goto(BASE + "#view=duos&size=3"); await m.waitForSelector(".dug"); await m.tap("#dutog"); await m.waitForTimeout(300); await shot(m, "duos-filters-" + width);
+    ok(`${width} px: fits, filters open`, await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await m.locator("#dureg").isVisible()); await m.fill("#dufrom", "60"); await m.waitForTimeout(400); await m.tap("#dugo"); await m.waitForTimeout(300); ok("and close with Show", !(await m.locator("#dureg").isVisible()) && /1/.test(await m.innerText("#dutog"))); }
+  ok("no script errors", !errs.length, errs); await br.close(); srv.close(); console.log(fails ? `${fails} FAILED` : "all fine"); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

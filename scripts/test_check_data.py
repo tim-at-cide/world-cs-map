@@ -29,7 +29,7 @@ def write(root: Path, n=1000, transfers=1000, faceit=True):
     node = lambda k: [k, "se", "", "", "", "", "", "signed", "Team", *[""] * 5, k, *[""] * 6, ["", "", 0, 0, 0, 0, 0, "", "https://x"], ["id"] if faceit else []]
     row = lambda k: [k, *[""] * 23, {"n": 50} if faceit else None]
     for name, d in {"data": {"nodes": [node(k) for k in keys], "edges": [[0, 1]] * n}, "careers": {"p": {k: {"s": [["Team"]]} for k in keys}},
-                    "extra": {"val": {k: [1, 2] for k in keys}}, "teams": {"t": {k: [] for k in keys}}, "lists": {"p": {k: [1] for k in keys}},
+                    "extra": {"val": {k: [1, 2] for k in keys}}, "teams": {"t": {k: [] for k in keys}}, "lists": {"p": {k: [1] for k in keys}}, "groups": {"t": {k: [[k], [[3, 1, 1, 1, 0, 0]]] for k in keys}},
                     "market": {"transfers": [{}] * n, "fees": [{}] * n}, "radar": {"rows": [row(k) for k in keys]},
                     "opponents": {"rows": {k: [] for k in keys} if faceit else {}}}.items():
         (root / "map" / f"{name}.json").write_text(json.dumps(d))

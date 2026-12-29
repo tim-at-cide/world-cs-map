@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, valve_only, without
+from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, together, valve_only, without
 
 ran = 0
 
@@ -81,6 +81,13 @@ check("nor when Liquipedia has him on both", namesakes(spells, career + [["aAa",
 L = {"ateam": [("2026-01-02", "X", 1, 20, {"device", "a", "b", "c", "d"}), ("2026-01-03", "Y", 0, 90, {"device", "a", "b", "c", "e"})]}
 ms, used = matches_of([["A Team", "2026-01-02", "2026-01-03", 2]], L, ["dev1ce", "device_(player)"])
 check("found under the name in Valve's lineups", (len(ms), used), (2, {("ateam", "device")}))
+
+# matches together: a and b moved from X to Y, c came to Y, z is on the bench alone and w on another team
+sq = [["a", "se"] + [None] * 5 + ["signed", "Y"], ["b", "se"] + [None] * 5 + ["signed", "Y"], ["c", "se"] + [None] * 5 + ["benched", "Y"], ["w", "se"] + [None] * 5 + ["signed", "W"], ["f", "se"] + [None] * 5 + ["free", "Y"]]
+m1, m2, m3 = ("2025-01-01", "X", "O", 1, 5), ("2026-06-01", "Y", "O", 1, 5), ("2026-06-02", "Y", "O", 0, 50)
+check("matches together: once each, under everyone who played, old teams too", together(sq, {"a": [m1, m2, m3], "b": [m1, m2], "c": [m2, m3], "w": [m2], "f": [m2]}, lambda n: n[0], "2026-01-01"),
+      {"Y": [["a", "b", "c"], [[3, 1, 0, 0, 0, 0], [5, 1, 1, 0, 0, 0], [7, 1, 1, 1, 1, 1]]]})
+check("not with someone who asked to be left out", together(sq, {}, lambda n: n[0], "2026-01-01", {"c"})["Y"][0], ["a", "b"])
 
 d = json.loads((ROOT / "map" / "lists.json").read_text(encoding="utf-8"))
 nodes = {n[14] or f"{n[0]}|{n[1]}": n for n in json.loads((ROOT / "map" / "data.json").read_text(encoding="utf-8"))["nodes"]}
