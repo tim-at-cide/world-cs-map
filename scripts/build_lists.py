@@ -22,8 +22,8 @@ from datetime import date, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from accounts import PART, own_word, plain
-from build_results import load_vrs, team_key
+from accounts import PART, by_hand, own_word, plain
+from build_results import load_vrs, team_key, team_results
 
 ROOT = Path(__file__).resolve().parent.parent
 PRO_RANK = 150       # Pros: the team is at least this high
@@ -227,6 +227,26 @@ def matches_of(spells, by_team, nicks):
     return sorted(out), used
 
 
+def valve_only(hand, nodes, who, vrs, key_of):
+    """Prospects a person has confirmed as someone in Valve's lineups who isn't on the map (29 Dec 2026: MaLLiC of TTG is -MaLLiC- on
+    FACEIT): rows in data/accounts.csv with the page "valve:<nickname>". (results, same): FACEIT id -> (nickname, team results as in data.json, HLTV page),
+    and FACEIT id -> [key, "hand"] once the player has come onto the map, so nobody is there twice."""
+    results, same = {}, {}
+    for page, row in hand.items():
+        pid, nick = row["faceit_id"], page.removeprefix("valve:").lower()
+        if not page.startswith("valve:") or pid not in who:
+            continue
+        there = [n for n in nodes if n[0].lower() == nick]
+        if there:
+            if len(there) == 1 and not there[0][22]:
+                same[pid] = [key_of(there[0]), "hand"]
+            continue
+        res = team_results(vrs, {nick: {"nick": nick, "teams": set()}}, {nick: 0}, team_key)[0].get(0)
+        if res:
+            results[pid] = (nick, res, row["hltv"])
+    return results, same
+
+
 def without(root: Path, gone: set[str]) -> None:
     """Takes these FACEIT accounts out of the finished files."""
     for f in ("radar.json", "opponents.json"):
@@ -265,6 +285,18 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
     for r in rows:
         if r[3] == "none" and r[9]:
             named[plain(r[10] or r[0])].append((r[9], r[1]))
+
+    def placed(spells, ms):
+        """[team, its rank now, 1 = still there, the lists as in p] for someone who isn't on the map, from their ranked matches."""
+        hy = [m for m in ms if m[0] >= half]
+        top = sum(min(at(m[1], m[0]), now(m[1]) or 9999) <= PRO_RANK for m in hy)
+        team = max(spells, key=lambda t: t[2])
+        r, on = now(team[0]), (newest - date.fromisoformat(team[2])).days <= 90
+        best = min((m for m in ms if m[0] >= year and m[3] and m[4] > 0), key=lambda m: (m[4], m[0]), default=None)
+        pro = bool(on and r and r <= PRO_RANK) or top >= PRO_MIN or len(hy) >= PRO_ANY
+        return [team[0], (r or 0) if on else 0, 1 if on else 0,
+                [pro + 2 * (not pro or not (r and r <= LOW_RANK)), len(hy), top, 0 if on else r or 0] + ([best[2], best[4], best[0]] if best else [])]
+
     p, fix, split, taken, mates, count = {}, {}, {}, set(), defaultdict(Counter), Counter()
     for n in nodes:
         key = n[14] or f"{n[0]}|{n[1]}"
@@ -299,15 +331,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
         if pid:                              # the other person gets them: team, rank now, matches; and what's left here
             gs = [spells[i] for i in sorted(its)]
             gm = matches_of(gs, by_team, nicks)[0]
-            hy = [m for m in gm if m[0] >= half]
-            gt = sum(min(at(m[1], m[0]), now(m[1]) or 9999) <= PRO_RANK for m in hy)
-            team = max(gs, key=lambda t: t[2])
-            r, on = now(team[0]), (newest - date.fromisoformat(team[2])).days <= 90
-            gb = min((m for m in gm if m[0] >= year and m[3] and m[4] > 0), key=lambda m: (m[4], m[0]), default=None)
-            gp = bool(on and r and r <= PRO_RANK) or gt >= PRO_MIN or len(hy) >= PRO_ANY
-            split[pid] = [key, team[0], (r or 0) if on else 0, 1 if on else 0,
-                          [gp + 2 * (not gp or not (r and r <= LOW_RANK)), len(hy), gt, 0 if on else r or 0] + ([gb[2], gb[4], gb[0]] if gb else []),
-                          rec(gm) + rec([m for m in gm if m[0] >= year]) + [gs]] + who[pid]      # nickname and country too: Pros opens before the FACEIT data is in
+            split[pid] = [key, *placed(gs, gm), rec(gm) + rec([m for m in gm if m[0] >= year]) + [gs]] + who[pid]      # nickname and country too: Pros opens before the FACEIT data is in
             kept = [t for i, t in enumerate(spells) if i not in drop]
             c = careers.get(key) or {}
             best = min(((x[1], c["t"][x[2]], x[0]) for x in c.get("r") or [] if any(same_team(c["t"][x[2]], t[0]) for t in kept)), default=None)
@@ -315,6 +339,12 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
             fix[key] += [[last_t[0] if last_t else "", last_t[2] if last_t else "", list(best) if best else [0, "", ""]]]
         if status not in ("staff", "retired"):
             count["pros"] += pro; count["low tier"] += low; count["both"] += pro and low
+
+    by_valve, by_us = valve_only(by_hand(root), nodes, who, vrs, key_of)
+    for pid, (nick, res, hltv) in by_valve.items():      # no namesake to take them from
+        ms, used = matches_of(res[8], by_team, [nick])
+        taken |= used
+        split[pid] = ["", *placed(res[8], ms), res] + who[pid] + [hltv]
 
     # Prospects whose nickname has played ranked matches that aren't anyone's we know: probably the same person, but a
     # nickname is no proof, so they're only listed for someone to look at, never joined
@@ -343,7 +373,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
     count["low tier"] += sum(r[3] == "lp" for r in rows)
     count["prospects"] = sum(r[3] == "none" for r in rows)
     same, theirs = same_people(nodes, rows, league, key_of, extra.get("vrs") or {}, left_out)
-    same = {k: v for k, v in same.items() if k not in split}
+    same = {k: v for k, v in same.items() if k not in split and v[0] not in {x[0] for x in by_us.values()}} | by_us
     on, taken_by = {}, {v[0] for v in same.values()}
     for pid, team in theirs.items():
         # the team's players whose account we don't know: it may well be one of them under another name (B8 Academy: three and three)
