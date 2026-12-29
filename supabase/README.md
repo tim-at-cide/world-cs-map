@@ -29,8 +29,8 @@ Leftovers nothing uses any more: the table `reports` (written verdicts from the 
 - Authentication → URL Configuration: Site URL and redirect URL `https://playerpool.app/` (its own domain since Dec 2026; https://tim-at-cide.github.io/world-cs-map/ forwards there).
 - Authentication → Sign In / Providers → Discord: client ID and secret from Discord's developer portal, whose redirect is `https://<project>.supabase.co/auth/v1/callback`.
 - Authentication → Sign In / Providers → Email: on, "Confirm email" on, codes last 3600 seconds.
-- Authentication → Emails → SMTP: Resend (`smtp.resend.com`, port 465, user `resend`, password = a Resend API key that may only send), from `login@playerpool.app`. Supabase's own sender only reaches the project's members. The free plan sends 100 a day; Supabase's limit is 30 an hour (Authentication → Rate Limits).
-- Authentication → Emails → Templates: **both** "Confirm sign up" (new people) and "Magic link or OTP" (the rest) hold `emails/code.html`, with the subject `{{ .Token }} is your Playerpool code`.
+- Authentication → Emails → SMTP: Resend (`smtp.resend.com`, port 465, user `resend`, password = a Resend API key that may only send), from `login@playerpool.app`, sender name `Playerpool`. Supabase's own sender only reaches the project's members. The free plan sends 100 a day; Supabase's limit is 30 an hour (Authentication → Rate Limits).
+- Authentication → Emails → Templates: **both** "Confirm sign up" (new people) and "Magic link or OTP" (the rest) hold `emails/code.html` (pasted as source, not as text), with the subject `{{ .Token }} is your Playerpool code`.
 - `private.no_password()` keeps passwords out of `auth.users`, and `private.drop_unused()` deletes accounts whose code was never used.
 - Authentication → OAuth Server: on, with dynamic client registration and Authorization Path `/connect` (`connect.html`), so AI assistants can sign people in. `public.check_request()` keeps their tokens to reading: see `migrations/20261225190000_ai_sign_in.sql`.
 - The free plan pauses a project after a week without use and has no backups, so there are copies, see below.
