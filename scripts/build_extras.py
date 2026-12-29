@@ -200,6 +200,24 @@ def pack_form(f: dict | None) -> list:
     return [f.get(k) for k in FORM_KEYS] if f and (f.get("n") or 0) >= FORM_MIN_MATCHES else []
 
 
+# The same figures from each player's last 20, 30 and 100 matches, to choose between in the lists (29 Dec 2026):
+# map/samples.json, FACEIT id -> {matches chosen: [SAMPLE_KEYS]}
+SAMPLE_KEYS = ("n", "wr", "adr", "lo", "hi", "adrl", "avk", "kr", "kd", "mk", "cv")
+
+
+def pack_samples(f: dict | None) -> dict:
+    if not pack_form(f):
+        return {}
+    return {k: [s.get(x) for x in SAMPLE_KEYS] for k, s in (f.get("samples") or {}).items() if (s.get("n") or 0) >= FORM_MIN_MATCHES}
+
+
+def add_kills(rows: list, form: dict) -> None:
+    """Appends kills per match to field 24 (when it has figures), after consistency; None when it isn't known yet."""
+    for r in rows:
+        if r[24]:
+            r[24].append((form.get(r[9]) or {}).get("avk"))
+
+
 # Field 26 (18 Dec 2026): from single-match stats of up to the last 50 matches, highest Elo first.
 DETAIL_KEYS = ("maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp")
 DETAIL_MIN_MAPS = 5
@@ -224,7 +242,7 @@ def pack_read(f: dict | None, d: dict | None) -> list:
 # Against strong opponents only (20 Dec 2026, Tim: "choose only against above x elo and that adjusts the stats").
 # map/opponents.json: per talent, the same stats from this season's matches (at most the last 50) where the other
 # team's average Elo was at least so much. Finished figures, and only from 10+ matches, so no single match shows.
-OPP_KEYS = ("from", "n", "opp", "wr", "adr", "lo", "hi", "adrl", "kd", "kr", "mk", "cv", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp")
+OPP_KEYS = ("from", "n", "opp", "wr", "adr", "lo", "hi", "adrl", "kd", "kr", "mk", "cv", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "avk")
 OPP_MIN = 10
 ADR_STEP = 2          # as in fetch_faceit.py
 
@@ -262,7 +280,7 @@ def pack_opponents(d: dict | None, start: str) -> list:
             cvs = [(max(s2 - s1 * s1 / n, 0) / (n - 1)) ** .5 / (s1 / n) for s1, s2 in zip(each, sq) if s1]
             out.append([k, n, round(esum / n), pct(won, n), _at(alls, .5), _at(alls, .1), _at(alls, .9), _at(hist["l"], .5) if sum(hist["l"].values()) >= 5 else None,
                         per(kills, de, 2), per(kills, r, 2), round(100 * mk / r, 1), round(sum(cvs) / 4, 3) if len(cvs) == 4 else None,
-                        r, round(100 * ec / r, 1), pct(ew, ec), pct(w1 + w2, c1 + c2), c1 + c2, per(ud, r, 1), per(ef, r, 2), pct(fs, fc), pct(awp, kills)])
+                        r, round(100 * ec / r, 1), pct(ew, ec), pct(w1 + w2, c1 + c2), c1 + c2, per(ud, r, 1), per(ef, r, 2), pct(fs, fc), pct(awp, kills), per(kills, n, 1)])
     return out[::-1]
 
 
