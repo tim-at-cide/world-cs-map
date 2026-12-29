@@ -100,8 +100,9 @@ DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches
 RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
 RANK_TRY = 30     # this many players who are ranked must get a place before "no place" is believed
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
-FORM_N = _int_env("FORM_N", 50)          # matches the form figures are from: the same as DETAIL_N, so that every stat covers the same stretch
-SAMPLES = (20, 30, 100)   # the form figures are kept for the last this many matches too, to choose from on the page
+FORM_N = _int_env("FORM_N", 30)          # matches the form figures are from: as many as FACEIT's own averages (29 Dec 2026; 50 before, like DETAIL_N)
+TREND_N = 50   # the ADR trend compares the last 20 with the ones before them, up to this many
+SAMPLES = (20, 50, 100)   # the form figures are kept for the last this many matches too, to choose from on the page
 NEXT_TEN = _int_env("NEXT_TEN", 3000)      # ten more matches for a talent wait behind the first ten for those up to this many places lower
 FULL_TOP = _int_env("FULL_TOP", 1400)      # this many with the highest Elo (about 1,000 talents and 400 pros) get all of DETAIL_N before anyone else gets more
 OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (OPP_MIN in build_extras.py)
@@ -373,7 +374,8 @@ def figures(ms: list) -> dict:
 def parse_form(o: dict | None) -> dict:
     """Summary figures from a player's last FORM_N matches (/players/{id}/games/cs2/stats gives 100;
     the rest only count towards how many there were in 30 days). 50 since 23 Dec 2026 (Tim: "align the stats and
-    how many matches they are determined on"): 100 before, while opening duels and opponents were from 50.
+    how many matches they are determined on"), 30 since 29 Dec 2026, like FACEIT's own averages. Impact and opponents stay at 50:
+    opening duels won say little from fewer.
     Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
     Fields confirmed by the sample run of 18 Dec 2026."""
     ms = []
@@ -397,8 +399,8 @@ def parse_form(o: dict | None) -> dict:
     since30 = date.fromordinal(date.today().toordinal() - 30).isoformat()
     n30, ids = sum(1 for m in ms if m["d"] >= since30), [m for m in ms if m["id"]][:DETAIL_N]
     samples = {str(k): figures(ms[:k]) for k in SAMPLES}
+    adr = [m["adr"] for m in ms[:TREND_N] if m["adr"] is not None]
     ms = ms[:FORM_N]
-    adr = [m["adr"] for m in ms if m["adr"] is not None]
     recent, before = adr[:20], adr[20:]
     kills = sum(m["k"] for m in ms)
     maps = Counter(m["map"] for m in ms if m["map"])

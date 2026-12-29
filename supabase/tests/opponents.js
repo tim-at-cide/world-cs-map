@@ -7,7 +7,7 @@ const TYPE = {".html": "text/html; charset=utf-8", ".json": "application/json", 
 // the site's own files, with made-up opponents for the 60 best by ADR: the stronger they are, the lower the numbers
 const radar = JSON.parse(fs.readFileSync(ROOT + "/map/radar.json")), KEYS = ["from", "n", "opp", "wr", "adr", "lo", "hi", "adrl", "kd", "kr", "mk", "cv", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp"], opp = {};
 for (const r of radar.rows) r[28] = [];
-const tal = radar.rows.filter(r => PR(r) && r[9] && r[24].length && r[24][0] >= 50).sort((a, b) => b[24][3] - a[24][3]).slice(0, 60);
+const tal = radar.rows.filter(r => PR(r) && r[9] && r[24].length && r[24][0] >= 20).sort((a, b) => b[24][3] - a[24][3]).slice(0, 60);
 tal.forEach((r, i) => { opp[r[9]] = [2700, 2900, 3000, 3200].slice(0, i < 20 ? 4 : 2).map((l, j) => [l, 50 - 10 * j, 2880 + 90 * j - i, 60 - 5 * j, 110 - 8 * j - i / 2, 80 - 8 * j, 140 - 8 * j, 100 - 8 * j, 1.5 - .1 * j, 1 - .05 * j, 25 - j, .3 + i / 100, 1000 - 200 * j, 18, 55 - j, 50, 30 - 5 * j, 5.5, .5, 50, 10]); r[28] = [opp[r[9]][0][2], 50]; });
 // the last ten: opponents averaging 3,150 over ten matches, one of them against a team of 2,400 (Tim, 23 Dec 2026: such a player was gone at 2,500+)
 tal.slice(50).forEach((r, i) => { opp[r[9]] = [[2400, 10, 3150, 50, 90 - i, 70, 120, 80, 1.2, .8, 20, .3, 200, 18, 50, 50, 9, 5, .5, 50, 10]]; r[28] = [3150, 10]; });

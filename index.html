@@ -969,7 +969,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
         <select id="rreg" aria-label="FACEIT region"><option value="">Any FACEIT region</option></select></div>
       <div class="fg" id="fface"><select id="rlvl" aria-label="FACEIT Elo, at least"></select><select id="rrole" aria-label="Role on FACEIT (a guess)"><option value="">Any role</option><option value="AWP">AWP</option><option value="Entry">Entry</option><option value="Utility">Utility</option><option value="Rifler">Rifler</option></select>
         <select id="flg" aria-label="League level" hidden></select>
-        <div class="vsbox" id="rwinbox" hidden><label data-tip="How many of each player's latest FACEIT matches the match stats are worked out from. Fewer shows form right now, more is steadier. FACEIT's own averages are usually from 30.">Stats from the last <select id="rwin" aria-label="How many matches the stats are from"><option value="20">20 matches</option><option value="30">30 matches</option><option value="">50 matches</option><option value="100">100 matches</option></select></label><span class="small" id="rwinnote" aria-live="polite"></span></div>
+        <div class="vsbox" id="rwinbox" hidden><label data-tip="How many of each player's latest FACEIT matches the match stats are worked out from. Fewer shows form right now, more is steadier. FACEIT's own averages are usually from 30 too.">Stats from the last <select id="rwin" aria-label="How many matches the stats are from"><option value="20">20 matches</option><option value="">30 matches</option><option value="50">50 matches</option><option value="100">100 matches</option></select></label><span class="small" id="rwinnote" aria-live="polite"></span></div>
         <div class="vsbox" id="rvsbox" hidden><label data-tip="How strong the other team was: the average FACEIT Elo of its players, match by match. Choose a level to see the players who meet teams at least that strong, with every FACEIT stat from those matches.">Only count matches against <select id="rvs" aria-label="Filter on opponents' Elo: average of at least"></select></label><span class="small" id="rvsnote" aria-live="polite"></span></div></div>
       <div class="fg" id="fshow"><h4>Also show</h4>
         <select id="pst" aria-label="Status"><option value="">Active players</option><option value="any">Also coaches and inactive</option><option value="all">Also unclear status</option></select>
@@ -3272,7 +3272,7 @@ function formCard(r) {
     [d.fs != null ? d.fs + "%" : "–", "flashes that blinded", "fs"], [d.awp != null ? d.awp + "%" : "–", "kills with a sniper"]] : [];
   const note = r.flags.includes("new") ? `<p class="meta">A new FACEIT account: often a second account.</p>` : "";
   // when each was read (field 30 of radar.json): the highest Elo first, so further down it can be some days old
-  const [fAt, dAt] = r.at || [], upd = s => s ? ` <small>· updated ${esc(day(s))}</small>` : "", rest = f && (d ? d.maps + 10 <= f.n : f.n30 >= 5) ? ` Players with the highest Elo are updated first. ${d ? "The rest of this player's matches are" : "This player's matches are"} added on a later night.` : "";
+  const [fAt, dAt] = r.at || [], upd = s => s ? ` <small>· updated ${esc(day(s))}</small>` : "", rest = f && (d ? d.maps + 10 <= Math.min(50, Math.max(f.n, f.n30)) : f.n30 >= 5) ? ` Players with the highest Elo are updated first. ${d ? "The rest of this player's matches are" : "This player's matches are"} added on a later night.` : "";
   return `<section class="pcard gemcard"><h3>Recent form${f ? upd(fAt) : ""}</h3>${note}${cells.length ? `<div class="facts">${cells.map(([v, l, g]) => `<div${g ? ' class="thin"' : ""}><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <p class="small" style="margin-top:12px">From the last ${f.n} FACEIT 5v5 matches.${flat(f) ? ` A change under ${TREND} ADR is grey: it can be chance.` : ""} FACEIT matches aren't team play.</p>` : `<p class="meta">No recent match stats yet.</p>`}
     ${imp.length ? `<h3 style="margin-top:18px">Impact${upd(dAt)}</h3><div class="facts">${imp.map(([v, l, k]) => `<div${thin(d, k) ? ' class="thin"' : ""}><b>${v}</b><span>${l}</span></div>`).join("")}</div><p class="small" style="margin-top:12px">From ${d.maps} maps (${fmtN(d.rounds)} rounds) among the latest matches.${rest}${thin(d) ? ` Grey because under ${THIN} maps say little.` : thin(d, "cl") ? ` Grey numbers swing too much to say anything yet: ${thin(d, "opw") ? `opening duels won and flashes that blinded need ${NEED.opw} maps, ` : ""}clutches need ${NEED.cl}.` : ""} The role is a guess from these numbers.</p>` : rest ? `<h3 style="margin-top:18px">Impact</h3><p class="meta">Not in yet.${rest}</p>` : ""}</section>`;
@@ -4018,7 +4018,7 @@ const LGLOW = 20;
 const LGMIN = 10, LGFEW = 20, lgKind = o => o[0] === "Cups" ? "Other leagues" : o[0], lgName = g => g[0] || (g[7] ? lgKind(g[7][0]) : g[2] ? "ESEA" : "Qualifiers"), lgDiv = g => g[0].split(" ").pop(), lgLevel = g => g[0] ? 9 - LG.divs.indexOf(lgDiv(g)) : 0;
 // what leagues usually cost in ADR against pugs, among those with 20+ of both
 function lgUsual() { if (lgDrop == null) { const d = Object.values(LG.p).filter(g => g[1] >= LGFEW && g[5] >= LGFEW && g[4][1] != null && g[6][1] != null).map(g => g[4][1] - g[6][1]); lgDrop = d.length >= 50 ? Math.round(d3.median(d)) : NaN; } return lgDrop; }
-// recent form (18 Dec 2026): radar.json fields 24-25, from the last R.window FACEIT 5v5 matches (100 until 23 Dec 2026, then 50 like the rest); sortable stats, no combined score (Tim)
+// recent form (18 Dec 2026): radar.json fields 24-25, from the last R.window FACEIT 5v5 matches (100 until 23 Dec 2026, 50 until 29 Dec, then 30 as on FACEIT); sortable stats, no combined score (Tim)
 const FORMK = ["n", "n30", "wr", "adr", "lo", "hi", "adrl", "tr", "kr", "mk", "hs", "maps", "kd", "cv", "cons", "avk"];
 const DETK = ["maps", "rounds", "op", "opw", "cl", "cln", "ud", "ef", "fs", "awp", "role"];
 const fv = x => x ?? "";
@@ -4039,7 +4039,7 @@ function loadOpp() {
     OPP = d; lPctC = null; lSig = "opp"; vsCounts(); setVs(); renderList();
   });
 }
-// The form figures from another number of matches than 50 (29 Dec 2026, asked for by a user; Tim: yes). samples.json: FACEIT id -> {matches: figures},
+// The form figures from another number of matches than 30 (29 Dec 2026, asked for by a user; Tim: yes). samples.json: FACEIT id -> {matches: figures},
 // loaded when one is chosen. r.f is made from it in the lists, as with the opponents' Elo; Impact and the opponents have at most 50. One of the two at a time.
 function loadSmp() {
   return smpP = smpP || fetch(dataUrl("samples.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { smpP = null; fSet("rwin", ""); return SMP; }).then(d => { SMP = d; setVs(); renderList(); });
@@ -4069,7 +4069,7 @@ function setVs() {
 // what a column says in that view: the same stat, from other matches
 const VSTIP = {n30: "How many matches the stats are from, at most the last 50. The fewer, the less they say. An Elo next to it: the player has under 10 matches at the chosen level, so matches down to that Elo are counted.", wr: "Share of them won.", opp: "Those teams' average Elo.", adr: "Damage per round in a typical one (the median). The bar runs from the worst 10% to the best 10%.", lo: "ADR in the worst 10% of them. Shaky under about 30 matches.", cons: "How steady the player is from match to match: the share of the players at this level whose ADR, K/R, K/D and multi-kills swing more. Shaky under about 30 matches.", adrl: "ADR in a typical lost one. Shown from 5 losses.", kd: "Kills per death.", kr: "Kills per round.", avk: "Kills per match.",
   mk: "Rounds with 2 or more kills, per 100 rounds.", dm: "How many such matches there are, at most the last 50.", op: "Opening duels taken per 100 rounds.", opw: "Share of opening duels won.", cl: "1v1 and 1v2 situations won, and how many were played.", ud: "Damage from HE grenades and molotovs per round.", ef: "Enemies blinded by the player's flashes per round.", awp: "Share of kills with a sniper rifle."};
-const tipOf = c => VSON && VSTIP[c.k] ? `Only this season's matches against teams averaging ${vsTxt()} Elo. ${VSTIP[c.k]}` : (c.tip || "").replaceAll("{N}", WIN || R && R.window || 50);
+const tipOf = c => VSON && VSTIP[c.k] ? `Only this season's matches against teams averaging ${vsTxt()} Elo. ${VSTIP[c.k]}` : (c.tip || "").replaceAll("{N}", WIN || R && R.window || 30);
 // each stat's values among talents outside the pool, sorted, for percentiles and medians
 function pctCache() {
   if (rPctC) return rPctC;
@@ -4103,7 +4103,7 @@ const RCOLS = [
   {k: "lo", l: "Bad games", n: 1, sort: r => r.f ? r.f.lo ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.lo) : "", tip: "ADR in the worst 10% of the last {N} matches. A high number is a high floor: even the off days are decent."},
   {k: "cons", l: "Consistency", n: 1, sort: r => r.f ? r.f.cons ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.cons != null ? String(r.f.cons) : "", tip: "How steady the player is from match to match: how little ADR, K/R, K/D and multi-kill rounds swing between the last {N} matches, compared with the other prospects. 100 = steadier than all of them, 50 = average. Steady can also mean steadily average, so read it next to ADR."},
   {k: "adrl", l: "Losses", n: 1, sort: r => r.f ? r.f.adrl ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.adrl) : "", tip: "Typical ADR in the lost ones of the last {N} matches. Hard to pad: it shows who still does damage when their team is losing."},
-  {k: "avk", l: "Avg. kills", n: 1, sort: r => r.f ? r.f.avk ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.avk != null ? r.f.avk.toFixed(1) + (!VSON && r.f.n < (WIN || R && R.window || 50) ? ` <span class="lvl">${r.f.n}</span>` : "") : "", tip: "Kills per match over the last {N} FACEIT matches. A small number next to it: the player has only that many. Long matches give more kills, so K/R is the fairer one to compare."},
+  {k: "avk", l: "Avg. kills", n: 1, sort: r => r.f ? r.f.avk ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.avk != null ? r.f.avk.toFixed(1) + (!VSON && r.f.n < (WIN || R && R.window || 30) ? ` <span class="lvl">${r.f.n}</span>` : "") : "", tip: "Kills per match over the last {N} FACEIT matches. A small number next to it: the player has only that many. Long matches give more kills, so K/R is the fairer one to compare."},
   {k: "kd", l: "K/D", n: 1, sort: r => r.f ? r.f.kd ?? null : null, first: -1, g: "form", cell: r => r.f && r.f.kd != null ? r.f.kd.toFixed(2) : "", tip: "Kills per death over the last {N} matches."},
   {k: "kr", l: "K/R", n: 1, sort: r => r.f ? r.f.kr ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.kr) : "", tip: "Kills per round over the last {N} matches."},
   {k: "mk", l: "Multi", n: 1, sort: r => r.f ? r.f.mk ?? null : null, first: -1, g: "form", cell: r => r.f ? fv(r.f.mk) : "", tip: "Rounds with 2 or more kills, per 100 rounds, over the last {N} matches. Shows how often the player wins rounds on their own."},
@@ -4423,7 +4423,7 @@ function renderList() {
   if (!R && lv === "upcoming") loadFirst();
   if (!R && need) loadRadar();
   const first = !R && !!FIRST && asOpened();
-  $("#rwinbox").hidden = !(R && (R.samples || []).length); if (R && $("#rwinbox").hidden || $("#rvs").value) fSet("rwin", "");
+  $("#rwinbox").hidden = !(R && R.window === 30 && (R.samples || []).length); if (R && $("#rwinbox").hidden || $("#rvs").value) fSet("rwin", "");
   if (R) { loadLeetifyOn(); loadOpp(); if ($("#rwin").value) loadSmp(); setVs(); }
   if (!R && need && lv !== "low" && !first || $("#rvs").value && !OPP || $("#rwin").value && !SMP) { $("#pcount").textContent = "Loading…"; $("#phr").innerHTML = ""; $("#pbody").innerHTML = `<tr><td class="none">${rP === null ? "Couldn't load the FACEIT numbers. Reload the page to try again." : $("#boot .skel").outerHTML}</td></tr>`; $("#pmore").hidden = true; syncMore(); return; }
   const S = lSort[lv]; if (S.k === "mix" && !rMix.length || VSON && S.k === "adrs") lSort[lv] = S.k === "adrs" ? {k: "adr", dir: S.dir} : {k: LISTS[lv].sort.replace("-", ""), dir: LISTS[lv].sort[0] === "-" ? -1 : 1};
