@@ -92,6 +92,9 @@ check("matches together: once each, under everyone who played, old teams too", t
       {"Y": [["a", "b", "c"], [[3, 1, 0, 0, 0, 0], [5, 1, 1, 0, 0, 0], [7, 1, 1, 1, 1, 1]], []]})
 tb = [[9, 900, "X", ["A", "b", "c", "q", "r"]], [80, 500, "Y", ["a", "b", "q", "r", "s"]]]
 check("the points a trio has: a roster with all three", together(sq, {}, lambda n: n[0], "2026-01-01", (), {k: {k} for k in "abc"}, tb)["Y"][2], [[7, 9, 900]])
+st = [[9, 900, "X", ["a", "b", "q", "r", "s"]], [80, 500, "Y", ["a", "b", "d", "standin", "s"]]]
+sq5 = [*sq, ["d", *sq[0][1:]], ["e", *sq[0][1:]]]     # keys a b c d e; c is benched, and a stand-in played for e
+check("the player a stand-in played for counts, not one who's benched since", together(sq5, {}, lambda n: n[0], "2026-01-01", (), {k: {k} for k in "abcde"}, st, [["a", "b", "c", "d", "e"], ["c", "x", "y", "z", "s"]])["Y"][2], [[0b11011, 80, 500]])
 check("not with someone who asked to be left out", together(sq, {}, lambda n: n[0], "2026-01-01", {"c"})["Y"][0], ["a", "b"])
 
 d = json.loads((ROOT / "map" / "lists.json").read_text(encoding="utf-8"))

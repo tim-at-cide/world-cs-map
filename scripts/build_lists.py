@@ -227,7 +227,7 @@ def matches_of(spells, by_team, nicks):
     return sorted(out), used
 
 
-def together(nodes, played, key_of, year, skip=(), names=None, table=()) -> dict:
+def together(nodes, played, key_of, year, skip=(), names=None, table=(), before=()) -> dict:
     """Ranked matches that players who are on a team together now have played in the same lineup, for Duos & trios (29 Dec 2026).
 
     team -> [[keys], [[who, matches, matches in 12 months, won, against the top 30, won], ...]]. Each match is counted once, under
@@ -235,9 +235,13 @@ def together(nodes, played, key_of, year, skip=(), names=None, table=()) -> dict
     set, a trio's those with all three. Whatever team it was for: they may have moved together.
 
     Third in each team: the rosters in Valve's newest table with three of them or more, [who, rank, points]: what a trio can take along.
-    names: key -> the player's names in Valve's lineups; table: that table's rows [rank, points, team, roster]."""
-    squads, out, names = defaultdict(list), {}, names or {}
-    rosters = [(rank, points, {x.lower() for x in roster}) for rank, points, _, roster in table]
+    names: key -> the player's names in Valve's lineups; table: that table's rows [rank, points, team, roster].
+    before: the rosters in the tables of the six months before. Valve lists the five who played the latest match, so someone a stand-in
+    played for is missing there (apEX of Vitality, jL in the tables of November and December 2026): whoever was in an older roster that has three
+    of today's five, and is on the team now and not benched, counts as one of them."""
+    squads, out, names, playing = defaultdict(list), {}, names or {}, {key_of(n) for n in nodes if n[7] == "signed"}
+    old = [{x.lower() for x in roster} for roster in before]
+    rosters = [(rank, points, r, r.union(*(o for o in old if len(o & r) >= 3))) for rank, points, r in ((a, b, {x.lower() for x in c}) for a, b, _, c in table)]
     for n in nodes:
         if n[8] and n[7] in ("signed", "benched") and key_of(n) not in skip:
             squads[n[8]].append(key_of(n))
@@ -255,8 +259,9 @@ def together(nodes, played, key_of, year, skip=(), names=None, table=()) -> dict
                 new, top = day >= year, day >= year and 0 < rank <= 30
                 for i, x in enumerate((1, new, new and won, top, top and won)):
                     rows[who][i] += int(x)
-        ranked = [[sum(1 << i for i, k in enumerate(keys) if names.get(k, set()) & r), rank, points] for rank, points, r in rosters]
-        out[team] = [keys, [[who, *r] for who, r in sorted(rows.items())], [r for r in ranked if r[0].bit_count() >= 3]]
+        bits = lambda r, wide=frozenset(): sum(1 << i for i, k in enumerate(keys) if names.get(k, set()) & (wide if wide and k in playing else r))
+        ranked = [[bits(r, wide), rank, points] for rank, points, r, wide in rosters if bits(r).bit_count() >= 3]
+        out[team] = [keys, [[who, *r] for who, r in sorted(rows.items())], ranked]
     return out
 
 
@@ -426,7 +431,7 @@ def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
     maybe = {k: v for k, v in maybe.items() if k not in same and k not in split and k not in on}
     out = {"to": newest.isoformat(), "rules": [PRO_RANK, PRO_MIN, PRO_ANY, LOW_RANK, MONTHS], "p": p, "fix": fix, "maybe": maybe, "split": split, "same": same, "on": on}
     (root / "map" / "lists.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (root / "map" / "groups.json").write_text(json.dumps({"to": newest.isoformat(), "t": together(nodes, played, key_of, year, left_out, called, vrs["standings"][snaps[-1]]), "table": snaps[-1]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (root / "map" / "groups.json").write_text(json.dumps({"to": newest.isoformat(), "t": together(nodes, played, key_of, year, left_out, called, vrs["standings"][snaps[-1]], [r[3] for s in snaps[:-1] if s >= half for r in vrs["standings"][s]]), "table": snaps[-1]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     first = first_prospects(read("radar.json"), league, out, {n[14] or f"{n[0]}|{n[1]}" for n in nodes if n[22]})
     if first:                            # none in a build without FACEIT: keep what we had
         (root / "map" / "prospects.json").write_text(json.dumps(first, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
