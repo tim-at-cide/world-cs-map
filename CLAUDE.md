@@ -129,7 +129,9 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 
 Read `supabase/README.md` first. Run `supabase/tests/run.py` and `page.js` after a change.
 
-- Everyone who signs in (Discord) has a private workspace (`teams.personal_of`) and can create or join up to 10 shared ones. A workspace holds players (`tracked_players`), scout reports (`needs`, `need_players`), notes and verdicts (`player_notes`) and lineups (`lineups`). Roles: owner, member, reader. Write rules use `private.can_edit()`, not `is_member()`.
+- Everyone who signs in (Discord, or a code by email) has a private workspace (`teams.personal_of`) and can create or join up to 10 shared ones. A workspace holds players (`tracked_players`), scout reports (`needs`, `need_players`), notes and verdicts (`player_notes`) and lineups (`lineups`). Roles: owner, member, reader. Write rules use `private.can_edit()`, not `is_member()`.
+- Email: `signInWithOtp()` and `verifyOtp()`, a code and never a link (a link opens in another browser and loses the invite). No passwords: `private.no_password()`. Same address = same account.
+- **News by email:** nothing is sent yet. Yes and no are rows in `news_consent` with the words shown (`NEWS_ASK` on the page = `set_news()`). Signing in is never a yes. Send only to `private.news_list()`.
 - One workspace at a time: nothing from another one is shown, except that something is new, under Settings. Workspace settings are only under Your page → Settings.
 - `only_me` notes are hidden from everyone else, owners included, and never in links or the CSV.
 - Who a report suggests: `private.fits()` and `fitsNeed()` must agree. A new filter needs a column in `needs` and a line in both.

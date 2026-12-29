@@ -35,14 +35,14 @@ def site(db):
         q(db, f.read_text())
 
 
-def user(db, name, discord):
-    u = q(db, f"insert into auth.users (email, raw_user_meta_data) values ('secret@x.se', '{{\"full_name\": \"{name}\"}}') returning id")
-    q(db, f"insert into auth.identities values ('{u}', 'discord', '{discord}')")
+def user(db, name, discord=None, confirmed="now()"):
+    u = q(db, f"insert into auth.users (email, email_confirmed_at, raw_user_meta_data) values ('{name}@x.se', {confirmed}, '{{\"full_name\": \"{name}\"}}') returning id")
+    if discord: q(db, f"insert into auth.identities values ('{u}', 'discord', '{discord}')")
     return u
 
 
 act = lambda db, who, sql: q(db, f"set request.jwt.claim.sub = '{who}'; set role authenticated; {sql}")
-TABLES = ("teams", "team_members", "tracked_players", "needs", "need_players", "need_matches", "player_notes", "asks", "lineups", "player_log")
+TABLES = ("teams", "team_members", "tracked_players", "needs", "need_players", "need_matches", "player_notes", "asks", "lineups", "player_log", "news_consent")
 def everything(db):
     return {t: sorted(json.dumps({k: v for k, v in r.items() if not (t == "player_log" and k == "id")}, sort_keys=True)
                       for r in json.loads(q(db, f"select coalesce(jsonb_agg(to_jsonb(t)), '[]') from public.{t} t"))) for t in TABLES}
@@ -55,6 +55,9 @@ refused = lambda r: not r[0]
 try:
     site(MAIN)
     anna, bo, cia = user(MAIN, "anna", "111"), user(MAIN, "bo", "222"), user(MAIN, "cia", "333")
+    act(MAIN, anna, "select set_news(true)")
+    eva, fia = user(MAIN, "Eva"), user(MAIN, "fia")   # these two use email
+    for p in (eva, fia): act(MAIN, p, "insert into tracked_players (team_id, player_key, nick) select id, 'E', 'e' from teams where personal_of is not null")
     W = act(MAIN, anna, "select create_team('Alpha')")
     tok = act(MAIN, anna, f"select create_invite('{W}')")
     for p in (bo, cia): act(MAIN, p, f"select join_team('{tok}')")
@@ -111,7 +114,7 @@ try:
     check("a deleted account isn't brought back", q(MAIN, f"select (select count(*) from profiles where id = '{cia}') + (select count(*) from teams where id = '{priv[cia]}') + (select count(*) from team_members where user_id = '{cia}')"), "0")
 
     # everything is lost: a new project, where anna and bo have signed in again and cia hasn't
-    site(NEW); anna2, bo2 = user(NEW, "anna", "111"), user(NEW, "bo", "222"); user(NEW, "dan", "444"); restore(NEW, copy)
+    site(NEW); anna2, bo2 = user(NEW, "anna", "111"), user(NEW, "bo", "222"); user(NEW, "dan", "444"); eva2, fia2 = user(NEW, "eva"), user(NEW, "fia", confirmed="null"); restore(NEW, copy)
     see = lambda p, sql: act(NEW, p, sql)
     check("anna has both workspaces again", see(anna2, "select count(*) from teams"), "2")
     check("her private one is still one", q(NEW, f"select count(*) from teams where personal_of = '{anna2}'"), "1")
@@ -123,6 +126,10 @@ try:
     check("not for us stays", see(bo2, "select count(*) from need_matches where hidden"), "2")
     check("the question is still open", see(bo2, "select count(*) from asks where to_id = auth.uid()"), "1")
     check("who hasn't come back: no private workspace, no access", q(NEW, f"select (select count(*) from teams where id = '{priv[cia]}') || ' ' || (select count(*) from team_members where team_id = '{W}')"), "0 2")
+    check("who said yes to news", q(NEW, "select string_agg(email, ',') from private.news_list()"), "anna@x.se")
+    check("signed in by email: hers again", act(NEW, eva2, "select count(*) from tracked_players"), "1")
+    check("not for an address nobody has confirmed", act(NEW, fia2, "select count(*) from tracked_players"), "0")
+    check("the copy holds no addresses", "@x.se" in copy, False)
     check("they can go on working", see(anna2, f"insert into tracked_players (team_id, player_key, nick) values ('{W}', 'New', 'new'); select count(*) from player_log where player_key = 'New'"), "1")
 finally:
     for db in (MAIN, AWAY, NEW): psql("postgres", f"drop database if exists {db} with (force)")

@@ -605,7 +605,7 @@ details.adv{border:1px solid var(--line);border-radius:14px}details.adv>summary{
 .acct{margin-left:auto;font:600 14px "Archivo",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 13px;min-height:36px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.acct:hover{background:var(--land)}.hr{margin-left:auto;display:flex;align-items:center;gap:12px}@media(min-width:1000px){.hr{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%)}}@media(max-width:700px){.acct{min-height:30px;padding:3px 11px;font-size:13.5px}}
 .ubadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--accb);color:#fff;font-size:12px;line-height:18px;text-align:center}.newb{border-color:var(--acc);color:var(--acct)}
 .feed{list-style:none;margin:0 0 10px;padding:0}.feed li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.feed li:first-child{border-top:0;padding-top:2px}.feed li.new{border-left:3px solid var(--acc);padding-left:10px}.feed li>small{color:var(--mut);font-size:13px}.feed .lnk,.feed .tlnk{font-size:inherit;padding:0}.feed div small{color:var(--mut)}.feed a{color:var(--mut);font-size:13.5px}
-.dcb{display:inline-flex;align-items:center;gap:10px;background:#5865f2;border-color:#5865f2;color:#fff;font-size:16px;min-height:48px;padding:10px 22px}.dcb:hover{background:#4752c4;border-color:#4752c4}.dcb svg{width:24px;height:24px;flex:none}
+.dcb{display:inline-flex;align-items:center;gap:10px;background:#5865f2;border-color:#5865f2;color:#fff;font-size:16px;min-height:48px;padding:10px 22px}.dcb:hover{background:#4752c4;border-color:#4752c4}.dcb svg{width:24px;height:24px;flex:none}.emb{font-size:16px;min-height:48px;padding:10px 22px}.ormail{color:var(--mut)}#dmail{overflow-wrap:anywhere}.newsc{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:15px;line-height:1.4;cursor:pointer}.accd .newsc input,.mepage .newsc input{flex:none;width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--accb)}.newsc small{display:block;color:var(--mut);font-size:13.5px}#me .sgn{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
 .lock{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}small .lock{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 select.btn{appearance:auto;max-width:100%;background:var(--card)}.lbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#lbox{display:contents}
 .wseg{border-radius:20px}.megrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 24px;align-items:start}.mepage h3{overflow-wrap:anywhere}.mepage h4{margin:14px 0 4px;font:700 14px "Archivo",sans-serif;color:var(--mut)}.wsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.wsh h3{margin:0;font:800 19px "Archivo",sans-serif}.wsr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}.wpick b{font-size:20px}.mepage .small{margin:4px 0 10px}.mepage .ppl,.accd .ppl{list-style:none;margin:0 0 12px;padding:0}.ppl li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:5px 0}.ppl small{color:var(--mut);font-size:13px}.ppl .lnk:not(.strong){margin-left:auto;color:var(--mut);font-size:13.5px;font-weight:600;padding:0}.mepage .acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0}.mepage .acts .lnk{color:var(--mut);font-size:13.5px;font-weight:600}.mepage .lnk.strong,.mepage .lnk.inl{padding:0}.mepage .lnk.inl{font-size:inherit;text-decoration:underline;text-underline-offset:3px}.mepage input{width:100%;font:16px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px}.nh small{color:var(--mut);font-size:13px}.mynotes .tn1+.tn1{border-top:1px solid var(--line);padding-top:10px}.accd .or{margin:20px 0 10px;font:700 17px "Archivo",sans-serif}
@@ -1097,7 +1097,7 @@ const COUNT = (() => {
     const e = ev.target.closest("a[href],button"); if (!e) return;
     if (e.matches("#cplink,[data-pfcopy],[data-tcopy],[data-orgcopy],[data-sc=link]")) count("do:link");
     else if (e.id === "dl") count("do:picture");
-    else if (e.dataset.acc === "discord") count("do:signin");
+    else if (e.dataset.acc === "discord") count("do:signin");   // by email: where the code is asked for
     else if (e.tagName === "A" && /^http/.test(e.protocol) && e.hostname !== location.hostname) count("do:out");
   }, true);
   document.addEventListener("input", ev => { if (ev.target.type === "search" && ev.target.value.trim().length > 1) count("do:search"); }, true);
@@ -4772,6 +4772,8 @@ ACC = (() => {
   const ss = {get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }};
   let sb = null, libP = null, me = null, name = "", teams = [], notes = new Map(), drafts = {}, mine = null, synced = new Map();
   let queue = Promise.resolve(), pending = 0, loaded = 0, invite = "", inviteTeam = null, note = "", armed = "", links = {}, listErr = "", seq = 0, radarP = false, back = false, welcome = false;
+  let news = null;   // news by email: yes or no, null = not known yet
+  let mail = "", mailed = false;   // the address a code was sent to; signed in with one just now
   let lineups = [], cur = null, home = null, homeAll = false, copied = "", mePerson = "", meAcct = false;
   let ai = null, grants = [], connect = "", conn = null, conWas = false, connAt = 0, toSettings = false;   // the AI connection: on or off, which apps have it, and one that asks for it
   let feed = [], newsAll = false, needs = [], fitsBy = new Map(), asks = [], logs = new Map(), seenBy = new Map(), tdrafts = {};
@@ -4798,7 +4800,7 @@ ACC = (() => {
 
   async function onUser(u) {
     if ((u && u.id) === me || (!u && !me)) return;
-    me = u ? u.id : null; home = null; lineups = []; feed = []; needs = []; fitsBy = new Map(); asks = []; logs = new Map(); seenBy = new Map(); mePerson = ""; meAcct = false; ai = null; grants = []; conn = null;
+    me = u ? u.id : null; home = null; lineups = []; feed = []; needs = []; fitsBy = new Map(); asks = []; logs = new Map(); seenBy = new Map(); mePerson = ""; meAcct = false; ai = null; news = null; grants = []; conn = null;
     if (!me) { openList(null); teams = []; name = ""; links = {}; setCur(null); draw(); rerender(); return; }
     try {
       await loadTeams(); const last = ls.get("pp-team"), pw = teams.find(t => t.personal);
@@ -4807,8 +4809,9 @@ ACC = (() => {
     } catch (e) { note = oops(e); }
     if (connect) await checkConnect();
     else if (invite) await checkInvite();
-    else if (back && !ls.get("pp-welcomed") && !teams.some(t => !t.personal)) { welcome = true; if (!dlg.open) dlg.showModal(); }
-    if (back) ls.set("pp-welcomed", "1");
+    else if (back && !ls.get("pp-welcomed") && !teams.some(t => !t.personal)) { await loadNews(); welcome = true; if (!dlg.open) dlg.showModal(); }
+    else if (mailed && !note && dlg.open) dlg.close();   // been here before: nothing more to ask
+    mailed = false; if (back) ls.set("pp-welcomed", "1");
     back = false; draw(); rerender();
   }
   async function loadTeams() {
@@ -5203,7 +5206,7 @@ ACC = (() => {
   const warn = () => `<p class="warn" role="alert"${note ? "" : " hidden"}>${esc(note)}</p>`;
   function renderMe() {
     const el = $("#me"); if (!el) return; document.title = "Your page · Playerpool";
-    if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lineups, scout reports and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p>${dcBtn()}</p>${lookHTML()}`}`; return; }
+    if (!me) { el.innerHTML = `<div class="vhead"><div><h2>Your page</h2><p>${ls.get(STORE) || back ? "Loading…" : "Sign in to see your lineups, scout reports and workspaces."}</p></div></div>${ls.get(STORE) || back ? "" : `<p class="sgn">${dcBtn()}<button type="button" class="btn emb" data-acc="open">Sign in with email</button></p>${lookHTML()}`}`; return; }
     const id = mePerson || me, mine_ = id === me;
     if (!home || home.p !== id) loadHome();
     const H = home && home.p === id ? home : null, tw = A.team || {id: "", people: []}, pn = nameOf(id), nk = new Map((H ? H.pl : []).map(x => [x.player_key, x.nick]));
@@ -5217,7 +5220,7 @@ ACC = (() => {
         ${tw.id && !tw.personal ? `<section class="grp"><h3>${esc(tw.name)}</h3>${peopleHTML()}</section>` : ""}
         ${aiHTML()}
         ${lookHTML()}
-        <section class="grp"><h3>Account</h3><div class="acset"><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>
+        <section class="grp"><h3>Account</h3><div class="acset"><form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required value="${esc(name)}" autocomplete="off"></label><button class="btn">Save</button></form>${newsBox()}
         <p class="acts"><button type="button" class="btn" data-acc="out">Sign out</button></p><p class="small">What's stored and who can see it: <a href="privacy.html#accounts">Privacy</a></p>
         <p><button type="button" class="lnk red" data-acc="gone">${armed === "gone" ? "Click again: your account and private workspace are deleted for good. What you added to shared workspaces stays there without your name" : "Delete my account"}</button></p></div></section>`;
     } else if (mine_) {   // Overview: every lineup and scout report in the workspace you're in (Tim, 22 Dec 2026: "an overview of all the teams you're building and all the scouting reports you have")
@@ -5241,7 +5244,7 @@ ACC = (() => {
   const AIURL = URL_ + "/functions/v1/mcp";
   async function loadAI() {
     const u = me; if (!u) return;
-    try { const x = await must(sb.rpc("ai_on")) === true; if (u !== me) return; ai = x; grants = x ? await must(sb.auth.oauth.listGrants()).catch(() => []) || [] : []; } catch (e) { return; }
+    try { const x = await must(sb.rpc("ai_on")) === true; if (u !== me) return; ai = x; grants = x ? await must(sb.auth.oauth.listGrants()).catch(() => []) || [] : []; await loadNews(); if (u !== me) return; } catch (e) { return; }
     if (u === me && document.body.dataset.view === "me" && meAcct && !typing()) renderMe();
   }
   const aiHTML = () => `<section class="grp"><h3>AI connection</h3><div class="acset"><p class="small">Ask Claude, or another AI assistant, about players and teams, and about what you've saved here.</p>
@@ -5283,15 +5286,31 @@ ACC = (() => {
 
   // ---- the window: sign in, welcome, create or join
   const dcBtn = () => `<button type="button" class="btn dcb" data-acc="discord">${DISCORD}Continue with Discord</button>`;
+  const setMail = v => { mail = v; ss.set("pp-mail", v ? JSON.stringify([v, Date.now()]) : null); };   // kept in this tab: a phone may reload the page while you read the email
+  const mailForm = () => `<p class="ormail">or</p><form class="accf" data-f="mail"><label>Email <input name="v" type="email" maxlength="254" required autocomplete="email"></label><button class="btn">Send me a code</button></form>`;
+  const codeForm = () => `<h2>Check your email</h2><p>We sent a code to <b id="dmail">${esc(mail)}</b>. Not there? Look in spam.</p>${warn()}<form class="accf" data-f="code"><label>Code <input name="v" inputmode="numeric" maxlength="12" required autocomplete="one-time-code"></label><button class="btn pri">Sign in</button></form><p class="acts"><button type="button" class="lnk" data-acc="mailagain">Send a new code</button><button type="button" class="lnk" data-acc="mailback">Go back</button></p>`;
+  const mailErr = e => { const c = (e && e.code) || ""; return c === "otp_expired" ? "That code is wrong or too old." : c === "email_address_invalid" || c === "validation_failed" ? "That email address doesn't look right." : /rate_limit/.test(c) ? "Too many tries just now. Wait a minute and try again." : /sending/i.test((e && e.message) || "") ? "The email couldn't be sent. Try again in a moment, or use Discord." : oops(e); };
+  const sendCode = async v => { await lib(); COUNT("do:signin"); await must(sb.auth.signInWithOtp({email: v})); setMail(v); };
+  // Off until someone ticks it, and never a condition for anything. The words are saved with the yes: change them in set_news() too
+  const NEWS_ASK = ["Email me news about Playerpool.", "Now and then. You can turn it off any time under Settings."];
+  const newsBox = () => news == null ? "" : `<label class="newsc"><input type="checkbox" data-news data-fk="news"${news ? " checked" : ""}><span>${NEWS_ASK[0]}<small>${NEWS_ASK[1]}</small></span></label>`;
+  const loadNews = async () => { const u = me; try { const x = await must(sb.rpc("my_news")); if (u === me) news = x === true; } catch (e) {} };
+  document.addEventListener("change", async ev => {
+    const el = ev.target; if (!("news" in el.dataset)) return; el.disabled = true;
+    try { news = await must(sb.rpc("set_news", {turn_on: el.checked})) === true; toast(news ? "<span>You'll get news by email.</span>" : "<span>No news by email.</span>"); } catch (e) { toast(`<span>${esc(oops(e))}</span>`); }
+    el.checked = news; el.disabled = false;
+  });
+  const noName = () => /^Scout [0-9a-f]{4}$/.test(name);   // signed up by email: private.on_signup() had no name to use
+  const nameForm = () => noName() ? `<form class="accf" data-f="name"><label>Your name, as others see it <input name="v" maxlength="40" required autocomplete="nickname"></label><button class="btn">Save</button></form>` : "";
   let forRep = false;   // the window was opened from + Scout report
   function draw() {
     const b = $("#acct"); b.textContent = me ? name || "Your page" : "Sign in"; b.title = me ? "Your page: your lineups, scout reports and settings" : "Sign in to save your scouting and share it"; b.dataset.acc = me ? "page" : "open";
     if (!dlg.open) return;
     const x = `<button type="button" class="x" data-acc="close" aria-label="Close">×</button>`;
-    dlg.innerHTML = !me ? `${x}<h2>${connect ? "Connect your AI assistant" : invite ? "You're invited to a workspace" : forRep ? "Sign in to build a scout report" : "Sign in to Playerpool"}</h2><p>${connect ? "Sign in to connect it to your account." : invite ? "Sign in to see who invited you and join." : forRep ? "Say what you're looking for, and Playerpool keeps suggesting pros who fit. The report is saved to your account, and you can share it with the people you scout with." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>
-        <p class="small">Playerpool gets your Discord name, email address and picture. It can't see your messages or servers, or post anything. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite || connect ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
+    dlg.innerHTML = !me && mail ? x + codeForm() : !me ? `${x}<h2>${connect ? "Connect your AI assistant" : invite ? "You're invited to a workspace" : forRep ? "Sign in to build a scout report" : "Sign in to Playerpool"}</h2><p>${connect ? "Sign in to connect it to your account." : invite ? "Sign in to see who invited you and join." : forRep ? "Say what you're looking for, and Playerpool keeps suggesting pros who fit. The report is saved to your account, and you can share it with the people you scout with." : "Save your lists, notes and lineups to your account, and share workspaces with the people you scout with."}</p>${warn()}<p>${dcBtn()}</p>${mailForm()}
+        <p class="small">The same email address opens the same account either way. From Discord, Playerpool gets your name, email address and picture, never your messages or servers. Others only see your name, and only in workspaces you share. <a href="privacy.html#accounts">Privacy</a></p>${invite || connect ? "" : `<p><button type="button" class="lnk" data-acc="close">Continue without an account</button></p>`}`
       : connect || (note && !inviteTeam && conWas) ? `${x}<h2>${conn && conn.off ? "The AI connection is off" : conn ? `Connect ${esc(((conn.client || {}).name || "an AI assistant").slice(0, 60))}?` : "Connect your AI assistant"}</h2>${warn()}${conn ? connCard() : note ? "" : `<p class="small">Connecting…</p>`}`
-      : `${x}<h2>${inviteTeam ? "You're invited" : welcome ? `Welcome${name ? ", " + esc(name) : ""}` : "Create or join a workspace"}</h2>${warn()}${inviteTeam ? joinCard() : `${welcome ? `<p>Your private workspace is ready. Only you can see the players, notes and lineups you save there.</p><p><button type="button" class="btn pri" data-acc="close">Start looking around</button></p><h3 class="or">Scouting with others?</h3>` : `<p>A shared workspace has one list, notes and lineups for everyone in it. Your private workspace stays private.</p>`}
+      : `${x}<h2>${inviteTeam ? "You're invited" : welcome ? `Welcome${name && !noName() ? ", " + esc(name) : ""}` : "Create or join a workspace"}</h2>${warn()}${inviteTeam || welcome ? nameForm() : ""}${inviteTeam ? joinCard() : `${welcome ? `<p>Your private workspace is ready. Only you can see the players, notes and lineups you save there.</p>${newsBox()}<p><button type="button" class="btn pri" data-acc="close">Start looking around</button></p><h3 class="or">Scouting with others?</h3>` : `<p>A shared workspace has one list, notes and lineups for everyone in it. Your private workspace stays private.</p>`}
         <form class="accf" data-f="team"><label>Create a shared workspace <input name="v" maxlength="60" required placeholder="Name, e.g. your team" autocomplete="off"></label><button class="btn">Create</button></form>
         <form class="accf" data-f="join"><label>Join one you're invited to <input name="v" required placeholder="Paste the invite link" autocomplete="off"></label><button class="btn">Continue</button></form>${welcome ? `<p class="small">You can do this any time from your page.</p>` : ""}`}`;
   }
@@ -5338,6 +5357,8 @@ ACC = (() => {
         await must(sb.from("lineups").delete().eq("id", v)); if (cur && cur.id === v) setCur(null); $("#tmenu").open = false; await loadLineups(); drawLineups(); msg(`Deleted “${x ? x.name : "the lineup"}”.`);
       }
       if (a === "discord") { el.disabled = true; await lib(); await must(sb.auth.signInWithOAuth({provider: "discord", options: {redirectTo: location.origin + location.pathname}})); return; }
+      if (a === "mailback") setMail("");
+      if (a === "mailagain") { el.disabled = true; try { await sendCode(mail); toast("<span>A new code is on its way.</span>"); } catch (e) { note = mailErr(e); } }
       if (a === "out") { await must(sb.auth.signOut({scope: "local"})); return; }
       if (a === "aiset") { toSettings = true; dlg.close(); mePerson = ""; meAcct = true; setView("me"); loadAI(); return; }
       if (a === "ai") { if (ai === !!v) return; el.disabled = true; await setAI(!!v); copied = ""; if (ai && connect) { if (Date.now() - connAt < 54e4) await checkConnect(); else setConnect(""); } if (ai) toastEl.classList.remove("on"); else toast("<span>The AI connection is off. Assistants can't reach your account any more.</span>"); }
@@ -5364,6 +5385,14 @@ ACC = (() => {
     if (f.dataset.f === "spot") return void saveReport(f);
     if (f.dataset.f === "title") { try { note = ""; await must(sb.from("team_members").update({title: f.elements.v.value.trim()}).eq("team_id", A.team.id).eq("user_id", me)); await loadTeams(); home = null; toast("<span>Saved.</span>"); } catch (e) { note = oops(e); } if (document.activeElement) document.activeElement.blur(); redraw(); return; }
     const v = f.elements.v.value.trim(); if (!v) return; note = ""; if (document.activeElement) document.activeElement.blur();
+    if (f.dataset.f === "mail" || f.dataset.f === "code") {
+      const b = f.querySelector("button"); b.disabled = true;
+      try {
+        if (f.dataset.f === "mail") await sendCode(v);
+        else { await lib(); back = mailed = true; await must(sb.auth.verifyOtp({email: mail, token: v.replace(/\D/g, ""), type: "email"})); setMail(""); COUNT("do:signedin"); return; }   // onUser() goes on from here
+      } catch (e) { back = mailed = false; note = mailErr(e); }
+      draw(); const i = dlg.querySelector("[name=v]"); if (i) { if (note && !mail) i.value = v; i.focus(); } return;
+    }
     try {
       if (f.dataset.f === "team") { const id = await must(sb.rpc("create_team", {team_name: v})); await loadTeams(); home = null; openList(id); dlg.close(); SHARED = null; SC.v = "all"; mePerson = ""; meAcct = true; setView("me"); loadAI(); }
       else if (f.dataset.f === "wsname") { await must(sb.from("teams").update({name: v}).eq("id", A.team.id)); await loadTeams(); toast("<span>Saved.</span>"); }
@@ -5373,7 +5402,7 @@ ACC = (() => {
     redraw();
   });
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-view-go2]"); if (b) setView(b.dataset.viewGo2); });
-  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; conWas = false; if (connect && !toSettings) setConnect(""); toSettings = false; drawScope(); });
+  dlg.addEventListener("close", () => { armed = ""; note = ""; welcome = false; conWas = false; if (mail) ss.set("pp-mail", null); if (connect && !toSettings) setConnect(""); toSettings = false; drawScope(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
 
   // an invite (#invite=…) is taken out of the address at once and kept in this tab while signing in
@@ -5383,6 +5412,7 @@ ACC = (() => {
   }
   async function boot() {
     const asks_ = takeConnect(), fresh = takeInvite() || asks_, hq = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(hq.has("error_description") ? location.hash.slice(1) : location.search); back = q.has("code"); invite = invite || ss.get("pp-invite") || ""; connect = connect || ss.get("pp-connect") || "";
+    try { const [v, t] = JSON.parse(ss.get("pp-mail") || "[]"); if (v && Date.now() - t < 36e5 && !ls.get(STORE)) { mail = v; if (!dlg.open) dlg.showModal(); } } catch (e) {}
     if (q.has("error") || q.has("error_code")) {   // cancelled on Discord, or sign-in isn't set up
       note = q.get("error") === "access_denied" ? "Sign-in was cancelled." : `Sign-in didn't work: ${(q.get("error_description") || "unknown error").slice(0, 200)}`;
       history.replaceState(null, "", location.pathname); dlg.showModal();
