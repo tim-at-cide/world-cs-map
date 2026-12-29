@@ -45,7 +45,7 @@ import pycountry
 
 from hltv import mark as mark_hltv
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          add_consistency, add_kills, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_queue, pack_read, pack_samples, OPP_KEYS, SAMPLE_KEYS, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, add_kills, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, queue_for, pack_read, pack_samples, OPP_KEYS, SAMPLE_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 import accounts
@@ -1158,7 +1158,8 @@ def main() -> None:
                     name = cc.upper()
             radar_cc[cc] = name
     samples = {r[9]: s for r in rows if F and r[9] and (s := pack_samples(F["form"].get(r[9])))}
-    queue = pack_queue(F["pairs"] if F else {}, {r[9] for r in rows if r[9]})
+    had = ROOT / "map" / "queue.json"
+    queue = queue_for(F["pairs"] if F else {}, {r[9] for r in rows if r[9]}, json.loads(had.read_text(encoding="utf-8")) if had.exists() else None)
     radar = {
         "queue": len(queue["rows"]),     # how many duos there are in queue.json: 0 hides them on the page
         "updated": today.strftime("%-d %b %Y"),

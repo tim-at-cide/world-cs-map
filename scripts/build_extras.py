@@ -221,6 +221,15 @@ def pack_queue(pairs: dict, shown: set) -> dict:
     return {"ids": ids, "rows": sorted([at[a], at[b], pairs[k]["n"], pairs[k]["w"], *pairs[k]["a"], *pairs[k]["b"]] for k, (a, b) in two.items())}
 
 
+def queue_for(pairs: dict, shown: set, last: dict | None) -> dict:
+    """The duos to publish. Without any from a night's run (a local build, or the first days after a change), the ones already there stay,
+    less those who aren't shown any more: the site would lose them for a day, and check_data.py would hold the whole build back."""
+    if pairs or not last:
+        return pack_queue(pairs, shown)
+    ids = last["ids"]
+    return pack_queue({f"{ids[a]} {ids[b]}": {"n": n, "w": w, "a": s[:2], "b": s[2:]} for a, b, n, w, *s in last["rows"]}, shown)
+
+
 def add_kills(rows: list, form: dict) -> None:
     """Appends kills per match to field 24 (when it has figures), after consistency; None when it isn't known yet."""
     for r in rows:

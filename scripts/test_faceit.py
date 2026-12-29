@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import OPP_KEYS, SAMPLE_KEYS, elo_change, pack_detail, pack_opponents, pack_queue, pack_read, pack_samples
+from build_extras import OPP_KEYS, SAMPLE_KEYS, elo_change, pack_detail, pack_opponents, pack_queue, pack_read, pack_samples, queue_for
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -570,6 +570,8 @@ q = F.queue_pairs(met, {"a", "b", "c", "d"}, {})
 ok("two who queue together, not those who meet by chance or stopped", set(q) == {"a b"}, q)
 ok("with what each did in those matches only", (q["a b"]["n"], q["a b"]["w"], q["a b"]["a"], q["a b"]["b"]) == (24, 15, [101.5, 2.0], [70, 1.2]), q)
 ok("on the site only when both are shown there", pack_queue(q, {"a", "b"}) == {"ids": ["a", "b"], "rows": [[0, 1, 24, 15, 101.5, 2.0, 70, 1.2]]} and not pack_queue(q, {"a"})["rows"], pack_queue(q, {"a", "b"}))
+had = pack_queue(q, {"a", "b"})
+ok("a build without a night's duos keeps the ones there", queue_for({}, {"a", "b", "c"}, had) == had and not queue_for({}, {"a"}, had)["rows"] and queue_for(q, {"a", "b"}, {"ids": [], "rows": []}) == had and queue_for({}, {"a"}, None) == {"ids": [], "rows": []})
 ok("no match is kept", not re.search(r'"[mxyo]\d', json.dumps(q)))
 ok("someone who asked to be left out isn't in any pair", not F.queue_pairs(met, {"a", "b"}, {"b z": {"n": 30, "t": ago(1)}}, {"b"}))
 old = {"a c": {"n": 30, "t": ago(1)}, "a z": {"n": 30, "t": ago(3)}, "a y": {"n": 30, "t": ago(61)}}
