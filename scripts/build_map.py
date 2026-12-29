@@ -45,7 +45,7 @@ import pycountry
 
 from hltv import mark as mark_hltv
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          add_consistency, add_kills, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_read, pack_samples, OPP_KEYS, SAMPLE_KEYS, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, add_kills, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_queue, pack_read, pack_samples, OPP_KEYS, SAMPLE_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 import accounts
@@ -1158,7 +1158,9 @@ def main() -> None:
                     name = cc.upper()
             radar_cc[cc] = name
     samples = {r[9]: s for r in rows if F and r[9] and (s := pack_samples(F["form"].get(r[9])))}
+    queue = pack_queue(F["pairs"] if F else {}, {r[9] for r in rows if r[9]})
     radar = {
+        "queue": len(queue["rows"]),     # how many duos there are in queue.json: 0 hides them on the page
         "updated": today.strftime("%-d %b %Y"),
         "faceit_updated": (F["state"].get("finished_at") or "")[:10] if F else "",
         # when the FACEIT season started, its number, and how far down each region's ranking was read
@@ -1192,6 +1194,8 @@ def main() -> None:
                                                            separators=(",", ":")), encoding="utf-8")
     # and from another number of matches, loaded when one is chosen
     (ROOT / "map" / "samples.json").write_text(json.dumps({"keys": SAMPLE_KEYS, "rows": samples}, separators=(",", ":")), encoding="utf-8")
+    # who queues together often, for Duos & trios
+    (ROOT / "map" / "queue.json").write_text(json.dumps(queue, separators=(",", ":")), encoding="utf-8")
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     cats = Counter(r[3] for r in rows)
     print(f"Talent radar (Up and coming): {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")

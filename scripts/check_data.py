@@ -24,7 +24,7 @@ LIMITS = {
     "links between players": .05, "spells in careers": .05, "sources for contracts": .15, "estimated values": .05,
     "teams with others' spells": .10, "players in a list": .05, "teams with matches together": .10,
     "transfers in the news": .25, "reported fees": .25,
-    "players with FACEIT": .05, "prospects": .30, "prospects with recent form": .30, "players with opponents' Elo": .30,
+    "players with FACEIT": .05, "prospects": .30, "prospects with recent form": .30, "players with opponents' Elo": .30, "FACEIT duos": .50,
 }
 
 
@@ -47,7 +47,7 @@ def count(root: Path) -> dict:
         "teams with matches together": sum(bool(t[1]) for t in read("groups")["t"].values()),
         "transfers in the news": len(market["transfers"]), "reported fees": len(market["fees"]),
         "players with FACEIT": sum(bool(at(n, 22)) for n in nodes), "prospects": len(radar),
-        "prospects with recent form": sum(bool(at(r, 24)) for r in radar), "players with opponents' Elo": len(read("opponents")["rows"]),
+        "prospects with recent form": sum(bool(at(r, 24)) for r in radar), "players with opponents' Elo": len(read("opponents")["rows"]), "FACEIT duos": len(read("queue")["rows"]),
     }
 
 

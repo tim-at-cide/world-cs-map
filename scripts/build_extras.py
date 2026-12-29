@@ -159,7 +159,7 @@ def load_faceit(root: Path):
     if not (d / "players.json.gz").exists() and not (d / "rankings.json.gz").exists():
         return None
     out = {}
-    for name in ("links", "players", "rankings", "ranks", "details", "elo", "form", "detail", "teams"):
+    for name in ("links", "players", "rankings", "ranks", "details", "elo", "form", "detail", "teams", "pairs"):
         f = d / f"{name}.json.gz"
         out[name] = json.load(gzip.open(f, "rt", encoding="utf-8")) if f.exists() else {}
     st = d / "_state.json"
@@ -209,6 +209,16 @@ def pack_samples(f: dict | None) -> dict:
     if not pack_form(f):
         return {}
     return {k: [s.get(x) for x in SAMPLE_KEYS] for k, s in (f.get("samples") or {}).items() if (s.get("n") or 0) >= FORM_MIN_MATCHES}
+
+
+def pack_queue(pairs: dict, shown: set) -> dict:
+    """map/queue.json: two who often queue together on FACEIT (queue_pairs() in fetch_faceit.py), when both are in radar.json.
+    ids = FACEIT ids, rows = [place in ids of a, of b, matches together, won, a's median ADR, K/D, b's median ADR, K/D]"""
+    two = {k: k.split() for k in pairs}
+    two = {k: v for k, v in two.items() if set(v) <= shown}
+    ids = sorted({p for v in two.values() for p in v})
+    at = {p: i for i, p in enumerate(ids)}
+    return {"ids": ids, "rows": sorted([at[a], at[b], pairs[k]["n"], pairs[k]["w"], *pairs[k]["a"], *pairs[k]["b"]] for k, (a, b) in two.items())}
 
 
 def add_kills(rows: list, form: dict) -> None:

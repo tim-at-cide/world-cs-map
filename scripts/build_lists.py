@@ -288,6 +288,13 @@ def without(root: Path, gone: set[str]) -> None:
         d = json.loads(path.read_text(encoding="utf-8"))
         d["rows"] = [r for r in d["rows"] if r[9] not in gone] if f == "radar.json" else {k: v for k, v in d["rows"].items() if k not in gone}
         path.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    path = root / "map" / "queue.json"
+    if path.exists():
+        d = json.loads(path.read_text(encoding="utf-8"))
+        ids = [p for p in d["ids"] if p not in gone]
+        at = {p: i for i, p in enumerate(ids)}
+        d["rows"] = [[at[d["ids"][r[0]]], at[d["ids"][r[1]]], *r[2:]] for r in d["rows"] if d["ids"][r[0]] in at and d["ids"][r[1]] in at]
+        path.write_text(json.dumps({**d, "ids": ids}, separators=(",", ":")), encoding="utf-8")
 
 
 def build_lists(root: Path = ROOT, left_out: set[str] = frozenset()) -> dict:
