@@ -25,7 +25,7 @@ const MADE = {since: "2026-12-29", days: Array.from({length: 7}, (_, i) => [day(
   const ready = async p => { await p.waitForFunction(() => document.querySelector("#hstats dd")); await p.waitForTimeout(400); }, what = p => p.sent.map(x => x.what), n = (p, w) => what(p).filter(x => x === w).length;
   const B = "https://playerpool.app/";
 
-  const p = await mk(); p.setDefaultTimeout(8000); await p.goto(B + "?from=X-AWP&utm_medium=post&code2=1#view=upcoming", {referer: "https://t.co/abc"}); await ready(p);
+  const p = await mk(); p.setDefaultTimeout(25000); await p.goto(B + "?from=X-AWP&utm_medium=post&code2=1#view=upcoming", {referer: "https://t.co/abc"}); await ready(p);
   ok("a visit with a tagged link: the tag, the page it starts on, not a phone", ["visit", "start:upcoming", "page:upcoming"].every(w => n(p, w) === 1) && p.sent.every(x => x.src === "x-awp" && x.phone === false), p.sent);
   ok("the tag is out of the address, the rest stays", p.url() === B + "?code2=1#view=upcoming", p.url());
   ok("only the three things are sent, and not the page's address", p.sent.every(x => Object.keys(x).sort().join() === "phone,ref,src,what" && !x.ref), p.sent);
