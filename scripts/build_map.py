@@ -45,7 +45,7 @@ import pycountry
 
 from hltv import mark as mark_hltv
 from build_extras import (EMPTY_CONTRACT, RADAR_MAX_AGE, add_reported, age_on, contract_info, elo_change,
-                          add_consistency, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_read, OPP_KEYS, profile_faceit, radar_flags, transfer_index,
+                          add_consistency, add_kills, guess_roles, load_faceit, pack_contract, pack_detail, pack_form, pack_opponents, pack_read, pack_samples, OPP_KEYS, SAMPLE_KEYS, profile_faceit, radar_flags, transfer_index,
                           womens_circuit)
 from contract_model import Estimator, Roster, load_reported
 import accounts
@@ -1141,6 +1141,7 @@ def main() -> None:
     rows = [r for r in rows if r[12] == 10]
     radar_flags(rows, today)
     add_consistency(rows)
+    add_kills(rows, F["form"] if F else {})
     guess_roles(rows)
     print(f"HLTV link: {mark_hltv(rows, {x for n in nodes for x in (n['nick'], n['page'])}):,} talents")
     for r in rows:
@@ -1156,6 +1157,7 @@ def main() -> None:
                 except (AttributeError, LookupError, KeyError):
                     name = cc.upper()
             radar_cc[cc] = name
+    samples = {r[9]: s for r in rows if F and r[9] and (s := pack_samples(F["form"].get(r[9])))}
     radar = {
         "updated": today.strftime("%-d %b %Y"),
         "faceit_updated": (F["state"].get("finished_at") or "")[:10] if F else "",
@@ -1163,6 +1165,8 @@ def main() -> None:
         "season": [fc_start, season_no(fc_start)],
         # how many matches the form figures (field 24) are from, as fetched for most of them
         "window": Counter((F["form"].get(r[9]) or {}).get("w", 100) for r in rows if r[24]).most_common(1)[0][0] if F and any(r[24] for r in rows) else 0,
+        # the other numbers of matches there are figures for, in samples.json
+        "samples": sorted({int(k) for v in samples.values() for k in v}),
         "countries": dict(sorted(radar_cc.items())),
         # 0 nick, 1 cc, 2 age, 3 where (pool / lp / none), 4 map index or -1, 5 Liquipedia page,
         # 6 status, 7 team now or "Last: team", 8 roles, 9 FACEIT id, 10 FACEIT nickname, 11 Elo,
@@ -1172,7 +1176,7 @@ def main() -> None:
         # [matches, in the last 30 days, win %, ADR median, ADR worst 10%, ADR best 10%,
         # ADR in losses, ADR last 20 minus before, kills per round, multi-kill rounds per 100,
         # headshot %, maps played 5+ times, K/D, swing between matches (cv), consistency 0-100
-        # (share of talents who swing more)] or [] (under 20 such matches), 25 flags
+        # (share of talents who swing more), kills per match] or [] (under 20 such matches), 25 flags
         # ("new" = FACEIT account under 6 months old and not on Liquipedia), 26 from single
         # matches (up to the last 50, highest Elo first) [maps, rounds, opening duels per 100 rounds,
         # opening duels won %, clutches (1v1 + 1v2) won %, clutches, utility damage per round,
@@ -1186,6 +1190,8 @@ def main() -> None:
     # the same stats against strong opponents only, loaded after the list itself
     (ROOT / "map" / "opponents.json").write_text(json.dumps({"keys": OPP_KEYS, "rows": {r[9]: opponents[r[9]] for r in rows if r[9] in opponents}},
                                                            separators=(",", ":")), encoding="utf-8")
+    # and from another number of matches, loaded when one is chosen
+    (ROOT / "map" / "samples.json").write_text(json.dumps({"keys": SAMPLE_KEYS, "rows": samples}, separators=(",", ":")), encoding="utf-8")
     (ROOT / "map" / "radar.json").write_text(json.dumps(radar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     cats = Counter(r[3] for r in rows)
     print(f"Talent radar (Up and coming): {len(rows):,} players ({cats['pool']} in the pro pool, {cats['lp']} on Liquipedia outside it, {cats['none']} FACEIT accounts not on Liquipedia)")

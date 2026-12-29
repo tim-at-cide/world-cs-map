@@ -45,9 +45,10 @@ with tempfile.TemporaryDirectory() as tmp:
     put = lambda f, d: (Path(tmp) / "map" / f).write_text(json.dumps(d), encoding="utf-8")
     put("radar.json", {"updated": "today", "rows": [row("x", "motya-", "kz"), row("y", "abc", "de")]})
     put("opponents.json", {"keys": ["k"], "rows": {"x": [1], "y": [2]}})
+    put("samples.json", {"keys": ["k"], "rows": {"x": {"30": [1]}, "y": {"30": [2]}}})
     without(Path(tmp), {"x"})
-    got = [json.loads((Path(tmp) / "map" / f).read_text(encoding="utf-8")) for f in ("radar.json", "opponents.json")]
-    check("and the account leaves the prospects", ([r[9] for r in got[0]["rows"]], got[0]["updated"], got[1]), (["y"], "today", {"keys": ["k"], "rows": {"y": [2]}}))
+    got = [json.loads((Path(tmp) / "map" / f).read_text(encoding="utf-8")) for f in ("radar.json", "opponents.json", "samples.json")]
+    check("and the account leaves the prospects", ([r[9] for r in got[0]["rows"]], got[0]["updated"], got[1], got[2]["rows"]), (["y"], "today", {"keys": ["k"], "rows": {"y": [2]}}, {"y": {"30": [2]}}))
 day = "2026-12-10"
 lg = lambda t, name="Young TigeRES", n=9: {"teams": [[name, day], ["Other", day]], "p": {**{a: ["", 9, 0, day, [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", n, 0, day, [], 0, [], [], t]}}
 check("plays with the teammates: proven, whatever the flag", who(A, [row("x", "motya-", "ru")], lg(0)), ({"x": ["motya", "league"]}, {}))

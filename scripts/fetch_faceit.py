@@ -16,7 +16,8 @@ What it collects
             readings older than ELO_KEEP_DAYS are deleted on every run
   form      summary figures from the last FORM_N matches of every level 10 player in the
             rankings outside the pro pool who played in the last 45 days: win %, ADR and its spread,
-            ADR in losses, recent trend, kills and multi-kills per round, activity. Only
+            ADR in losses, recent trend, kills per match, kills and multi-kills per round, activity,
+            and the main ones from the last SAMPLES matches too (same answer, no extra call). Only
             the figures are kept; dropped after 60 days without a refresh
   detail    for the top DETAIL_TOP of them by Elo: opening duels, clutches,
             utility and AWP share from about their last DETAIL_N matches, one call per match.
@@ -99,7 +100,9 @@ DETAIL_N = _int_env("DETAIL_N", 50)        # ... of their last this many matches
 RANK_DAYS = 1     # the rankings are about 150 calls, so every night: they give everyone in them a fresh Elo and place
 RANK_TRY = 30     # this many players who are ranked must get a place before "no place" is believed
 RESERVE = 4000   # calls a run kept for lifetime stats and the pro pool while match details are still being filled in
-FORM_N = _int_env("FORM_N", 50)          # matches the form figures are from: the same as DETAIL_N, so that every stat covers the same stretch
+FORM_N = _int_env("FORM_N", 30)          # matches the form figures are from: as many as FACEIT's own averages (29 Dec 2026; 50 before, like DETAIL_N)
+TREND_N = 50   # the ADR trend compares the last 20 with the ones before them, up to this many
+SAMPLES = (20, 50, 100)   # the form figures are kept for the last this many matches too, to choose from on the page
 NEXT_TEN = _int_env("NEXT_TEN", 3000)      # ten more matches for a talent wait behind the first ten for those up to this many places lower
 FULL_TOP = _int_env("FULL_TOP", 1400)      # this many with the highest Elo (about 1,000 talents and 400 pros) get all of DETAIL_N before anyone else gets more
 OPP_NEED = 10   # matches with the opponents' Elo known before any of it shows (OPP_MIN in build_extras.py)
@@ -340,10 +343,39 @@ def _when(v) -> str:
     return str(v or "")[:10]
 
 
+def figures(ms: list) -> dict:
+    """The form figures that can be shown for any number of matches (SAMPLES), from those matches."""
+    adr, lost = [m["adr"] for m in ms if m["adr"] is not None], [m["adr"] for m in ms if not m["w"] and m["adr"] is not None]
+    rounds, kills, deaths = sum(m["r"] for m in ms), sum(m["k"] for m in ms), sum(m["de"] for m in ms)
+
+    def cv(xs):   # how much a stat swings between matches: standard deviation / mean
+        xs = [x for x in xs if x is not None]
+        mu = sum(xs) / len(xs) if xs else 0
+        if len(xs) < 10 or not mu:
+            return None
+        return (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 / mu
+    cvs = [c for c in (cv(adr), cv([m["k"] / m["r"] for m in ms]), cv([m["k"] / max(m["de"], 1) for m in ms]),
+                       cv([m["mk"] / m["r"] for m in ms])) if c is not None]
+    return {
+        "n": len(ms),                                            # 5v5 matches looked at
+        "wr": round(100 * sum(m["w"] for m in ms) / len(ms)),    # win %
+        "adr": _pct(adr, 0.5), "lo": _pct(adr, 0.1), "hi": _pct(adr, 0.9),   # median, worst 10%, best 10%
+        "adrl": _pct(lost, 0.5) if len(lost) >= 10 else None,    # median ADR in lost matches
+        "avk": round(kills / len(ms), 1),                        # kills per match, as FACEIT's own average
+        "kr": round(kills / rounds, 2) if rounds else None,      # kills per round
+        "kd": round(kills / deaths, 2) if deaths else None,      # kills per death
+        "mk": round(100 * sum(m["mk"] for m in ms) / rounds, 1) if rounds else None,   # multi-kill rounds per 100
+        # consistency (18 Dec 2026): average swing (stdev / mean) of ADR, K/R, K/D and
+        # multi-kill rounds between matches; lower = steadier
+        "cv": round(sum(cvs) / len(cvs), 3) if len(cvs) == 4 else None,
+    }
+
+
 def parse_form(o: dict | None) -> dict:
     """Summary figures from a player's last FORM_N matches (/players/{id}/games/cs2/stats gives 100;
     the rest only count towards how many there were in 30 days). 50 since 23 Dec 2026 (Tim: "align the stats and
-    how many matches they are determined on"): 100 before, while opening duels and opponents were from 50.
+    how many matches they are determined on"), 30 since 29 Dec 2026, like FACEIT's own averages. Impact and opponents stay at 50:
+    opening duels won say little from fewer.
     Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
     Fields confirmed by the sample run of 18 Dec 2026."""
     ms = []
@@ -366,40 +398,22 @@ def parse_form(o: dict | None) -> dict:
         return {"n": 0, "last": ms[0]["d"], "t": TODAY}
     since30 = date.fromordinal(date.today().toordinal() - 30).isoformat()
     n30, ids = sum(1 for m in ms if m["d"] >= since30), [m for m in ms if m["id"]][:DETAIL_N]
+    samples = {str(k): figures(ms[:k]) for k in SAMPLES}
+    adr = [m["adr"] for m in ms[:TREND_N] if m["adr"] is not None]
     ms = ms[:FORM_N]
-    adr = [m["adr"] for m in ms if m["adr"] is not None]
-    lost = [m["adr"] for m in ms if not m["w"] and m["adr"] is not None]
     recent, before = adr[:20], adr[20:]
-    rounds = sum(m["r"] for m in ms)
-    kills, deaths = sum(m["k"] for m in ms), sum(m["de"] for m in ms)
+    kills = sum(m["k"] for m in ms)
     maps = Counter(m["map"] for m in ms if m["map"])
     mean = lambda xs: sum(xs) / len(xs) if xs else None
     trend = round(mean(recent) - mean(before), 1) if len(recent) >= 15 and len(before) >= 20 else None
-
-    def cv(xs):   # how much a stat swings between matches: standard deviation / mean
-        xs = [x for x in xs if x is not None]
-        if len(xs) < 10 or not mean(xs):
-            return None
-        mu = mean(xs)
-        return (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 / mu
-    cvs = [c for c in (cv(adr), cv([m["k"] / m["r"] for m in ms]), cv([m["k"] / max(m["de"], 1) for m in ms]),
-                       cv([m["mk"] / m["r"] for m in ms])) if c is not None]
     return {
-        "n": len(ms),                                            # 5v5 matches looked at (up to FORM_N)
+        **figures(ms),                                           # from up to FORM_N matches
+        "samples": samples,                                      # the same from the last SAMPLES matches
         "w": FORM_N,                                             # so older figures from another stretch are redone
         "n30": n30,                                              # matches in the last 30 days (100 = 100 or more)
-        "wr": round(100 * sum(m["w"] for m in ms) / len(ms)),    # win %
-        "adr": _pct(adr, 0.5), "lo": _pct(adr, 0.1), "hi": _pct(adr, 0.9),   # median, worst 10%, best 10%
-        "adrl": _pct(lost, 0.5) if len(lost) >= 10 else None,    # median ADR in lost matches
         "tr": trend,                                             # ADR last 20 minus the matches before
-        "kr": round(kills / rounds, 2) if rounds else None,      # kills per round
-        "kd": round(kills / deaths, 2) if deaths else None,      # kills per death
-        "mk": round(100 * sum(m["mk"] for m in ms) / rounds, 1) if rounds else None,   # multi-kill rounds per 100
         "hs": round(100 * sum(m["hs"] for m in ms) / kills) if kills else None,
         "maps": sum(1 for c in maps.values() if c >= 5),         # maps played 5+ times
-        # consistency (18 Dec 2026): average swing (stdev / mean) of ADR, K/R, K/D and
-        # multi-kill rounds between matches; lower = steadier
-        "cv": round(sum(cvs) / len(cvs), 3) if len(cvs) == 4 else None,
         "first": ms[-1]["d"], "last": ms[0]["d"], "t": TODAY,
         "ids": [m["id"] for m in ids],                           # for the detail step; not shown
         "idd": [m["d"] for m in ids],                            # and the day of each
@@ -924,11 +938,11 @@ def run_full(client: Client) -> dict:
             old = [x for x in h if x[0] > start and x[0] <= date.fromordinal(date.today().toordinal() - 21).isoformat() and x[1] is not None]
             return (h[-1][1] - old[0][1]) if old and h[-1][1] is not None and h[-1][0] > start else 0
 
-        def form_due(pid):   # also when the figures are from before 20 Dec 2026, without the day of each match, or from another stretch than FORM_N
+        def form_due(pid):   # also when the figures are from before 20 Dec 2026, without the day of each match or SAMPLES, or from another stretch than FORM_N
             f = form.get(pid) or {}
             if f and not f.get("n"):                  # hadn't played for a while: look again now and then
                 return stale(f.get("t"), DETAILS_DAYS)
-            return stale(f.get("t"), DAILY_DAYS) or bool(f.get("n") and ("last" not in f or "idd" not in f or f.get("w") != FORM_N))
+            return stale(f.get("t"), DAILY_DAYS) or bool(f.get("n") and ("last" not in f or "idd" not in f or "samples" not in f or f.get("w") != FORM_N))
 
         cands = []
         for pid, rk_elo in ranked.items():

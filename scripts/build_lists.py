@@ -278,7 +278,7 @@ def valve_only(hand, nodes, who, vrs, key_of):
 
 def without(root: Path, gone: set[str]) -> None:
     """Takes these FACEIT accounts out of the finished files."""
-    for f in ("radar.json", "opponents.json"):
+    for f in ("radar.json", "opponents.json", "samples.json"):
         path = root / "map" / f
         d = json.loads(path.read_text(encoding="utf-8"))
         d["rows"] = [r for r in d["rows"] if r[9] not in gone] if f == "radar.json" else {k: v for k, v in d["rows"].items() if k not in gone}
