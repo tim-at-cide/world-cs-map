@@ -281,9 +281,10 @@ aside .row .tg{font:600 11.5px "Archivo",sans-serif;color:var(--mut);border:1px 
 .famx table{width:auto;border-collapse:separate;border-spacing:3px;font-size:13.5px}
 .famx th{border:0;padding:2px 6px;font-weight:600;white-space:nowrap;max-width:8em;overflow:hidden;text-overflow:ellipsis}
 .famx thead th{text-align:center}
-.famx td{border:0;width:58px;height:40px;text-align:center;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--land);color:var(--mut)}
+.famx td{border:0;padding:0;width:58px;height:42px;text-align:center;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--land);color:var(--mut)}
 .famx td.me{background:none}
 .famx td.on{color:var(--ink)}
+.famx td small{display:block;font-weight:500;font-size:11.5px;line-height:1.15;white-space:nowrap}
 .cands{position:sticky;top:12px;border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px;max-height:calc(100dvh - 24px);overflow:auto}
 #twant{gap:6px;margin:10px 0}#twant .chip{min-height:36px;padding:5px 11px;font-size:13.5px}#twant .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.tsaid{margin:12px 0 2px}.tend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .stadd{padding:0 22px 18px;margin:0}
@@ -800,7 +801,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
   .ltrow input{flex:1}
   .tname input{flex:1}
   .cands{padding:12px 12px 6px}
-  .famx{overflow-x:auto}
+  .famx table{width:100%;table-layout:fixed}.famx th{font-size:12px;padding:2px 1px;text-overflow:ellipsis}.famx th:first-child{width:21%}
   /* profile */
   .pfacts{gap:6px;flex-wrap:nowrap}.pfacts .btn{min-height:40px;padding:6px 11px;font-size:14px;white-space:nowrap}.pfacts>.btn{min-width:0;overflow:hidden;text-overflow:ellipsis}.pfacts>.jump,.pfacts>.menu{flex:none}
   .pflk{gap:0 14px}.pflk a{padding:8px 0;font-size:15px}
@@ -2571,7 +2572,9 @@ $("#tname").addEventListener("input", ev => { team.name = ev.target.value; saveT
 
 // ---- what the team adds up to
 const famPair = sc => Math.min(100, Math.round(sc * 100 / 66));
-const FAMNOTE = "Chemistry, how well these players know each other: the average over every pair of how long they've shared a roster (Liquipedia), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
+const FAMNOTE = "Chemistry, how well these players know each other: the average over every pair of how long they've been teammates (Liquipedia's rosters, and Valve's lineups where a roster is missing), with extra for separate stints and for playing together now. About three years together, and still together, makes 90. Pairs who never played together count as 0.";
+// the average time together of the pairs, and one pair's time in the grid
+const moTxt = m => m < 0.5 ? "under a month" : `${Math.round(m)} ${Math.round(m) === 1 ? "month" : "months"}`, moShort = m => m < 23.5 ? `${Math.max(1, Math.round(m))} mo` : `${Math.round(m / 6) / 2} yr`;
 const pairFam = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? famPair(e.score) : 0; };
 // how well one pick knows the rest of the five: average familiarity with each of the others
 // (someone outside the pool has no shared teams here, so they count as 0 with everyone; Tim, 19 Dec 2026)
@@ -2580,17 +2583,17 @@ const ROLEW = r => ROLE[r] || (r.charAt(0).toUpperCase() + r.slice(1));
 const roleSet = n => new Set((n.roles || "").split(", ").filter(Boolean).map(r => ROLEW(r.toLowerCase())).filter(r => !/coach|analyst|manager|caster|interviewer/i.test(r)));
 function teamStats() {
   const picks = team.p.filter(i => i != null).map(plr);
-  const links = []; let sum = 0, pairs = 0, played = 0;
+  const links = []; let sum = 0, pairs = 0, played = 0, mo = 0;
   for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
     const i = team.p[a], j = team.p[b]; if (i == null || j == null) continue;
-    pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += famPair(e.score); played++; links.push([a, b, e.score]); }
+    pairs++; const e = pairOf.get(eKey(i, j)); if (e) { sum += famPair(e.score); mo += e.months; played++; links.push([a, b, e.score]); }
   }
   const ages = picks.map(ageOf).filter(a => a !== "");
   const coach = team.c == null ? null : C[team.c];
   const roles = new Set(picks.flatMap(n => [...roleSet(n)]));
   // estimated team value: the picks' value ranges added up (a concept: rough on purpose), free agents included
   const [lo, hi] = valSum(picks), fr = picks.filter(isFree).length, unk = picks.filter(n => n.val !== "free" && !Array.isArray(n.val)).length;
-  return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc).filter(c => c !== "xx"))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0,
+  return {picks, pairs, played, links, ccs: [...new Set(picks.map(n => n.cc).filter(c => c !== "xx"))], reg: vrsRegion(picks.map(n => n.cc)), fam: pairs ? Math.round(sum / pairs) : 0, mo: pairs ? mo / pairs : 0,
     lv: midRank(picks),
     avgAge: ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "", roles, lo, hi, unk, fr,
     coach, coached: coach ? coach[6].filter(([j]) => team.p.includes(j)).length : 0};
@@ -2735,9 +2738,9 @@ function candHTML(c, ctx) {
 function famGrid() {
   const ps = team.p.map((i, k) => [i, k]).filter(([i]) => i != null);
   if (ps.length < 2) return "";
-  const tip = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? `${plr(i).nick} and ${plr(j).nick}: ${durTxt(e.months)} together on ${teamList(e)}${e.now ? ", together now" : ""}` : `${plr(i).nick} and ${plr(j).nick} have never shared a roster${isOut(i) || isOut(j) ? " that we know of" : ""}`; };
-  const cell = (i, j) => { if (i === j) return `<td class="me"></td>`; const f = pairFam(i, j); return `<td class="${f ? "on" : ""}" style="${f ? `background:color-mix(in srgb,light-dark(var(--acc),var(--accb)) ${Math.round(12 + f * 0.8)}%,var(--land))` : ""}" title="${esc(tip(i, j))}">${f || "–"}</td>`; };
-  return `<div class="famx"><h3>Who has played with whom</h3><p class="small" style="margin:0 0 8px">Chemistry of each pair, 0 to 100: about three years together, and still together, makes 90. Hover a square for the teams.</p>`
+  const tip = (i, j) => { const e = pairOf.get(eKey(i, j)); return e ? `${plr(i).nick} and ${plr(j).nick}: ${durTxt(e.months)} together on ${teamList(e)}${e.now ? ", together now" : ""}` : `${plr(i).nick} and ${plr(j).nick} have never been teammates${isOut(i) || isOut(j) ? " that we know of" : ""}`; };
+  const cell = (i, j) => { if (i === j) return `<td class="me"></td>`; const f = pairFam(i, j), e = pairOf.get(eKey(i, j)); return `<td class="${f ? "on" : ""}" style="${f ? `background:color-mix(in srgb,light-dark(var(--acc),var(--accb)) ${Math.round(12 + f * 0.8)}%,var(--land))` : ""}" title="${esc(tip(i, j))}">${e ? `${f}<small>${moShort(e.months)}</small>` : "–"}</td>`; };
+  return `<div class="famx"><h3>Who has played with whom</h3><p class="small" style="margin:0 0 8px">Chemistry of each pair, 0 to 100, and how long they've been teammates.<span class="dk"> Hover a square for the teams.</span></p>`
     + `<table><thead><tr><th></th>${ps.map(([i]) => `<th>${esc(plr(i).nick)}</th>`).join("")}</tr></thead><tbody>${ps.map(([i]) => `<tr><th>${esc(plr(i).nick)}</th>${ps.map(([j]) => cell(i, j)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 // ---- start from a real team: its current lineup (no benched players or stand-ins) and its coach
@@ -2853,7 +2856,7 @@ function renderBuilder() {
   const left = [s.fr ? `${s.fr} free agent${s.fr > 1 ? "s" : ""} with no buyout` : "", s.unk ? `not counting ${s.unk} without an estimate` : ""].filter(Boolean).join(", ");
   $("#tstats").innerHTML = [
     [s.lv ? tlRank(s.lv) : "–", "team level: the middle Valve rank of your picks' teams", TLNOTE],
-    [s.pairs ? s.fam : "–", s.pairs ? `chemistry: ${s.played} of ${s.pairs} ${s.pairs === 1 ? "pair has" : "pairs have"} played together` : "chemistry, 0 to 100", FAMNOTE],
+    [s.pairs ? s.fam : "–", s.pairs > 1 && s.played ? `chemistry: the pairs average ${moTxt(s.mo)} together` : s.played ? `chemistry: ${moTxt(s.mo)} together` : s.pairs ? "chemistry: nobody here has played together" : "chemistry, 0 to 100", FAMNOTE],
     [s.picks.length ? `${rl("In-game leader", "IGL")} ${rl("AWPer", "AWP")}` : "–", s.picks.some(n => n.guess) ? "roles covered (Liquipedia, or a guess from FACEIT)" : "roles covered (Liquipedia)"],
     [vr ? esc(vr) : "–", vr ? `Valve region (VRS): ${s.reg.n} of ${s.reg.of}` : "Valve region (VRS)", "Valve's rankings put a roster in the region most of its players' countries belong to (Europe, the Americas or Asia); ties go to Europe, then the Americas. African players count toward the lowest-priority region on the roster."],
     [s.avgAge || "–", "average age"],
@@ -2865,7 +2868,7 @@ function renderBuilder() {
   for (const n of s.picks) if (n.status === "retired" || n.status === "staff") w.push(`${n.nick} is listed as ${ST[n.status].toLowerCase()}.`);
   $("#twarn").innerHTML = w.map(x => `<p class="warn">${esc(x)}</p>`).join("");
   $("#famx").innerHTML = famGrid(); $("#tfold").hidden = !s.picks.length;
-  $("#tsum").textContent = [s.lv ? `${sheet() ? "" : "level "}${tlRank(s.lv)}` : "", s.pairs ? `chemistry ${s.fam}` : "", s.lo ? vTxt(s.lo, s.hi) : ""].filter(Boolean).join(" · ");
+  $("#tsum").textContent = [s.lv ? `${sheet() ? "" : "level "}${tlRank(s.lv)}` : "", s.pairs ? `chemistry ${s.fam}${s.played ? ` (${moTxt(s.mo)})` : ""}` : "", s.lo ? vTxt(s.lo, s.hi) : ""].filter(Boolean).join(" · ");
   renderCands();
   saveTeam(); updHome();
 }

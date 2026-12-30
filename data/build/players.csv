@@ -12,7 +12,7 @@ dott1,Dott1,ar,lp,free,Last: Isurus,rifler,2004-04-03,112
 F4QQ,F4QQ,ar,lp,signed,BESTIA Academy,,,213
 guty,Guty,ar,lp,signed,ShindeN,rifler,2005-02-28,57
 Hezz,Hezz,ar,lp,free,Last: Isurus,"igl, awp",2000-11-04,112
-ivz,Ivz,ar,lp,signed,ShindeN,awp,2003-04-22,57
+ivz,Ivz,ar,lp,free,Last: ShindeN,awp,2003-04-22,57
 KAISER,KAISER,ar,lp,benched,Bounty Hunters Esports,"igl, awp",2000-11-17,84
 lenci,Lenci,ar,lp,signed,Procyon Team,entry,1999-12-06,121
 luchov,Luchov,ar,lp,signed,9z Team,entry,2001-05-11,4
@@ -74,7 +74,7 @@ Hatz,Hatz,au,lp,free,Last: Sashi Esport,entry,1998-06-20,105
 HaZR,HaZR,au,lp,signed,Ground Zero Gaming,rifle,2001-12-08,58
 INS,INS,au,lp,signed,FlyQuest,"igl, rifle",1998-09-22,17
 Jaykae,Jaykae,au,lp,signed,Trident Esports,,,
-JD,JD,au,lp,retired,,rifle,,318
+JD,JD,au,lp,retired,,rifle,2001-02-20,318
 jks,Jks,au,lp,signed,FlyQuest,rifle,1995-12-12,6
 ju1ces,Ju1ces,au,lp,free,Last: Rooster,rifler,2002-10-18,134
 junn,,au,est,free,Playing in mixes (LFO 8),,,279
@@ -148,7 +148,7 @@ abr,Abr_(Brazilian_player),br,lp,free,Last: MEIA NOITE,"igl, rifler",1999-02-15,
 ALENNNCAR,ALENNNCAR,br,lp,signed,JOGA DE TERNO,,,170
 Alisson,Alisson,br,lp,signed,BARCA esports,rifle,2003-03-31,61
 ALLE,ALLE,br,lp,signed,AXORFY,lurk,1997-06-29,51
-aNgelo,ANgelo,br,lp,free,Last: Yawara E-Sports,awp,,55
+aNgelo,ANgelo,br,lp,free,Last: Yawara E-Sports,awp,2003-08-13,55
 antonini,Antonini,br,lp,unknown,Last: InSanitY Sports,,,149
 arT,ArT,br,lp,signed,Legacy,"igl, entry",1996-03-27,2
 b4rtiN,B4rtiN,br,lp,free,Last: Keyd Stars,rifle,2002-01-11,28
@@ -167,7 +167,7 @@ cass1n,Cass1n,br,lp,signed,BESTIA,awp,2002-03-09,36
 cerolzin,Cerolzin,br,lp,signed,Alka Esports,lurker,2002-04-07,124
 Ceruttera,Ceruttera,br,lp,free,Playing in mixes (ex-Yawara),,,65
 chayJESUS,ChayJESUS,br,lp,benched,Imperial Esports,rifle,2001-08-17,25
-chelo,Chelo,br,lp,signed,Imperial Esports,entry,1998-06-08,7
+chelo,Chelo,br,lp,free,Last: Imperial Esports,entry,1998-06-08,7
 ckzao,Ckzao,br,lp,signed,AXORFY,entry,1996-07-01,93
 cLd,CLd,br,lp,free,Last: RUSH,rifler,2002-01-29,114
 CloN7,CloN7,br,lp,signed,RUSH Gaming,rifler,2002-03-25,136
@@ -271,7 +271,7 @@ nicks,Nicks,br,lp,free,Last: EHISTO BASE,lurk,2005-07-12,24
 nikz,,br,lookup,unknown,No ranked match since May 2026 (last: Crashers),,,149
 ninjaZ,NinjaZ,br,lp,free,Last: Bounty Hunters Esports,"igl, rifler",2003-02-05,84
 nolkz,Nolkz,br,lp,free,Last: RUSH,support,2000-04-12,146
-noway,Noway,br,lp,signed,Imperial Esports,rifler,2005-05-12,25
+noway,Noway,br,lp,free,Last: Imperial Esports,rifler,2005-05-12,25
 nqz,Nqz,br,lp,signed,MIBR,awp,2005-01-18,11
 ntx,,br,est,signed,JOGA DE TERNO,,,180
 nyezin,Nyezin,br,lp,free,Last: Bounty Hunters Esports,rifle,2003-09-18,58
@@ -368,7 +368,7 @@ K014NZ,,by,lookup,free,Playing in mixes (benched gods),,,148
 k1slll,K1slll,by,lp,signed,Ex-INOX Division,rifler,2002-09-21,57
 KENHY,Kenhy,by,lp,signed,TrafficPills Esports,,,301
 lollipop21k,Lollipop21k,by,lp,free,Last: Mellren,rifle,1996-06-21,125
-m1QUSE,M1QUSE,by,lp,benched,Nuclear TigeRES,rifle,2007-05-13,32
+m1QUSE,M1QUSE,by,lp,signed,Ex-INOX Division,rifle,2007-05-13,32
 MaSvAl,MaSvAl,by,lp,signed,Magic,rifler,2003-01-17,18
 mdl,Mdl,by,lp,signed,Mellren,awper,2005-04-25,125
 menddel,Menddel,by,lp,signed,Mellren,rifle,2006-10-03,125
@@ -430,7 +430,7 @@ BZA,BZA,cn,lp,free,Last: Vitalem Aerem,rifler,2002-08-30,94
 C4LLM3SU3,C4LLM3SU3,cn,lp,signed,Lynn Vision Gaming,rifler,2004-03-09,13
 chengking,Chengking,cn,lp,signed,Rare Atom,rifler,2007-10-16,67
 ChildKing,ChildKing,cn,lp,signed,Avengers (Chinese team),rifle,2000-02-22,21
-chuzhongT,ChuzhongT,cn,lp,signed,Kaleido Gaming,rifle,,113
+chuzhongT,ChuzhongT,cn,lp,signed,Kaleido Gaming,rifle,2003-08-09,113
 Corazz,Corazz,cn,lp,signed,Not A Squad Esports,,,222
 D1zzyg,D1zzyg,cn,lp,benched,BORING PLAYER,,,198
 Daniel,Daniel_(Duanzeng_Guanqi),cn,lp,staff,Just Swing (Chinese team),,,168
@@ -628,11 +628,11 @@ IceBerg,IceBerg,dk,lp,signed,BBL Esports,"igl, rifle",2000-08-23,37
 jabbi,Jabbi,dk,lp,free,Last: Astralis,rifle,2003-07-23,6
 JBOEN,JBOEN,dk,lp,signed,FaZe Clan,awp,2005-07-21,10
 Jiace,Jiace,dk,lp,signed,XI Esport,,,213
-Junyme,Junyme,dk,lp,signed,G2 Ares,awp,2007-06-11,107
+Junyme,Junyme,dk,lp,free,Last: G2 Ares,awp,2007-06-11,107
 karrigan,Karrigan,dk,lp,benched,Team Falcons,"igl, entry",1990-04-14,2
 kiR,KiR,dk,lp,retired,,igl,2000-07-03,62
 kraghen,Kraghen,dk,lp,benched,9INE,rifle,2002-07-02,25
-KralleJ,KralleJ,dk,lp,signed,MASONIC,rifle,,116
+KralleJ,KralleJ,dk,lp,signed,MASONIC,rifle,2006-11-19,116
 kristou,Kristou,dk,lp,free,Last: ECSTATIC,awp,2002-01-05,26
 kroK,KroK,dk,lp,free,Last: Tricked Esport,rifle,2004-11-12,52
 kwezz,Kwezz,dk,lp,signed,WOPA Esport,rifle,2000-07-20,38
@@ -761,7 +761,7 @@ uli,Uli,fi,lp,free,Last: HAVU,rifle,1997-11-28,82
 Villeboe,Villeboe,fi,lp,signed,BOJONG,,,164
 xseveN,XseveN,fi,lp,free,Last: HAVU,rifle,1994-08-14,72
 ykis,Ykis,fi,lp,signed,ROUNDS,awp,2000-10-11,180
-yksjupe,Yksjupe,fi,lp,signed,G2 Ares,rifler,2006-09-09,107
+yksjupe,Yksjupe,fi,lp,free,Last: G2 Ares,rifler,2006-09-09,107
 AdaMmMm,AdaMmMm,fr,lp,signed,antidaun,,,148
 afro,Afro,fr,lp,signed,Luminosity Gaming,awp,1999-06-11,15
 AMANEK,AMANEK,fr,lp,signed,Hermine Esports Club,"support, awp",1993-08-24,98
@@ -836,12 +836,12 @@ Schwarz,Schwarz,ge,lp,free,Playing in mixes (ex-ENCE),igl,2007-10-23,93
 awzek,Awzek,gr,lp,free,Last: ALTERNATE aTTaX,rifle,1998-11-10,68
 malbsMd,MalbsMd,gt,lp,signed,Team Liquid,entry,2002-10-17,1
 Apraki,Apraki,hk,lp,signed,Morningstar,,,206
-BaN4na,BaN4na,hk,lp,free,,rifler,,116
+BaN4na,BaN4na,hk,lp,free,,rifler,2001-07-05,116
 Freeman,Freeman,hk,lp,signed,Morningstar,rifler,1999-07-25,164
 sunshinez,,hk,lookup,signed,5dads,,,116
 Terryyy,Terryyy,hk,lp,free,Last: Morningstar,"igl, rifle",2000-12-05,113
 DEPRESHN,DEPRESHN,hr,lp,signed,Drama Esports,awp,2003-05-10,48
-dyrod,Dyrod,hr,lp,free,Last: Copenhagen Wolves (American organization),awp,,305
+dyrod,Dyrod,hr,lp,free,Last: Copenhagen Wolves (American organization),awp,2002-05-23,305
 Matheos,Matheos,hr,lp,signed,FOKUS,rifle,2002-11-12,33
 ROGA,ROGA,hr,lp,free,Last: Partizan Esports,awp,2001-03-13,36
 1NSERT2,1NSERT2,hu,lp,signed,Aimclub (Romanian team),entry,2003-11-14,132
@@ -850,7 +850,7 @@ boci,Boci,hu,lp,signed,Békéscsabai E-Sport Egyesület,,,
 bodito,Bodito,hu,lp,free,Last: ONYX,rifle,1997-12-01,113
 coolio,Coolio,hu,lp,staff,FUT Esports,coach,2000-07-12,44
 darkstarrr,Darkstarrr,hu,lp,signed,Békéscsabai E-Sport Egyesület,,,
-esor,Esor,hu,lp,signed,Honvéd Esport,awp,,132
+esor,Esor,hu,lp,signed,Honvéd Esport,awp,2002-02-14,132
 excien,Excien,hu,lp,unknown,Last: Diamant Esports,,,212
 fleav,Fleav,hu,lp,free,Last: Lausanne-Sport Esports,"rifle, awp",2000-10-25,113
 iBALLY,IBALLY,hu,lp,signed,Honvéd Esport,,,132
@@ -897,7 +897,7 @@ Recoilmaster,Recoilmaster,in,lp,free,Last: Victores Sumus,awp,1993-11-10,108
 reV3nnnn,ReV3nnnn,in,lp,free,Last: Victores Sumus,awper,1999-07-21,107
 Rossi,Rossi,in,lp,retired,,support,1998-09-03,74
 bibu,Bibu,iq,lp,signed,JiJieHao,rifle,2002-01-10,30
-Dant1k,Dant1k_(Iranian_player),ir,lp,free,,rifler,,139
+Dant1k,Dant1k_(Iranian_player),ir,lp,free,,rifler,1993-04-16,139
 Dili,,ir,lookup,unknown,No ranked match since Feb 2026 (last: ScarX),,,139
 k1araSh,,ir,lookup,unknown,No ranked match since Aug 2025 (last: ScarX),,,139
 kRYPt0N,,ir,lookup,unknown,No ranked match since Nov 2025 (last: ScarX),,,139
@@ -1060,7 +1060,7 @@ vAloN,VAloN,mk,lp,signed,ILLYRIANS,rifle,1998-11-18,99
 910,910,mn,lp,signed,The MongolZ,awp,2002-07-05,1
 Aapestt,Aapestt,mn,lp,signed,5star eSports,,,98
 AccuracyTG,AccuracyTG,mn,lp,signed,5star eSports,awp,2000-06-21,24
-Aceari,Aceari,mn,lp,signed,100RA,awp,,186
+Aceari,Aceari,mn,lp,signed,100RA,awp,2007-07-01,186
 ANNIHILATION,ANNIHILATION,mn,lp,signed,The Huns Esports,awper,2000-01-25,87
 ariucle,Ariucle,mn,lp,signed,5star eSports,rifle,2004-09-29,31
 Bart4k,Bart4k,mn,lp,signed,The Huns Esports,rifle,2004-05-29,30
@@ -1071,20 +1071,20 @@ clouden,Clouden,mn,lp,signed,5star eSports,rifle,2000-09-21,65
 cobrazera,Cobrazera,mn,lp,signed,The MongolZ,rifler,2005-08-03,7
 controlez,Controlez,mn,lp,signed,The Huns Esports,rifle,1997-05-23,10
 cool4st,Cool4st,mn,lp,signed,Chinggis Warriors,"igl, awp",2002-06-11,31
-cozen,Cozen,mn,lp,free,,rifler,,104
+cozen,Cozen,mn,lp,free,,rifler,2003-11-15,104
 CRYTICAL,CRYTICAL,mn,lp,unknown,Last: 5star eSports,,,143
 DarkMeister,DarkMeister,mn,lp,benched,The MongolZ,rifler,2007-11-19,19
-Diesen,Diesen,mn,lp,staff,NEXVOID,coach,,137
+Diesen,Diesen,mn,lp,staff,NEXVOID,coach,1991-08-01,137
 dobu,Dobu,mn,lp,free,Last: ATOX Esports,rifle,1999-03-13,24
 efire,Efire,mn,lp,signed,100RA,rifle,2005-07-11,31
 erkaSt,ErkaSt,mn,lp,signed,NEXVOID,igl,1995-03-19,68
-flyNN,FlyNN,mn,lp,free,,coach,,63
+flyNN,FlyNN,mn,lp,free,,coach,1993-06-05,63
 fury5k,Fury5k,mn,lp,signed,Chinggis Warriors,rifle,1998-12-07,43
 grizzly,,mn,lookup,signed,the ONE,,,144
 HAKAIII8,HAKAIII8,mn,lp,signed,The MongolZ Academy,,,
 hasteka,Hasteka,mn,lp,free,Last: Chinggis Warriors,rifle,1998-07-19,80
-HenX,HenX,mn,lp,signed,100RA,rifle,,68
-hoolig4n,Hoolig4n,mn,lp,free,Last: 5star eSports,"awp, igl",,65
+HenX,HenX,mn,lp,signed,100RA,rifle,1997-03-28,68
+hoolig4n,Hoolig4n,mn,lp,free,Last: 5star eSports,"awp, igl",1996-12-01,65
 iruX,IruX,mn,lp,signed,The MongolZ Academy,,,
 IZR,IZR,mn,lp,free,Last: 5star eSports,rifle,1999-04-29,80
 kabal,Kabal,mn,lp,free,Last: ATOX Esports,rifle,1995-06-01,24
@@ -1166,11 +1166,11 @@ BabyRage,BabyRage,pe,lp,signed,Zetta,,,142
 Notjuanjo,NotJuanjo,pe,lp,signed,Alianza Lima Esports,,,159
 SJR,,pe,lookup,unknown,No ranked match since Apr 2025 (last: LOBOARMY),,,142
 zockie,Zockie,pe,lp,signed,Alianza Lima Esports,lurker,1997-01-25,142
-clyd1e,Clyd1e,ph,lp,free,,rifler,,230
+clyd1e,Clyd1e,ph,lp,free,,rifler,2007-08-27,230
 Derek,Derek,ph,lp,free,Last: Myth Avenue Gaming,rifle,1999-03-09,344
 Bloody,Bloody,pk,lp,free,Last: Alter Ego,rifle,2005-04-01,91
 BulleT,,pk,est,signed,Legion,,,222
-hf,Hf,pk,lp,signed,Legion (Pakistani team),rifle,,151
+hf,Hf,pk,lp,signed,Legion (Pakistani team),rifle,2004-09-11,151
 HZI,HZI,pk,lp,signed,Legion,,,182
 PokemoN,PokemoN,pk,lp,free,Last: Alter Ego,,1998-04-15,91
 Shooter,Shooter,pk,lp,signed,Desi Boyz,,,146
@@ -1324,7 +1324,7 @@ StepA,StepA,pt,lp,free,Last: GTZ.ESPORTS,awp,2002-08-15,120
 story,Story,pt,lp,signed,SAW,awp,2002-04-23,12
 SYDOX,SYDOX,pt,lp,staff,SAW,analyst,1998-03-29,99
 ThozoR,ThozoR,pt,lp,signed,ABT Esports,,,170
-TMKj,TMKj,pt,lp,signed,G2 Ares,rifle,2005-11-10,58
+TMKj,TMKj,pt,lp,free,Last: G2 Ares,rifle,2005-11-10,58
 tuxa,Tuxa,pt,lp,signed,SAW Youngsters,,,126
 7kick,7kick,ro,lp,signed,SemperFi Esports,"rifle, awp",2005-02-03,26
 adamS,AdamS,ro,lp,signed,Sangal Esports,rifle,2001-06-22,26
@@ -1393,17 +1393,17 @@ VLDN,VLDN,rs,lp,signed,Hype Tech,support,2000-11-09,27
 abiraju,Abiraju,ru,lp,signed,PsychoFace,rifler,2002-05-21,86
 ADntZ,,ru,lookup,signed,Vexar,,,135
 Aisu,Aisu,ru,lp,signed,PATSANVISION,,,328
-Aliot,Aliot,ru,lp,signed,Young27,igl,,139
+Aliot,Aliot,ru,lp,signed,Young27,igl,2005-07-13,139
 alpha,Alpha,ru,lookup,benched,CYBERSHOKE Esports,igl,2004-10-12,32
-Alv,Alv,ru,lp,benched,9Pandas,awp,,31
+Alv,Alv,ru,lp,benched,9Pandas,awp,2005-02-14,31
 anttzz,Anttzz,ru,lp,benched,RUSTEC,rifle,2001-01-17,90
 AquaRS,AquaRS,ru,lp,signed,Virtus.pro,"rifler, igl",2006-12-28,31
 ArtFr0st,ArtFr0st,ru,lp,signed,BetBoom Team,awp,2001-11-27,12
 arun,,ru,est,signed,Younglings,,,218
 AW,AW,ru,lp,signed,Magic,rifle,2006-01-11,16
 Ax1Le,Ax1Le,ru,lp,signed,1w Team,rifle,2002-04-29,12
-ayano,Ayano,ru,lp,free,Last: Butterfly,rifler,2003-11-02,70
-ayuki,Ayuki,ru,lp,signed,Nuclear TigeRES,rifler,,32
+ayano,Ayano,ru,lp,signed,Aurora Young Blud,rifler,2003-11-02,70
+ayuki,Ayuki,ru,lp,signed,Nuclear TigeRES,rifler,2007-11-01,32
 azukay,Azukay,ru,lp,signed,Lavked,rifler,2005-02-09,114
 b1st,B1st,ru,lp,signed,Virtus.pro,awp,2008-07-08,31
 BELCHONOKK,BELCHONOKK,ru,lp,signed,1w Team,rifle,2004-01-14,3
@@ -1452,9 +1452,8 @@ FinigaN,FinigaN,ru,lp,free,Last: Fire Flux Esports,"igl, lurk",1999-02-16,76
 finW,FinW,ru,lp,signed,Ex-INOX Division,rifler,2004-08-05,57
 FL1T,FL1T,ru,lp,signed,PARIVISION,lurk,2000-12-21,10
 FL4MUS,FL4MUS,ru,lp,signed,GamerLegion,entryfragger,2004-08-14,9
-flawix,Flawix,ru,lp,signed,Aurora Young Blud,,,167
 flouzer,Flouzer,ru,lp,signed,Nuclear TigeRES,rifler,2007-12-13,32
-fluffy,Fluffy,ru,lp,free,Last: CYBERSHOKE Esports,awp,2006-08-26,67
+fluffy,Fluffy,ru,lp,signed,Aurora Young Blud,awp,2006-08-26,67
 flytex,FlyTex,ru,lp,signed,Team Spirit Academy Green,,,192
 Forester,Forester,ru,lp,signed,Hitech Esports,rifle,2000-01-03,37
 fozil,Fozil,ru,lp,free,Last: Ex-RUBY,rifle,2002-06-24,71
@@ -1462,7 +1461,7 @@ FpSSS,FpSSS,ru,lp,free,Last: Insilio,awper,1998-03-16,57
 FREXEMP,FREXEMP,ru,lp,signed,Lavked,,,127
 frontales,Frontales,ru,lp,signed,HOTU,awper,2002-08-03,22
 fudzhy,Fudzhy,ru,lp,signed,VP.Prodigy,,,
-gehji,Gehji,ru,lp,signed,QUAZAR,rifle,,74
+gehji,Gehji,ru,lp,signed,QUAZAR,rifle,2008-06-02,74
 gleb86rus,Gleb86rus,ru,lp,signed,DONSTU Esports,rifler,2005-04-14,152
 glowiing,Glowiing,ru,lp,benched,BAKS Esports,"igl, rifle",1993-12-06,26
 gokushima,Gokushima,ru,lp,free,Last: FORZE Esports,awp,2000-08-14,46
@@ -1485,7 +1484,7 @@ isolatioN,IsolatioN,ru,lp,benched,DONSTU Esports,,,
 jakekeS,JakekeS,ru,lp,signed,RUSTEC,rifler,2003-08-05,98
 Jame,Jame,ru,lp,signed,PARIVISION,"igl, awp",1998-08-23,3
 Jerry,Jerry,ru,lp,benched,PARIVISION,"igl, entry",1998-05-24,173
-k0gaSs,K0gaSs,ru,lp,unknown,Last: Team Spirit Academy,,,97
+k0gaSs,K0gaSs,ru,lp,signed,Aurora Young Blud,,,97
 k0s,,ru,est,unknown,No ranked match since Apr 2026 (last: Ursa),,,82
 k0s,K0s,ru,lp,signed,Ex-INOX Division,rifle,2002-08-31,57
 k1ssly,K1ssly,ru,lp,benched,Butterfly (Russian team),igl,2002-02-10,70
@@ -1502,12 +1501,12 @@ KENSi,KENSi,ru,lp,free,Last: Bebop,entry,2001-11-13,22
 kinqie,Kinqie,ru,lp,free,Last: 33,coach,1991-11-07,49
 KIRO,KIRO,ru,lp,free,Last: 33,awp,2002-05-17,49
 Kiryasoo,Kiryasoo,ru,lp,signed,Team Spirit Academy,awp,2009-09-01,78
-kl1m,Kl1m,ru,lp,benched,G2 Ares,awp,2005-10-03,17
+kl1m,Kl1m,ru,lp,free,Last: G2 Ares,awp,2005-10-03,17
 Krad,Krad,ru,lp,signed,ASTRAL Esports,"igl, lurk",1999-01-09,31
 Kre1N,Kre1N,ru,lp,free,Last: Permitta Esports,awp,2001-10-12,94
 Kurama,Kurama,ru,lp,free,Last: Butterfly,rifler,2002-04-18,70
 kurosa,,ru,lookup,signed,Enjoy,,,125
-kurosse,Kurosse,ru,lp,benched,Aurora Young Blud,,,78
+kurosse,Kurosse,ru,lp,unknown,Last: Aurora Young Blud,,,78
 KusMe,KusMe,ru,lp,signed,FORZE Reload,rifler,2004-06-16,71
 kyousuke,Kyousuke,ru,lp,benched,Team Falcons,entry,2008-01-30,2
 L4F,L4F,ru,lp,signed,Quintessence,,,163
@@ -1587,7 +1586,7 @@ S0tF1k,S0tF1k,ru,lp,staff,Team Spirit,assistant coach,1994-09-29,47
 s1nside,S1nside,ru,lp,signed,Team Spirit Academy,,,88
 s1ren,S1ren,ru,lp,signed,BetBoom Team,rifle,2002-07-16,4
 s7xWn,S7xWn,ru,lp,benched,DONSTU Esports,rifler,2001-09-25,
-Sa1nTy,Sa1nTy,ru,lp,free,Last: BAKS Esports,rifler,2006-04-24,95
+Sa1nTy,Sa1nTy,ru,lp,signed,Aurora Young Blud,rifler,2006-04-24,95
 sae,Sae,ru,lp,signed,Team Spirit Academy Green,,,192
 saizius,Saizius,ru,lp,signed,Lunacy Team,,,115
 Salazar,Salazar_(Russian_player),ru,lp,signed,Team ACES,rifler,2004-07-19,82
@@ -1679,10 +1678,10 @@ chucker,Chucker,se,lp,signed,Lilmix,,,126
 delle,Delle,se,lp,free,Last: AM Gaming,rifle,2004-12-26,56
 dex,Dex,se,lp,signed,Johnny Speeds,rifle,2001-07-03,29
 doobs,Doobs,se,lp,signed,train launcher,,,138
-dottie,Dottie,se,lp,signed,Sökerorg,rifler,,68
+dottie,Dottie,se,lp,signed,Sökerorg,rifler,2002-09-19,68
 draken,Draken_(William_Sundin),se,lp,signed,Johnny Speeds,awp,1995-10-05,28
 eraa,Eraa,se,lp,benched,Alliance,awp,2001-08-12,17
-flaw,Flaw,se,lp,signed,Sökerorg,rifle,,120
+flaw,Flaw,se,lp,signed,Sökerorg,rifle,2001-10-10,120
 flusha,Flusha,se,lp,retired,,support,1993-08-12,105
 Golden,Golden,se,lp,free,Last: EYEBALLERS,coach,1994-02-02,105
 hampus,Hampus,se,lp,signed,Johnny Speeds,"igl, lurk",1998-11-26,29
@@ -1794,7 +1793,7 @@ licaNy,,tr,est,signed,Banger Gang,,,274
 lugseN,LugseN,tr,lp,signed,WRAITH PCIFIC,"awp, rifle",2004-07-20,97
 MAJ3R,MAJ3R,tr,lp,benched,Aurora Gaming,"igl, rifle",1991-01-25,4
 maxy0y0,Maxy0y0,tr,lp,unknown,Last: WRAITH PCIFIC,,,114
-Mertowsk1,Mertowsk1,tr,lp,benched,Misa Esports,awp,,169
+Mertowsk1,Mertowsk1,tr,lp,benched,Misa Esports,awp,2002-02-14,169
 mini,Mini,tr,lp,free,Last: Misa Esports,rifle,1999-07-07,97
 oyesil,Oyesil,tr,lp,signed,WRAITH PCIFIC,rifle,2008-11-09,97
 paz,Paz,tr,lp,free,Last: Fire Flux Esports,rifle,1997-04-24,58
@@ -1836,7 +1835,7 @@ crush,Crush,ua,lp,free,Last: Team Unique,analyst,1995-08-12,68
 D0nii,D0nii,ua,lp,signed,BIG Academy,rifler,2007-07-23,82
 d3nks,D3nks,ua,lp,signed,Team Spirit Academy Green,,,192
 Dafra1D,Dafra1D,ua,lp,benched,Vitality Academy,igl,2006-09-25,109
-Dawy,Dawy,ua,lp,signed,IC Esports,rifle,2007-09-21,14
+Dawy,Dawy,ua,lp,free,Last: IC Esports,rifle,2007-09-21,14
 dem0n,Dem0n,ua,lp,signed,FUT Esports,rifle,2007-10-02,4
 DemQQ,DemQQ,ua,lp,signed,WhiteBIT Team,support,2001-05-23,31
 edixenn,,ua,lookup,signed,MAYBE,,,116
@@ -1844,7 +1843,7 @@ EsD,EsD,ua,lp,signed,ZOTIX,,,229
 esenthial,Esenthial,ua,lp,signed,B8,rifle,2006-02-26,10
 fakerealityy,Fakerealityy,ua,lp,benched,BASEMENT BOYS,rifler,2005-11-28,70
 fear,Fear,ua,lp,signed,Fnatic,"igl, rifler",2000-11-20,21
-fl1peR,Fl1peR,ua,lp,signed,WhiteBIT Academy,rifle,,92
+fl1peR,Fl1peR,ua,lp,signed,WhiteBIT Academy,rifle,2002-10-03,92
 flee,Flee,ua,lp,signed,ZOTIX,,,229
 Flierax,Flierax,ua,lp,benched,IC Esports,awp,2005-12-12,29
 forzaN,ForzaN,ua,lp,signed,The Golden Horde,,,215
@@ -2122,7 +2121,7 @@ timo,Timo,uy,lp,signed,BESTIA,rifle,2004-07-19,36
 zock,Zock_(Uruguayan_player),uy,lp,benched,Bounty Hunters Esports,"entry, awp",2002-03-01,29
 DSSj,DSSj,uz,lp,signed,ARCRED,awp,1998-03-18,56
 fr0k,Fr0k,uz,lp,free,Last: Haunted House,igl,1998-10-04,115
-hitori,Hitori,uz,lp,signed,G2 Ares,rifle,2008-08-21,107
+hitori,Hitori,uz,lp,free,Last: G2 Ares,rifle,2008-08-21,107
 icyvlone,Icyvlone,uz,lp,signed,ARCRED,rifle,2003-05-22,115
 ManticorE,ManticorE,uz,lp,signed,ARCRED,rifle,2007-01-28,
 Ryujin,Ryujin,uz,lp,signed,ARCRED,rifle,2002-08-10,54

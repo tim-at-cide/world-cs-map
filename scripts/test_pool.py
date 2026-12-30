@@ -42,6 +42,15 @@ ok("best place and team", (new["vrs:wink"]["best"], new["vrs:wink"]["now"], new[
 ok("a team looking for an org is a mix", (new["vrs:mixer"]["status"], new["vrs:mixer"]["now"]), ("free", "Playing in mixes (LFO 3)"))
 ok("linked with who was there already", links[frozenset(("v:0", "vrs:wink"))]["n"], 3)
 
+# times together that only Valve's lineups know: 4+ days with a match over two weeks or more, and none Liquipedia has already
+five = lambda team, who, *days: [(d, team, set(who)) for d in days]
+L = five("Verse", (1, 2, 3), "2026-01-01", "2026-01-05", "2026-01-10", "2026-01-20") + five("Verse", (1, 2), "2026-06-01", "2026-06-05", "2026-06-10", "2026-06-20", "2026-06-21")
+L += five("Short", (4, 5), "2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04") + five("Few", (6, 7), "2026-01-01", "2026-01-20", "2026-02-10") + five("undefined", (8, 9), "2026-01-01", "2026-01-05", "2026-01-10", "2026-01-20")
+got = vp.played_together(L, {(1, 3): [(day("2026-01-25"), day("2026-09-01"))]})
+ok("only times that are long enough and not on Liquipedia", sorted(got), [(1, 2), (2, 3)])
+ok("a long break starts a new time", [(t, str(a), str(b), n) for t, a, b, n in got[1, 2]], [("Verse", "2026-01-01", "2026-01-20", 4), ("Verse", "2026-06-01", "2026-06-21", 5)])
+ok("a namesake's matches don't count", sorted(vp.played_together(L, {}, lambda i, team, d: i == 2)), [(1, 3)])
+
 T = [move("Wink", "Ukraine", "", "Verse", "2026-09-09"), move("Kirx", "Ukraine", "", "Earlier", "2025-08-17"), move("Santa", "Lithuania", "Galaxy", "", "2026-05-06"),
      move("Nobody", "Brazil", "", "Rio", "2026-05-06")] + [move(n.title(), "Russia", "", "Young27", "2026-09-01") for n in B]
 PEOPLE = {"Mero": {"id": "mero", "nationality": "Norway", "roster_only": True}}
