@@ -113,7 +113,7 @@ Playerpool is a free site about professional Counter-Strike players: who they ha
 ## The page (`index.html`)
 
 - D3 7.9 from cdnjs. Every data file goes through `dataUrl()` (`GAMES`, `GAME`). Text from people or data goes through `esc()` before it becomes HTML.
-- **Addresses:** `setView()` pushes `#view=…` with filters and sorting. A new filter needs an id in `LFALL` and a line in `FKEYS`; a new stat a column in `LCOLS`, its key in `RNGK` and in its group under More stats (`SGRP`). Also `#player=`, `#teampage=`, `#org=`, `#team=`, `#scout=`, `#invite=`, `#connect=`. Old addresses keep working (`VALIAS`).
+- **Addresses:** `setView()` pushes `#view=…` with filters and sorting. A new filter needs an id in `LFALL` and a line in `FKEYS`; a new stat a column in `LCOLS`, its key in `RNGK` and in its group under More stats (`SGRP`). Also `#player=`, `#teampage=`, `#org=`, `#team=`, `#scout=`, `#invite=`, `#connect=`. Old addresses keep working (`VALIAS`). Country takes several: `country=se.dk`, and `-ru.by` = everyone except those (`ccSplit()`, `ccOpt()`).
 - **Back goes to where you were** (`keepPlace()`, `toPlace()`). Never call `window.scrollTo` for a page someone comes Back to.
 - **One engine for the lists:** `LCOLS`, `filtered()`, `renderList()`. What's filtered or sorted on is always shown as a column, and filters in use stay in sight (`drawChips()`).
 - **The same tap everywhere:** the row opens the player, + adds to a lineup, ☆ saves to scouting, ★ opens the menu with the reports. A removed player can be undone, and in a shared workspace it asks first.
