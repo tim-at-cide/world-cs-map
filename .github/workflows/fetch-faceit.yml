@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "league = only league matches (ESEA, qualifiers), league rebuild = the same figures sorted again without asking FACEIT (a minute), sample = quick check that the key works, full = refresh links, rankings and stats"
+        description: "league = only league matches (ESEA, qualifiers), league rebuild = the same figures sorted again without asking FACEIT (a minute), sample = quick check that the key works, lobbies = how strong pros' lobbies are before and after a change (only prints, saves nothing), full = refresh links, rankings and stats"
         type: choice
-        options: [full, league, league rebuild, sample]
+        options: [full, league, league rebuild, sample, lobbies]
         default: full
       max_calls:
         description: "Most API calls this run (a league run uses at most 60,000 of them). It stops early and keeps its progress if FACEIT says too many requests; the next run continues."
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   fetch:
-    if: ${{ !startsWith(inputs.mode, 'league') }}
+    if: ${{ !startsWith(inputs.mode, 'league') && inputs.mode != 'lobbies' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -177,3 +177,28 @@ jobs:
           git commit -m "League figures from FACEIT"
           git pull --rebase
           git push
+
+  # How strong the lobbies of the best pros are, day by day: scripts/lobby_check.py. By hand only, prints averages and saves nothing
+  lobbies:
+    if: ${{ inputs.mode == 'lobbies' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Lobbies before and after
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          REQUEST_DELAY: "0.1"
+          MAX_REQUESTS: ${{ fromJSON(inputs.max_calls || '15000') > 15000 && '15000' || inputs.max_calls }}
+        run: |
+          python scripts/test_lobby_check.py
+          python scripts/lobby_check.py
