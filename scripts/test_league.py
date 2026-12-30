@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("best Elo first", calls[0], "/players/a/games/cs2/stats")
     check("each competition looked up once, and one match for the team", sorted(c.split("-")[0] for c in calls if c.startswith("/matches/")), ["/matches/adv", "/matches/adv", "/matches/cct", "/matches/main", "/matches/q"])
     check("all team matches together, pugs apart, highest division", d["p"]["a"][:3] + [d["p"]["a"][4][1], d["p"]["a"][5], d["p"]["a"][6][1]], ["EU Advanced", 36, 24, 75, 130, 90])
-    check("which team, from one match for both", (d["teams"], d["p"]["a"][8], d["p"]["c"][8]), ([["Young TigeRES", datetime.fromtimestamp(ms(3, 50) / 1000, timezone.utc).date().isoformat()]], 0, 0))
+    check("which team, from one match for both", (d["teams"], d["p"]["a"][8], d["p"]["c"][8]), ([["Young TigeRES", (now - timedelta(days=3, minutes=50)).date().isoformat()]], 0, 0))
     check("what the maps outside ESEA were", d["p"]["a"][7], [["Qualifiers", 12]])
     check("the typical ADR is over all of them", d["p"]["c"][:3] + [d["p"]["c"][4][1]], ["EU Advanced", 19, 4, 90])
     old = json.loads((t / "map" / "league.json").read_text()); (t / "map" / "league.json").write_text(json.dumps({**old, "read": 50}))
