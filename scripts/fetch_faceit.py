@@ -69,7 +69,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -371,13 +371,8 @@ def figures(ms: list) -> dict:
     }
 
 
-def parse_form(o: dict | None) -> dict:
-    """Summary figures from a player's last FORM_N matches (/players/{id}/games/cs2/stats gives 100;
-    the rest only count towards how many there were in 30 days). 50 since 23 Dec 2026 (Tim: "align the stats and
-    how many matches they are determined on"), 30 since 29 Dec 2026, like FACEIT's own averages. Impact and opponents stay at 50:
-    opening duels won say little from fewer.
-    Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
-    Fields confirmed by the sample run of 18 Dec 2026."""
+def matches_of(o: dict | None) -> list:
+    """The 5v5 matches in the answer from /players/{id}/games/cs2/stats, with what the figures need."""
     ms = []
     for it in (o or {}).get("items") or []:
         s = it.get("stats") if isinstance(it, dict) and isinstance(it.get("stats"), dict) else {}
@@ -391,6 +386,62 @@ def parse_form(o: dict | None) -> dict:
         ms.append({"d": _when(s.get("Match Finished At") or s.get("Created At")), "w": str(s.get("Result")) == "1",
                    "adr": num(s.get("ADR")), "k": num(s.get("Kills")) or 0, "de": num(s.get("Deaths")) or 0, "hs": num(s.get("Headshots")) or 0,
                    "r": rounds, "mk": mk, "map": s.get("Map") or "", "id": s.get("Match Id") or ""})
+    return ms
+
+
+# Who queues together (29 Dec 2026, asked for by a user of the site): from the answers the form is read from, so no calls of its own.
+# Two players in the same match with the same result were on the same side. At this level the same names also meet by chance, about as
+# often against each other as together, while those who queue together never meet: so together has to be PAIR_ODDS times against.
+PAIR_MIN, PAIR_ODDS, PAIR_DAYS = 20, 4, 45      # matches together of the last 100 each; the last one within so many days
+
+
+def add_matches(met: dict, pid: str, ms: list) -> None:
+    """Remembers for this run who was in which match (a best of three is one match id with several maps)."""
+    for m in ms:
+        if m["id"]:
+            met.setdefault((m["id"], m["map"]), []).append((pid, m["w"], m["adr"], m["k"], m["de"], m["d"]))
+
+
+def queue_pairs(met: dict, read: set, old: dict, excl=frozenset()) -> dict:
+    """"pid pid" -> {n: matches together, w: won, last, a and b: [median ADR, K/D] of each in those matches, t}.
+    Only these sums are kept, never the matches (FACEIT terms 5.4). Pairs where both were read now are counted anew, the others stay
+    for 60 days."""
+    side, against = defaultdict(int), defaultdict(int)
+    for L in met.values():
+        for i, x in enumerate(L):
+            for y in L[i + 1:]:
+                (side if x[1] == y[1] else against)[(x[0], y[0]) if x[0] < y[0] else (y[0], x[0])] += 1
+    keep = {k: [] for k, n in side.items() if n >= PAIR_MIN and n >= PAIR_ODDS * against.get(k, 0) and not excl & set(k)}
+    for L in met.values():
+        for i, x in enumerate(L):
+            for y in L[i + 1:]:
+                a, b = (x, y) if x[0] < y[0] else (y, x)
+                if x[1] == y[1] and (a[0], b[0]) in keep:
+                    keep[a[0], b[0]].append((a, b))
+
+    def own(ms):
+        adr, deaths = [m[2] for m in ms if m[2] is not None], sum(m[4] for m in ms)
+        return [_pct(adr, .5), round(sum(m[3] for m in ms) / deaths, 2) if deaths else None]
+    out = {}
+    for k, ps in old.items():
+        two = set(k.split())
+        if not two <= read and not two & excl and (ps.get("t") or "") >= day_back(60):
+            out[k] = ps
+    for (a, b), ms in keep.items():
+        last = max(x[5] for x, _ in ms)
+        if last >= day_back(PAIR_DAYS):
+            out[f"{a} {b}"] = {"n": len(ms), "w": sum(x[1] for x, _ in ms), "last": last, "a": own([x for x, _ in ms]), "b": own([y for _, y in ms]), "t": TODAY}
+    return out
+
+
+def parse_form(o: dict | None) -> dict:
+    """Summary figures from a player's last FORM_N matches (/players/{id}/games/cs2/stats gives 100;
+    the rest only count towards how many there were in 30 days). 50 since 23 Dec 2026 (Tim: "align the stats and
+    how many matches they are determined on"), 30 since 29 Dec 2026, like FACEIT's own averages. Impact and opponents stay at 50:
+    opening duels won say little from fewer.
+    Only these figures are kept, never the matches themselves (FACEIT terms 5.4).
+    Fields confirmed by the sample run of 18 Dec 2026."""
+    ms = matches_of(o)
     if not ms:
         return {"n": 0, "last": "", "t": TODAY}
     ms.sort(key=lambda m: m["d"], reverse=True)          # newest first
@@ -589,6 +640,7 @@ def run_full(client: Client) -> dict:
     elo = load("elo", {})              # pid -> [[date, elo], ...]
     form = load("form", {})            # pid -> summary of the last FORM_N matches (talents' form)
     ranks = load("ranks", {})          # pid -> place in the region for those outside the lists {"pos", "t"}; pos None = not ranked this season
+    queues = load("pairs", {})          # who queues together often, and how they do (queue_pairs)
     detail = load("detail", {})        # pid -> opening duels, clutches, utility, AWP from single matches
     teams = load("teams", {})          # pid -> the FACEIT teams they're in, only for pros whose teammate has no account
     done = Counter()
@@ -626,7 +678,7 @@ def run_full(client: Client) -> dict:
 
     def flush():
         save("links", links); save("players", players); save("rankings", rankings)
-        save("details", details); save("elo", elo); save("form", form); save("detail", detail); save("ranks", ranks); save("teams", teams)
+        save("details", details); save("elo", elo); save("form", form); save("detail", detail); save("ranks", ranks); save("teams", teams); save("pairs", queues)
 
     def keep(raw):
         p = parse_player(raw)
@@ -962,23 +1014,29 @@ def run_full(client: Client) -> dict:
             if (pid and pid not in map_pids and pid not in excl and pg["active"] and pg["player"] and young(pg["birth"])
                     and (players.get(pid, {}).get("lvl") or 0) >= 10 and form_due(pid)):
                 cands.append(((form.get(pid) or {}).get("t") or "", -climb(pid), -(players[pid].get("elo") or 0), pid))
-        gem_calls, seen_g = 0, set()
-        for _, _, _, pid in sorted(cands):
-            if pid in seen_g or gem_calls >= GEM_MAX:
-                continue
-            seen_g.add(pid)
-            gem_calls += 1
-            was, got_f = down(), client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
-            if down() > was:
-                done["no answer"] += 1
-                continue                       # keep the figures there are, and ask again next night
-            form[pid] = parse_form(got_f)
-            if form[pid].get("last"):
-                details.setdefault(pid, {})["last"] = form[pid]["last"]
-            done["gem forms"] += 1
-            if done["gem forms"] % 200 == 0:
-                flush()
-                print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
+        gem_calls, seen_g, met, read = 0, set(), {}, set()
+        try:
+            for _, _, _, pid in sorted(cands):
+                if pid in seen_g or gem_calls >= GEM_MAX:
+                    continue
+                seen_g.add(pid)
+                gem_calls += 1
+                was, got_f = down(), client.get(f"/players/{pid}/games/{GAME}/stats", {"offset": 0, "limit": 100})
+                if down() > was:
+                    done["no answer"] += 1
+                    continue                       # keep the figures there are, and ask again next night
+                form[pid] = parse_form(got_f)
+                add_matches(met, pid, matches_of(got_f))
+                read.add(pid)
+                if form[pid].get("last"):
+                    details.setdefault(pid, {})["last"] = form[pid]["last"]
+                done["gem forms"] += 1
+                if done["gem forms"] % 200 == 0:
+                    flush()
+                    print(f"  {done['gem forms']} gem forms so far ({client.calls} calls)", flush=True)
+        finally:                               # also when the calls run out halfway
+            queues = queue_pairs(met, read, queues, excl)
+            met.clear()
         # forget figures for players who left the candidates long ago (no permanent copies)
         cutoff = date.fromordinal(date.today().toordinal() - 60).isoformat()
         for pid in [p for p, f in form.items() if (f.get("t") or "") < cutoff]:
@@ -1149,7 +1207,7 @@ def run_full(client: Client) -> dict:
         "done": dict(done), "map_players": len(mp), "map_linked": linked, "linked_by": dict(how),
         "map_links_left_to_try": left, "ranked_accounts": len({it[1] for b in list(rankings["regions"].values()) + list(rankings["countries"].values()) for it in b.get("items") or []}),
         "places": sum(1 for r in ranks.values() if r.get("pos")), "not_ranked_this_season": sum(1 for r in ranks.values() if not r.get("pos")),
-        "details": sum(1 for d in details.values() if d.get("t")), "gem_forms": sum(1 for f in form.values() if f.get("n")), "talent_details": sum(1 for d in detail.values() if d.get("maps")),
+        "details": sum(1 for d in details.values() if d.get("t")), "gem_forms": sum(1 for f in form.values() if f.get("n")), "talent_details": sum(1 for d in detail.values() if d.get("maps")), "queue_pairs": len(queues),
     }
     (OUT_DIR / "_state.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

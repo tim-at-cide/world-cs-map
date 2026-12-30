@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, valve_only, without
+from build_lists import FIRST, PRO_ANY, PRO_MIN, PRO_RANK, ROOT, LOW_RANK, first_prospects, kin, matches_of, namesakes, same_people, same_team, strangers, together, valve_only, without
 
 ran = 0
 
@@ -46,9 +46,11 @@ with tempfile.TemporaryDirectory() as tmp:
     put("radar.json", {"updated": "today", "rows": [row("x", "motya-", "kz"), row("y", "abc", "de")]})
     put("opponents.json", {"keys": ["k"], "rows": {"x": [1], "y": [2]}})
     put("samples.json", {"keys": ["k"], "rows": {"x": {"30": [1]}, "y": {"30": [2]}}})
+    put("queue.json", {"ids": ["w", "x", "y"], "rows": [[0, 1, 30, 20], [0, 2, 25, 12]]})
     without(Path(tmp), {"x"})
     got = [json.loads((Path(tmp) / "map" / f).read_text(encoding="utf-8")) for f in ("radar.json", "opponents.json", "samples.json")]
     check("and the account leaves the prospects", ([r[9] for r in got[0]["rows"]], got[0]["updated"], got[1], got[2]["rows"]), (["y"], "today", {"keys": ["k"], "rows": {"y": [2]}}, {"y": {"30": [2]}}))
+    check("and the FACEIT duos", json.loads((Path(tmp) / "map" / "queue.json").read_text()), {"ids": ["w", "y"], "rows": [[0, 1, 25, 12]]})
 day = "2026-12-10"
 lg = lambda t, name="Young TigeRES", n=9: {"teams": [[name, day], ["Other", day]], "p": {**{a: ["", 9, 0, day, [], 0, [], [], 0] for a in ("a1", "a2", "a3")}, "x": ["", n, 0, day, [], 0, [], [], t]}}
 check("plays with the teammates: proven, whatever the flag", who(A, [row("x", "motya-", "ru")], lg(0)), ({"x": ["motya", "league"]}, {}))
@@ -82,6 +84,18 @@ check("nor when Liquipedia has him on both", namesakes(spells, career + [["aAa",
 L = {"ateam": [("2026-01-02", "X", 1, 20, {"device", "a", "b", "c", "d"}), ("2026-01-03", "Y", 0, 90, {"device", "a", "b", "c", "e"})]}
 ms, used = matches_of([["A Team", "2026-01-02", "2026-01-03", 2]], L, ["dev1ce", "device_(player)"])
 check("found under the name in Valve's lineups", (len(ms), used), (2, {("ateam", "device")}))
+
+# matches together: a and b moved from X to Y, c came to Y, z is on the bench alone and w on another team
+sq = [["a", "se"] + [None] * 5 + ["signed", "Y"], ["b", "se"] + [None] * 5 + ["signed", "Y"], ["c", "se"] + [None] * 5 + ["benched", "Y"], ["w", "se"] + [None] * 5 + ["signed", "W"], ["f", "se"] + [None] * 5 + ["free", "Y"]]
+m1, m2, m3 = ("2025-01-01", "X", "O", 1, 5), ("2026-06-01", "Y", "O", 1, 5), ("2026-06-02", "Y", "O", 0, 50)
+check("matches together: once each, under everyone who played, old teams too", together(sq, {"a": [m1, m2, m3], "b": [m1, m2], "c": [m2, m3], "w": [m2], "f": [m2]}, lambda n: n[0], "2026-01-01"),
+      {"Y": [["a", "b", "c"], [[3, 1, 0, 0, 0, 0], [5, 1, 1, 0, 0, 0], [7, 1, 1, 1, 1, 1]], []]})
+tb = [[9, 900, "X", ["A", "b", "c", "q", "r"]], [80, 500, "Y", ["a", "b", "q", "r", "s"]]]
+check("the points a trio has: a roster with all three", together(sq, {}, lambda n: n[0], "2026-01-01", (), {k: {k} for k in "abc"}, tb)["Y"][2], [[7, 9, 900]])
+st = [[9, 900, "X", ["a", "b", "q", "r", "s"]], [80, 500, "Y", ["a", "b", "d", "standin", "s"]]]
+sq5 = [*sq, ["d", *sq[0][1:]], ["e", *sq[0][1:]]]     # keys a b c d e; c is benched, and a stand-in played for e
+check("the player a stand-in played for counts, not one who's benched since", together(sq5, {}, lambda n: n[0], "2026-01-01", (), {k: {k} for k in "abcde"}, st, [["a", "b", "c", "d", "e"], ["c", "x", "y", "z", "s"]])["Y"][2], [[0b11011, 80, 500]])
+check("not with someone who asked to be left out", together(sq, {}, lambda n: n[0], "2026-01-01", {"c"})["Y"][0], ["a", "b"])
 
 d = json.loads((ROOT / "map" / "lists.json").read_text(encoding="utf-8"))
 nodes = {n[14] or f"{n[0]}|{n[1]}": n for n in json.loads((ROOT / "map" / "data.json").read_text(encoding="utf-8"))["nodes"]}

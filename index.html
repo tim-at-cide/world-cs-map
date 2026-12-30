@@ -173,12 +173,12 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .ptable{min-width:940px}
 .ptable td.tn,.ptable td.rl{max-width:10em;overflow:hidden;text-overflow:ellipsis}
 .ptable td.ctry{max-width:9em;overflow:hidden;text-overflow:ellipsis}
-.ptable thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
-.ptable th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
-.ptable th.n button{text-align:right}
-.ptable th[aria-sort] button{color:var(--ink)}
+:is(.ptable,.dutab) thead th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;border-bottom:1px solid var(--line)}
+:is(.ptable,.dutab) th button{font:600 14px "Archivo",sans-serif;color:var(--mut);background:none;border:0;padding:10px 8px;width:100%;text-align:left;cursor:pointer;min-height:44px;white-space:nowrap}
+:is(.ptable,.dutab) th.n button{text-align:right}
+:is(.ptable,.dutab) th[aria-sort] button{color:var(--ink)}
 .ptable td.none{white-space:normal;padding:28px 12px;color:var(--mut);text-align:center}
-.ptable td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
+:is(.ptable,.dutab) td{padding:6px 7px;vertical-align:middle;white-space:nowrap}
 .ptable td:first-child,.ptable th:first-child{width:1%;padding-left:8px}
 .ptable tbody tr:hover{background:var(--land)}#pbody tr:has(.pn .lnk){cursor:pointer}#pbody td.ad{cursor:default}
 .ptable .pn small{display:block;color:var(--mut);font-size:13px;max-width:14em;overflow:hidden;text-overflow:ellipsis}
@@ -818,6 +818,27 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(max-width:600px){.trr .tra:not(:has(.av)){display:none}}
 @media(max-width:345px){.hcta .btn,#lbox .btn{padding-left:9px;padding-right:9px;font-size:13px}}
 @media(min-width:701px) and (max-width:1000px){.brandrow{flex:1 0 100%}}
+/* ---- Duos & trios (29 Dec 2026) */
+.dubar.pfilters{align-items:flex-end;gap:10px}#duos .fold,#duos .fmain{display:contents}.duroles{display:flex;gap:10px}#duos .duf{display:block}.duf>span:first-child{display:block;margin:0 0 4px 14px;font-size:13px;line-height:1.3;color:var(--mut)}.duft{display:flex;gap:6px}#duos{padding-top:12px}#duos .lsearch{flex:none;width:auto}#duos .lsearch input{width:11.5em}.duroles select{width:9.8em}#duos .duf input[type=number]{width:5em}#dumon{max-width:11em;text-overflow:ellipsis}.dusortl{display:none!important}#duprosl{margin-left:auto;min-height:44px}
+#duos:not(.queue) .duqo,#duos.queue .dutm{display:none!important}.duinfo p{margin:12px 0 10px}.duinfo .lnk{font-size:14px;padding:0}#ducount{color:var(--ink);font-weight:600;margin-right:4px}
+/* a table like the lists: a line per player, and what they have done together once, beside all of them */
+.dutab{width:100%}#duwrap{max-height:none;overflow:visible;margin:0}.dutab td.none{white-space:normal;padding:28px 12px;color:var(--mut);text-align:center}.dutab .dug{border-top:1px solid var(--line)}.dutab thead+.dug{border-top:0}.dutab .dug:hover{background:var(--land)}.dutab td{padding:2px 8px;border:0}.dutab th:first-child{border-top-left-radius:11px}.dutab th:last-child{border-top-right-radius:11px}.dutab th:first-child button{padding-left:14px}.dutab :is(th:last-child button,td.last,td.hp){padding-right:14px}.dutab .dug tr:first-child>td{padding-top:9px}.dutab .dug tr:last-child>td,.dutab td[rowspan]{padding-bottom:9px}.dutab th>span{display:block;padding:10px 8px;font:600 14px "Archivo",sans-serif;color:var(--mut);text-align:left;white-space:nowrap}.dutab.noage .ag{display:none}
+.dutab td.dut{width:12em;min-width:12em;max-width:12em;vertical-align:top;white-space:normal;padding-left:14px;line-height:1.35;overflow-wrap:anywhere}.dutab .dut .tlnk{font-weight:700;font-size:15.5px}.dut small{color:var(--mut);font-size:14px;white-space:nowrap}.dut .lnk{display:block;font-size:13.5px;font-weight:500;color:var(--mut);padding:4px 0}.dut .av{display:block;font-size:13px}.dutab .dug.sub{border-top:0}
+.dutab td.ad{width:1%;padding-right:0}.dutab td.ad :is(.star,.add){width:30px;height:30px;border-color:transparent;background:none;font-size:18px;color:var(--mut)}.dutab td.ad button+button{margin-left:0}.dutab td.ad .add{color:var(--ink)}.dutab td.ad .add[aria-pressed=true]{background:var(--ink);color:var(--bg)}.dutab td.ad button:hover{border-color:var(--line);background:var(--card)}.dutab td.ad .star[aria-pressed=true]{color:var(--acct)}
+.dutab td.dupl{width:auto;max-width:15em;overflow:hidden;text-overflow:ellipsis}.dug .dupl .lnk{padding:4px 0}.dutab td.dupl,.dutab td.dur{cursor:pointer}.dutab td.dur{max-width:12em;overflow:hidden;text-overflow:ellipsis}.dutab .gs{color:var(--mut)}.dusub,.dust,.phx,.duw{display:none}
+.duc b{font-weight:500}.duc.by b,.dux.by{font-weight:700}.duc small{display:block;color:var(--mut);font-size:13px;line-height:1.3;max-width:13em;margin-left:auto;overflow:hidden;text-overflow:ellipsis}.dutab .no{color:var(--mut)}
+@media(max-width:1400px){#duos .lsearch input{width:10em}.duroles select{width:9.1em}#dureg{width:7em}}
+@media(min-width:1061px){.dutab .dug.sub tr:first-child td:not(.dut){border-top:1px solid var(--line)}}
+@media(max-width:1360px){.dutab .dug td.dut{width:9.5em;min-width:9.5em}.duc small.was{max-width:8em}}
+@media(max-width:1240px){.dutab .hm{display:none}}
+@media(max-width:700px){body[data-view=duos] #lsub{display:none}#duos .mtabs{margin-bottom:12px}#duos .dubar{display:block}#duos .dubar>.fold{display:grid;margin-top:10px}#duos .fold.fopen .fmain{display:grid;grid-template-columns:1fr 1fr;gap:10px}#duos .fold:not(.fopen) .fmain{display:none}.dubar .lsearch .duf>span{display:none!important}#duos .lsearch input,#duos .fold .duf :is(select,input){width:100%!important;max-width:none}.fopen .dusortl{grid-column:1/-1}.fopen>.fgo #dugo{flex:1}
+  .duroles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.duroles select{width:100%;padding-left:12px;padding-right:28px;text-overflow:ellipsis}.duinfo{display:flex;align-items:center;gap:12px;margin:10px 0}.duinfo p{flex:1;margin:0;line-height:1.35}#duprosl{flex:none;white-space:nowrap;font-size:14px}}
+@media(max-width:1060px){.dusortl{display:block!important}
+  /* one card per group: the team, a line per player, then the figures under their names */
+  #duwrap{border:0;border-radius:0}.dutab,.dutab tbody{display:block}.dutab thead{display:none}.dutab .dug,.dutab .dug.sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr) 40px;gap:0 10px;padding:10px 0 12px;border-top:1px solid var(--line)}.dutab .dug:hover{background:none}.dutab tr{display:contents}.dutab .dug td{padding:0!important;border:0!important;text-align:left;display:block}.dutab .dug :is(.dur,.dux,.gs,.hp){display:none!important}
+  .dutab .dug td{width:auto!important;min-width:0!important;max-width:none!important}.dutab .dug td.dut{order:0;grid-column:1/-1;display:flex;align-items:baseline;gap:6px;min-height:30px}.dut .av{margin-left:6px}.dut .lnk{margin-left:auto;padding:6px 0;white-space:nowrap}.dut .tlnk{font-size:16px}.dug.sub td.dut{min-height:0}
+  .dutab td.dupl{grid-column:1/5;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;order:1}.dutab td.ad{grid-column:5;order:2;justify-self:end}.dutab tr:nth-child(2) td.dupl{order:3}.dutab tr:nth-child(2) td.ad{order:4}.dutab tr:nth-child(3) td.dupl{order:5}.dutab tr:nth-child(3) td.ad{order:6}.dutab td.ad .add{display:none}.dutab td.ad .star{width:40px;height:40px;font-size:21px;margin-right:-10px}.dug .dupl .lnk{font-size:16px;padding:7px 0}.dusub{display:inline;margin-left:6px;color:var(--mut);font-size:14px}.dust{display:block;font-size:14px;margin-top:-4px;padding-bottom:4px}
+  .dutab td.duc{order:7;margin-top:6px;white-space:normal!important}.dutab td.duc.last{grid-column:4/-1}.duc b{font-size:14px;font-weight:650;white-space:nowrap}.duc small{margin:0;font-size:12.5px}.duc small.was{display:none}.dutab .dug td.duw{order:8;grid-column:1/-1;color:var(--mut);font-size:14px;margin-top:6px;white-space:normal}.queue .dutab td.dut{display:none!important}.queue .dutab td.duc{order:0;grid-column:1/-1;margin:0}.queue .duc::before{display:none!important}.queue .duc b{font-size:16px}.queue .duc .phx{display:inline;color:var(--mut);font-size:14px}.duc::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--mut)}}
 /* ---- Players: three lists, one search and the filters (25 Dec 2026) */
 .lsub{margin:0}.findnav .vhead{margin:0 6px 0 0}#players{padding-top:20px}#sbtn+*{order:9}#fprosl{margin-left:auto;order:9}.fmore{order:10}
 .fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}.fchips[hidden]{display:none}.fchip{font:600 14px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:34px;padding:4px 12px;cursor:pointer}.fchip span{color:var(--mut);margin-left:3px}.fchip:hover{border-color:var(--ink)}
@@ -837,7 +858,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 @media(min-width:701px){#players .ptable.wide td.pn{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}#players .ptable.wide tr:hover td.pn{background:var(--land)}.sgrp{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.sgrp[hidden]{display:none}.sgrp .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#players .ptable .gs{border-left:1px solid var(--line);padding-left:14px}#players .ptable.wide thead th{z-index:2}#players .ptable.wide thead th:nth-child(2){left:0;z-index:3;box-shadow:1px 0 0 var(--line)}#players .phead{margin:0;min-height:12px}.findnav{flex-wrap:nowrap}.findnav .lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.findnav .saveto{margin-left:auto}#players .phead #pmsg:not(:empty){margin:10px 0}}
 @media(min-width:701px) and (max-width:1500px){#players .ptable :is(td,th button){padding-left:5px;padding-right:5px}#players .ptable td.tn{max-width:9.5em}#players .ptable .pn small{max-width:11em}#players .ptable td.rl{max-width:7.5em}#players .bw{max-width:6em}}
 @media(min-width:1001px) and (max-width:1400px){.lsearch{flex-basis:190px}#prole{max-width:136px;text-overflow:ellipsis}#pend{max-width:164px}#rlvl{max-width:140px;text-overflow:ellipsis}.fmore :is(#prole,#pend,#rlvl){max-width:100%}.fmain #pamin,.fmain #pamax{width:4.7em;padding-left:12px;padding-right:8px}
-  #players .ptable .pn small{max-width:8.4em}#players .ptable td.tn{max-width:8em}#players .bw{max-width:4em}#players .fband{width:28px}#players .fcw .fband{display:none}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}}
+  #players .ptable .pn small{max-width:8.4em}#players .ptable td.tn{max-width:8em}#players .bw{max-width:4em}#players .fband{width:28px}#players .fcw .fband{display:none}#players .ptable :is(td,th button){padding-left:4px;padding-right:4px}#players .ptable .av:not(.free,.avsub),#players .ptable td.ce .tag{padding-left:4px;padding-right:4px}#players .ptable.fcw :is(td,th button){padding-left:3px;padding-right:3px}#players .ptable.fcw td.tn{max-width:6em}#players .ptable.fcw .pn small{max-width:7.4em}}
 @media(min-width:701px) and (max-width:1200px){.fmore{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
   .sgrp{display:none}.lsub{font-size:14px}.fchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px;scrollbar-width:none}.fchip,.fchips .lnk{flex:none}#players{padding-top:14px}#fprosl{margin-left:0}.dtab th,.dtab td{font-size:14px;padding-right:6px}.dtab :is(th,td):first-child{width:20%}.pfilters.fold.fopen .fmain{display:grid;gap:8px}.pfilters.fold>.fbtn{display:none}.pfilters.fold.fopen .fmore{display:grid;grid-template-columns:minmax(0,1fr);padding:14px}.fg{justify-items:stretch}.fg .vsbox,.fg .vsbox label{justify-items:stretch}.pfilters.fold .sbtn{display:none}
@@ -876,7 +897,7 @@ button,a,select,summary,label,input{touch-action:manipulation}
 </head>
 <body data-view="map">
 <!-- a link opens on its own page at once: this sets which one while the data loads (the outline is #boot), and boot() takes over -->
-<script>{const q=new URLSearchParams(location.hash.slice(1)),w=q.get("view")||"",a={list:"pro",radar:"upcoming",shortlist:"scouting",news:"market",avail:"pro"},k=["pro","low","upcoming","market","scouting","team","me"];
+<script>{const q=new URLSearchParams(location.hash.slice(1)),w=q.get("view")||"",a={list:"pro",radar:"upcoming",shortlist:"scouting",news:"market",avail:"pro"},k=["pro","low","upcoming","market","scouting","team","me","duos"];
 let v=q.has("p")?"team":q.has("player")?"profile":q.has("teampage")?"teamprof":q.has("org")||w==="map"?"map":q.has("scout")?"scouting":a[w]||w;
 if(v==="find"||v==="players"){try{v=localStorage.getItem("pp-find")}catch(e){}if(!k.slice(0,3).includes(v))v="pro"}
 if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;document.body.dataset.boot=""}}</script>
@@ -944,7 +965,7 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
 </section>
 <nav class="band findnav" id="findnav" hidden aria-label="Players">
   <div class="vhead"><div><h2>Players</h2></div></div>
-  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="low" aria-pressed="false">Low tier</button><button type="button" data-find="upcoming" aria-pressed="false">Prospects</button></div>
+  <div class="seg2" role="group" aria-label="Which players"><button type="button" data-find="pro" aria-pressed="true">Pros</button><button type="button" data-find="low" aria-pressed="false">Low tier</button><button type="button" data-find="upcoming" aria-pressed="false">Prospects</button><button type="button" data-find="duos" aria-pressed="false">Duos<span class="lg"> &amp; trios</span></button></div>
   <p class="small lsub" id="lsub"></p>
   <div class="saveto" id="saveto" hidden></div>
 </nav>
@@ -993,6 +1014,35 @@ if(v==="profile"||v==="teamprof"||k.includes(v)){document.body.dataset.view=v;do
     <p><a href="about.html#lists">What every number means and how it's worked out</a></p>
   </details>
   <p class="small" id="rnote" style="margin-top:10px"></p>
+</section>
+<section class="band plist" id="duos" hidden aria-label="Duos and trios">
+  <div class="mtabs" role="group" aria-label="What to look for"><button type="button" data-dun="2" aria-pressed="true">Duos</button><button type="button" data-dun="3" aria-pressed="false">Trios</button><button type="button" data-dun="q" aria-pressed="false" id="duqb" hidden>FACEIT duos</button></div>
+  <div class="dubar pfilters">
+    <span class="duroles" id="duroles" role="group" aria-label="Roles, one per player"></span>
+    <div class="pfilters fold" id="dufold">
+      <div class="lsearch"><label class="duf"><span>Search</span><input type="search" id="duq" placeholder="Player or team" autocomplete="off" aria-label="Player or team"></label></div>
+      <button type="button" class="btn ftog" id="dutog" aria-expanded="false">Filters</button>
+      <div class="fmain">
+        <div class="duf dutm" role="group" aria-label="Team rank"><span>Team rank</span><span class="duft"><input type="number" id="dufrom" min="1" inputmode="numeric" placeholder="from" aria-label="Team rank from"><input type="number" id="duto" min="1" inputmode="numeric" placeholder="to" aria-label="Team rank to"></span></div>
+        <label class="duf duqo"><span>Both over</span><input type="number" id="duelo" min="0" step="100" inputmode="numeric" placeholder="Elo" aria-label="Lowest Elo of both"></label>
+        <label class="duf"><span>Region</span><select id="dureg" aria-label="Region of every player"><option value="">Any</option><option value="0">Europe</option><option value="1">Americas</option><option value="2">Asia</option><option value="-1">Africa</option></select></label>
+        <label class="duf"><span>Oldest</span><input type="number" id="duage" min="13" max="50" inputmode="numeric" placeholder="age" aria-label="Oldest age of every player"></label>
+        <label class="duf duqo"><span>Matches together</span><select id="duqn" aria-label="Matches together"><option value="">20 or more</option><option value="30">30 or more</option><option value="50">50 or more</option></select></label>
+        <label class="duf dutm"><span>Time together</span><select id="dumon" aria-label="Time together"><option value="">Any</option><option value="6">6+ months</option><option value="12">1+ year</option><option value="24">2+ years</option><option value="moved">Changed teams together</option></select></label>
+        <label class="duf dusortl"><span>Sort by</span><select id="dusort" aria-label="Sort by"></select></label>
+      </div>
+      <div class="fgo"><button type="button" class="btn" id="duclr">Clear</button><button type="button" class="btn pri" id="dugo">Show</button></div>
+    </div>
+    <label class="sw duqo" id="duprosl" data-tip="Adds duos with one or two pros or low tier players."><input type="checkbox" id="dupros" role="switch"> Show pros</label>
+  </div>
+  <div class="duinfo"><p class="small"><span id="ducount" aria-live="polite"></span> <span id="dunote"></span> <button type="button" class="lnk und" id="duclr2" data-duclr="1" hidden>Clear filters</button></p></div>
+  <div class="tablewrap" id="duwrap"><table class="dutab" id="dulist"></table></div>
+  <div class="more2"><button type="button" class="btn" id="dumore" hidden>Show more</button></div>
+  <details class="gemhow"><summary>About duos and trios</summary>
+    <p><b>Won</b> and <b>vs top 30</b>: Valve-ranked matches with all of them in the lineup, last 12 months. <b>Probably AWPer</b> or <b>Rifler</b>: no role on Liquipedia, so it's a guess from FACEIT. Riflers include entry, lurker and support.</p>
+    <p>The rule about Valve's points is from December 2026 and can change. It takes three players, so a duo doesn't bring them. <b>Points</b> are those of the ranked roster all three are in now, from Valve's latest table. Someone a stand-in played for counts too. A move can change them a little, or more.</p>
+    <p><b>FACEIT duos</b>: on the same side in 20 or more of the last 100 matches each has played, and hardly ever against each other. That's counted from their matches: FACEIT doesn't say who queued with whom. ADR and K/D are from those matches only.</p>
+  </details>
 </section>
 <section class="band market" id="market" hidden aria-label="Market News">
   <div class="vhead"><div><h2>Market News</h2></div><p class="small" id="mnupd"></p></div>
@@ -1340,7 +1390,7 @@ function boot(d, x, l) {
   ctrlH();
   readCol(); size(); d3.select(cv).call(zoom).on("dblclick.zoom", null);
   apply(true); renderCountries(); renderPanel(); bootTeam(d); updTabs();
-  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) { comeBack = PLACE.get(placeK) || null; if (comeBack) [lShow, , , cShow, tShow] = comeBack.n; route(false); comeBack = null; } reopened();
+  if (!location.hash.includes("team=") && !location.hash.includes("&p=")) { comeBack = PLACE.get(placeK) || null; if (comeBack) [lShow, duShow, , cShow, tShow] = comeBack.n; route(false); comeBack = null; } reopened();
   updHome(); loadMarket();
   requestAnimationFrame(() => cv.classList.add("on"));
   if (document.body.dataset.view === "map" && !exploring()) startSpot();
@@ -2132,10 +2182,10 @@ const outWhere = n => n.now || (["retired", "staff", "free"].includes(n.status) 
 // market (Market News), team (builder), scouting (the scouting list), and profile (no tab of its own).
 // Older names still work in links: find/players = the last Players list, list = pro, radar = upcoming,
 // avail = pro filtered to available players, shortlist = scouting, news = market.
-const VIEWS = ["map", "pro", "low", "upcoming", "market", "scouting", "team", "me"];
-const FINDV = ["pro", "low", "upcoming"];
+const VIEWS = ["map", "pro", "low", "upcoming", "duos", "market", "scouting", "team", "me"];
+const FINDV = ["pro", "low", "upcoming"], inPlayers = v => v === "duos" || FINDV.includes(v);      // duos: a page of its own, under Players
 const VALIAS = {list: "pro", radar: "upcoming", shortlist: "scouting", news: "market"};
-const TITLES = {pro: "Players", low: "Low tier", upcoming: "Prospects", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
+const TITLES = {pro: "Players", low: "Low tier", upcoming: "Prospects", duos: "Duos & trios", market: "Market News", scouting: "Scouting", team: "Team Builder", me: "Your page"};
 // the filters that go in the address: name there -> field, with the fields' values when nothing is chosen
 const FKEYS = {pro: {q: "pq", country: "pcc", status: "pst", role: "prole", available: "pend", region: "preg", level: "plvl", from: "pamin", to: "pamax", faceit: "rreg", elo: "rlvl", plays: "rrole", active: "ract", stats: "rgem", vs: "rvs", matches: "rwin", league: "flg", account: "pfc"},
   upcoming: {q: "pq", country: "pcc", valve: "preg", region: "rreg", from: "pamin", to: "pamax", elo: "rlvl", role: "rrole", active: "ract", stats: "rgem", vs: "rvs", matches: "rwin", league: "flg", account: "pfc", pros: "fpros", position: "prole", available: "pend", level: "plvl", status: "pst"}};
@@ -2154,6 +2204,7 @@ const sortTxt = o => (o.dir < 0 ? "-" : "") + o.k;
 function viewHash(v) {
   if (v === "map") return "";
   const q = new URLSearchParams({view: v});
+  if (v === "duos") duHash(q);
   for (const [k, id] of Object.entries(FKEYS[v] || {})) { const el = $("#" + id); if (el.hidden) continue; const x = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim(); if (x !== (FNONE[id] || "")) q.set(k, x); }
   if (FKEYS[v] && sortTxt(sortOf(v)) !== SORT0[v]) q.set("sort", sortTxt(sortOf(v)));
   if (v === "market" && mnType !== "move") q.set("tab", mnType);
@@ -2188,7 +2239,7 @@ const anchor = () => { const e = document.elementFromPoint(innerWidth / 3, inner
 const findRow = k => [...document.querySelectorAll(`[data-prof="${CSS.escape(k)}"]`)].map(b => b.closest("tr,.cand,.prow")).find(x => x && x.offsetParent);
 function keepPlace() {
   const f = {}; for (const v of FOLDV) f[v] = openFolds(v);
-  PLACE.delete(placeK); PLACE.set(placeK, {y: lastY, a: lastA && Math.abs(lastA.y - lastY) < 2 ? lastA : null, f, pf: {...pfAll}, tp: {...tpAll}, n: [lShow, 0, mnShow, cShow, tShow], o: [...document.querySelectorAll("tr.opn,.cand.cop")].map(rowKey).filter(Boolean)});
+  PLACE.delete(placeK); PLACE.set(placeK, {y: lastY, a: lastA && Math.abs(lastA.y - lastY) < 2 ? lastA : null, f, pf: {...pfAll}, tp: {...tpAll}, n: [lShow, duShow, mnShow, cShow, tShow], o: [...document.querySelectorAll("tr.opn,.cand.cop")].map(rowKey).filter(Boolean)});
   if (PLACE.size > 80) PLACE.delete(PLACE.keys().next().value);
   try { sessionStorage.setItem("pp-place", JSON.stringify([...PLACE])); } catch (e) {}
 }
@@ -2220,7 +2271,7 @@ let lastView = "map", lastFind = "pro";
 try { const f = localStorage.getItem("pp-find"); if (FINDV.includes(VALIAS[f] || f)) lastFind = VALIAS[f] || f; } catch (e) {}
 // while the data loads: the page's name over the outline, the tabs in the lists, and its place in the menu
 function bootView() {
-  const v = document.body.dataset.view, f = FINDV.includes(v);
+  const v = document.body.dataset.view, f = inPlayers(v);
   $("#boot h2").textContent = f ? "" : TITLES[v] || ""; $("#boot .vhead").hidden = f; $("#findnav").hidden = !f;
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
   document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && f)));
@@ -2239,10 +2290,10 @@ function setView(v, url) {
   document.body.dataset.view = v; if (!D && v !== "map") document.body.dataset.boot = ""; setVs();
   builder.hidden = v !== "team"; $("#players").hidden = !FINDV.includes(v);
   $("#market").hidden = v !== "market"; $("#shortlist").hidden = v !== "scouting"; $("#profile").hidden = v !== "profile"; $("#teamprof").hidden = v !== "teamprof"; $("#me").hidden = v !== "me";
-  $("#findnav").hidden = !FINDV.includes(v);
+  $("#findnav").hidden = !inPlayers(v); $("#duos").hidden = v !== "duos"; if (v === "duos") { $("#lsub").textContent = duQ ? "Queue together on FACEIT" : "On the same team now"; drawSaveTo(); redrawAdds(); } else if (FINDV.includes(v)) $("#lsub").textContent = LISTS[v].sub;
   document.querySelectorAll(".findnav [data-find]").forEach(b => b.setAttribute("aria-pressed", b.dataset.find === v));
   if (FINDV.includes(v)) { if (ACC) drawSaveTo(); redrawAdds(); if (SC_TO) redrawAllStars(); } closePick();
-  document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && FINDV.includes(v))));
+  document.querySelectorAll(".views [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v || (b.dataset.view === "players" && inPlayers(v))));
   if ("boot" in document.body.dataset) bootView();
   // every page has its own address, so refresh, Back and a copied link land where you were
   if (url !== false && v !== "profile" && v !== "teamprof") {
@@ -2252,6 +2303,7 @@ function setView(v, url) {
   }
   if (v === "team") { renderBuilder(); window.scrollTo({top: 0}); }
   else if (FINDV.includes(v)) renderList();
+  else if (v === "duos") renderDuos();
   else if (v === "market") { loadMarket(); renderMarket(); }
   else if (v === "scouting") renderShortlist();
   else if (v === "me") { if (ACC) ACC.reload(), ACC.renderMe(); }
@@ -2277,6 +2329,7 @@ function route(push) {
   if (VIEWS.includes(q.get("view")) || ["find", "players", "avail", ...Object.keys(VALIAS)].includes(q.get("view"))) {
     let v = VALIAS[q.get("view")] || q.get("view"); if (v === "upcoming" && q.get("where") === "pool") v = "pro";
     if (FINDV.includes(v)) setFilters(v, q);
+    if (v === "duos") duRead(q);
     if (v === "market") setNews(["rum", "fee"].includes(q.get("tab")) ? q.get("tab") : "move");
     setView(v, false); return true;
   }
@@ -2285,7 +2338,7 @@ function route(push) {
 window.addEventListener("popstate", () => {
   keepPlace(); const o = history.state || {}; placeK = o.k || newKey(); if (!o.k) history.replaceState(o, "", location.href);
   SC.open = !!o.sc && !!SC.sel; if (!D || new URLSearchParams(location.hash.slice(1)).has("p")) return;
-  const at = PLACE.get(placeK) || null; if (at) [lShow, , , cShow, tShow] = at.n;
+  const at = PLACE.get(placeK) || null; if (at) [lShow, duShow, , cShow, tShow] = at.n;
   comeBack = at; try { if (!route(false)) { setView("map", false); leaveExplore(); } } finally { comeBack = null; }
   if (at || document.body.dataset.view === "map") toPlace(at);
 });
@@ -4558,6 +4611,147 @@ function findAll() {
     else if (b.id === "pcsv") listCSVs();
   });
 }
+// ================= Duos & trios: players on the same team now, by role (29 Dec 2026) =================
+// One group = two or three on the same team, all playing or all benched. Matches together are in groups.json (together() in scripts/build_lists.py).
+// Every team is shown once, with the group that comes first by what it's sorted by; the others open under it
+const DUROLE = ["AWPer", "Rifler", "In-game leader", "Entry", "Lurker", "Support"], DUF = {q: "duq", from: "dufrom", to: "duto", region: "dureg", age: "duage", months: "dumon", elo: "duelo", played: "duqn", pros: "dupros", sort: "dusort"};
+let duN = 2, duRev = false, duQ = false, duQD = null, duQP = null, duR = ["", "", ""], duShow = 50, duG = {}, duM = null, duMP = null, duT = null; const duOpen = new Set();
+const loadGroups = () => duMP || (duMP = fetch(dataUrl("groups.json")).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { duM = new Map(Object.entries((d && d.t) || {})); duG = {}; if (document.body.dataset.view === "duos") renderDuos(); }));
+// no role on Liquipedia (most of the players outside the top 150): AWPer or rifler by how they play on FACEIT, always shown as a guess
+let duRole = null, duRP = null;
+const duGuess = n => { if (!R || n.roles) return ""; if (!duRole) duRole = new Map(ROWS.filter(x => x.r && x.r.d0 && x.r.d0.role && x.r.d0.maps >= THIN).map(x => [x.k, x.r.d0.role === "AWP" ? "AWPer" : "Rifler"])); return duRole.get(pKey(n)) || ""; };
+const duRoles = n => { const L = (roleTxt(n.roles) || duGuess(n)).split(", ").filter(Boolean); return L.some(r => ["Entry", "Lurker", "Support"].includes(r)) && !L.includes("Rifler") ? [...L, "Rifler"] : L; };
+const duIx = m => +m.slice(0, 4) * 12 + +m.slice(5, 7);
+// months all of them have been on the same team, and the teams: for three, where each pair's times overlap
+function duTime(L) {
+  const es = L.flatMap((a, i) => L.slice(i + 1).map(b => adj[a.i].find(e => e.a === b || e.b === b))); if (es.some(e => !e)) return {mon: 0, teams: []};
+  let T = es[0].teams.map(t => [t[0], t[1], t[2]]);
+  for (const e of es.slice(1)) T = T.flatMap(([n, a, b]) => e.teams.filter(t => t[0] === n && t[1] <= b && t[2] >= a).map(t => [n, a > t[1] ? a : t[1], b < t[2] ? b : t[2]]));
+  return {mon: Math.min(...es.map(e => e.months), es.length > 1 ? d3.sum(T, t => duIx(t[2]) - duIx(t[1]) + 1) : 1e9), teams: [...new Set(T.map(t => t[0]))]};
+}
+function duGroups(k) {
+  if (duG[k]) return duG[k];
+  const by = d3.group(N.filter(n => n.now && ["signed", "benched"].includes(n.status)), n => n.now + "|" + n.status), out = [];
+  for (const L of by.values()) {
+    const t = L[0].now, m = duM && duM.get(t), rank = d3.min(L, n => n.rank || undefined) || null;
+    const add = P => {
+      const bits = m ? P.map(n => m[0].indexOf(pKey(n))) : [], w = [0, 0, 0, 0, 0]; let pts = null;
+      if (m && !bits.includes(-1)) { const all = bits.reduce((a, b) => a | 1 << b, 0); for (const r of m[1]) if ((r[0] & all) === all) for (let i = 0; i < 5; i++) w[i] += r[i + 1]; if (k === 3) for (const r of m[2] || []) if ((r[0] & all) === all && !(pts && pts[1] >= r[2])) pts = [r[1], r[2]]; }
+      const o = duTime(P), ages = P.map(ageOf), v = P.every(n => Array.isArray(n.val)) ? valSum(P) : null;
+      out.push({t, rank, P, w, pts, mon: o.mon, was: o.teams.filter(x => x !== t), ages, val: v, bench: P[0].status === "benched"});
+    };
+    for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { if (k === 2) add([L[a], L[b]]); else for (let c = b + 1; c < L.length; c++) add([L[a], L[b], L[c]]); }
+  }
+  return duG[k] = out;
+}
+// the players in the order of the roles asked for, or null when they can't fill them one each
+function duFit(P, want) {
+  if (!want.some(Boolean)) return P;
+  const go = (left, i) => { if (i === want.length) return []; for (const n of left) if (!want[i] || duRoles(n).includes(want[i])) { const r = go(left.filter(x => x !== n), i + 1); if (r) return [n, ...r]; } return null; };
+  return go(P, 0);
+}
+const DUSORT = {rank: [g => g.rank, 1], pts: [g => g.pts && g.pts[1], -1], mon: [g => g.mon || null, -1], win: [g => g.w[1] >= LMIN ? g.w[2] / g.w[1] : null, -1], top: [g => g.w[3] >= 5 ? g.w[4] / g.w[3] : null, -1],
+  age: [g => g.ages.some(a => a === "") ? null : d3.mean(g.ages), 1], val: [g => g.val ? g.val[1] == null ? g.val[0] * 2 : (g.val[0] + g.val[1]) / 2 : null, 1]};
+const DUQSORT = {win: [g => g.w / g.n, -1], n: [g => g.n, -1], adr: [g => d3.mean(g.st, s => s[0]), -1], kd: [g => d3.mean(g.st, s => s[1]), -1], elo: [g => g.elo.includes(null) ? null : d3.mean(g.elo), -1], age: DUSORT.age};
+const DUSN = {rank: "Best team rank", pts: "Most Valve points", mon: "Longest together", win: "Won the most together", top: "Best against the top 30", age: "Youngest", val: "Lowest value"}, DUQSN = {win: "Won the most together", n: "Most matches together", adr: "Highest ADR together", kd: "Highest K/D together", elo: "Highest Elo", age: "Youngest"};
+const duSorts = v => { const S = duQ ? DUQSN : DUSN, L = Object.keys(S).filter(k => k !== "pts" || duN === 3), s = $("#dusort"); s.innerHTML = L.map(k => `<option value="${k}">${S[k]}</option>`).join(""); s.value = L.includes(v) ? v : L[0]; };
+// FACEIT duos (29 Dec 2026): two who queue together often, pros and prospects. queue.json (queue_pairs() in scripts/fetch_faceit.py), loaded when they're opened; radar.json says if there are any
+const loadQueue = () => duQP || (duQP = fetch(dataUrl("queue.json")).then(r => r.ok ? r.json() : {rows: []}).catch(() => ({rows: []})).then(d => {
+  const by = new Map(ROWS.filter(x => x.r || x.n.fc[0]).map(x => [x.r ? x.r.pid : x.n.fc[0], x]));
+  duQD = d.rows.map(([a, b, n, w, ...s]) => ({X: [by.get(d.ids[a]), by.get(d.ids[b])], n, w, st: [s.slice(0, 2), s.slice(2)]})).filter(g => g.X[0] && g.X[1])
+    .map(g => ({...g, elo: g.X.map(x => x.r && !x.r.old ? x.r.elo ?? null : null), ages: g.X.map(x => ageOf(x.n) ?? "")})); renderDuos(); }));
+const duXRole = x => { const g = x.r && x.r.d0 && x.r.d0.maps >= THIN && x.r.d0.role; return roleTxt(x.n.roles) ? [roleTxt(x.n.roles), false] : [g ? g === "AWP" ? "AWPer" : "Rifler" : "", true]; };
+const duXRoles = x => { const L = duXRole(x)[0].split(", ").filter(Boolean); return L.some(r => ["Entry", "Lurker", "Support"].includes(r)) && !L.includes("Rifler") ? [...L, "Rifler"] : L; };
+function duQFound() {
+  const f = Object.fromEntries(Object.entries(DUF).map(([k, id]) => [k, fGet(id)])), q = f.q.trim().toLowerCase(), want = duR.slice(0, 2), [by, dir] = DUQSORT[f.sort] || DUQSORT.win, out = [];
+  for (const g of duQD || []) {
+    if (f.elo && !g.elo.every(e => e >= +f.elo) || f.played && g.n < +f.played || !f.pros && !g.X.every(x => x.in & 4)) continue;
+    if (f.region && !g.X.every(x => String(vrsOf(x.n.cc)) === f.region) || f.age && !g.ages.every(a => a !== "" && a <= +f.age)) continue;
+    if (q && !g.X.some(x => x.n.nick.toLowerCase().includes(q) || (x.n.now && teamHit(x.n.now, q)) || (" " + (x.n.name || "").toLowerCase()).includes(" " + q))) continue;
+    const can = o => o.every((j, i) => !want[i] || duXRoles(g.X[j]).includes(want[i])), o = [[0, 1], [1, 0]].find(can);      // in the order of the roles asked for
+    if (o) out.push({...g, X: o.map(j => g.X[j]), st: o.map(j => g.st[j]), elo: o.map(j => g.elo[j]), s: by(g)});
+  }
+  return out.sort((a, b) => (a.s == null) - (b.s == null) || (a.s == null ? 0 : (a.s - b.s) * (duRev ? -dir : dir)) || b.n - a.n || b.w - a.w);
+}
+// the table's columns: [name, what it sorts by, class], and a line per player with what they've done together beside all of them
+const duHead = C => `<thead><tr>${C.map(([l, k, c = "n", vh]) => { const on = k && fGet("dusort") === k, up = ((duQ ? DUQSORT : DUSORT)[k] || [0, 1])[1] * (duRev ? -1 : 1) > 0; return `<th class="${c}"${on ? ` aria-sort="${up ? "ascending" : "descending"}"` : ""}>${k ? `<button type="button" data-dusort="${k}">${l}${on ? up ? " ↑" : " ↓" : ""}</button>` : `<span${vh ? ' class="vh"' : ""}>${l}</span>`}</th>`; }).join("")}</tr></thead>`;
+const duBy = k => fGet("dusort") === k ? " by" : "";
+const duCell = (n, l, k, a, b = "", c = "") => `<td class="duc n${duBy(k)}${c ? " " + c : ""}${a === "–" ? " no" : ""}" rowspan="${n}" data-l="${l}"><b>${a}</b>${b ? `<small>${b}</small>` : ""}</td>`;
+const duWho = (k, i, n, S, mark, role, guess, sub, own = "") => `<td class="ad">${starBtn(k, n.nick)}${addBtn(k, i, n.nick, "padd", S)}</td><td class="dupl">${profLink(k, `<span class="fl" title="${esc(RC(n.cc))}">${flag(n.cc)}</span> ${esc(n.nick)}`)}${mark}<small class="dusub">${[sub, role && (guess ? "probably " : "") + esc(role), ageOf(n)].filter(Boolean).join(" · ")}</small>${own && `<span class="dust">${own}</span>`}</td>`
+  + (sub ? `<td class="gs">${sub}</td>` : "") + `<td class="dur${guess || !role ? " no" : ""}"${guess ? ' title="A guess from FACEIT: no role on Liquipedia"' : ""}>${role ? (guess ? "probably " : "") + esc(role) : "–"}</td><td class="gs n hm ag">${ageOf(n) || "–"}</td>`;
+function duQRow(g, S) {
+  const pros = fGet("dupros"), fig = (k, v, f) => `<td class="dux n${duBy(k)}${v == null ? " no" : ""}">${v == null ? "–" : f(v)}</td>`, r0 = v => Math.round(v), r2 = v => v.toFixed(2);
+  return `<tbody class="dug">${g.X.map((x, i) => { const n = x.n, [role, guess] = duXRole(x), [adr, kd] = g.st[i], own = [g.elo[i] && `${fmtN(g.elo[i])} Elo`, adr != null && `${r0(adr)} ADR`, kd != null && `${r2(kd)} K/D`].filter(Boolean).join(" · ");
+    return `<tr>${duWho(x.k, x.i, n, S, unsure(x), role, role && guess, pros ? x.in & 4 ? "Prospect" : n.status === "free" ? "Free agent" : esc(n.now) : "", own)}${fig("elo", g.elo[i], fmtN)}${fig("adr", adr, r0)}${fig("kd", kd, r2)}${i ? "" : duCell(2, "Won", "win", winPct(g.w / g.n), "", "") .replace("</b>", `</b><span class="phx"> won in ${g.n} matches</span>`) + duCell(2, "Matches", "n", g.n, "", "hp")}</tr>`; }).join("")}</tbody>`;
+}
+const duNone = t => `<tbody><tr><td class="none">${t}</td></tr></tbody>`;
+function renderQueue() {
+  const L = duQFound(), S = lineSet(), word = n => `${fmtN(n)} duo${n === 1 ? "" : "s"}`;
+  $("#ducount").textContent = L.length ? word(L.length) : "";
+  $("#dulist").innerHTML = L.length ? duHead([["Save or add", "", "", 1], ["Player", "", ""], ...(fGet("dupros") ? [["Team", "", ""]] : []), ["Role", "", ""], ["Age", "age", "n hm ag"], ["Elo", "elo"], ["ADR together", "adr"], ["K/D together", "kd"], ["Won together", "win"], ["Matches", "n"]]) + L.slice(0, duShow).map(g => duQRow(g, S)).join("")
+    : duNone(!duQD ? "Loading…" : !duQD.length ? "No FACEIT duos yet." : `No duos match this. <button type="button" class="btn" data-duclr="1">Clear filters</button>`);
+  $("#dulist").classList.toggle("noage", !L.slice(0, duShow).some(g => g.ages.some(Boolean)));
+  $("#dumore").hidden = L.length <= duShow; $("#dugo").textContent = L.length ? `Show ${word(L.length)}` : "None match";
+}
+function duFound() {
+  const f = Object.fromEntries(Object.entries(DUF).map(([k, id]) => [k, fGet(id)])), q = f.q.trim().toLowerCase(), want = duR.slice(0, duN), [by, dir] = DUSORT[f.sort] || DUSORT.rank, out = [];
+  for (const g of duGroups(duN)) {
+    if ((f.from || f.to) && !(g.rank && g.rank >= (+f.from || 1) && g.rank <= (+f.to || 1e9))) continue;
+    if (f.region && !g.P.every(n => String(vrsOf(n.cc)) === f.region)) continue;
+    if (f.age && !g.ages.every(a => a !== "" && a <= +f.age)) continue;
+    if (f.months === "moved" ? !g.was.length : g.mon < +f.months) continue;
+    if (q && !teamHit(g.t, q) && !g.P.some(n => n.nick.toLowerCase().includes(q) || (" " + n.name.toLowerCase()).includes(" " + q))) continue;
+    const P = duFit(g.P, want); if (P) out.push({...g, P, s: by(g)});
+  }
+  return out.sort((a, b) => (a.s == null) - (b.s == null) || (a.s == null ? 0 : (a.s - b.s) * (duRev ? -dir : dir)) || (a.rank || 999) - (b.rank || 999) || a.t.localeCompare(b.t) || a.bench - b.bench || b.mon - a.mon || b.w[0] - a.w[0]);
+}
+function duRow(g, S, sub, more) {
+  const [, m, w, tm, tw] = g.w, k = g.P.length, mo = Math.round(g.mon), time = mo < 1 ? "New" : mo < 24 ? `${mo} month${mo === 1 ? "" : "s"}` : `${Math.floor(mo / 12)} years`, was = g.was.slice(-2).join(", "), top = fGet("dusort") === "top";      // hp: not on phones, four figures fit there
+  const all = `${k < 3 ? "" : g.pts ? duCell(k, "Points", "pts", fmtN(g.pts[1]), `#${g.pts[0]}`, top ? "hp" : "") : duCell(k, "Points", "pts", "–", "", top ? "hp" : "")}${duCell(k, "Together", "mon", time, g.was.length ? `also in ${esc(was)}` : "").replace("<small>", '<small class="was">')}${m >= LMIN ? duCell(k, "Won", "win", winPct(w / m), `${m} matches`) : duCell(k, "Won", "win", "–", m ? `${m} match${m === 1 ? "" : "es"}` : "")}${duCell(k, "Top 30", "top", tm ? wl(tw, tm) : "–", "", k > 2 && !top ? "hm hp" : top ? "" : "hm")}${duCell(k, "Value", "val", g.val ? vTxt(...g.val) : "–", "", "last")}${was && `<td class="duw">Also together in ${esc(was)}</td>`}`;
+  return `<tbody class="dug${sub ? " sub" : ""}">${g.P.map((n, i) => { const own = esc(roleTxt(n.roles)), guess = own ? "" : duGuess(n);
+    return `<tr>${i ? "" : `<td class="dut" rowspan="${k}">${sub ? `<span class="vh">${esc(g.t)}</span>` : `<span>${teamBtn(g.t)} <small>${g.rank ? `#${g.rank}` : "not ranked"}</small></span>`}${g.bench ? `<span class="av benched">Benched</span>` : ""}${more}</td>`}${duWho(pKey(n), n.i, n, S, "", roleTxt(n.roles) || guess, !!guess, "")}${i ? "" : all}</tr>`; }).join("")}</tbody>`;
+}
+function renderDuos() {
+  if (!D || document.body.dataset.view !== "duos") return; loadGroups(); if (!R && duRP === null) duRP = loadRadar().then(() => { duRP = 0; renderDuos(); });
+  document.querySelectorAll("[data-dun]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dun === (duQ ? "q" : String(duN)))); $("#duqb").hidden = !duQ && !(R && R.queue); $("#duos").classList.toggle("queue", duQ); { const to = $(sheet() ? ".duinfo" : ".dubar"), sw = $("#duprosl"); if (sw.parentElement !== to) to.append(sw); } $("#lsub").textContent = duQ ? "Queue together on FACEIT" : "On the same team now";
+  const box = $("#duroles"); if (box.children.length !== duN) box.innerHTML = Array.from({length: duN}, (_, i) => `<label class="duf durl"><span>Player ${i + 1}</span><select data-dur="${i}" aria-label="Role of player ${i + 1}"><option value="">Any role</option>${DUROLE.map(r => `<option>${r}</option>`).join("")}</select></label>`).join("");
+  box.querySelectorAll("select").forEach((s, i) => { s.value = duR[i]; });
+  $("#dunote").textContent = duQ ? "On the same side in 20+ of their last 100 FACEIT matches." : duN === 3 ? "Three players who stay together usually keep their roster's points in Valve's ranking." : "";
+  const on = Object.entries(DUF).filter(([k, id]) => !["duq", "dusort", "dupros"].includes(id) && fGet(id) && duMine(k)).length; $("#dutog").innerHTML = `Filters${on ? ` <b>${on}</b>` : ""}`; $("#dutog").classList.toggle("on", !!on); $("#duclr2").hidden = !(on || fGet("duq") || duR.slice(0, duN).some(Boolean));
+  if (duQ) { if (R) loadQueue(); renderQueue(); return syncUrl("duos"); }
+  const L = duFound(), T = d3.group(L, g => g.t), S = lineSet(), word = n => `${fmtN(n)} ${duN === 2 ? "duo" : "trio"}${n === 1 ? "" : "s"}`;
+  $("#ducount").textContent = L.length ? `${word(L.length)} in ${fmtN(T.size)} team${T.size === 1 ? "" : "s"}${!R && duRP && duR.some(Boolean) ? ". Looking up more roles…" : ""}` : "";
+  $("#dulist").innerHTML = !L.length ? duNone(`No ${duN === 2 ? "duos" : "trios"} match this. <button type="button" class="btn" data-duclr="1">Clear filters</button>`)
+    : duHead([["Team", "rank", ""], ["Save or add", "", "", 1], ["Player", "", ""], ["Role", "", ""], ["Age", "age", "n hm ag"], ...(duN === 3 ? [["Valve points", "pts"]] : []), ["Together", "mon"], ["Won together", "win"], ["Vs top 30", "top", fGet("dusort") === "top" ? "n" : "n hm"], ["Est. value", "val"]])
+    + [...T].slice(0, duShow).map(([t, G]) => { const on = duOpen.has(t), more = G.length - 1, btn = more ? `<button type="button" class="lnk und" data-dumore="${esc(t)}" aria-expanded="${on}">${on ? "Show fewer" : `${fmtN(more)} more ${duN === 2 ? "duo" : "trio"}${more === 1 ? "" : "s"}`}</button>` : "";
+      return (on ? G : G.slice(0, 1)).map((g, i) => duRow(g, S, i > 0, i ? "" : btn)).join(""); }).join("");
+  $("#dulist").classList.remove("noage"); $("#dumore").hidden = T.size <= duShow;
+  $("#dugo").textContent = L.length ? `Show ${word(L.length)}` : "None match"; syncUrl("duos");
+}
+// which filters go with what's open: the others are out of sight and do nothing
+const duMine = k => duQ ? !["from", "to", "months"].includes(k) : !["elo", "played", "pros"].includes(k);
+function duHash(q) {
+  if (duQ) q.set("size", "faceit"); else if (duN === 3) q.set("size", 3); if (duR.slice(0, duN).some(Boolean)) q.set("roles", duR.slice(0, duN).map(r => DUROLE.indexOf(r) < 0 ? "any" : ["awp", "rifle", "igl", "entry", "lurk", "support"][DUROLE.indexOf(r)]).join("-"));
+  if (duRev) q.set("rev", 1); for (const [k, id] of Object.entries(DUF)) if (duMine(k)) { const v = fGet(id), x = v === true ? "1" : v === false ? "" : v.trim(); if (x && !(k === "sort" && x === (duQ ? "win" : "rank"))) q.set(k, x); }
+}
+function duRead(q) {
+  duQ = q.get("size") === "faceit"; duN = q.get("size") === "3" ? 3 : 2; const r = (q.get("roles") || "").split("-"); duR = [0, 1, 2].map(i => DUROLE[["awp", "rifle", "igl", "entry", "lurk", "support"].indexOf(r[i])] || "");
+  for (const [k, id] of Object.entries(DUF)) if (k !== "sort") fSet(id, q.get(k)); duRev = q.get("rev") === "1"; duSorts(q.get("sort"));
+}
+{
+  duSorts(); const sec = $("#duos"), again = () => { duShow = 50; renderDuos(); }, clear = () => { duRead(new URLSearchParams({size: duQ ? "faceit" : duN})); duOpen.clear(); again(); };
+  sec.addEventListener("input", ev => { const t = ev.target; if (t.dataset.dur) duR[+t.dataset.dur] = t.value; if (t.id === "dusort") duRev = false; duOpen.clear(); clearTimeout(duT); duT = setTimeout(again, 120); });
+  sec.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) { const c = ev.target.closest(".dupl,.dur"); if (c && !String(getSelection())) c.parentElement.querySelector(".dupl .lnk").click(); return; } const d = b.dataset;
+    if (d.dusort) { duRev = fGet("dusort") === d.dusort && !duRev; fSet("dusort", d.dusort); again(); sec.querySelector(`[data-dusort="${d.dusort}"]`)?.focus({preventScroll: true}); }
+    else if (d.dun) { duQ = d.dun === "q"; duN = duQ ? 2 : +d.dun; duRev = false; duSorts(fGet("dusort")); duOpen.clear(); again(); }
+    else if (d.padd && !inTeam()) { const i = ix(d.padd); if (team.p.includes(i)) takeFromTeam(i, d.line); else putInTeam(i, d.line, b); redrawAdds(); }
+    else if (d.dumore) { if (!duOpen.delete(d.dumore)) duOpen.add(d.dumore); renderDuos(); const x = sec.querySelector(`[data-dumore="${CSS.escape(d.dumore)}"]`); if (x) x.focus({preventScroll: true}); }
+    else if (b.id === "dumore") { duShow += 50; renderDuos(); }
+    else if (b.id === "duclr" || d.duclr) clear();
+    else if (b.id === "dutog" || b.id === "dugo") { const on = $("#dufold").classList.toggle("fopen", b.id === "dutog" ? undefined : false); $("#dutog").setAttribute("aria-expanded", on); if (b.id === "dugo") { sec.scrollIntoView(); $("#dutog").focus({preventScroll: true}); } }
+  });
+}
 // the download: what's in the list, with everything we know, whatever columns are shown
 function listCSVs() {
   const head = ["nickname", "name", "list", "country", "valve_region", "status", "team_now", "team_rank_now", "last_team_rank", "roles", "age", "team_since", "leave_chance_6_months", "leave_chance_12_months", "leave_chance_6_months_estimate_alone", "leave_chance_12_months_estimate_alone", "raised_by_news", "even_odds_left_by", "warning_signs", "reported_contract_end", "reported_contract_source", "reported_contract_confidence", "est_value_low_eur", "est_value_high_eur", "on_loan_from", "ranked_matches_12m", "wins_12m", "top30_matches_12m", "top30_wins_12m", "ranked_matches_6m", "best_win", "best_win_rank", "best_win_date", "league_division", "league_maps_180d", "league_esea_maps", "league_last_day", "league_won_pct", "league_adr_median", "league_kd", "league_kills_per_round", "league_multikill_rounds_per100",
@@ -4898,7 +5092,7 @@ ACC = (() => {
   const typing = () => { const e = document.activeElement; return e && ((e.dataset && e.dataset.tdraft != null) || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.closest("#me form,#sc form,[data-say]"))); };
   function rerender() {   // not while someone is writing: the text is kept, but the cursor would be lost
     const v = document.body.dataset.view; drawLineups(); if (typing() || !D) { drawScope(); return; } drawScope();
-    drawPick(); if (FINDV.includes(v)) { redrawAllStars(); redrawAdds(); } else if (v === "map" && sel) renderPanel();
+    drawPick(); if (inPlayers(v)) { redrawAllStars(); redrawAdds(); } else if (v === "map" && sel) renderPanel();
     if (v === "scouting") renderShortlist(); else if (v === "profile" && profKey) renderProfile(); else if (v === "teamprof") renderTeamProf(); else if (v === "me") renderMe(); else if (v === "team") renderBuilder();
   }
 

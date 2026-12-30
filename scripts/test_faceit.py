@@ -5,6 +5,7 @@ import contextlib
 import gzip
 import io
 import json
+import re
 import sys
 import tempfile
 import time
@@ -14,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import faceit_season as S
 import fetch_faceit as F
-from build_extras import OPP_KEYS, SAMPLE_KEYS, elo_change, pack_detail, pack_opponents, pack_read, pack_samples
+from build_extras import OPP_KEYS, SAMPLE_KEYS, elo_change, pack_detail, pack_opponents, pack_queue, pack_read, pack_samples, queue_for
 
 ago = lambda n: date.fromordinal(date.today().toordinal() - n).isoformat()
 S.SEASONS = [(ago(200), 1)]
@@ -555,6 +556,37 @@ fm, dt = {"n": 50, "t": ago(0), "ids": ["a", "b"]}, {"maps": 50, "t": ago(3), "c
 ok("nothing missing: as new as the form", pack_read(fm, dt) == [ago(0), ago(0)], pack_read(fm, dt))
 ok("matches missing: when some were last added", pack_read({**fm, "ids": ["d", "a"]}, dt) == [ago(0), ago(3)])
 ok("no figures, no day", pack_read(fm, None) == [ago(0), ""] and pack_read(None, None) == [] and pack_read({"n": 3, "t": ago(0)}, None) == [])
+
+# who queues together (29 Dec 2026): a and b win 15 of 24 on the same side, a and c meet by chance, a and d stopped long ago
+def answer(ms):
+    return {"items": [{"stats": {"Game Mode": "5v5", "Rounds": "20", "Result": str(int(w)), "ADR": str(adr), "Kills": str(k), "Deaths": "10", "Map": "de_nuke", "Match Id": mid,
+                                 "Match Finished At": str(int((time.time() - day * DAY) * 1000))}} for mid, w, adr, k, day in ms]}
+met = {}
+for who, ms in {"a": [(f"m{i}", i < 15, 90 + i, 20, 1) for i in range(24)] + [(f"x{i}", i % 2, 60, 5, 2) for i in range(60)] + [(f"o{i}", 1, 80, 9, 50) for i in range(30)],
+                "b": [(f"m{i}", i < 15, 70, 12, 1) for i in range(24)] + [(f"y{i}", 1, 200, 40, 1) for i in range(9)],
+                "c": [(f"x{i}", i % 2 if i < 25 else not i % 2, 80, 15, 2) for i in range(60)], "d": [(f"o{i}", 1, 80, 9, 50) for i in range(30)]}.items():
+    F.add_matches(met, who, F.matches_of(answer(ms)))
+q = F.queue_pairs(met, {"a", "b", "c", "d"}, {})
+ok("two who queue together, not those who meet by chance or stopped", set(q) == {"a b"}, q)
+ok("with what each did in those matches only", (q["a b"]["n"], q["a b"]["w"], q["a b"]["a"], q["a b"]["b"]) == (24, 15, [101.5, 2.0], [70, 1.2]), q)
+ok("on the site only when both are shown there", pack_queue(q, {"a", "b"}) == {"ids": ["a", "b"], "rows": [[0, 1, 24, 15, 101.5, 2.0, 70, 1.2]]} and not pack_queue(q, {"a"})["rows"], pack_queue(q, {"a", "b"}))
+had = pack_queue(q, {"a", "b"})
+ok("a build without a night's duos keeps the ones there", queue_for({}, {"a", "b", "c"}, had) == had and not queue_for({}, {"a"}, had)["rows"] and queue_for(q, {"a", "b"}, {"ids": [], "rows": []}) == had and queue_for({}, {"a"}, None) == {"ids": [], "rows": []})
+ok("no match is kept", not re.search(r'"[mxyo]\d', json.dumps(q)))
+ok("someone who asked to be left out isn't in any pair", not F.queue_pairs(met, {"a", "b"}, {"b z": {"n": 30, "t": ago(1)}}, {"b"}))
+old = {"a c": {"n": 30, "t": ago(1)}, "a z": {"n": 30, "t": ago(3)}, "a y": {"n": 30, "t": ago(61)}}
+ok("both read again: counted anew. One not read: kept for 60 days", set(F.queue_pairs(met, {"a", "b", "c", "d"}, old)) == {"a b", "a z"})
+F.save("pairs", {"t00 t01": {"n": 30, "t": ago(1)}, "t00 zz": {"n": 30, "t": ago(1)}})
+older("form", 2)
+run()
+F.save("pairs", {f"{a} {b}": {"n": 30, "t": ago(1)} for i, a in enumerate(T) for b in T[i + 1:]})
+older("form", 2)
+run(budget=30)
+ok("also when the calls run out halfway: the pairs it got to", 0 < len(F.load("pairs", {})) < 780, len(F.load("pairs", {})))
+F.save("pairs", {"t00 t01": {"n": 30, "t": ago(1)}, "t00 zz": {"n": 30, "t": ago(1)}})
+older("form", 2)
+run()
+ok("a night's run does it", set(F.load("pairs", {})) == {"t00 zz"}, F.load("pairs", {}))
 
 print(f"{fails} FAILED" if fails else "all passed")
 sys.exit(1 if fails else 0)

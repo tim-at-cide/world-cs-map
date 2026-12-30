@@ -46,7 +46,7 @@ a{color:inherit}h1{font-size:clamp(28px,4.4vw,40px);line-height:1.1;font-stretch
   const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js", LIBHASH = "sha256-zWssIBVNVpoGsY8+c0k9sOLVmyrkTdgxegRqhhPKUkY=";
   const out = document.getElementById("out"), esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const SRC = {direct: "Direct or unknown", x: "X", google: "Google", discord: "Discord", other: "Other"};
-  const PAGE = {home: "Start page", map: "Map", pro: "Pros", low: "Low tier", upcoming: "Prospects", market: "Market News", team: "Team Builder", scouting: "Scouting", me: "Your page", profile: "A player's profile", teamprof: "A team's page"};
+  const PAGE = {home: "Start page", map: "Map", pro: "Pros", low: "Low tier", upcoming: "Prospects", duos: "Duos & trios", market: "Market News", team: "Team Builder", scouting: "Scouting", me: "Your page", profile: "A player's profile", teamprof: "A team's page"};
   const DO = {"stay:30s": "Stayed over 30 seconds", "stay:3m": "Stayed over 3 minutes", "do:search": "Searched", "do:filter": "Used a filter", "do:lineup": "Added a player to a lineup", "do:star": "Saved a player to scouting", "do:link": "Copied a link", "do:picture": "Downloaded a lineup picture", "do:out": "Followed a link to another site", "do:signin": "Started signing in"};
   const say = h => { out.innerHTML = `<div class="card">${h}</div>`; }, num = n => n.toLocaleString("en"), pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
   const day = s => new Date(s + "T12:00").toLocaleDateString("en-GB", {day: "numeric", month: "short"});
