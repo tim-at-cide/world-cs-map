@@ -159,7 +159,7 @@ details.gemhow{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:62em}de
 .pfilters select{-webkit-appearance:none;appearance:none;padding-right:40px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
 .pfilters select:hover,.fsel:hover{border-color:var(--ink)}
 .fsn{display:none!important}.fsel{font:500 15px "Archivo",sans-serif;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;max-width:100%;border:1px solid var(--line);border-radius:99px;padding:8px 40px 8px 14px;min-height:44px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px}
-.findm{position:fixed;z-index:46;width:300px;display:flex;flex-direction:column;background:var(--pop);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.28);overflow:hidden}.findm[hidden]{display:none}.findm form{display:flex;gap:4px;padding:10px 6px 8px 10px;border-bottom:1px solid var(--line)}.findm input{flex:1;min-width:0;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px}.findm .x{flex:none;width:44px;height:44px;font-size:22px}.findm>div{overflow:auto;overscroll-behavior:contain;padding:6px}.findm>div button{display:block;width:100%;min-height:44px;font:500 15.5px "Archivo",sans-serif;color:inherit;text-align:left;background:none;border:0;border-radius:9px;padding:8px 10px;cursor:pointer}.findm>div button:hover{background:var(--land)}.findm>div button[aria-pressed=true]{font-weight:700;color:var(--acct)}.findm p{margin:14px 10px;color:var(--mut)}
+.findm{position:fixed;z-index:46;width:300px;display:flex;flex-direction:column;background:var(--pop);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.28);overflow:hidden}.findm[hidden]{display:none}.findm form{display:flex;gap:4px;padding:10px 6px 8px 10px;border-bottom:1px solid var(--line)}.findm input{flex:1;min-width:0;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px}.findm .x{flex:none;width:44px;height:44px;font-size:22px}.findm .seg2{flex:none;width:auto;margin:8px 10px 2px}.findm .seg2 button{flex:1}.findm .fend{flex:none;display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}.findm .fend .pri{flex:1}.findm .fend [disabled]{visibility:hidden}.fl0 i{flex:none;width:20px;height:20px;border:1.5px solid var(--mut);border-radius:6px;display:grid;place-items:center;font:700 14px/1 "Archivo",sans-serif;color:#fff}.fl0 [aria-pressed=true] i{background:var(--accb);border-color:var(--accb)}.fl0 [aria-pressed=true] i:before{content:"✓"}.findm.not .fl0 [aria-pressed=true] i:before{content:"–"}.findm .fl0{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px}.findm .fl0 button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font:500 15.5px "Archivo",sans-serif;color:inherit;text-align:left;background:none;border:0;border-radius:9px;padding:8px 10px;cursor:pointer}.findm .fl0 button:hover{background:var(--land)}.findm .fl0 button[aria-pressed=true]{font-weight:700;color:var(--acct)}.findm p{margin:14px 10px;color:var(--mut)}
 @media(max-width:700px){.findm{left:10px;right:10px;width:auto}.pfilters.fold .fsel{width:100%;font-size:16px}}
 .pfilters select option{color:var(--ink);background:var(--card)}
 .pfilters input[type=number]{width:5.6em;border-radius:99px;-moz-appearance:textfield;appearance:textfield}
@@ -4350,7 +4350,7 @@ function renderSF() {
 // ---- the filters. General ones (name, country, age, role …) stay when you change list; those about FACEIT, the ranges and the mix belong to each list
 const LFOWN = ["fpros", "flg", "rreg", "rlvl", "rrole", "ract", "rgem", "rvs", "rwin", "pfc"], LFALL = ["pq", "pcc", "prole", "pend", "pamin", "pamax", "plvl", "preg", "pst", ...LFOWN];
 const fGet = id => { const e = $("#" + id); return e.type === "checkbox" ? e.checked : e.value; };
-const fSet = (id, v) => { const e = $("#" + id), none = FNONE[id] || ""; if (e.type === "checkbox") e.checked = v === true || v === "1"; else { e.value = v || none; if (e.tagName === "SELECT" && e.selectedIndex < 0) e.value = none; } };
+const fSet = (id, v) => { const e = $("#" + id), none = FNONE[id] || ""; if (e.type === "checkbox") e.checked = v === true || v === "1"; else { if (id === "pcc") ccOpt(e, v); e.value = v || none; if (e.tagName === "SELECT" && e.selectedIndex < 0) e.value = none; } };
 const saveSF = () => { try { const o = JSON.parse(localStorage.getItem("pp-rsf") || "{}"), w = o.v || {}; w[lv] = {sf: rSF, mix: rMix}; localStorage.setItem("pp-rsf", JSON.stringify({v: w})); } catch (e) {} };
 function readSF() {      // before 25 Dec 2026 only the talents had them
   let o = {}; try { o = JSON.parse(localStorage.getItem("pp-rsf") || "{}"); } catch (e) {}
@@ -4377,14 +4377,24 @@ function useList(v) {
   layFilters();
   fillCounts();
 }
-const LGROUPS = {nordic: ["Nordics", "dk fi is no se"], baltic: ["Baltics", "ee lv lt"]}, ccIn = (cc, v) => v[0] === "g" && v[1] === ":" ? LGROUPS[v.slice(2)][1].split(" ").includes(cc) : cc === v;
+const LGROUPS = {nordic: ["Nordics", "dk fi is no se"], baltic: ["Baltics", "ee lv lt"]}, ccName = t => t[1] === ":" ? (LGROUPS[t.slice(2)] || [""])[0] : RC(t);
+// the country filter's value: "se", "se.dk", "g:nordic.pl", or with a "-" first for everyone except those
+const ccSplit = v => ({not: v[0] === "-", ids: v.replace(/^-/, "").split(".").filter(t => /^[a-z]{2}$/.test(t) || t[1] === ":" && LGROUPS[t.slice(2)])});
+const ccJoin = (not, ids) => ids.length ? (not ? "-" : "") + ids.join(".") : "";
+function ccTest(v) { const {not, ids} = ccSplit(v), S = new Set(ids.flatMap(t => t[1] === ":" ? LGROUPS[t.slice(2)][1].split(" ") : [t])); return cc => !S.size || S.has(cc) !== not; }
+// several countries, or all but some, aren't in the menu: they get an option of their own
+function ccOpt(s, v) {
+  s.querySelectorAll("[data-multi]").forEach(o => o.remove()); if (!v || [...s.options].some(o => o.value === v)) return;
+  const {not, ids} = ccSplit(v), n = ids.map(ccName); if (!not && ids.length < 2 || !ids.length) return;
+  const o = new Option((not ? "All except " : "") + (n.length > 3 ? `${n.slice(0, 2).join(", ")} + ${n.length - 2} more` : n.join(", ")), v); o.dataset.multi = 1; s.append(o);
+}
 const REGF = {EU: "Europe", NA: "North America", SA: "South America", OCE: "Oceania", SEA: "Asia"};
 function fillCounts() {      // the choices that depend on who is in the list
   if (!D) return;
   const L = ROWS.filter(x => here(x) && (x.n.out || inScene(x.n))), keep = {}, by = new Map(), cnt = f => L.filter(f).length; for (const id of LFALL) keep[id] = fGet(id);
   for (const x of L) by.set(x.n.cc, (by.get(x.n.cc) || 0) + 1);
   $("#pcc").innerHTML = `<option value="">All countries</option>` + Object.entries(LGROUPS).map(([k, [n, c]]) => `<option value="g:${k}">${n} (${fmtN(cnt(x => c.split(" ").includes(x.n.cc)))})</option>`).join("")
-    + [...new Set([...by.keys(), keep.pcc])].filter(c => c && c !== "xx" && c[1] !== ":" && RC(c)).sort((a, b) => RC(a).localeCompare(RC(b))).map(c => `<option value="${c}">${esc(RC(c))} (${fmtN(by.get(c) || 0)})</option>`).join("");
+    + [...new Set([...by.keys(), ...ccSplit(keep.pcc).ids])].filter(c => c && c !== "xx" && c[1] !== ":" && RC(c)).sort((a, b) => RC(a).localeCompare(RC(b))).map(c => `<option value="${c}">${esc(RC(c))} (${fmtN(by.get(c) || 0)})</option>`).join("");
   if ($("#pst").options.length < 5) { $("#pst").insertAdjacentHTML("beforeend", ALLST.map(s => `<option value="${s}">Only: ${esc(ST[s])}</option>`).join(""));
     $("#prole").insertAdjacentHTML("beforeend", [...new Set(N.flatMap(n => roleTxt(n.roles).split(", ")).filter(Boolean))].sort().map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("")); }
   if (R) {
@@ -4408,7 +4418,7 @@ function vsCounts() {
 const lHas = (x, q) => x.n.nick.toLowerCase().includes(q) || (" " + (x.n.name || "").toLowerCase()).includes(" " + q) || !!(x.r && (x.r.fnick || "").toLowerCase().includes(q));
 const shownBy = n => n.out ? !["staff", "retired"].includes(n.status) : inScene(n), lHit = (x, q) => lHas(x, q) || teamHit(x.n.now || "", q) && shownBy(x.n);
 function filtered() {
-  const f = Object.fromEntries(LFALL.map(id => [id, fGet(id)])), pr = lv === "upcoming" && !wide(), q = f.pq.trim().toLowerCase(), st = pr ? "" : f.pst, pend = pr ? "" : f.pend, role = pr ? "" : f.prole, lev = pr ? 9999 : +f.plvl;
+  const f = Object.fromEntries(LFALL.map(id => [id, fGet(id)])), pr = lv === "upcoming" && !wide(), ccOk = ccTest(f.pcc), q = f.pq.trim().toLowerCase(), st = pr ? "" : f.pst, pend = pr ? "" : f.pend, role = pr ? "" : f.prole, lev = pr ? 9999 : +f.plvl;
   const noAge = $("#fage").hidden, amin = noAge ? 0 : +f.pamin || 0, amax = noAge ? 99 : +f.pamax || 99, since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), minElo = +f.rlvl || 0;
   let lim = ""; if (pend === "12") { const d = new Date(); d.setMonth(d.getMonth() + 12); lim = d.toISOString().slice(0, 7); }
   return ROWS.filter(x => {
@@ -4422,7 +4432,7 @@ function filtered() {
     // likely within a year = a LIKELY12%+ chance, or a reported contract ending in that time
     if (pend === "12" && !((n.rep && n.rep.slice(0, 7) <= lim) || n.p12 >= LIKELY12)) return false;
     if (f.preg !== "" && String(vrsOf(n.cc)) !== f.preg) return false;
-    if (f.pcc && !ccIn(n.cc, f.pcc)) return false;
+    if (!ccOk(n.cc)) return false;
     // default: the players in the scene now; unclear ones only when they play on FACEIT. A search by name finds everyone
     const named = q.length > 1 && lHas(x, q), on = shownBy(n);
     if (!st && !on && !named) return false;
@@ -4891,31 +4901,40 @@ document.querySelectorAll(".ptable").forEach(tbl => {
 // ---- long menus you can search in (Tim, 22 Dec 2026: "for countries, so you can search for Sweden"). The select stays, hidden, and keeps the value,
 // so everything that reads or sets it works as before. Countries are found by their name in your own language and in Swedish too
 const FINDS = [], findEl = Object.assign(document.createElement("div"), {className: "findm", hidden: true}); findEl.setAttribute("role", "dialog"); document.body.append(findEl);
-let findS = null, findB = null;
+let findS = null, findB = null, findNot = false;
 const REGN = [...new Set([...(navigator.languages || []), "sv"])].map(l => { try { return new Intl.DisplayNames([l], {type: "region"}); } catch (e) { return null; } }).filter(Boolean);
 const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const regNames = v => /^[a-z]{2}$/.test(v) ? REGN.map(d => { try { return d.of(v.toUpperCase()); } catch (e) { return ""; } }).join(" ") : "";
 const syncFinds = () => FINDS.forEach(([s, b]) => { const t = (s.selectedOptions[0] || {text: ""}).text; if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", s.selectedIndex > 0); });
+// several can be picked, and it stays open meanwhile. What's picked already comes first, and nothing moves while you tap
 function drawFind(q) {
-  const v = plain(q.trim()), L = [...findS.options].filter((o, i) => !v || (i && (plain(o.text).includes(v) || plain(regNames(o.value)).includes(v))));
-  L.sort((a, b) => v ? !plain(a.text).startsWith(v) - !plain(b.text).startsWith(v) : 0);
-  findEl.querySelector("div").innerHTML = L.map(o => `<button type="button" data-fv="${esc(o.value)}" aria-pressed="${o.selected}">${/^[a-z]{2}$/.test(o.value) ? `<span class="fl">${flag(o.value)}</span> ` : ""}${esc(o.text)}</button>`).join("") || `<p>Nothing by that name</p>`;
+  const v = plain(q.trim()), on = new Set(ccSplit(findS.value).ids), L = [...findS.options].filter(o => o.value && !o.dataset.multi && (!v || plain(o.text).includes(v) || plain(regNames(o.value)).includes(v)));
+  L.sort((a, b) => v ? !plain(a.text).startsWith(v) - !plain(b.text).startsWith(v) : on.has(b.value) - on.has(a.value));
+  findEl.querySelector(".fl0").innerHTML = L.map(o => `<button type="button" data-fv="${esc(o.value)}" aria-pressed="${on.has(o.value)}"><i aria-hidden="true"></i>${/^[a-z]{2}$/.test(o.value) ? `<span class="fl">${flag(o.value)}</span> ` : ""}${esc(o.text)}</button>`).join("") || `<p>Nothing by that name</p>`;
 }
+const markFind = () => { findEl.querySelectorAll("[data-fnot]").forEach(b => b.setAttribute("aria-pressed", !!b.dataset.fnot === findNot)); findEl.classList.toggle("not", findNot); findEl.querySelector("[data-fclr]").disabled = !findS.value; };
 function placeFind() {   // under the button; at the top on phones, clear of the keyboard
   const vv = window.visualViewport, h = vv ? vv.height : innerHeight, q = findB.getBoundingClientRect();
   if (sheet()) { findEl.style.cssText = `top:${Math.round((vv ? vv.offsetTop : 0) + 10)}px;max-height:${Math.round(h - 20)}px`; return; }
-  const y = q.bottom + 6 + 380 > innerHeight ? Math.max(10, innerHeight - 390) : q.bottom + 6; findEl.style.cssText = `left:${Math.max(10, Math.min(q.left, innerWidth - 310))}px;top:${y}px;max-height:380px`;
+  const y = q.bottom + 6 + 460 > innerHeight ? Math.max(10, innerHeight - 470) : q.bottom + 6; findEl.style.cssText = `left:${Math.max(10, Math.min(q.left, innerWidth - 310))}px;top:${y}px;max-height:${Math.min(460, innerHeight - 20)}px`;
 }
 function openFind(s, b) {
   if (!findEl.hidden && findS === s) return closeFind();
-  findS = s; findB = b; const l = s.getAttribute("aria-label"); findEl.setAttribute("aria-label", l); findEl.innerHTML = `<form><input type="search" placeholder="Search ${esc(l.toLowerCase())}" aria-label="Search ${esc(l.toLowerCase())}" autocomplete="off"><button type="button" class="x" aria-label="Close">×</button></form><div></div>`;
+  findS = s; findB = b; const l = s.getAttribute("aria-label"); findEl.setAttribute("aria-label", l); findEl.innerHTML = `<form><input type="search" placeholder="Search ${esc(l.toLowerCase())}" aria-label="Search ${esc(l.toLowerCase())}" autocomplete="off"><button type="button" class="x" aria-label="Close">×</button></form><div class="seg2" role="group" aria-label="What to do with the ones you pick"><button type="button" data-fnot="">Show only</button><button type="button" data-fnot="1">Leave out</button></div><div class="fl0"></div><div class="fend"><button type="button" class="btn" data-fclr="1">Clear</button><button type="button" class="btn pri" data-fok="1">Done</button></div>`;
+  findNot = ccSplit(s.value).not; markFind();
   findEl.hidden = false; drawFind(""); placeFind(); findEl.querySelector("input").focus({preventScroll: true}); b.setAttribute("aria-expanded", true);
 }
 function closeFind(back) { if (findEl.hidden) return; findEl.hidden = true; findB.setAttribute("aria-expanded", false); if (back) findB.focus({preventScroll: true}); }
-function chooseFind(v) { findS.value = v; closeFind(true); for (const e of ["input", "change"]) findS.dispatchEvent(new Event(e, {bubbles: true})); syncFinds(); }
+function putFind(ids) { fSet(findS.id, ccJoin(findNot, ids)); for (const e of ["input", "change"]) findS.dispatchEvent(new Event(e, {bubbles: true})); markFind(); }
+function pickFind(b) { const ids = ccSplit(findS.value).ids, v = b.dataset.fv, on = ids.includes(v); b.setAttribute("aria-pressed", !on); putFind(on ? ids.filter(x => x !== v) : [...ids, v]); }
 findEl.addEventListener("input", ev => drawFind(ev.target.value));
-findEl.addEventListener("submit", ev => { ev.preventDefault(); const b = findEl.querySelector("[data-fv]"); if (b) chooseFind(b.dataset.fv); });
-findEl.addEventListener("click", ev => { const b = ev.target.closest("[data-fv]"); if (b) chooseFind(b.dataset.fv); else if (ev.target.closest(".x")) closeFind(true); });
+// Enter picks the first one found, and the next name can be typed over it; with nothing typed it closes
+findEl.addEventListener("submit", ev => { ev.preventDefault(); const q = findEl.querySelector("input"), b = findEl.querySelector("[data-fv]"); if (!q.value.trim()) closeFind(true); else if (b) { pickFind(b); q.select(); } });
+findEl.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.fv) pickFind(b); else if ("fnot" in d) { findNot = !!d.fnot; putFind(ccSplit(findS.value).ids); }
+  else if (d.fclr) { putFind([]); drawFind(findEl.querySelector("input").value); } else if (d.fok || b.matches(".x")) closeFind(true);
+});
 document.addEventListener("pointerdown", ev => { if (!findEl.hidden && !findEl.contains(ev.target) && !findB.contains(ev.target)) closeFind(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !findEl.hidden) { ev.stopPropagation(); closeFind(true); } });
 for (const e of ["resize", "scroll"]) if (window.visualViewport) visualViewport.addEventListener(e, () => { if (!findEl.hidden) placeFind(); });
