@@ -182,7 +182,7 @@ jobs:
   lobbies:
     if: ${{ inputs.mode == 'lobbies' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
@@ -198,7 +198,10 @@ jobs:
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           REQUEST_DELAY: "0.1"
-          MAX_REQUESTS: ${{ fromJSON(inputs.max_calls || '15000') > 15000 && '15000' || inputs.max_calls }}
+          LOBBY_UNTIL: "2027-01-05"        # eight days before 28 December and eight after
+          LOBBY_SPLITS: "2026-12-28T00"
+          LOBBY_WHO: "zweih,kRaSnaL,kumao,youka,notineki,xeedo,donk,stressarN,Kiryasoo,MaiL09,XotiC,Sdaim,Magnojez,Vej,mazay,rokilan,kashl1d,cairne,xEternaLxx,shadiy,s1nside,lampada,b1st,swetsi,1NSERT2,kisserek,brutmonster,adamb,asap,bluewh1te,tamefear,Staehr,tO0RO,azukay,Frip,KAD1M,cronuss,molodoy,TRAVIS,DAN9ARMATURA,pleynnn,jL,myltsi,Muk0s,Beccie,m3wsu,bl1x1,laxiee,spirit,mag1k3Y,oopee,Kiy0o,MadeInRed,Vster,Matheos,ryu,Alkaren,PsychoDoctor,tw1sterzaza,MaSvAl,whisper,FAZERY,history,Alv,AquaRS,iDISBALANCE,flouzer,h4rn,Ex1st,Joey"     # as in the run of 30 December
+          MAX_REQUESTS: ${{ fromJSON(inputs.max_calls || '30000') > 30000 && '30000' || inputs.max_calls }}
         run: |
           python scripts/test_lobby_check.py
           python scripts/lobby_check.py
