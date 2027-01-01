@@ -15,7 +15,7 @@ def ok(name, got, want):
     print(("ok    " if got == want else "FAIL  ") + name + ("" if got == want else f"  got {got}, want {want}"))
 
 
-L.SINCE, L.UNTIL, L.SPLITS, L.MIN_N = "2026-12-20", "2026-12-30", ["2026-12-29T00"], 5
+L.SINCE, L.UNTIL, L.SPLITS, L.MIN_N, L.WHO = "2026-12-20", "2026-12-30", ["2026-12-29T00"], 5, set()   # whatever the run itself asks for
 row = lambda nick, pid, elo, how, kind="pool", old=0, last="2026-12-29": [nick, "se", 20, kind, 0, "", "", "", "", pid, nick, elo, 10] + [None] * 7 + [last, None, "", how, [], [], [], old]
 R = [row("a", "A", 4000, "liquipedia"), row("b", "B", 4500, "name"), row("c", "C", 4400, "hand", "none"), row("d", "D", 5000, "hand", old=1), row("e", "E", 4100, "steam"), row("f", "F", 4200, "hand", last="2026-12-01")]
 ok("confirmed pros with this season's Elo, best first", list(L.who(R, 5).values()), ["e", "a"])
