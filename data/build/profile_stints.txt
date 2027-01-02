@@ -18,7 +18,6 @@ Alvin → FarmVille since 2026-11-20
 Anber → Spectre Esports since 2026-11-29
 Andr1x → Drama Esports since 2026-03-11
 AntoN → Feather since 2024-01-18
-Askan → Esport BERG since 2026-02-08
 Austin → Elusive (American team) since 2026-07-25
 Awks → Al Ahli Esports since 2026-06-27
 Ayteel → Phantom Esports Academy since 2025-11-18
@@ -41,7 +40,6 @@ ChildKing → Avengers (Chinese team) since 2026-12-02
 Choiv7 → Drama Esports since 2026-03-11
 Cjoffo → Hype Tech since 2026-11-13
 Ckanic → Chaos Enforcers since 2026-12-09
-CloN7 → RUSH Gaming since 2026-04-28
 Consti → EMPIRE since 2026-12-18
 D7 → NoKami since 2026-04-28
 DAN9ARMATURA → LUNTIKI since 2026-11-10
@@ -89,8 +87,6 @@ Happ → BARCA esports since 2026-10-20
 HenX → 100RA since 2026-11-09
 IDISBALANCE → Bebop since 2026-01-25
 Ihatejess → Nixuh Female since 2026-03-21
-Intra → Ex-Overtake Sector since 2026-12-14
-Jason → Ex-Overtake Sector since 2026-12-14
 Jenkon → Hindsight since 2025-08-02
 JeyN → Ryvex since 2026-07-31
 Jonji → Elusive (American team) since 2026-07-25
@@ -107,7 +103,6 @@ KiTKaT → MASONIC NexGen since 2026-04-14
 Kind0 → Hype Tech since 2026-11-13
 Kmrn → EMPIRE since 2026-09-15
 Krad → ASTRAL Esports since 2026-11-27
-LEARSI → Ex-Overtake Sector since 2026-12-14
 Lambdacore → Al Ahli Esports since 2026-06-27
 Lan → Avengers (Chinese team) since 2026-12-02
 Lash → Axorfy Gaming since 2026-09-30
@@ -165,7 +160,6 @@ Raizo → Al Ahli Esports since 2026-06-27
 RamziiN → MASONIC NexGen since 2026-04-16
 Remind → Al Ahli Esports since 2026-06-27
 Reyoz → Enjoy since 2026-10-08
-Rezst → Esport BERG since 2026-02-08
 Roca → NorthForge Esports since 2026-07-16
 Roninbaby → Avengers (Chinese team) since 2026-12-02
 RubeN_(Chinese_player) → TEAM XDM since 2026-08-20
@@ -204,7 +198,6 @@ Tired73 → WhiteBIT Academy since 2026-09-01
 Tw1sterzaza → LUNTIKI since 2026-11-10
 Twinkey → Megoshort since 2024-11-04
 TyRa → KODEX Esports since 2026-10-18
-Umar → Ex-Overtake Sector since 2026-12-14
 VLDN → Hype Tech since 2026-11-13
 VarK → Team Spire since 2026-12-01
 VinaabEAST → Alka Esports since 2025-08-14
